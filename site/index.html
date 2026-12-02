@@ -19,7 +19,8 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
 .logo{width:30px;height:30px;border-radius:6px;background:var(--ink);color:var(--lime);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
 .pill{font-size:12px;color:var(--mute);border:1px solid #d8dfea;border-radius:999px;padding:2px 8px}
-.dates{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+#livebadge{margin-left:auto;display:flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:#16a34a;animation:pl 2s infinite}@keyframes pl{50%{opacity:.3}}
+.dates{display:flex;gap:6px;flex-wrap:wrap}
 .btn{background:#fff;color:var(--sub);border:1px solid #d8dfea;border-radius:6px;min-height:40px;padding:0 14px}
 .btn.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
 main{padding:24px 0 48px;display:flex;flex-direction:column;gap:16px}
@@ -94,7 +95,7 @@ footer{font-size:12px;color:var(--mute);line-height:1.7}
 <body>
 <header><div class="wrap hd">
   <a class="brand" href="#/"><div class="logo" style="font-size:13px">MS</div><div style="font-weight:900;font-size:20px;letter-spacing:-.02em">MS</div><span class="pill">경기 분석</span></a>
-  <div class="dates" id="dates"></div>
+  <span id="livebadge" class="small"></span><div class="dates" id="dates"></div>
 </div></header>
 <div class="wrap"><main id="app"><div class="card empty">불러오는 중…</div></main></div>
 <script>
@@ -107,7 +108,7 @@ const imp = (arr) => { const inv = arr.map(x => 1 / x), s = inv.reduce((a, b) =>
 const oddp = (o, p) => o == null ? '—' : o.toFixed(2) + ' <span class="small">' + Math.round(p * 100) + '%</span>';
 const LOGO = (k) => 'logos/' + String(k).toLowerCase() + '.png';
 const WD = '일월화수목금토';
-const S = { idx: null, date: null, data: {}, sport: 'all', lgs: [], fOpen: false, tab: 'power', span: 'sea', period: 'FT', live: {} };
+const S = { idx: null, date: null, data: {}, sport: 'all', lgs: [], fOpen: false, tab: null, span: 'sea', period: 'FT', live: {}, soc: {}, box: {}, lastPoll: 0 };
 
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60000)); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadDay(d) { if (!S.data[d]) S.data[d] = await getJSON('data/' + d + '.json'); return S.data[d]; }
@@ -121,18 +122,60 @@ function renderDates(cur) {
   $('#dates').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.date));
 }
 
-// ---------- 실시간 점수 (ESPN 공개 스코어보드, 1분마다) ----------
-async function pollLive(D) {
-  const nba = D.nba || []; if (!nba.length) return;
-  const days = new Set(nba.map(g => g.start && new Date(Date.parse(g.start) - 5 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '')).filter(Boolean));
-  for (const ds of days) {
+// ---------- 실시간: ESPN 공개 데이터 (키 필요 없음, 15초마다) ----------
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
+const etDay = (ms) => new Date(ms - 5 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
+const fresh = () => '&_=' + Math.floor(Date.now() / 10000);
+const inWindow = (ms) => { const n = Date.now(); return ms - 15 * 60e3 <= n && n <= ms + 4 * 3600e3; };
+async function espn(path) { const r = await fetch(ESPN + path + fresh()); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function pollNBA(D, force) {
+  const nba = (D.nba || []).filter(g => g.start && (force || inWindow(Date.parse(g.start)) || (S.live[g.eid] || {}).state === 'in'));
+  for (const ds of new Set(nba.map(g => etDay(Date.parse(g.start))))) {
     try {
-      const j = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=' + ds)).json();
+      const j = await espn('basketball/nba/scoreboard?dates=' + ds);
       for (const e of j.events || []) {
         const c = e.competitions[0], h = c.competitors.find(x => x.homeAway === 'home'), a = c.competitors.find(x => x.homeAway === 'away');
         S.live[e.id] = { state: e.status.type.state, det: e.status.type.shortDetail, h: +h.score, a: +a.score };
       }
-    } catch (err) { /* 점수만 못 받아도 나머지는 그대로 */ }
+    } catch (err) { }
+  }
+}
+async function pollBox(eid) {
+  try {
+    const d = await espn('basketball/nba/summary?event=' + eid), c = d.header.competitions[0], st = c.status;
+    const side = {}; c.competitors.forEach(x => side[x.team.id] = x.homeAway);
+    const team = {}; (d.boxscore.teams || []).forEach(t => { const m = {}; (t.statistics || []).forEach(x => m[x.label] = x.displayValue); team[side[t.team.id]] = m; });
+    const ply = {}; (d.boxscore.players || []).forEach(p => { const S0 = p.statistics[0] || { names: [], athletes: [] };
+      ply[side[p.team.id]] = { names: S0.names, rows: S0.athletes.filter(x => !x.didNotPlay && x.stats && x.stats.length).map(x => ({ n: x.athlete.shortName || x.athlete.displayName, pos: (x.athlete.position || {}).abbreviation || '', st: x.starter, v: x.stats })) }; });
+    const lines = {}; c.competitors.forEach(x => lines[x.homeAway] = (x.linescores || []).map(l => +l.displayValue));
+    const plays = (d.plays || []).slice(-10).reverse().map(p => ({ q: p.period && p.period.number, clk: p.clock && p.clock.displayValue, t: p.text, a: p.awayScore, h: p.homeScore, sc: p.scoringPlay }));
+    S.box[eid] = { state: st.type.state, det: st.type.shortDetail, clock: st.displayClock, period: st.period, team, ply, lines, plays, at: Date.now() };
+    const sc = {}; c.competitors.forEach(x => sc[x.homeAway] = +x.score);
+    S.live[eid] = { state: st.type.state, det: st.type.shortDetail, h: sc.home, a: sc.away };
+  } catch (e) { }
+}
+const SOC_SLUG = { 39: 'eng.1', 140: 'esp.1', 135: 'ita.1', 78: 'ger.1', 61: 'fra.1', 2: 'uefa.champions', 3: 'uefa.europa', 848: 'uefa.europa.conf', 253: 'usa.1', 307: 'ksa.1',
+  143: 'esp.copa_del_rey', 81: 'ger.dfb_pokal', 137: 'ita.coppa_italia', 18: 'afc.cup', 17: 'afc.champions', 45: 'eng.fa', 48: 'eng.league_cup', 66: 'fra.coupe_de_france',
+  88: 'ned.1', 94: 'por.1', 98: 'jpn.1', 1: 'fifa.world', 4: 'uefa.euro', 5: 'uefa.nations', 10: 'fifa.friendly', 40: 'eng.2' };
+const norm = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\b(fc|cf|afc|sc|ac|cd|ud|sd|ss|as|club|de|the|united|city)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+const sameTeam = (x, y) => { const A = norm(x), B = norm(y); return A.some(w => B.some(v => v.startsWith(w.slice(0, 4)) || w.startsWith(v.slice(0, 4)))); };
+const socStart = (D, g) => Date.parse(D.date + 'T' + g.time + ':00+09:00');
+async function pollSoccer(D, onlyId) {
+  const want = {};
+  for (const l of D.soccer || []) { const slug = SOC_SLUG[l.lid]; if (!slug) continue;
+    for (const g of l.games) { const ms = socStart(D, g); if (onlyId ? g.id === onlyId : (inWindow(ms) || (S.soc[g.id] || {}).state === 'in')) (want[slug + '|' + etDay(ms)] = want[slug + '|' + etDay(ms)] || []).push([g, ms]); } }
+  for (const key in want) {
+    const [slug, ds] = key.split('|');
+    try {
+      const j = await espn('soccer/' + slug + '/scoreboard?dates=' + ds);
+      for (const [g, ms] of want[key]) {
+        const e = (j.events || []).find(e => { const c = e.competitions[0], h = c.competitors.find(x => x.homeAway === 'home'), a = c.competitors.find(x => x.homeAway === 'away');
+          return Math.abs(Date.parse(e.date) - ms) <= 20 * 60e3 && (sameTeam(h.team.displayName, g.h) || sameTeam(a.team.displayName, g.a)); });
+        if (!e) continue;
+        const c = e.competitions[0], h = c.competitors.find(x => x.homeAway === 'home'), a = c.competitors.find(x => x.homeAway === 'away');
+        S.soc[g.id] = { state: e.status.type.state, det: e.status.type.state === 'in' ? (e.status.displayClock || e.status.type.shortDetail) : e.status.type.shortDetail, h: +h.score, a: +a.score };
+      }
+    } catch (err) { }
   }
 }
 function liveOf(g) {
@@ -181,6 +224,9 @@ function kblCard(g) {
     tags: [['전력 데이터 준비 중', '']], sum: o && o.ah ? `라인 홈 ${sg(o.ah[0])} · ${o.ou ? o.ou[0] : '—'} (${esc(o.bk)})` : '' });
 }
 function socCard(g) {
+  const L = S.soc[g.id];
+  if (L && L.state !== 'pre') return card({ id: g.id, time: g.time, stHtml: L.state === 'in' ? `<span class="tag live">${esc(L.det)}</span>` : '종료', score: { a: L.a, h: L.h },
+    a: g.a, h: g.h, asub: '원정', hsub: '홈', aimg: g.al, himg: g.hl, tags: g.round ? [[g.round, '']] : [], sum: '' });
   const pre = ['NS', 'TBD', 'PST'].includes(g.status);
   return card({ id: g.id, time: g.time, stHtml: pre ? '예정' : ['FT', 'AET', 'PEN'].includes(g.status) ? '종료' : `<span class="tag live">${esc(g.status)}</span>`, score: !pre && g.gh != null ? { a: g.ga, h: g.gh } : null,
     a: g.a, h: g.h, asub: '원정', hsub: '홈', aimg: g.al, himg: g.hl, tags: g.round ? [[g.round, '']] : [], sum: '' });
@@ -333,14 +379,53 @@ function lineTab(g) {
     ${rows.map(r => `<tr><td><b>${r[0]}</b></td><td style="text-align:left;color:var(--sub)">${esc(r[1] || '')}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('')}</table></div>
     ${mv ? '<div class="ttl" style="font-size:14px;margin-top:4px">라인 이동</div>' + mv : ''}${hTable}</section>`;
 }
+function liveTab(g) {
+  const B = S.box[g.eid], A = g.a.n, H = g.h.n, md = g.m.md, per = g.m.per || {};
+  if (!B) return '<div class="card empty">실시간 데이터를 불러오는 중이에요…</div>';
+  const la = B.lines.away || [], lh = B.lines.home || [], nq = Math.max(la.length, lh.length, 4);
+  const qn = (i) => i < 4 ? (i + 1) + 'Q' : 'OT' + (i - 3);
+  const ta = la.reduce((x, y) => x + y, 0), th = lh.reduce((x, y) => x + y, 0);
+  let qt = `<tr><th>팀</th>${Array.from({ length: nq }, (_, i) => `<th>${qn(i)}</th>`).join('')}<th>합계</th></tr>`;
+  qt += `<tr><td><b>${esc(A)}</b></td>${Array.from({ length: nq }, (_, i) => `<td class="n">${la[i] ?? '—'}</td>`).join('')}<td class="n"><b>${ta}</b></td></tr>`;
+  qt += `<tr><td><b>${esc(H)}</b></td>${Array.from({ length: nq }, (_, i) => `<td class="n">${lh[i] ?? '—'}</td>`).join('')}<td class="n"><b>${th}</b></td></tr>`;
+  if (md) qt += `<tr style="color:var(--mute)"><td>모델 예상 합계</td>${Array.from({ length: nq }, (_, i) => `<td class="n">${i < 4 && per['q' + (i + 1)] ? per['q' + (i + 1)].t.toFixed(1) : '—'}</td>`).join('')}<td class="n">${md.t.toFixed(1)}</td></tr>`
+    + `<tr style="color:var(--mute)"><td>실제 합계 − 모델</td>${Array.from({ length: nq }, (_, i) => { const p = per['q' + (i + 1)]; const v = la[i] != null && lh[i] != null && i < 4 && p ? la[i] + lh[i] - p.t : null; return `<td class="n ${v == null ? '' : v >= 4 ? 'up' : v <= -4 ? 'dn' : ''}">${v == null ? '—' : sg(v)}</td>`; }).join('')}<td></td></tr>`;
+  // 진행 시간·페이스 환산
+  const pr = B.period || 0, ck = String(B.clock || '0:00').split(':'), left = (+ck[0] || 0) + (+ck[1] || 0) / 60;
+  const el = B.state === 'post' ? 48 + Math.max(0, nq - 4) * 5 : pr <= 4 ? (pr - 1) * 12 + (12 - left) : 48 + (pr - 5) * 5 + (5 - left);
+  let pace = '';
+  if (B.state === 'in' && el >= 6) {
+    const proj = (ta + th) * 48 / Math.min(el, 48), L = g.m.lines;
+    pace = `<div class="mvrow"><span class="small" style="font-size:13px">현재 득점 속도로 48분 환산</span><span class="n" style="font-size:18px;font-weight:700">합계 ${proj.toFixed(1)}점 <span class="small">(경과 ${el.toFixed(1)}분 · 현재 ${ta + th}점)</span></span><span class="tag blu">${L.tv != null ? '라인 ' + L.tv + ' 대비 ' + sg(Math.round((proj - L.tv) * 10) / 10) : ''}${md ? ' · 모델 ' + md.t.toFixed(1) : ''}</span></div>`;
+  }
+  // 팀 기록
+  const TK = [['FG', '야투'], ['3PT', '3점'], ['FT', '자유투'], ['Rebounds', '리바운드'], ['Offensive Rebounds', '공격 리바운드'], ['Assists', '어시스트'], ['Turnovers', '턴오버'], ['Steals', '스틸'], ['Blocks', '블록'], ['Points in Paint', '페인트존 득점'], ['Fast Break Points', '속공 득점'], ['Points Conceded Off Turnovers', '턴오버로 내준 점수'], ['Fouls', '파울'], ['Largest Lead', '최다 리드']];
+  const tA = B.team.away || {}, tH = B.team.home || {};
+  const ts = TK.filter(k => tA[k[0]] != null || tH[k[0]] != null).map(k => `<tr><td class="n" style="text-align:right">${esc(tA[k[0]] ?? '—')}</td><td style="text-align:center;color:var(--sub)">${k[1]}</td><td class="n" style="text-align:left">${esc(tH[k[0]] ?? '—')}</td></tr>`).join('');
+  // 선수 박스
+  const COLS = ['MIN', 'PTS', 'FG', '3PT', 'FT', 'REB', 'AST', 'TO', 'STL', 'BLK', 'PF', '+/-'], KO = { MIN: '분', PTS: '득점', FG: '야투', '3PT': '3점', FT: '자유투', REB: '리바', AST: '어시', TO: '턴오버', STL: '스틸', BLK: '블록', PF: '파울', '+/-': '+/−' };
+  const pbox = (sd, t) => { const P = B.ply[sd]; if (!P) return ''; const ix = COLS.map(c => P.names.indexOf(c));
+    const rows = P.rows.map(r => { const pf = +r.v[ix[10]] || 0; return `<tr><td style="white-space:nowrap"><strong>${esc(r.n)}</strong> <span class="small">${esc(r.pos)}${r.st ? ' · 선발' : ''}</span>${pf >= 5 ? ' <span class="tag red">파울 ' + pf + '</span>' : pf === 4 ? ' <span class="tag org">파울 4</span>' : ''}</td>${ix.map((j, k) => `<td class="n" style="${k === 1 ? 'font-weight:700' : ''}">${esc(j >= 0 ? r.v[j] : '—')}</td>`).join('')}</tr>`; }).join('');
+    return `<section class="card pad col"><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO(t.k)}" alt="" style="width:28px;height:28px;object-fit:contain"><strong style="font-size:16px">${esc(t.n)}</strong><span class="small">선발 먼저 · 파울 4개 이상 표시</span></div>
+      <div class="scroll"><table style="font-size:13px;min-width:760px"><tr><th>선수</th>${COLS.map(c => `<th>${KO[c]}</th>`).join('')}</tr>${rows}</table></div></section>`; };
+  const plays = B.plays.length ? `<section class="card pad col"><div class="ttl">최근 플레이 <span class="small" style="font-weight:400">ESPN 문자 중계 (영문)</span></div>${B.plays.map(p => `<div style="display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:8px;border-top:1px solid #eef1f6;padding-top:6px;font-size:13px${p.sc ? ';font-weight:700' : ''}"><span class="n small">${p.q ? qn(p.q - 1) : ''} ${esc(p.clk || '')}</span><span class="n">${p.a ?? ''}-${p.h ?? ''}</span><span>${esc(p.t)}</span></div>`).join('')}</section>` : '';
+  const ago = Math.round((Date.now() - B.at) / 1000);
+  return `<section class="card pad col" style="gap:12px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">${B.state === 'in' ? '<span class="tag live">LIVE</span> ' : ''}${esc(B.det)}</div><span class="small">15초마다 자동 갱신 · ${ago}초 전</span></div>
+    <div class="scroll"><table style="min-width:480px">${qt}</table></div>${pace}</section>
+    ${ts ? `<section class="card pad col"><div class="bar3 small" style="max-width:640px;margin:0 auto;width:100%"><strong style="text-align:right;color:var(--ink);font-size:14px">${esc(A)}</strong><span></span><strong style="color:var(--ink);font-size:14px">${esc(H)}</strong></div><table style="font-size:14px;max-width:640px;margin:0 auto">${ts}</table></section>` : ''}
+    ${pbox('away', g.a)}${pbox('home', g.h)}${plays}`;
+}
 function renderNBA(D, g) {
-  const tabs = [['power', '전력 비교'], ['players', '선수'], ['inj', '부상·결장'], ['model', '모델 예측'], ['line', '라인·배당']];
-  if (!tabs.some(t => t[0] === S.tab)) S.tab = 'power';
+  const lvst = liveOf(g).st, hasLive = lvst !== 'pre';
+  const tabs = (hasLive ? [['live', lvst === 'live' ? '실시간 ●' : '경기 결과']] : []).concat([['power', '전력 비교'], ['players', '선수'], ['inj', '부상·결장'], ['model', '모델 예측'], ['line', '라인·배당']]);
+  if (!S.tab || !tabs.some(t => t[0] === S.tab)) S.tab = hasLive ? 'live' : 'power';
+  if (S.tab === 'live' && !S.box[g.eid] && g.eid) pollBox(g.eid).then(() => { if (route().id === g.id) renderNBA(D, g); });
   const md = g.m.md, mid = md ? `<span class="small" style="color:#aab6cc">모델 예상 스코어</span><span class="n" style="font-size:20px;font-weight:700;color:var(--lime)">${md.pts[1].toFixed(1)} : ${md.pts[0].toFixed(1)}</span>` : '';
-  const body = { power: powerTab, players: playersTab, inj: injTab, model: modelTab, line: lineTab }[S.tab](g);
+  const body = { live: liveTab, power: powerTab, players: playersTab, inj: injTab, model: modelTab, line: lineTab }[S.tab](g);
   $('#app').innerHTML = hero(g, 'NBA', liveOf(g), mid) + `<nav class="tabs">${tabs.map(t => `<button class="tab ${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</nav>` + body;
   $('#back').onclick = () => go(D.date);
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderNBA(D, g); });
+  const tb = document.querySelector('.tab.on'); if (tb && tb.dataset.tab === 'live') tb.style.color = '#b3122f';
   document.querySelectorAll('[data-span]').forEach(b => b.onclick = () => { S.span = b.dataset.span; renderNBA(D, g); });
   document.querySelectorAll('[data-period]').forEach(b => b.onclick = () => { S.period = b.dataset.period; renderNBA(D, g); });
 }
@@ -354,7 +439,8 @@ function renderOther(D, g, league) {
     if (o.h1_ou) { const q = imp([o.h1_ou[1], o.h1_ou[2]]); rows += `<tr><td><b>전반 언오버</b></td><td class="n">${o.h1_ou[0]}</td><td class="n">${oddp(o.h1_ou[1], q[0])}</td><td class="n">${oddp(o.h1_ou[2], q[1])}</td></tr>`; }
   }
   const t = (n) => ({ n, k: null });
-  const fin = g.sh != null && g.status !== 'NS' ? { st: 'final', a: g.sa ?? g.ga, h: g.sh ?? g.gh } : g.gh != null ? { st: 'final', a: g.ga, h: g.gh } : null;
+  const SL = S.soc[g.id];
+  const fin = SL && SL.state !== 'pre' ? { st: SL.state === 'in' ? 'live' : 'final', txt: SL.det, a: SL.a, h: SL.h } : g.sh != null && g.status !== 'NS' ? { st: 'final', a: g.sa ?? g.ga, h: g.sh ?? g.gh } : g.gh != null && !['NS', 'TBD'].includes(g.status) ? { st: 'final', a: g.ga, h: g.gh } : null;
   $('#app').innerHTML = hero({ a: t(g.a), h: t(g.h), time: g.time }, league, fin) +
     `<div class="card empty">이 경기는 아직 전력 분석 데이터가 없어요. ${league === 'KBL' ? 'KBL 선수·팀 기록 연결은 다음 단계예요.' : '축구 팀 기록 연결은 다음 단계예요.'}</div>` +
     (rows ? `<section class="card pad col"><div class="ttl">배당 <span class="small" style="font-weight:400">${esc(o.bk || '')} · 배당 옆 %는 마진을 뺀 시장 확률</span></div><div class="scroll"><table style="min-width:480px"><tr><th>마켓</th><th>라인</th><th>${esc(g.a)} / 오버</th><th>${esc(g.h)} / 언더</th></tr>${rows}</table></div></section>` : '');
@@ -373,13 +459,28 @@ async function render() {
   renderList(D);
 }
 let lastId = null;
-window.addEventListener('hashchange', () => { const id = route().id; if (id !== lastId) { S.tab = 'power'; S.period = 'FT'; S.span = 'sea'; lastId = id; } render().then(() => window.scrollTo(0, 0)); });
+window.addEventListener('hashchange', () => { const id = route().id; if (id !== lastId) { S.tab = null; S.period = 'FT'; S.span = 'sea'; lastId = id; } render().then(() => window.scrollTo(0, 0)); });
 (async () => {
   try { S.idx = await getJSON('data/index.json'); } catch (e) { $('#app').innerHTML = '<div class="card empty">데이터를 아직 만들지 못했어요. 잠시 뒤 다시 열어 주세요.</div>'; return; }
   lastId = route().id; await render();
-  const tick = async () => { const r = route(); const D = S.data[r.date]; if (D && D.nba && D.nba.length) { await pollLive(D); if (!r.id) renderList(D); else if (D.nba.some(g => g.id === r.id && liveOf(g).st === 'live')) render(); } };
-  tick(); setInterval(tick, 60000);
-  setInterval(async () => { try { const i = await getJSON('data/index.json'); if (i.updated !== S.idx.updated) { S.idx = i; S.data = {}; render(); } } catch (e) {} }, 600000);
+  let busy = false, sig = '';
+  const tick = async () => {
+    if (busy || document.hidden) return; busy = true;
+    try {
+      const r = route(), D = S.data[r.date]; if (!D) return;
+      const g = r.id && (D.nba || []).find(x => x.id === r.id);
+      await Promise.all([pollNBA(D, false), pollSoccer(D, r.id && r.id.startsWith('fb') ? r.id : null)]);
+      if (g && g.eid && S.tab === 'live' && (liveOf(g).st === 'live' || !S.box[g.eid] || S.box[g.eid].state !== 'post')) await pollBox(g.eid);
+      S.lastPoll = Date.now();
+      const now = JSON.stringify([S.live, S.soc, g && S.box[g.eid] && S.box[g.eid].at]);
+      if (now !== sig) { sig = now; if (!r.id) renderList(D); else if (g) renderNBA(D, g); else render(); }
+      const n = Object.values(S.live).filter(x => x.state === 'in').length + Object.values(S.soc).filter(x => x.state === 'in').length;
+      $('#livebadge').innerHTML = `<span class="dot"></span>${n ? '진행 중 ' + n + '경기 · ' : ''}실시간 갱신 중`;
+    } finally { busy = false; }
+  };
+  await pollNBA(S.data[route().date] || {}, true); render(); tick(); setInterval(tick, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  setInterval(async () => { try { const i = await getJSON('data/index.json'); if (i.updated !== S.idx.updated) { S.idx = i; S.data = {}; await render(); } } catch (e) {} }, 300000);
 })();
 </script>
 </body>

@@ -1,4 +1,4 @@
-# 매치보드 — 경기 분석 사이트
+# MS — 경기 분석 사이트
 
 NBA·KBL·주요 축구 경기 목록 → 경기를 누르면 분석 화면(전력 비교 · 선수 · 부상 · 모델 예측 · 라인/배당 이동).
 
@@ -15,13 +15,13 @@ NBA·KBL·주요 축구 경기 목록 → 경기를 누르면 분석 화면(전�
 
 ## 처음 설정 (한 번만)
 
-1. 이 폴더를 GitHub 저장소로 올립니다 (예: `matchboard`, 공개 저장소면 Pages·Actions가 무료).
+1. 이 폴더를 GitHub 저장소로 올립니다 (예: `ms`, 공개 저장소면 Pages·Actions가 무료).
 2. 저장소 **Settings → Secrets and variables → Actions → New repository secret**
    - 이름 `APISPORTS_KEY`, 값에 API-Sports 키 입력. (키는 사이트에 노출되지 않아요.)
 3. **Settings → Pages → Build and deployment → Source: GitHub Actions**
 4. **Actions** 탭 → "데이터 갱신 + 사이트 배포" → **Run workflow** 로 첫 실행.
    첫 실행은 ESPN 캐시가 없어 5~10분 걸리고, 그 뒤로는 1~2분이에요.
-5. 주소: `https://<GitHub 아이디>.github.io/<저장소 이름>/`
+5. 주소: `https://jelldi1229-sudo.github.io/ms/`
 
 ## 갱신 주기
 

@@ -85,8 +85,8 @@ def run(date, hours=None):
     snap = {"fetched_at": now_kst().isoformat(timespec="minutes"), "nba": {}, "kbl": [], "soccer": [], "errors": []}
     try:
         g = get(BB, f"/games?date={date}&timezone=Asia/Seoul")["response"]
-        nba = [x for x in g if x["league"]["id"] == 12]; kbl = [x for x in g if x["league"]["id"] == 91]
-        for x in nba + kbl:
+        nba = [x for x in g if x["league"]["id"] == 12]   # KBL은 사용 안 함
+        for x in nba:
             try: o = parse_bb(get(BB, f"/odds?game={x['id']}")["response"])
             except Exception as e: o = None; snap["errors"].append(f"odds {x['id']}: {e}")
             if x["league"]["id"] == 12:

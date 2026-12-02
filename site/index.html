@@ -189,7 +189,7 @@ function liveOf(g) {
 // ---------- 목록 ----------
 function sportsOf(D) {
   const soc = (D.soccer || []).reduce((n, l) => n + l.games.length, 0);
-  return [['all', '전체', (D.nba || []).length + (D.kbl || []).length + soc], ['nba', 'NBA', (D.nba || []).length], ['kbl', 'KBL', (D.kbl || []).length], ['soccer', '축구', soc]];
+  return [['all', '전체', (D.nba || []).length + soc], ['nba', 'NBA', (D.nba || []).length], ['soccer', '축구', soc]];
 }
 function teamCell(side, name, sub, img) {
   const pic = img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mono',textContent:'${esc(name).charAt(0)}'}))">` : `<span class="mono">${esc(name).charAt(0)}</span>`;
@@ -247,7 +247,6 @@ function renderList(D) {
   const sec = (tag, name, sub, cards) => `<section class="col" style="gap:8px"><div class="lgh"><span class="tag dark">${esc(tag)}</span><strong style="font-size:16px">${esc(name)}</strong><span class="small">${esc(sub)}</span></div>${cards.join('')}</section>`;
   let any = false;
   if ((S.sport === 'all' || S.sport === 'nba') && (D.nba || []).length) { any = true; h += sec('NBA', 'NBA', D.nba.length + '경기 · 시간순', D.nba.slice().sort(byT).map(nbaCard)); }
-  if ((S.sport === 'all' || S.sport === 'kbl') && (D.kbl || []).length) { any = true; h += sec('KBL', 'KBL', D.kbl.length + '경기', D.kbl.slice().sort(byT).map(kblCard)); }
   if (S.sport === 'all' || S.sport === 'soccer') for (const l of socL) {
     if (S.sport === 'soccer' && S.lgs.length && !S.lgs.includes(l.lid)) continue;
     any = true; h += sec('축구', l.lg, l.country + ' · ' + l.games.length + '경기', l.games.slice().sort(byT).map(socCard));
@@ -442,7 +441,7 @@ function renderOther(D, g, league) {
   const SL = S.soc[g.id];
   const fin = SL && SL.state !== 'pre' ? { st: SL.state === 'in' ? 'live' : 'final', txt: SL.det, a: SL.a, h: SL.h } : g.sh != null && g.status !== 'NS' ? { st: 'final', a: g.sa ?? g.ga, h: g.sh ?? g.gh } : g.gh != null && !['NS', 'TBD'].includes(g.status) ? { st: 'final', a: g.ga, h: g.gh } : null;
   $('#app').innerHTML = hero({ a: t(g.a), h: t(g.h), time: g.time }, league, fin) +
-    `<div class="card empty">이 경기는 아직 전력 분석 데이터가 없어요. ${league === 'KBL' ? 'KBL 선수·팀 기록 연결은 다음 단계예요.' : '축구 팀 기록 연결은 다음 단계예요.'}</div>` +
+    `<div class="card empty">이 경기는 아직 전력 분석 데이터가 없어요. 축구 팀 기록 연결은 다음 단계예요.</div>` +
     (rows ? `<section class="card pad col"><div class="ttl">배당 <span class="small" style="font-weight:400">${esc(o.bk || '')} · 배당 옆 %는 마진을 뺀 시장 확률</span></div><div class="scroll"><table style="min-width:480px"><tr><th>마켓</th><th>라인</th><th>${esc(g.a)} / 오버</th><th>${esc(g.h)} / 언더</th></tr>${rows}</table></div></section>` : '');
   $('#back').onclick = () => go(D.date);
 }
@@ -454,7 +453,6 @@ async function render() {
   if (!r.id) { renderList(D); return; }
   const g = (D.nba || []).find(x => x.id === r.id);
   if (g) return renderNBA(D, g);
-  const k = (D.kbl || []).find(x => x.id === r.id); if (k) return renderOther(D, k, 'KBL');
   for (const l of D.soccer || []) { const s = l.games.find(x => x.id === r.id); if (s) return renderOther(D, s, l.lg); }
   renderList(D);
 }

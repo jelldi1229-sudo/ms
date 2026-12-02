@@ -163,7 +163,7 @@ for x in nba:
     if s and s.get("status") == "closed":
         x["status"] = "final"; x["score"] = {"a": s.get("as"), "h": s.get("hs")}
 nba.sort(key=lambda x: (x["time"], x["id"]))
-kbl = ODDS.get("kbl") or prev.get("kbl") or []
+kbl = []   # KBL은 사용 안 함
 soc = {}
 for x in ODDS.get("soccer") or []:
     soc.setdefault(x["lid"], {"lid": x["lid"], "lg": x["lg"], "country": x["country"], "games": []})["games"].append(x)
@@ -173,4 +173,4 @@ out = dict(date=D, label=f"{d0.month}월 {d0.day}일 ({WD[d0.weekday()]})", upda
            odds_at=ODDS.get("fetched_at"), nba=nba, kbl=kbl, soccer=soccer,
            note="NBA 전력·선수·부상: ESPN 공개 데이터 · 모델: NBA 베팅 보드 포세션 시뮬 5만 회 · 배당: API-Sports(없으면 DraftKings)")
 save(fn, out, compact=True)
-print(f"build {D}: NBA {len(nba)} (model {sum(1 for x in nba if x['m'].get('md'))}) · KBL {len(kbl)} · 축구 리그 {len(soccer)}")
+print(f"build {D}: NBA {len(nba)} (model {sum(1 for x in nba if x['m'].get('md'))}) · 축구 리그 {len(soccer)}")

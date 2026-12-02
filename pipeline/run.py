@@ -17,7 +17,8 @@ sh([PY, os.path.join(HERE, "daily_update.py")], HERE)
 sh([PY, "teamstats.py"], MODEL)
 dates = [kst_date(0), kst_date(1)]
 for i, d in enumerate(dates):
-    odds.run(d, hours=None if i == 0 else 12)   # 무료 플랜 100회/일: 오늘 4~6시간, 내일 12시간 간격
+    try: odds.run(d, hours=None if i == 0 else 12)
+    except Exception as e: print('odds 실패(분석은 계속):', e)   # 무료 플랜 100회/일: 오늘 4~6시간, 내일 12시간 간격
     sh([PY, os.path.join(HERE, "build.py"), d], HERE)
 files = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(DATA, "20*.json")))
 keep = files[-14:]

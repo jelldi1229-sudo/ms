@@ -78,7 +78,9 @@ def run(date, hours=None):
     if not KEY:
         print("odds: APISPORTS_KEY 없음 — 건너뜀"); return cur
     last = cur.get("fetched_at")
-    if last and (now_kst() - dt.datetime.fromisoformat(last)).total_seconds() < hours * 3600:
+    lt = dt.datetime.fromisoformat(last) if last else None
+    if lt and lt.tzinfo is None: lt = lt.replace(tzinfo=now_kst().tzinfo)
+    if lt and (now_kst() - lt).total_seconds() < hours * 3600:
         print(f"odds: {date} 최근 {last} 에 받음 — 재사용"); return cur
     snap = {"fetched_at": now_kst().isoformat(timespec="minutes"), "nba": {}, "kbl": [], "soccer": [], "errors": []}
     try:

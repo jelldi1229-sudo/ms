@@ -40,6 +40,10 @@ h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em}
 .tag.yel{background:#fff4d6;color:#8a5a00}.tag.grn{background:#e6f6ea;color:#1d6b33}.tag.blu{background:#e8efff;color:var(--blue)}.tag.live{background:#b3122f;color:#fff}
 .gc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
 .gc:hover{border-color:var(--blue)}
+.gw{position:relative}.gw .gc{padding-left:52px}
+.pin{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:8px;border:1px solid #d8dfea;background:#fff;display:flex;align-items:center;justify-content:center;z-index:1}
+.pin:hover{border-color:var(--blue)}.pin.on{background:var(--blue);border-color:var(--blue)}
+.pin svg path{stroke:#8a97ad}.pin.on svg path{stroke:#fff}
 .gt{flex:0 0 70px;display:flex;flex-direction:column;gap:2px}
 .gt b{font-size:26px;font-weight:700;line-height:1}
 .vs{flex:1 1 400px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;gap:10px}
@@ -108,6 +112,8 @@ const imp = (arr) => { const inv = arr.map(x => 1 / x), s = inv.reduce((a, b) =>
 const oddp = (o, p) => o == null ? '—' : o.toFixed(2) + ' <span class="small">' + Math.round(p * 100) + '%</span>';
 const LOGO = (k) => 'logos/' + String(k).toLowerCase() + '.png';
 const WD = '일월화수목금토';
+const FAV = (() => { try { return new Set(JSON.parse(localStorage.getItem('ms_fav') || '[]')); } catch (e) { return new Set(); } })();
+const saveFav = () => { try { localStorage.setItem('ms_fav', JSON.stringify([...FAV].slice(-200))); } catch (e) {} };
 const S = { idx: null, date: null, data: {}, sport: 'all', lgs: [], fOpen: false, tab: null, span: 'sea', period: 'FT', live: {}, soc: {}, box: {}, lastPoll: 0 };
 
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60000)); if (!r.ok) throw new Error(r.status); return r.json(); }
@@ -198,11 +204,12 @@ function teamCell(side, name, sub, img) {
 }
 function card(o) {
   const mid = o.score ? `<span class="mid sc n">${o.score.a} : ${o.score.h}</span>` : '<span class="mid">VS</span>';
-  return `<button class="gc" data-open="${esc(o.id)}">
+  const fk = S.curDate + '|' + o.id, on = FAV.has(fk);
+  return `<div class="gw"><button class="pin ${on ? 'on' : ''}" data-fav="${esc(fk)}" aria-pressed="${on}" title="${on ? '즐겨찾기 해제' : '즐겨찾기 (맨 위로)'}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gc" data-open="${esc(o.id)}">
     <span class="gt"><b class="n">${esc(o.time)}</b><span class="small">${o.stHtml}</span></span>
     <span class="vs">${teamCell('a', o.a, o.asub, o.aimg)}${mid}${teamCell('h', o.h, o.hsub, o.himg)}</span>
     <span class="gs"><span class="tags">${o.tags.map(t => `<span class="tag ${t[1]}">${esc(t[0])}</span>`).join('')}</span><span style="font-size:12px;color:var(--sub)">${o.sum}</span></span>
-    <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="#8a97ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="#8a97ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
 const stHtml = (lv) => lv.st === 'live' ? `<span class="tag live">${esc(lv.txt)}</span>` : esc(lv.txt);
 function nbaCard(g) {
@@ -245,11 +252,18 @@ function renderList(D) {
   }
   h += '</section>';
   const sec = (tag, name, sub, cards) => `<section class="col" style="gap:8px"><div class="lgh"><span class="tag dark">${esc(tag)}</span><strong style="font-size:16px">${esc(name)}</strong><span class="small">${esc(sub)}</span></div>${cards.join('')}</section>`;
+  S.curDate = D.date;
+  const isFav = (g) => FAV.has(D.date + '|' + g.id);
+  const favCards = (D.nba || []).filter(isFav).map(g => [g.time, nbaCard(g)]);
+  for (const l of socL) for (const g of l.games) if (isFav(g)) favCards.push([g.time, socCard(g)]);
   let any = false;
-  if ((S.sport === 'all' || S.sport === 'nba') && (D.nba || []).length) { any = true; h += sec('NBA', 'NBA', D.nba.length + '경기 · 시간순', D.nba.slice().sort(byT).map(nbaCard)); }
+  if (favCards.length) { any = true; h += `<section class="col" style="gap:8px"><div class="lgh"><span class="tag blu">즐겨찾기</span><strong style="font-size:16px">즐겨찾기</strong><span class="small">${favCards.length}경기 · 화살표를 다시 누르면 해제</span></div>${favCards.sort((x, y) => x[0] < y[0] ? -1 : 1).map(x => x[1]).join('')}</section>`; }
+  const nbaRest = (D.nba || []).filter(g => !isFav(g));
+  if ((S.sport === 'all' || S.sport === 'nba') && nbaRest.length) { any = true; h += sec('NBA', 'NBA', nbaRest.length + '경기 · 시간순', nbaRest.sort(byT).map(nbaCard)); }
   if (S.sport === 'all' || S.sport === 'soccer') for (const l of socL) {
     if (S.sport === 'soccer' && S.lgs.length && !S.lgs.includes(l.lid)) continue;
-    any = true; h += sec('축구', l.lg, l.country + ' · ' + l.games.length + '경기', l.games.slice().sort(byT).map(socCard));
+    const rest = l.games.filter(g => !isFav(g)); if (!rest.length) continue;
+    any = true; h += sec('축구', l.lg, l.country + ' · ' + rest.length + '경기', rest.sort(byT).map(socCard));
   }
   if (!any) h += '<div class="card empty">이 날짜에는 고른 종목의 경기가 없어요.</div>';
   h += `<footer>${esc(D.note)}<br>데이터 갱신 ${esc(D.updated)} KST${D.odds_at ? ' · 배당 ' + esc(D.odds_at.replace('T', ' ').slice(0, 16)) : ''} · 분석 참고용이며 베팅을 권하지 않아요.</footer>`;
@@ -258,6 +272,7 @@ function renderList(D) {
   document.querySelectorAll('[data-sport]').forEach(b => b.onclick = () => { S.sport = b.dataset.sport; S.lgs = []; renderList(D); });
   document.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { const v = +b.dataset.lg; S.lgs = S.lgs.includes(v) ? S.lgs.filter(x => x !== v) : S.lgs.concat(v); renderList(D); });
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => go(D.date, b.dataset.open));
+  document.querySelectorAll('[data-fav]').forEach(b => b.onclick = (e) => { e.stopPropagation(); const k = b.dataset.fav; FAV.has(k) ? FAV.delete(k) : FAV.add(k); saveFav(); renderList(D); });
 }
 
 // ---------- 상세 ----------

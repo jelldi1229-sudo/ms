@@ -1,0 +1,9 @@
+__pycache__/
+model/backfill/espn_cache/
+model/slate_*.json
+model/samples.npz
+model/results.json
+model/backfill/players_all.json
+model/backfill/lineup.json
+model/backfill/matchups.json
+*.log

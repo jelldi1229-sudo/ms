@@ -1,0 +1,176 @@
+"""Build site/data/<KST date>.json: NBA analysis (ESPN power data + model sim) + KBL/soccer schedule and odds.
+python3 build.py 2026-12-03 [odds snapshot already saved by odds.py]"""
+import json, glob, os, re, subprocess, sys, datetime as dt
+import numpy as np
+from common import MODEL, BACK, DATA, ODDS_DIR, KO, load, save, now_kst
+
+D = sys.argv[1]
+WD = "월화수목금토일"
+def sh(cmd, cwd): return subprocess.run(cmd, cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+# ---------- 1) slate → 결장 반영 → 시뮬 ----------
+sh([sys.executable, "new_slate.py", D], MODEL)
+SL = json.load(open(os.path.join(MODEL, "slate.json")))
+ran = False
+if SL["games"]:
+    sh([sys.executable, "lineup.py", "--apply", "../slate.json"], BACK)
+    sh([sys.executable, "sim.py", "."], MODEL); ran = True
+    SL = json.load(open(os.path.join(MODEL, "slate.json")))
+Z = np.load(os.path.join(MODEL, "samples.npz")) if ran else None
+P = json.load(open(os.path.join(MODEL, "params.json")))
+SH, SHT = P["shrink"], P.get("shrink_total", P["shrink"])
+NK = load(os.path.join(MODEL, "names_ko.json"), {})
+ODDS = load(os.path.join(ODDS_DIR, f"{D}.json"), {}) or {}
+SCH = load(os.path.join(BACK, "dbdocs/meta_schedule.json"), {"games": []})["games"]
+SCHI = {g["id"]: g for g in SCH}
+
+# ---------- 2) 팀 전력 (시즌·최근 10경기) ----------
+DOCS = sorted((json.load(open(f)) for f in glob.glob(os.path.join(BACK, "docs/*.json"))), key=lambda d: d["start"])
+ST = load(os.path.join(BACK, "dbdocs/meta_standings.json"), {"teams": {}})["teams"]
+PL = load(os.path.join(BACK, "players.json"), {})
+def rows(t, docs):
+    R = []
+    for d in docs:
+        if t not in d["teams"]: continue
+        o = d["away"] if t == d["home"] else d["home"]; a, b = d["ts"][t], d["ts"][o]
+        n = len(d.get("periods", {})); poss = (a["poss"] + b["poss"]) / 2
+        R.append(dict(pts=a["pts"], opp=b["pts"], poss=poss, pace=poss * 48 / (48 + 5 * max(0, n - 4)), fga=a["fga"], tpa=a["tpa"], tpm=a["tpm"], fta=a["fta"],
+                      tov=a["tov"], oreb=a["oreb"], dreb=a["dreb"], o_fga=b["fga"], o_tpa=b["tpa"], o_tpm=b["tpm"], o_tov=b["tov"], o_oreb=b["oreb"], o_dreb=b["dreb"]))
+    return R
+def metrics(R):
+    s = lambda k: sum(r[k] for r in R); Pp = s("poss") or 1
+    return dict(ortg=100 * s("pts") / Pp, drtg=100 * s("opp") / Pp, pace=s("pace") / len(R), ppg=s("pts") / len(R), oppg=s("opp") / len(R),
+                tpar=s("tpa") / max(1, s("fga")), tp=s("tpm") / max(1, s("tpa")), o_tpar=s("o_tpa") / max(1, s("o_fga")), o_tp=s("o_tpm") / max(1, s("o_tpa")),
+                tovp=100 * s("tov") / Pp, ftov=100 * s("o_tov") / Pp, orebp=100 * s("oreb") / max(1, s("oreb") + s("o_dreb")),
+                drebp=100 * s("dreb") / max(1, s("dreb") + s("o_oreb")), ftr=s("fta") / max(1, s("fga")))
+TEAMS = [t for t in sorted(ST) if rows(t, DOCS)]
+SEA = {t: metrics(rows(t, DOCS)) for t in TEAMS}; L10 = {t: metrics(rows(t, DOCS)[-10:]) for t in TEAMS}
+for M in (SEA, L10):
+    for t in TEAMS: M[t]["net"] = M[t]["ortg"] - M[t]["drtg"]
+HIGH = {"ortg", "net", "ppg", "tp", "ftov", "orebp", "drebp", "ftr", "pace", "tpar"}
+KEYS = ["ortg", "drtg", "net", "pace", "ppg", "oppg", "tpar", "tp", "o_tpar", "o_tp", "tovp", "ftov", "orebp", "drebp", "ftr"]
+K10 = ["ortg", "drtg", "net", "pace", "ppg", "oppg", "tpar", "tp"]
+rk = lambda M, k: {t: i + 1 for i, t in enumerate(sorted(TEAMS, key=lambda t: -M[t][k] if k in HIGH else M[t][k]))}
+RK = {k: rk(SEA, k) for k in KEYS}; RK10 = {k: rk(L10, k) for k in K10}
+WRK = {t: i + 1 for i, t in enumerate(sorted(TEAMS, key=lambda t: -(ST[t]["w"] / max(1, ST[t]["w"] + ST[t]["l"]))))}
+PART = {"knee": "무릎", "hamstring": "햄스트링", "ankle": "발목", "wrist": "손목", "back": "허리", "foot": "발", "groin": "사타구니", "calf": "종아리",
+        "shoulder": "어깨", "hip": "고관절", "illness": "질병", "rest": "휴식", "concussion": "뇌진탕", "thumb": "엄지", "finger": "손가락", "hand": "손",
+        "elbow": "팔꿈치", "achilles": "아킬레스", "quad": "허벅지", "toe": "발가락", "personal": "개인 사유", "oblique": "옆구리", "abdominal": "복부",
+        "neck": "목", "rib": "갈비뼈", "shin": "정강이", "heel": "발뒤꿈치", "adductor": "내전근", "leg": "다리", "pelvis": "골반", "eye": "눈", "nose": "코",
+        "face": "얼굴", "head": "머리", "glute": "둔근", "plantar": "족저근막"}
+STK = {"Out": "결장", "Day-To-Day": "출전 불투명", "Questionable": "출전 불투명", "Doubtful": "출전 어려움", "Probable": "출전 유력", "Suspension": "징계"}
+def note_ko(n):
+    m = re.search(r"\(([^)]+)\)", n or ""); part = ""
+    if m:
+        w = m.group(1).lower(); part = next((v for k, v in PART.items() if k in w), m.group(1))
+    low = (n or "").lower()
+    say = ("결장 확정" if "ruled out" in low or "will not play" in low or "won't play" in low else "출전 어려움" if "doubtful" in low
+           else "출전 불투명" if "questionable" in low or "game-time" in low else "출전 유력" if "probable" in low or "expected to play" in low else "")
+    return part, say
+def injuries(t):
+    d = load(os.path.join(BACK, f"dbdocs/rosters_{t}.json"), {}) or {}; pl = {p["name"]: p for p in PL.get(t, {}).get("players", [])}
+    out = []
+    for i in d.get("injuries", []):
+        part, say = note_ko(i.get("note")); p = pl.get(i["player"]); st = STK.get(i["status"], i["status"])
+        flag = "기사상 " + say if say and say != st and not (st == "결장" and say == "결장 확정") else ""
+        out.append(dict(n=NK.get(i["player"], i["player"]), st=st, part=part, flag=flag, ret=(i.get("ret") or "")[5:].replace("-", "/"),
+                        min=p["min"] if p else 0, pts=p["pts"] if p else 0, rot=bool(p and p["min"] >= 15)))
+    out.sort(key=lambda x: -x["min"]); return [i for i in out if i["rot"] or i["min"] > 0 or i["st"] != "결장"][:8]
+def players(t):
+    ps = sorted([p for p in PL.get(t, {}).get("players", []) if p["min"] >= 12], key=lambda p: -p["min"])[:8]
+    r = []
+    for p in ps:
+        l3 = p.get("last3") or {}
+        r.append(dict(n=NK.get(p["name"], p["name"]), pos=p.get("pos", ""), min=p["min"], pts=p["pts"], reb=p["reb"], ast=p["ast"], tpa=p["tpa"],
+                      tp=round(100 * (p["tp"] or 0)), ts=round(100 * (p["ts"] or 0)), usg=p.get("usg"), tov=p["tov"], l3=l3.get("pts"), l3m=l3.get("min"),
+                      st=STK.get(p.get("status"), "") if p.get("status") else ""))
+    return r
+def h2h(a, h):
+    return [f"{d['date'][5:].replace('-', '/')} {d['away']} {d['score'][d['away']]} @ {d['home']} {d['score'][d['home']]}" for d in DOCS if set(d["teams"]) == {a, h}]
+r1 = lambda k, v: round(v, 3 if k in ("tpar", "tp", "o_tpar", "o_tp", "ftr") else 1)
+def team(t, f):
+    s = ST.get(t, {"w": 0, "l": 0, "hw": 0, "hl": 0, "aw": 0, "al": 0, "last": "", "streak": "", "diff": 0})
+    return dict(k=t, n=KO.get(t, t), rec=f"{s['w']}-{s['l']}", home=f"{s['hw']}-{s['hl']}", away=f"{s['aw']}-{s['al']}", last=s.get("last", ""), diff=s.get("diff", 0),
+                wrk=WRK.get(t), sched="백투백" if f.get("b2b") else f"{f.get('rest', 1)}일 휴식",
+                sea={k: r1(k, SEA[t][k]) for k in KEYS} if t in SEA else None, l10={k: r1(k, L10[t][k]) for k in K10} if t in L10 else None,
+                rk={k: RK[k][t] for k in KEYS} if t in SEA else None, rk10={k: RK10[k][t] for k in K10} if t in L10 else None,
+                ply=players(t), inj=injuries(t))
+
+# ---------- 3) 모델 + 라인 ----------
+def am2dec(x):
+    try: x = float(x)
+    except (TypeError, ValueError): return None
+    return round(1 + x / 100, 2) if x > 0 else round(1 + 100 / abs(x), 2)
+def cover(m, l):
+    v = m + l; w = int((v > 0).sum()); lo = int((v < 0).sum()); return w / max(1, w + lo)
+def over(t, l):
+    w = int((t > l).sum()); lo = int((t < l).sum()); return w / max(1, w + lo)
+def why(lines):
+    res = []
+    for w in lines or []:
+        m = re.match(r"(.+?) 결장\(출전시간 비중 (\d+)%.*?\) → (공격 [^·]+· 수비 [^ ]+)", w)
+        if m and m.group(3).strip() not in ("공격 -0.0 · 수비 +0.0", "공격 +0.0 · 수비 -0.0"):
+            res.append([NK.get(m.group(1), m.group(1)), int(m.group(2)), m.group(3).strip()])
+    return sorted(res, key=lambda x: -x[1])[:4]
+nba = []
+for g in SL["games"]:
+    k = g["away"] + g["home"]; gid = k.lower(); md = g.get("model") or {}
+    sg = SCHI.get(g["id"], {}); L = sg.get("lines") or {}
+    o = ((ODDS.get("nba") or {}).get(gid) or {}).get("odds") or {}
+    dk_ml = L.get("ml") or {}; dk_mlo = L.get("ml_open") or {}
+    lines = {"src": o.get("bk") if o.get("ah") else "DraftKings"}
+    if o.get("ah") and o.get("ou"):
+        lines.update(ml=o.get("ml"), hv=o["ah"][0], ah=o["ah"][1:], tv=o["ou"][0], ou=o["ou"][1:])
+    else:
+        mlh, mla = am2dec(dk_ml.get("home")), am2dec(dk_ml.get("away"))
+        lines.update(ml=[mlh, mla] if mlh and mla else None, hv=g["mkt"][0], ah=None, tv=g["mkt"][1], ou=None)
+    m = None; per = {}
+    if Z is not None and f"{k}|full_m" in Z.files:
+        fm, ft = Z[k + "|full_m"], Z[k + "|full_t"]
+        m = dict(m=round(float(fm.mean()), 1), t=round(float(ft.mean()), 1), hw=round(float((fm > 0).mean()), 3),
+                 pts=[round(md.get("home_pts", 0), 1), round(md.get("away_pts", 0), 1)])
+        if lines["hv"] is not None:
+            m.update(p_ah=round(cover(fm, lines["hv"]), 3), gap_m=round(float(fm.mean()) + lines["hv"], 1))
+            m["p_ah_c"] = round(0.5 + (m["p_ah"] - 0.5) * SH, 3)
+        if lines["tv"] is not None:
+            m.update(p_ou=round(over(ft, lines["tv"]), 3), gap_t=round(float(ft.mean()) - lines["tv"], 1))
+            m["p_ou_c"] = round(0.5 + (m["p_ou"] - 0.5) * SHT, 3)
+        for q in ("q1", "q2", "q3", "q4", "h1", "h2"):
+            qm, qt = Z[f"{k}|{q}_m"], Z[f"{k}|{q}_t"]
+            per[q] = dict(m=round(float(qm.mean()), 1), t=round(float(qt.mean()), 1), hw=round(float((qm > 0).mean()), 3), d=round(float((qm == 0).mean()), 3))
+        if o.get("h1_ah"): per["h1"].update(ah=o["h1_ah"], p_ah=round(cover(Z[k + "|h1_m"], o["h1_ah"][0]), 3))
+        if o.get("h1_ou"): per["h1"].update(ou=o["h1_ou"], p_ou=round(over(Z[k + "|h1_t"], o["h1_ou"][0]), 3))
+        if o.get("h1_3w"): per["h1"]["w3"] = o["h1_3w"]
+        if o.get("q3_ah"): per["q3"].update(ah=o["q3_ah"], p_ah=round(cover(Z[k + "|q3_m"], o["q3_ah"][0]), 3))
+    ho, hn = am2dec(dk_mlo.get("home")), am2dec(dk_ml.get("home")); ao, an = am2dec(dk_mlo.get("away")), am2dec(dk_ml.get("away"))
+    hist = [{"t": hh["t"], **(hh["nba"].get(gid) or {})} for hh in (ODDS.get("history") or []) if (hh.get("nba") or {}).get(gid)]
+    fa, fh = g["factors"]["away"], g["factors"]["home"]
+    unc = [NK.get(u["full"], u["full"]) for u in ([g["unc"]] if g.get("unc") else []) + (g.get("unc2") or [])][:5]
+    nba.append(dict(id=gid, eid=g.get("eid"), time=g["kst"], start=sg.get("start"), status="scheduled",
+                    a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]),
+                    m=dict(md=m, per=per, lines=lines, dk=dict(open=g.get("open"), now=g.get("mkt")),
+                           mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
+                           inj=dict(a=why((g.get("adj") or {}).get(g["away"], {}).get("why")), h=why((g.get("adj") or {}).get(g["home"], {}).get("why"))), unc=unc)))
+
+# ---------- 4) 이전 파일과 합치기 (끝난 경기 유지 + 점수) ----------
+fn = os.path.join(DATA, f"{D}.json"); prev = load(fn, {}) or {}
+have = {x["id"] for x in nba}
+for x in prev.get("nba", []):
+    if x["id"] not in have: nba.append(x)
+byeid = {g.get("eid"): g for g in SCH}
+for x in nba:
+    s = byeid.get(x.get("eid"))
+    if s and s.get("status") == "closed":
+        x["status"] = "final"; x["score"] = {"a": s.get("as"), "h": s.get("hs")}
+nba.sort(key=lambda x: (x["time"], x["id"]))
+kbl = ODDS.get("kbl") or prev.get("kbl") or []
+soc = {}
+for x in ODDS.get("soccer") or []:
+    soc.setdefault(x["lid"], {"lid": x["lid"], "lg": x["lg"], "country": x["country"], "games": []})["games"].append(x)
+soccer = list(soc.values()) or prev.get("soccer") or []
+d0 = dt.date.fromisoformat(D)
+out = dict(date=D, label=f"{d0.month}월 {d0.day}일 ({WD[d0.weekday()]})", updated=now_kst().strftime("%Y-%m-%d %H:%M"),
+           odds_at=ODDS.get("fetched_at"), nba=nba, kbl=kbl, soccer=soccer,
+           note="NBA 전력·선수·부상: ESPN 공개 데이터 · 모델: NBA 베팅 보드 포세션 시뮬 5만 회 · 배당: API-Sports(없으면 DraftKings)")
+save(fn, out, compact=True)
+print(f"build {D}: NBA {len(nba)} (model {sum(1 for x in nba if x['m'].get('md'))}) · KBL {len(kbl)} · 축구 리그 {len(soccer)}")

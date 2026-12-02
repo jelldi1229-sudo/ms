@@ -1,0 +1,58 @@
+name: 데이터 갱신 + 사이트 배포
+
+on:
+  schedule:
+    - cron: "7 * * * *"            # 매시 7분
+    - cron: "27,47 23,0,1,2,3 * * *" # 한국 08~12시(NBA 경기 시간)에는 20분마다
+  workflow_dispatch: {}            # Actions 탭에서 수동 실행
+  push:
+    branches: [main]
+    paths: ["site/index.html", "site/logos/**", "pipeline/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: ESPN 캐시 복원
+        uses: actions/cache@v4
+        with:
+          path: model/backfill/espn_cache
+          key: espn-${{ github.run_id }}
+          restore-keys: espn-
+      - name: 파이프라인 실행
+        env:
+          APISPORTS_KEY: ${{ secrets.APISPORTS_KEY }}
+          TZ: Asia/Seoul
+        run: python3 pipeline/run.py
+      - name: 상태 파일 커밋
+        run: |
+          git config user.name "matchboard-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A model site/data
+          git diff --cached --quiet || git commit -m "데이터 갱신 $(date '+%m-%d %H:%M') KST" -q
+          git push -q || (git pull --rebase -q && git push -q)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

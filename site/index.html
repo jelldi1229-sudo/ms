@@ -57,16 +57,32 @@ h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em}
 .ct .st{font-size:12px;color:var(--mute);white-space:nowrap}
 .ct .st.lv{color:#b3122f;font-weight:700}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
-.hero{background:var(--ink);color:#fff;border-radius:12px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center}
-.ht{display:flex;flex-direction:column;gap:6px;min-width:0}
-.ht.h{align-items:flex-end;text-align:right}
-.ht .nm{display:flex;align-items:center;gap:12px}
-.ht.h .nm{flex-direction:row-reverse}
-.disc{width:64px;height:64px;flex:none;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
-.disc img{width:48px;height:48px;object-fit:contain}
+.hero{background:var(--ink);color:#fff;border-radius:12px;overflow:hidden}
+.hx-top{text-align:center;padding:18px 16px 2px;display:flex;flex-direction:column;gap:2px}
+.hx-top b{font-size:16px;letter-spacing:.02em}.hx-top span{font-size:13px;color:#8fa0bd}
+.hx-main{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);align-items:center;gap:14px;padding:14px 24px 22px}
+.hx-t{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center}
+.hx-t .disc{width:76px;height:76px;flex:none;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.hx-t .disc img{width:56px;height:56px;object-fit:contain}.hx-t .disc .mono{width:56px;height:56px;font-size:22px}
+.hx-t strong{font-size:19px;max-width:100%;line-height:1.25;word-break:keep-all}
+.hx-t .hb{font-size:11px;font-weight:700;background:rgba(255,255,255,.14);border-radius:4px;padding:2px 5px;margin-right:5px;vertical-align:2px}
+.hx-sc{font-family:'Barlow Condensed','Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums;font-size:72px;font-weight:700;line-height:1;min-width:84px;text-align:center}
+.hx-sc.lo{color:#8fa0bd}
+.hx-c{display:flex;flex-direction:column;align-items:center;gap:8px}
+.hx-pill{font-size:14px;background:rgba(255,255,255,.12);border-radius:999px;padding:7px 16px;white-space:nowrap}
+.hx-pill.lv{background:#e11d48;font-weight:700}
+.hx-time{font-family:'Barlow Condensed','Noto Sans KR',sans-serif;font-size:46px;font-weight:700;line-height:1}
+.hx-tbl{border-top:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);padding:4px 20px 10px}
+.hx-tbl table{width:100%;border-collapse:collapse}
+.hx-tbl th{color:#8fa0bd;font-weight:500;border-bottom:1px solid rgba(255,255,255,.1);padding:10px 6px;text-align:center}
+.hx-tbl td{border:0;padding:6px;text-align:center;color:#fff;font-size:15px}
+.hx-tbl th:first-child,.hx-tbl td:first-child{text-align:left}
+.hx-tbl .tot{color:var(--lime);font-weight:700}
+.hx-tbl td.k{color:#8fa0bd;font-size:13px}
 .form span{font-size:11px;font-weight:700;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;margin-right:3px;background:#3a4760;color:#fff}
 .form span.w{background:var(--lime);color:var(--ink)}
-.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line)}
+.form{display:inline-flex;gap:3px}.form span{margin-right:0}
+.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;border-bottom:2px solid var(--line);scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{white-space:nowrap;flex:none}
 .tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 16px;min-height:44px;font-size:15px;color:var(--sub)}
 .tab.on{border-color:var(--ink);color:var(--ink);font-weight:700}
 .seg{background:#fff;border:1px solid #d8dfea;border-radius:6px;min-height:34px;padding:0 12px;font-size:13px;color:var(--sub)}
@@ -97,7 +113,8 @@ footer{font-size:12px;color:var(--mute);line-height:1.7}
  .tm{gap:6px}.tm img,.mono{width:26px;height:26px}.tt strong{font-size:14px}.tt .small{font-size:11px}
  .ct .tm0,.ct .sc{font-size:18px}.ct .st{font-size:11px}
  main{gap:12px;padding-top:16px}h1{font-size:22px}
- .wrap{padding:0 14px}.hero{grid-template-columns:1fr;text-align:center}.ht,.ht.h{align-items:center;text-align:center}.ht .nm,.ht.h .nm{flex-direction:column}
+ .wrap{padding:0 14px}.hx-main{gap:6px;padding:10px 10px 16px}.hx-t .disc{width:54px;height:54px}.hx-t .disc img{width:40px;height:40px}.hx-t strong{font-size:15px}
+ .hx-sc{font-size:40px;min-width:0}.hx-main{grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);gap:4px}.hx-t .hb{display:block;width:max-content;margin:0 auto 3px}.hx-time{font-size:32px}.hx-pill{font-size:12px;padding:5px 10px}.hx-tbl{padding:2px 10px 8px}.hx-tbl td{font-size:13px;padding:5px 3px}.hx-tbl th{padding:8px 3px;font-size:12px}
  .bar3{grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr)}.pt{grid-template-columns:1fr;gap:2px}.track{display:none}.tab{padding:10px 12px}.mvrow{grid-template-columns:1fr}.dates{margin-left:0}
 }
 </style>
@@ -150,7 +167,7 @@ async function pollNBA(D, force) {
       const j = await espn('basketball/nba/scoreboard?dates=' + ds);
       for (const e of j.events || []) {
         const c = e.competitions[0], h = c.competitors.find(x => x.homeAway === 'home'), a = c.competitors.find(x => x.homeAway === 'away');
-        S.live[e.id] = { state: e.status.type.state, det: nbaSt(e.status), h: +h.score, a: +a.score };
+        S.live[e.id] = { state: e.status.type.state, det: nbaSt(e.status), h: +h.score, a: +a.score, lh: (h.linescores || []).map(x => +x.value), la: (a.linescores || []).map(x => +x.value), venue: (c.venue || {}).fullName || '' };
       }
     } catch (err) { }
   }
@@ -278,12 +295,44 @@ function renderList(D) {
 const LB = { ortg: '공격 효율', drtg: '수비 효율 (실점, 낮을수록 좋음)', net: '넷 레이팅', pace: '페이스 (경기당 포세션)', ppg: '경기당 득점', oppg: '경기당 실점', tpar: '3점 시도 비중', tp: '3점 성공률', o_tpar: '허용 3점 시도 비중', o_tp: '허용 3점 성공률', tovp: '턴오버율', ftov: '유도 턴오버율', orebp: '공격 리바운드율', drebp: '수비 리바운드율', ftr: '자유투 비율' };
 const PCT = new Set(['tpar', 'tp', 'o_tpar', 'o_tp', 'ftr']), PCT1 = new Set(['tovp', 'ftov', 'orebp', 'drebp']);
 const fmt = (k, v) => v == null ? '—' : PCT.has(k) ? (v * 100).toFixed(1) + '%' : k === 'net' ? sg(v) : PCT1.has(k) ? v.toFixed(1) + '%' : v.toFixed(1);
-function hero(g, league, lv, mid) {
-  const side = (t, cls, label) => `<div class="ht ${cls}"><span class="small" style="color:#aab6cc">${label}</span><span class="nm">${t.k ? `<span class="disc"><img src="${LOGO(t.k)}" alt=""></span>` : ''}<strong style="font-size:26px;line-height:1.15">${esc(t.n)}</strong></span>
-    ${t.rec ? `<span class="n" style="font-size:16px;color:#dbe3f0">${esc(t.rec)} · 승률 ${t.wrk}위</span><span class="form">${(t.last || '').split('').map(c => `<span class="${c === 'W' ? 'w' : ''}">${c === 'W' ? '승' : '패'}</span>`).join('')}</span><span style="font-size:12px;color:var(--lime)">${t.sched === '백투백' ? '백투백 (전날 경기)' : esc(t.sched)}</span>` : ''}</div>`;
-  return `<div><button class="btn" id="back">← 경기 목록</button></div><section class="hero">${side(g.h, 'a', '홈')}
-    <div style="text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center"><span class="small" style="color:#aab6cc">${esc(league)}</span><span class="n" style="font-size:34px;font-weight:700;line-height:1">${esc(g.time)}</span>
-    ${lv && lv.st !== 'pre' ? `<span class="small" style="color:#aab6cc">${lv.st === 'live' ? '<span style="color:#ff6b81;font-weight:700">' + esc(lv.txt) + '</span>' : esc(lv.txt || '종료')}</span><span class="n" style="font-size:28px;font-weight:700;color:var(--lime)">${lv.h} : ${lv.a}</span>` : mid || ''}</div>${side(g.a, 'h', '원정')}</section>`;
+// 경기 상단: 홈 왼쪽 · 가운데 스코어/상태 · 아래 쿼터 표(경기 중·후) 또는 팀 정보(경기 전)
+function hero(o) {
+  const pic = (t) => `<span class="disc">${t.img ? `<img src="${esc(t.img)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mono',textContent:'${esc(t.n).charAt(0)}'}))">` : `<span class="mono">${esc(t.n).charAt(0)}</span>`}</span>`;
+  const team = (t, home) => `<div class="hx-t">${pic(t)}<strong>${home ? '<span class="hb">홈</span>' : ''}${esc(t.n)}</strong></div>`;
+  const lv = o.lv, started = lv && lv.st !== 'pre';
+  let mid;
+  if (started) {
+    const hl = lv.st === 'final' && lv.h < lv.a, al = lv.st === 'final' && lv.a < lv.h;
+    mid = `<div class="hx-sc ${hl ? 'lo' : ''}">${lv.h}</div><div class="hx-c"><span class="hx-pill ${lv.st === 'live' ? 'lv' : ''}">${esc(lv.st === 'final' ? '경기종료' : lv.txt)}</span></div><div class="hx-sc ${al ? 'lo' : ''}">${lv.a}</div>`;
+  } else mid = `<div></div><div class="hx-c"><span class="hx-time">${esc(o.time)}</span><span class="hx-pill">경기 전</span></div><div></div>`;
+  let low = '';
+  const L = o.lines;
+  if (started && L && (L.h.length || L.a.length)) {
+    const nq = Math.max(4, L.h.length, L.a.length), qn = (i) => i < 4 ? (i + 1) + 'Q' : 'OT' + (i - 3), sum = (x) => x.reduce((p, q) => p + q, 0);
+    const row = (n, x) => `<tr><td>${esc(n)}</td>${Array.from({ length: nq }, (_, i) => `<td class="n">${x[i] ?? '-'}</td>`).join('')}<td class="n tot">${sum(x)}</td></tr>`;
+    low = `<div class="hx-tbl"><table><tr><th>팀명</th>${Array.from({ length: nq }, (_, i) => `<th>${qn(i)}</th>`).join('')}<th style="color:var(--lime)">TOTAL</th></tr>${row(o.h.n, L.h)}${row(o.a.n, L.a)}</table></div>`;
+  } else if (!started && o.info && o.info.length) {
+    low = `<div class="hx-tbl"><table><tr><th style="text-align:right;width:38%">${esc(o.h.n)}</th><th></th><th style="text-align:left;width:38%">${esc(o.a.n)}</th></tr>${o.info.map(r => `<tr><td class="n" style="text-align:right">${r[1]}</td><td class="k" style="text-align:center;white-space:nowrap">${esc(r[0])}</td><td class="n" style="text-align:left">${r[2]}</td></tr>`).join('')}</table></div>`;
+  }
+  return `<div><button class="btn" id="back">← 경기 목록</button></div><section class="hero"><div class="hx-top"><b>${esc(o.league)}</b><span>${esc(o.meta)}</span></div>
+    <div class="hx-main">${team(o.h, true)}${mid}${team(o.a, false)}</div>${low}</section>`;
+}
+const formChips = (s) => `<span class="form">${(s || '').split('').map(c => `<span class="${c === 'W' ? 'w' : ''}">${c === 'W' ? '승' : '패'}</span>`).join('')}</span>`;
+function nbaHero(D, g) {
+  const B = S.box[g.eid], Lv = S.live[g.eid] || {}, md = g.m.md;
+  const lines = B ? { h: B.lines.home || [], a: B.lines.away || [] } : Lv.lh ? { h: Lv.lh, a: Lv.la } : null;
+  const venue = Lv.venue ? ' | ' + Lv.venue : '';
+  const info = [
+    ['시즌 성적', esc(g.h.rec), esc(g.a.rec)],
+    ['승률 순위', g.h.wrk ? g.h.wrk + '위' : '-', g.a.wrk ? g.a.wrk + '위' : '-'],
+    ['최근 5경기', formChips(g.h.last), formChips(g.a.last)],
+    ['홈 / 원정 성적', '홈 ' + esc(g.h.home), '원정 ' + esc(g.a.away)],
+    ['경기당 득실', sg(g.h.diff), sg(g.a.diff)],
+    ['일정', esc(g.h.sched), esc(g.a.sched)]
+  ];
+  if (md) info.push(['모델 예상 득점', md.pts[0].toFixed(1), md.pts[1].toFixed(1)]);
+  return hero({ league: 'NBA', meta: D.label.replace(/\s*\(.+\)/, '') + ' ' + g.time + venue, time: g.time, lv: liveOf(g), lines, info,
+    h: { n: g.h.n, img: LOGO(g.h.k) }, a: { n: g.a.n, img: LOGO(g.a.k) } });
 }
 function powerTab(g) {
   const A = g.h, H = g.a, M = g.m.md;   // 왼쪽 = 홈
@@ -398,9 +447,9 @@ function liveTab(g) {
   const la = B.lines.away || [], lh = B.lines.home || [], nq = Math.max(la.length, lh.length, 4);
   const qn = (i) => i < 4 ? (i + 1) + 'Q' : 'OT' + (i - 3);
   const ta = la.reduce((x, y) => x + y, 0), th = lh.reduce((x, y) => x + y, 0);
-  let qt = `<tr><th>팀</th>${Array.from({ length: nq }, (_, i) => `<th>${qn(i)}</th>`).join('')}<th>합계</th></tr>`;
-  qt += `<tr><td><b>${esc(H)}</b></td>${Array.from({ length: nq }, (_, i) => `<td class="n">${lh[i] ?? '—'}</td>`).join('')}<td class="n"><b>${th}</b></td></tr>`;
-  qt += `<tr><td><b>${esc(A)}</b></td>${Array.from({ length: nq }, (_, i) => `<td class="n">${la[i] ?? '—'}</td>`).join('')}<td class="n"><b>${ta}</b></td></tr>`;
+  let qt = `<tr><th>쿼터</th>${Array.from({ length: nq }, (_, i) => `<th>${qn(i)}</th>`).join('')}<th>합계</th></tr>`;
+  qt += `<tr><td><b>실제 합계</b></td>${Array.from({ length: nq }, (_, i) => `<td class="n">${la[i] != null && lh[i] != null ? la[i] + lh[i] : '—'}</td>`).join('')}<td class="n"><b>${ta + th}</b></td></tr>`;
+  qt += `<tr><td><b>실제 마진</b> <span class="small">(홈 기준)</span></td>${Array.from({ length: nq }, (_, i) => `<td class="n">${la[i] != null && lh[i] != null ? sg(lh[i] - la[i]) : '—'}</td>`).join('')}<td class="n"><b>${sg(th - ta)}</b></td></tr>`;
   if (md) qt += `<tr style="color:var(--mute)"><td>모델 예상 합계</td>${Array.from({ length: nq }, (_, i) => `<td class="n">${i < 4 && per['q' + (i + 1)] ? per['q' + (i + 1)].t.toFixed(1) : '—'}</td>`).join('')}<td class="n">${md.t.toFixed(1)}</td></tr>`
     + `<tr style="color:var(--mute)"><td>실제 합계 − 모델</td>${Array.from({ length: nq }, (_, i) => { const p = per['q' + (i + 1)]; const v = la[i] != null && lh[i] != null && i < 4 && p ? la[i] + lh[i] - p.t : null; return `<td class="n ${v == null ? '' : v >= 4 ? 'up' : v <= -4 ? 'dn' : ''}">${v == null ? '—' : sg(v)}</td>`; }).join('')}<td></td></tr>`;
   // 진행 시간·페이스 환산
@@ -435,7 +484,7 @@ function renderNBA(D, g) {
   if (S.tab === 'live' && !S.box[g.eid] && g.eid) pollBox(g.eid).then(() => { if (route().id === g.id) renderNBA(D, g); });
   const md = g.m.md, mid = md ? `<span class="small" style="color:#aab6cc">모델 예상 스코어</span><span class="n" style="font-size:20px;font-weight:700;color:var(--lime)">${md.pts[0].toFixed(1)} : ${md.pts[1].toFixed(1)}</span>` : '';
   const body = { live: liveTab, power: powerTab, players: playersTab, inj: injTab, model: modelTab, line: lineTab }[S.tab](g);
-  $('#app').innerHTML = hero(g, 'NBA', liveOf(g), mid) + `<nav class="tabs">${tabs.map(t => `<button class="tab ${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</nav>` + body;
+  $('#app').innerHTML = nbaHero(D, g) + `<nav class="tabs">${tabs.map(t => `<button class="tab ${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</nav>` + body;
   $('#back').onclick = () => go(D.date);
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderNBA(D, g); });
   const tb = document.querySelector('.tab.on'); if (tb && tb.dataset.tab === 'live') tb.style.color = '#b3122f';
@@ -454,8 +503,8 @@ function renderOther(D, g, league) {
   const t = (n) => ({ n, k: null });
   const SL = S.soc[g.id];
   const fin = SL && SL.state !== 'pre' ? { st: SL.state === 'in' ? 'live' : 'final', txt: SL.det, a: SL.a, h: SL.h } : g.sh != null && g.status !== 'NS' ? { st: 'final', a: g.sa ?? g.ga, h: g.sh ?? g.gh } : g.gh != null && !['NS', 'TBD'].includes(g.status) ? { st: 'final', a: g.ga, h: g.gh } : null;
-  $('#app').innerHTML = hero({ a: t(g.a), h: t(g.h), time: g.time }, league, fin) +
-    `<div class="card empty">이 경기는 아직 전력 분석 데이터가 없어요. 축구 팀 기록 연결은 다음 단계예요.</div>` +
+  $('#app').innerHTML = hero({ league, meta: D.label.replace(/\s*\(.+\)/, '') + ' ' + g.time, time: g.time, lv: fin, lines: null, info: g.round ? [['라운드', '', esc(g.round)]] : null, h: { n: g.h, img: g.hl }, a: { n: g.a, img: g.al } }) +
+    `<div class="card empty">축구는 아직 일정과 실시간 점수만 제공돼요. 팀 기록·배당 연결은 다음 단계예요.</div>` +
     (rows ? `<section class="card pad col"><div class="ttl">배당 <span class="small" style="font-weight:400">${esc(o.bk || '')} · 배당 옆 %는 마진을 뺀 시장 확률</span></div><div class="scroll"><table style="min-width:480px"><tr><th>마켓</th><th>라인</th><th>${esc(g.a)} / 오버</th><th>${esc(g.h)} / 언더</th></tr>${rows}</table></div></section>` : '');
   $('#back').onclick = () => go(D.date);
 }

@@ -38,23 +38,24 @@ h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em}
 .tag{font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px;white-space:nowrap;background:var(--soft);color:var(--sub)}
 .tag.dark{background:var(--ink);color:#fff}.tag.red{background:#fde8ec;color:#b3122f}.tag.org{background:#fff1e6;color:#b45309}
 .tag.yel{background:#fff4d6;color:#8a5a00}.tag.grn{background:#e6f6ea;color:#1d6b33}.tag.blu{background:#e8efff;color:var(--blue)}.tag.live{background:#b3122f;color:#fff}
-.gc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.gc{display:grid;grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr) 14px;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .gc:hover{border-color:var(--blue)}
-.gw{position:relative}.gw .gc{padding-left:52px}
-.pin{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:8px;border:1px solid #d8dfea;background:#fff;display:flex;align-items:center;justify-content:center;z-index:1}
+.gw{position:relative}.gw .gc{padding-left:54px}
+.pin{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:8px;border:1px solid #d8dfea;background:#fff;display:flex;align-items:center;justify-content:center;z-index:1}
 .pin:hover{border-color:var(--blue)}.pin.on{background:var(--blue);border-color:var(--blue)}
 .pin svg path{stroke:#8a97ad}.pin.on svg path{stroke:#fff}
-.gt{flex:0 0 70px;display:flex;flex-direction:column;gap:2px}
-.gt b{font-size:26px;font-weight:700;line-height:1}
-.vs{flex:1 1 400px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:center;gap:10px}
 .tm{display:flex;align-items:center;gap:10px;min-width:0}
-.tm.a{justify-content:flex-end;text-align:right}
-.tm strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.tm img,.mono{width:40px;height:40px;object-fit:contain;flex:none}
+.tm.l{justify-content:flex-end;text-align:right}
+.tt{display:flex;flex-direction:column;min-width:0}
+.tt strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt .small{font-size:12px}
+.tm img,.mono{width:34px;height:34px;object-fit:contain;flex:none}
 .mono{border-radius:50%;background:#e8edf6;display:flex;align-items:center;justify-content:center;font-weight:900}
-.mid{text-align:center;font-size:12px;font-weight:700;color:#8a97ad}
-.mid.sc{font-size:20px;color:var(--ink)}
-.gs{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ct{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+.ct .tm0{font-size:22px;font-weight:700;line-height:1.1}
+.ct .sc{font-size:22px;font-weight:700;line-height:1.1;white-space:nowrap}
+.ct .st{font-size:12px;color:var(--mute);white-space:nowrap}
+.ct .st.lv{color:#b3122f;font-weight:700}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
 .hero{background:var(--ink);color:#fff;border-radius:12px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center}
 .ht{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -91,6 +92,11 @@ th:first-child,td:first-child{text-align:left}
 .empty{padding:28px 20px;color:var(--sub);line-height:1.7}
 footer{font-size:12px;color:var(--mute);line-height:1.7}
 @media(max-width:720px){
+ .gc{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);gap:6px;padding:8px 8px 8px 44px}.gc>svg{display:none}
+ .pin{left:7px;width:28px;height:28px}
+ .tm{gap:6px}.tm img,.mono{width:26px;height:26px}.tt strong{font-size:14px}.tt .small{font-size:11px}
+ .ct .tm0,.ct .sc{font-size:18px}.ct .st{font-size:11px}
+ main{gap:12px;padding-top:16px}h1{font-size:22px}
  .wrap{padding:0 14px}.hero{grid-template-columns:1fr;text-align:center}.ht,.ht.h{align-items:center;text-align:center}.ht .nm,.ht.h .nm{flex-direction:column}
  .bar3{grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr)}.pt{grid-template-columns:1fr;gap:2px}.track{display:none}.tab{padding:10px 12px}.mvrow{grid-template-columns:1fr}.dates{margin-left:0}
 }
@@ -130,6 +136,9 @@ function renderDates(cur) {
 
 // ---------- 실시간: ESPN 공개 데이터 (키 필요 없음, 15초마다) ----------
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
+const nbaSt = (st) => { const t = st.type || {}; if (t.state === 'post') return st.period > 4 ? '종료 (연장)' : '종료'; if (t.state !== 'in') return '예정';
+  if (/HALFTIME/.test(t.name)) return '하프타임'; const q = st.period <= 4 ? st.period + 'Q' : 'OT' + (st.period - 4); if (/END_PERIOD/.test(t.name)) return q + ' 종료'; return q + ' ' + (st.displayClock || ''); };
+const socSt = (st) => { const t = st.type || {}; if (t.state === 'post') return '종료'; if (t.state !== 'in') return '예정'; if (/HALFTIME/.test(t.name)) return '하프타임'; return st.displayClock || t.shortDetail; };
 const etDay = (ms) => new Date(ms - 5 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
 const fresh = () => '&_=' + Math.floor(Date.now() / 10000);
 const inWindow = (ms) => { const n = Date.now(); return ms - 15 * 60e3 <= n && n <= ms + 4 * 3600e3; };
@@ -141,7 +150,7 @@ async function pollNBA(D, force) {
       const j = await espn('basketball/nba/scoreboard?dates=' + ds);
       for (const e of j.events || []) {
         const c = e.competitions[0], h = c.competitors.find(x => x.homeAway === 'home'), a = c.competitors.find(x => x.homeAway === 'away');
-        S.live[e.id] = { state: e.status.type.state, det: e.status.type.shortDetail, h: +h.score, a: +a.score };
+        S.live[e.id] = { state: e.status.type.state, det: nbaSt(e.status), h: +h.score, a: +a.score };
       }
     } catch (err) { }
   }
@@ -155,9 +164,9 @@ async function pollBox(eid) {
       ply[side[p.team.id]] = { names: S0.names, rows: S0.athletes.filter(x => !x.didNotPlay && x.stats && x.stats.length).map(x => ({ n: x.athlete.shortName || x.athlete.displayName, pos: (x.athlete.position || {}).abbreviation || '', st: x.starter, v: x.stats })) }; });
     const lines = {}; c.competitors.forEach(x => lines[x.homeAway] = (x.linescores || []).map(l => +l.displayValue));
     const plays = (d.plays || []).slice(-10).reverse().map(p => ({ q: p.period && p.period.number, clk: p.clock && p.clock.displayValue, t: p.text, a: p.awayScore, h: p.homeScore, sc: p.scoringPlay }));
-    S.box[eid] = { state: st.type.state, det: st.type.shortDetail, clock: st.displayClock, period: st.period, team, ply, lines, plays, at: Date.now() };
+    S.box[eid] = { state: st.type.state, det: nbaSt(st), clock: st.displayClock, period: st.period, team, ply, lines, plays, at: Date.now() };
     const sc = {}; c.competitors.forEach(x => sc[x.homeAway] = +x.score);
-    S.live[eid] = { state: st.type.state, det: st.type.shortDetail, h: sc.home, a: sc.away };
+    S.live[eid] = { state: st.type.state, det: nbaSt(st), h: sc.home, a: sc.away };
   } catch (e) { }
 }
 const SOC_SLUG = { 39: 'eng.1', 140: 'esp.1', 135: 'ita.1', 78: 'ger.1', 61: 'fra.1', 2: 'uefa.champions', 3: 'uefa.europa', 848: 'uefa.europa.conf', 253: 'usa.1', 307: 'ksa.1',
@@ -179,7 +188,7 @@ async function pollSoccer(D, onlyId) {
           return Math.abs(Date.parse(e.date) - ms) <= 20 * 60e3 && (sameTeam(h.team.displayName, g.h) || sameTeam(a.team.displayName, g.a)); });
         if (!e) continue;
         const c = e.competitions[0], h = c.competitors.find(x => x.homeAway === 'home'), a = c.competitors.find(x => x.homeAway === 'away');
-        S.soc[g.id] = { state: e.status.type.state, det: e.status.type.state === 'in' ? (e.status.displayClock || e.status.type.shortDetail) : e.status.type.shortDetail, h: +h.score, a: +a.score };
+        S.soc[g.id] = { state: e.status.type.state, det: socSt(e.status), h: +h.score, a: +a.score };
       }
     } catch (err) { }
   }
@@ -187,7 +196,7 @@ async function pollSoccer(D, onlyId) {
 function liveOf(g) {
   const L = g.eid && S.live[g.eid];
   if (L && L.state === 'in') return { st: 'live', txt: L.det, a: L.a, h: L.h };
-  if (L && L.state === 'post') return { st: 'final', txt: '종료', a: L.a, h: L.h };
+  if (L && L.state === 'post') return { st: 'final', txt: L.det || '종료', a: L.a, h: L.h };
   if (g.status === 'final' && g.score) return { st: 'final', txt: '종료', a: g.score.a, h: g.score.h };
   return { st: 'pre', txt: '예정' };
 }
@@ -199,31 +208,22 @@ function sportsOf(D) {
 }
 function teamCell(side, name, sub, img) {
   const pic = img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mono',textContent:'${esc(name).charAt(0)}'}))">` : `<span class="mono">${esc(name).charAt(0)}</span>`;
-  const txt = `<span style="display:flex;flex-direction:column;min-width:0"><strong>${esc(name)}</strong><span class="n small" style="font-size:13px">${esc(sub)}</span></span>`;
-  return `<span class="tm ${side}">${side === 'a' ? txt + pic : pic + txt}</span>`;
+  const txt = `<span class="tt"><strong>${esc(name)}</strong><span class="n small">${esc(sub)}</span></span>`;
+  return `<span class="tm ${side}">${side === 'l' ? txt + pic : pic + txt}</span>`;
 }
-function card(o) {
-  const mid = o.score ? `<span class="mid sc n">${o.score.a} : ${o.score.h}</span>` : '<span class="mid">VS</span>';
+function card(o) {   // 홈 = 왼쪽, 원정 = 오른쪽
+  const mid = o.score ? `<span class="ct"><b class="n sc">${o.score.h} : ${o.score.a}</b><span class="st ${o.live ? 'lv' : ''}">${esc(o.stTxt)}</span></span>`
+    : `<span class="ct"><b class="n tm0">${esc(o.time)}</b><span class="st">${esc(o.stTxt || '예정')}</span></span>`;
   const fk = S.curDate + '|' + o.id, on = FAV.has(fk);
-  return `<div class="gw"><button class="pin ${on ? 'on' : ''}" data-fav="${esc(fk)}" aria-pressed="${on}" title="${on ? '즐겨찾기 해제' : '즐겨찾기 (맨 위로)'}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gc" data-open="${esc(o.id)}">
-    <span class="gt"><b class="n">${esc(o.time)}</b><span class="small">${o.stHtml}</span></span>
-    <span class="vs">${teamCell('a', o.a, o.asub, o.aimg)}${mid}${teamCell('h', o.h, o.hsub, o.himg)}</span>
-    <span class="gs"><span class="tags">${o.tags.map(t => `<span class="tag ${t[1]}">${esc(t[0])}</span>`).join('')}</span><span style="font-size:12px;color:var(--sub)">${o.sum}</span></span>
-    <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="#8a97ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+  return `<div class="gw"><button class="pin ${on ? 'on' : ''}" data-fav="${esc(fk)}" aria-pressed="${on}" title="${on ? '즐겨찾기 해제' : '즐겨찾기 (맨 위로)'}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gc" data-open="${esc(o.id)}">
+    ${teamCell('l', o.h, o.hsub, o.himg)}${mid}${teamCell('r', o.a, o.asub, o.aimg)}
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="#8a97ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
 const stHtml = (lv) => lv.st === 'live' ? `<span class="tag live">${esc(lv.txt)}</span>` : esc(lv.txt);
 function nbaCard(g) {
-  const tags = [], lv = liveOf(g), M = g.m.md, L = g.m.lines;
-  for (const t of [g.a, g.h]) {
-    if (t.sched === '백투백') tags.push([t.n + ' 백투백', 'org']);
-    const out = t.inj.filter(i => i.rot && i.st === '결장').length; if (out) tags.push([t.n + ' 주전급 결장 ' + out, 'red']);
-  }
-  let sum = '';
-  if (M) sum = `모델 ${esc(M.m >= 0 ? g.h.n : g.a.n)} ${Math.abs(M.m).toFixed(1)}점 · 합계 ${M.t.toFixed(1)}`;
-  if (L.hv != null) sum += `  |  라인 홈 ${sg(L.hv)} · ${L.tv ?? '—'}`;
-  if (M && M.gap_m != null && Math.abs(M.gap_m) >= 2) tags.push(['핸디 갭 ' + Math.abs(M.gap_m).toFixed(1) + '점', 'blu']);
-  if (M && M.gap_t != null && Math.abs(M.gap_t) >= 4) tags.push(['합계 갭 ' + sg(M.gap_t), 'blu']);
-  return card({ id: g.id, time: g.time, stHtml: stHtml(lv), score: lv.st !== 'pre' ? lv : null, a: g.a.n, h: g.h.n, asub: '원정 ' + g.a.rec, hsub: '홈 ' + g.h.rec, aimg: LOGO(g.a.k), himg: LOGO(g.h.k), tags, sum });
+  const lv = liveOf(g);
+  return card({ id: g.id, time: g.time, stTxt: lv.st === 'pre' ? '예정' : lv.txt, live: lv.st === 'live', score: lv.st !== 'pre' ? lv : null,
+    a: g.a.n, h: g.h.n, asub: '원정 ' + g.a.rec, hsub: '홈 ' + g.h.rec, aimg: LOGO(g.a.k), himg: LOGO(g.h.k) });
 }
 function kblCard(g) {
   const o = g.odds, fin = g.status === 'FT' || g.status === 'AOT';
@@ -232,11 +232,10 @@ function kblCard(g) {
 }
 function socCard(g) {
   const L = S.soc[g.id];
-  if (L && L.state !== 'pre') return card({ id: g.id, time: g.time, stHtml: L.state === 'in' ? `<span class="tag live">${esc(L.det)}</span>` : '종료', score: { a: L.a, h: L.h },
-    a: g.a, h: g.h, asub: '원정', hsub: '홈', aimg: g.al, himg: g.hl, tags: g.round ? [[g.round, '']] : [], sum: '' });
-  const pre = ['NS', 'TBD', 'PST'].includes(g.status);
-  return card({ id: g.id, time: g.time, stHtml: pre ? '예정' : ['FT', 'AET', 'PEN'].includes(g.status) ? '종료' : `<span class="tag live">${esc(g.status)}</span>`, score: !pre && g.gh != null ? { a: g.ga, h: g.gh } : null,
-    a: g.a, h: g.h, asub: '원정', hsub: '홈', aimg: g.al, himg: g.hl, tags: g.round ? [[g.round, '']] : [], sum: '' });
+  if (L && L.state !== 'pre') return card({ id: g.id, time: g.time, stTxt: L.det, live: L.state === 'in', score: { a: L.a, h: L.h }, a: g.a, h: g.h, asub: '원정', hsub: '홈', aimg: g.al, himg: g.hl });
+  const pre = ['NS', 'TBD', 'PST'].includes(g.status), fin = ['FT', 'AET', 'PEN'].includes(g.status);
+  return card({ id: g.id, time: g.time, stTxt: pre ? '예정' : fin ? '종료' : g.status === 'HT' ? '하프타임' : g.status, live: !pre && !fin, score: !pre && g.gh != null ? { a: g.ga, h: g.gh } : null,
+    a: g.a, h: g.h, asub: '원정', hsub: '홈', aimg: g.al, himg: g.hl });
 }
 function renderList(D) {
   const sp = sportsOf(D), byT = (x, y) => x.time < y.time ? -1 : x.time > y.time ? 1 : 0;
@@ -282,12 +281,12 @@ const fmt = (k, v) => v == null ? '—' : PCT.has(k) ? (v * 100).toFixed(1) + '%
 function hero(g, league, lv, mid) {
   const side = (t, cls, label) => `<div class="ht ${cls}"><span class="small" style="color:#aab6cc">${label}</span><span class="nm">${t.k ? `<span class="disc"><img src="${LOGO(t.k)}" alt=""></span>` : ''}<strong style="font-size:26px;line-height:1.15">${esc(t.n)}</strong></span>
     ${t.rec ? `<span class="n" style="font-size:16px;color:#dbe3f0">${esc(t.rec)} · 승률 ${t.wrk}위</span><span class="form">${(t.last || '').split('').map(c => `<span class="${c === 'W' ? 'w' : ''}">${c === 'W' ? '승' : '패'}</span>`).join('')}</span><span style="font-size:12px;color:var(--lime)">${t.sched === '백투백' ? '백투백 (전날 경기)' : esc(t.sched)}</span>` : ''}</div>`;
-  return `<div><button class="btn" id="back">← 경기 목록</button></div><section class="hero">${side(g.a, 'a', '원정')}
+  return `<div><button class="btn" id="back">← 경기 목록</button></div><section class="hero">${side(g.h, 'a', '홈')}
     <div style="text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center"><span class="small" style="color:#aab6cc">${esc(league)}</span><span class="n" style="font-size:34px;font-weight:700;line-height:1">${esc(g.time)}</span>
-    ${lv && lv.st !== 'pre' ? `<span class="small" style="color:#aab6cc">${lv.st === 'live' ? '진행 중 · ' + esc(lv.txt) : '최종 스코어'}</span><span class="n" style="font-size:28px;font-weight:700;color:var(--lime)">${lv.a} : ${lv.h}</span>` : mid || ''}</div>${side(g.h, 'h', '홈')}</section>`;
+    ${lv && lv.st !== 'pre' ? `<span class="small" style="color:#aab6cc">${lv.st === 'live' ? '<span style="color:#ff6b81;font-weight:700">' + esc(lv.txt) + '</span>' : esc(lv.txt || '종료')}</span><span class="n" style="font-size:28px;font-weight:700;color:var(--lime)">${lv.h} : ${lv.a}</span>` : mid || ''}</div>${side(g.a, 'h', '원정')}</section>`;
 }
 function powerTab(g) {
-  const A = g.a, H = g.h, M = g.m.md;
+  const A = g.h, H = g.a, M = g.m.md;   // 왼쪽 = 홈
   if (!A.sea || !H.sea) return '<div class="card empty">팀 기록이 아직 없어요.</div>';
   const s = (t, k) => fmt(k, t.sea[k]) + '(' + t.rk[k] + '위)';
   const pts = [
@@ -310,11 +309,11 @@ function powerTab(g) {
   <section class="card pad col" style="gap:12px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">팀 지표 <span class="small" style="font-weight:400">순위는 30팀 중 · 진한 쪽이 우위</span></div>
     <button class="seg ${sea ? 'on' : ''}" data-span="sea">시즌</button><button class="seg ${sea ? '' : 'on'}" data-span="l10">최근 10경기</button></div>
     <div class="bar3 small"><strong style="text-align:right;color:var(--ink);font-size:14px">${esc(A.n)}</strong><span></span><strong style="color:var(--ink);font-size:14px">${esc(H.n)}</strong></div>${bars}</section>
-  <section class="card pad grid2"><div class="col" style="gap:6px"><div class="ttl">홈·원정 기록</div><div style="line-height:1.8">${esc(A.n)} 원정 <b class="n">${A.away}</b> · 홈 <span class="n">${A.home}</span> · 경기당 득실 <span class="n">${sg(A.diff)}</span><br>${esc(H.n)} 홈 <b class="n">${H.home}</b> · 원정 <span class="n">${H.away}</span> · 경기당 득실 <span class="n">${sg(H.diff)}</span></div></div>
+  <section class="card pad grid2"><div class="col" style="gap:6px"><div class="ttl">홈·원정 기록</div><div style="line-height:1.8">${esc(g.h.n)} 홈 <b class="n">${g.h.home}</b> · 원정 <span class="n">${g.h.away}</span> · 경기당 득실 <span class="n">${sg(g.h.diff)}</span><br>${esc(g.a.n)} 원정 <b class="n">${g.a.away}</b> · 홈 <span class="n">${g.a.home}</span> · 경기당 득실 <span class="n">${sg(g.a.diff)}</span></div></div>
     <div class="col" style="gap:6px"><div class="ttl">이번 시즌 맞대결</div>${g.h2h.length ? g.h2h.map(x => `<div class="n">${esc(x)}</div>`).join('') : '<div class="small" style="font-size:14px">이번 시즌 첫 맞대결이에요.</div>'}</div></section>`;
 }
 function playersTab(g) {
-  return [g.a, g.h].map(t => {
+  return [g.h, g.a].map(t => {
     const top = t.ply.filter(p => p.st !== '결장').reduce((m, p) => !m || (p.usg || 0) > (m.usg || 0) ? p : m, null);
     const rows = t.ply.map(p => {
       const out = p.st === '결장', d3 = p.l3 == null ? 0 : p.l3 - p.pts;
@@ -327,7 +326,7 @@ function playersTab(g) {
   }).join('') + '<p class="small" style="margin:0">시즌 평균 · 최근 3경기가 시즌보다 3점 이상 높으면 파랑, 낮으면 주황</p>';
 }
 function injTab(g) {
-  return `<div class="grid2">${[[g.a, g.m.inj.a], [g.h, g.m.inj.h]].map(([t, im]) => `<section class="card pad col"><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO(t.k)}" alt="" style="width:28px;height:28px;object-fit:contain"><strong style="font-size:16px">${esc(t.n)}</strong></div>
+  return `<div class="grid2">${[[g.h, g.m.inj.h], [g.a, g.m.inj.a]].map(([t, im]) => `<section class="card pad col"><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO(t.k)}" alt="" style="width:28px;height:28px;object-fit:contain"><strong style="font-size:16px">${esc(t.n)}</strong></div>
     ${t.inj.length ? t.inj.map(i => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border-top:1px solid #eef1f6;padding-top:8px"><span><strong>${esc(i.n)}</strong> <span class="small">${esc(i.part)}</span></span>
       <span class="tag ${i.st === '결장' ? 'red' : i.st === '출전 유력' ? 'grn' : 'yel'}">${esc(i.st)}</span><span style="font-size:12px;color:var(--sub)">${i.min ? '시즌 ' + i.min.toFixed(1) + '분 · ' + i.pts.toFixed(1) + '점' : '로테이션 밖'}${i.flag ? ' · ' + esc(i.flag) : ''}</span><span class="n small" style="text-align:right">${i.ret ? '복귀 예상 ' + esc(i.ret) : ''}</span></div>`).join('') : '<div class="small" style="font-size:14px">결장자 없음</div>'}
     ${im && im.length ? `<div style="font-size:12px;background:#f5f8ff;border-radius:6px;padding:8px 10px">모델 반영 · ${im.map(x => esc(x[0]) + '(' + x[1] + '%) ' + esc(x[2])).join(', ')}</div>` : ''}</section>`).join('')}</div>
@@ -341,13 +340,13 @@ function modelTab(g) {
   let rows = '', score = '', note = '';
   const fav = (m) => (m >= 0 ? H : A) + ' ' + Math.abs(m).toFixed(1) + '점 우위';
   if (p === 'FT') {
-    score = `${A} ${md.pts[1].toFixed(1)} : ${md.pts[0].toFixed(1)} ${H}`;
+    score = `${H} ${md.pts[0].toFixed(1)} : ${md.pts[1].toFixed(1)} ${A}`;
     if (L.ml) { const q = imp(L.ml); rows += `<tr><td><b>승패</b></td><td class="n">${H} ${L.ml[0].toFixed(2)} · ${A} ${L.ml[1].toFixed(2)}</td><td class="n">${H} 승 ${pc(md.hw)}</td><td class="n ${Math.abs(md.hw - q[0]) >= .05 ? 'up' : ''}">${sg(Math.round((md.hw - q[0]) * 1000) / 10)}%p</td><td>시장 ${H} ${pc(q[0])} → 모델 ${pc(md.hw)}</td></tr>`; }
     if (L.hv != null) rows += `<tr><td><b>핸디</b></td><td class="n">홈 ${sg(L.hv)}</td><td class="n">홈 ${sg(-md.m)}</td>${gapCell(md.gap_m, 2)}<td>${H} ${sg(L.hv)} 커버 ${pc(md.p_ah)} <span class="small">(수축 보정 ${pc(md.p_ah_c)})</span> · ${A} ${pc(1 - md.p_ah)}</td></tr>`;
     if (L.tv != null) rows += `<tr><td><b>언오버</b></td><td class="n">${L.tv}</td><td class="n">${md.t.toFixed(1)}</td>${gapCell(md.gap_t, 4)}<td>오버 ${pc(md.p_ou)} <span class="small">(수축 보정 ${pc(md.p_ou_c)})</span> · 언더 ${pc(1 - md.p_ou)}</td></tr>`;
     note = '갭: 핸디는 모델 마진 + 홈 라인(+면 홈 쪽), 언오버는 모델 합계 − 라인. 수축 보정은 모델 확률을 시장 쪽으로 당긴 값(과거 검증 기준). 갭이 클수록 시장과 모델 판단이 다르다는 뜻이에요.';
   } else {
-    const x = per[p]; score = `${A} ${((x.t - x.m) / 2).toFixed(1)} : ${((x.t + x.m) / 2).toFixed(1)} ${H}`;
+    const x = per[p]; score = `${H} ${((x.t + x.m) / 2).toFixed(1)} : ${((x.t - x.m) / 2).toFixed(1)} ${A}`;
     rows += `<tr><td><b>승패</b></td><td class="n">${x.w3 ? `${H} ${x.w3[0]} · 무 ${x.w3[1]} · ${A} ${x.w3[2]}` : '—'}</td><td class="n">${H} 승 ${pc(x.hw)} · 무 ${pc(x.d)}</td><td class="n">—</td><td>${fav(x.m)}</td></tr>`;
     rows += `<tr><td><b>핸디</b></td><td class="n">${x.ah ? '홈 ' + sg(x.ah[0]) + ' <span class="small">' + esc(x.ah[3] || '') + '</span>' : '—'}</td><td class="n">홈 ${sg(-x.m)}</td>${gapCell(x.ah ? x.m + x.ah[0] : null, 1)}<td>${x.ah ? `${H} ${sg(x.ah[0])} 커버 ${pc(x.p_ah)}` : '시장 라인 없음 · 모델만'}</td></tr>`;
     rows += `<tr><td><b>언오버</b></td><td class="n">${x.ou ? x.ou[0] + ' <span class="small">' + esc(x.ou[3] || '') + '</span>' : '—'}</td><td class="n">${x.t.toFixed(1)}</td>${gapCell(x.ou ? x.t - x.ou[0] : null, 2)}<td>${x.ou ? `오버 ${pc(x.p_ou)}` : '시장 라인 없음 · 모델만'}</td></tr>`;
@@ -356,22 +355,22 @@ function modelTab(g) {
   const qs = ['q1', 'q2', 'q3', 'q4'].map((q, i) => `<div class="box"><div class="small">${i + 1}Q 예상 합계</div><div class="n" style="font-size:22px;font-weight:700">${per[q].t.toFixed(1)}</div><div style="font-size:12px;color:var(--sub)">${esc(fav(per[q].m))}</div></div>`).join('');
   return `<section class="card pad col" style="gap:14px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><div class="ttl" style="margin-right:auto">모델 예측 <span class="small" style="font-weight:400">NBA 베팅 보드 · 포세션 시뮬 5만 회 · 결장 반영</span></div>
     ${P.map(([k, l]) => `<button class="seg ${p === k ? 'on' : ''}" data-period="${k}">${l}</button>`).join('')}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline"><span style="font-size:13px;color:var(--sub)">예상 스코어 (원정 : 홈)</span><span class="n" style="font-size:30px;font-weight:700">${esc(score)}</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline"><span style="font-size:13px;color:var(--sub)">예상 스코어 (홈 : 원정)</span><span class="n" style="font-size:30px;font-weight:700">${esc(score)}</span></div>
     <div class="scroll"><table style="min-width:600px"><tr><th>항목</th><th>시장 라인</th><th>모델</th><th>갭</th><th style="text-align:left">모델 확률</th></tr>${rows}</table></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${qs}</div><p class="small" style="margin:0;line-height:1.6">${note}</p></section>`;
 }
 function lineTab(g) {
   const L = g.m.lines, A = g.a.n, H = g.h.n, per = g.m.per || {}, rows = [];
-  if (L.ml) { const q = imp(L.ml); rows.push(['승패', L.src, '—', oddp(L.ml[1], q[1]), oddp(L.ml[0], q[0])]); }
-  if (L.ah) { const q = imp([L.ah[1], L.ah[0]]); rows.push(['핸디', L.src, '홈 ' + sg(L.hv), oddp(L.ah[1], q[0]), oddp(L.ah[0], q[1])]); }
+  if (L.ml) { const q = imp(L.ml); rows.push(['승패', L.src, '—', oddp(L.ml[0], q[0]), oddp(L.ml[1], q[1])]); }
+  if (L.ah) { const q = imp([L.ah[1], L.ah[0]]); rows.push(['핸디', L.src, '홈 ' + sg(L.hv), oddp(L.ah[0], q[1]), oddp(L.ah[1], q[0])]); }
   else if (L.hv != null) rows.push(['핸디', L.src, '홈 ' + sg(L.hv), '—', '—']);
   if (L.ou) { const q = imp(L.ou); rows.push(['언오버', L.src, String(L.tv), oddp(L.ou[0], q[0]), oddp(L.ou[1], q[1])]); }
   else if (L.tv != null) rows.push(['언오버', L.src, String(L.tv), '—', '—']);
   if (g.m.dk && g.m.dk.now && g.m.dk.now[0] != null) rows.push(['핸디 · 언오버', 'DraftKings', '홈 ' + sg(g.m.dk.now[0]) + ' · ' + g.m.dk.now[1], '—', '—']);
   const h1 = per.h1 || {}, q3 = per.q3 || {};
-  if (h1.ah) { const q = imp([h1.ah[2], h1.ah[1]]); rows.push(['전반 핸디', h1.ah[3], '홈 ' + sg(h1.ah[0]), oddp(h1.ah[2], q[0]), oddp(h1.ah[1], q[1])]); }
+  if (h1.ah) { const q = imp([h1.ah[2], h1.ah[1]]); rows.push(['전반 핸디', h1.ah[3], '홈 ' + sg(h1.ah[0]), oddp(h1.ah[1], q[1]), oddp(h1.ah[2], q[0])]); }
   if (h1.ou) { const q = imp([h1.ou[1], h1.ou[2]]); rows.push(['전반 언오버', h1.ou[3], String(h1.ou[0]), oddp(h1.ou[1], q[0]), oddp(h1.ou[2], q[1])]); }
-  if (q3.ah) { const q = imp([q3.ah[2], q3.ah[1]]); rows.push(['3Q 핸디', q3.ah[3], '홈 ' + sg(q3.ah[0]), oddp(q3.ah[2], q[0]), oddp(q3.ah[1], q[1])]); }
+  if (q3.ah) { const q = imp([q3.ah[2], q3.ah[1]]); rows.push(['3Q 핸디', q3.ah[3], '홈 ' + sg(q3.ah[0]), oddp(q3.ah[1], q[1]), oddp(q3.ah[2], q[0])]); }
   const tagRow = (k, v, delta, unit, toward) => `<div class="mvrow"><span class="small" style="font-size:13px">${k}</span><span class="n" style="font-size:16px;font-weight:700">${v}</span><span class="tag ${!delta ? '' : 'blu'}">${!delta ? '변동 없음' : toward + ' ' + Math.abs(delta) + unit}</span></div>`;
   let mv = '';
   const mo = g.m.mlm;
@@ -389,7 +388,7 @@ function lineTab(g) {
   const hTable = hist.length ? `<div class="ttl" style="font-size:14px;margin-top:4px">${esc(L.src)} 배당 기록 <span class="small" style="font-weight:400">사이트가 받아둔 시점별</span></div><div class="scroll"><table style="font-size:13px;min-width:520px"><tr><th>시각 (KST)</th><th>${esc(H)} 승</th><th>${esc(A)} 승</th><th>핸디</th><th>언오버</th></tr>
     ${hist.map(x => `<tr><td class="n">${esc(x.t.slice(5, 16).replace('T', ' '))}</td><td class="n">${x.ml ? x.ml[0].toFixed(2) : '—'}</td><td class="n">${x.ml ? x.ml[1].toFixed(2) : '—'}</td><td class="n">${x.ah ? '홈 ' + sg(x.ah[0]) : '—'}</td><td class="n">${x.ou ? x.ou[0] : '—'}</td></tr>`).join('')}</table></div>` : '';
   return `<section class="card pad col" style="gap:12px"><div class="ttl">라인·배당 <span class="small" style="font-weight:400">참고용 · 배당 옆 %는 마진을 뺀 시장 확률</span></div>
-    <div class="scroll"><table style="min-width:560px"><tr><th>마켓</th><th style="text-align:left">북메이커</th><th>라인</th><th>${esc(A)} / 오버</th><th>${esc(H)} / 언더</th></tr>
+    <div class="scroll"><table style="min-width:560px"><tr><th>마켓</th><th style="text-align:left">북메이커</th><th>라인</th><th>${esc(H)} / 오버</th><th>${esc(A)} / 언더</th></tr>
     ${rows.map(r => `<tr><td><b>${r[0]}</b></td><td style="text-align:left;color:var(--sub)">${esc(r[1] || '')}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('')}</table></div>
     ${mv ? '<div class="ttl" style="font-size:14px;margin-top:4px">라인 이동</div>' + mv : ''}${hTable}</section>`;
 }
@@ -400,8 +399,8 @@ function liveTab(g) {
   const qn = (i) => i < 4 ? (i + 1) + 'Q' : 'OT' + (i - 3);
   const ta = la.reduce((x, y) => x + y, 0), th = lh.reduce((x, y) => x + y, 0);
   let qt = `<tr><th>팀</th>${Array.from({ length: nq }, (_, i) => `<th>${qn(i)}</th>`).join('')}<th>합계</th></tr>`;
-  qt += `<tr><td><b>${esc(A)}</b></td>${Array.from({ length: nq }, (_, i) => `<td class="n">${la[i] ?? '—'}</td>`).join('')}<td class="n"><b>${ta}</b></td></tr>`;
   qt += `<tr><td><b>${esc(H)}</b></td>${Array.from({ length: nq }, (_, i) => `<td class="n">${lh[i] ?? '—'}</td>`).join('')}<td class="n"><b>${th}</b></td></tr>`;
+  qt += `<tr><td><b>${esc(A)}</b></td>${Array.from({ length: nq }, (_, i) => `<td class="n">${la[i] ?? '—'}</td>`).join('')}<td class="n"><b>${ta}</b></td></tr>`;
   if (md) qt += `<tr style="color:var(--mute)"><td>모델 예상 합계</td>${Array.from({ length: nq }, (_, i) => `<td class="n">${i < 4 && per['q' + (i + 1)] ? per['q' + (i + 1)].t.toFixed(1) : '—'}</td>`).join('')}<td class="n">${md.t.toFixed(1)}</td></tr>`
     + `<tr style="color:var(--mute)"><td>실제 합계 − 모델</td>${Array.from({ length: nq }, (_, i) => { const p = per['q' + (i + 1)]; const v = la[i] != null && lh[i] != null && i < 4 && p ? la[i] + lh[i] - p.t : null; return `<td class="n ${v == null ? '' : v >= 4 ? 'up' : v <= -4 ? 'dn' : ''}">${v == null ? '—' : sg(v)}</td>`; }).join('')}<td></td></tr>`;
   // 진행 시간·페이스 환산
@@ -414,7 +413,7 @@ function liveTab(g) {
   }
   // 팀 기록
   const TK = [['FG', '야투'], ['3PT', '3점'], ['FT', '자유투'], ['Rebounds', '리바운드'], ['Offensive Rebounds', '공격 리바운드'], ['Assists', '어시스트'], ['Turnovers', '턴오버'], ['Steals', '스틸'], ['Blocks', '블록'], ['Points in Paint', '페인트존 득점'], ['Fast Break Points', '속공 득점'], ['Points Conceded Off Turnovers', '턴오버로 내준 점수'], ['Fouls', '파울'], ['Largest Lead', '최다 리드']];
-  const tA = B.team.away || {}, tH = B.team.home || {};
+  const tA = B.team.home || {}, tH = B.team.away || {};   // 왼쪽 = 홈
   const ts = TK.filter(k => tA[k[0]] != null || tH[k[0]] != null).map(k => `<tr><td class="n" style="text-align:right">${esc(tA[k[0]] ?? '—')}</td><td style="text-align:center;color:var(--sub)">${k[1]}</td><td class="n" style="text-align:left">${esc(tH[k[0]] ?? '—')}</td></tr>`).join('');
   // 선수 박스
   const COLS = ['MIN', 'PTS', 'FG', '3PT', 'FT', 'REB', 'AST', 'TO', 'STL', 'BLK', 'PF', '+/-'], KO = { MIN: '분', PTS: '득점', FG: '야투', '3PT': '3점', FT: '자유투', REB: '리바', AST: '어시', TO: '턴오버', STL: '스틸', BLK: '블록', PF: '파울', '+/-': '+/−' };
@@ -422,19 +421,19 @@ function liveTab(g) {
     const rows = P.rows.map(r => { const pf = +r.v[ix[10]] || 0; return `<tr><td style="white-space:nowrap"><strong>${esc(r.n)}</strong> <span class="small">${esc(r.pos)}${r.st ? ' · 선발' : ''}</span>${pf >= 5 ? ' <span class="tag red">파울 ' + pf + '</span>' : pf === 4 ? ' <span class="tag org">파울 4</span>' : ''}</td>${ix.map((j, k) => `<td class="n" style="${k === 1 ? 'font-weight:700' : ''}">${esc(j >= 0 ? r.v[j] : '—')}</td>`).join('')}</tr>`; }).join('');
     return `<section class="card pad col"><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO(t.k)}" alt="" style="width:28px;height:28px;object-fit:contain"><strong style="font-size:16px">${esc(t.n)}</strong><span class="small">선발 먼저 · 파울 4개 이상 표시</span></div>
       <div class="scroll"><table style="font-size:13px;min-width:760px"><tr><th>선수</th>${COLS.map(c => `<th>${KO[c]}</th>`).join('')}</tr>${rows}</table></div></section>`; };
-  const plays = B.plays.length ? `<section class="card pad col"><div class="ttl">최근 플레이 <span class="small" style="font-weight:400">ESPN 문자 중계 (영문)</span></div>${B.plays.map(p => `<div style="display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:8px;border-top:1px solid #eef1f6;padding-top:6px;font-size:13px${p.sc ? ';font-weight:700' : ''}"><span class="n small">${p.q ? qn(p.q - 1) : ''} ${esc(p.clk || '')}</span><span class="n">${p.a ?? ''}-${p.h ?? ''}</span><span>${esc(p.t)}</span></div>`).join('')}</section>` : '';
+  const plays = B.plays.length ? `<section class="card pad col"><div class="ttl">최근 플레이 <span class="small" style="font-weight:400">ESPN 문자 중계 (영문)</span></div>${B.plays.map(p => `<div style="display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:8px;border-top:1px solid #eef1f6;padding-top:6px;font-size:13px${p.sc ? ';font-weight:700' : ''}"><span class="n small">${p.q ? qn(p.q - 1) : ''} ${esc(p.clk || '')}</span><span class="n">${p.h ?? ''}-${p.a ?? ''}</span><span>${esc(p.t)}</span></div>`).join('')}</section>` : '';
   const ago = Math.round((Date.now() - B.at) / 1000);
   return `<section class="card pad col" style="gap:12px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">${B.state === 'in' ? '<span class="tag live">LIVE</span> ' : ''}${esc(B.det)}</div><span class="small">15초마다 자동 갱신 · ${ago}초 전</span></div>
     <div class="scroll"><table style="min-width:480px">${qt}</table></div>${pace}</section>
-    ${ts ? `<section class="card pad col"><div class="bar3 small" style="max-width:640px;margin:0 auto;width:100%"><strong style="text-align:right;color:var(--ink);font-size:14px">${esc(A)}</strong><span></span><strong style="color:var(--ink);font-size:14px">${esc(H)}</strong></div><table style="font-size:14px;max-width:640px;margin:0 auto">${ts}</table></section>` : ''}
-    ${pbox('away', g.a)}${pbox('home', g.h)}${plays}`;
+    ${ts ? `<section class="card pad col"><div class="bar3 small" style="max-width:640px;margin:0 auto;width:100%"><strong style="text-align:right;color:var(--ink);font-size:14px">${esc(H)}</strong><span></span><strong style="color:var(--ink);font-size:14px">${esc(A)}</strong></div><table style="font-size:14px;max-width:640px;margin:0 auto">${ts}</table></section>` : ''}
+    ${pbox('home', g.h)}${pbox('away', g.a)}${plays}`;
 }
 function renderNBA(D, g) {
   const lvst = liveOf(g).st, hasLive = lvst !== 'pre';
   const tabs = (hasLive ? [['live', lvst === 'live' ? '실시간 ●' : '경기 결과']] : []).concat([['power', '전력 비교'], ['players', '선수'], ['inj', '부상·결장'], ['model', '모델 예측'], ['line', '라인·배당']]);
   if (!S.tab || !tabs.some(t => t[0] === S.tab)) S.tab = hasLive ? 'live' : 'power';
   if (S.tab === 'live' && !S.box[g.eid] && g.eid) pollBox(g.eid).then(() => { if (route().id === g.id) renderNBA(D, g); });
-  const md = g.m.md, mid = md ? `<span class="small" style="color:#aab6cc">모델 예상 스코어</span><span class="n" style="font-size:20px;font-weight:700;color:var(--lime)">${md.pts[1].toFixed(1)} : ${md.pts[0].toFixed(1)}</span>` : '';
+  const md = g.m.md, mid = md ? `<span class="small" style="color:#aab6cc">모델 예상 스코어</span><span class="n" style="font-size:20px;font-weight:700;color:var(--lime)">${md.pts[0].toFixed(1)} : ${md.pts[1].toFixed(1)}</span>` : '';
   const body = { live: liveTab, power: powerTab, players: playersTab, inj: injTab, model: modelTab, line: lineTab }[S.tab](g);
   $('#app').innerHTML = hero(g, 'NBA', liveOf(g), mid) + `<nav class="tabs">${tabs.map(t => `<button class="tab ${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</nav>` + body;
   $('#back').onclick = () => go(D.date);

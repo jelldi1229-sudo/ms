@@ -72,13 +72,15 @@ h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em}
 .hx-pill{font-size:14px;background:rgba(255,255,255,.12);border-radius:999px;padding:7px 16px;white-space:nowrap}
 .hx-pill.lv{background:#e11d48;font-weight:700}
 .hx-time{font-family:'Barlow Condensed','Noto Sans KR',sans-serif;font-size:46px;font-weight:700;line-height:1}
-.hx-tbl{border-top:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);padding:4px 20px 10px}
+.hx-tbl{border-top:1px solid rgba(255,255,255,.14);margin:0 20px;padding:2px 0 10px}
 .hx-tbl table{width:100%;border-collapse:collapse}
 .hx-tbl th{color:#8fa0bd;font-weight:500;border-bottom:1px solid rgba(255,255,255,.1);padding:10px 6px;text-align:center}
 .hx-tbl td{border:0;padding:6px;text-align:center;color:#fff;font-size:15px}
 .hx-tbl th:first-child,.hx-tbl td:first-child{text-align:left}
 .hx-tbl .tot{color:var(--lime);font-weight:700}
 .hx-tbl td.k{color:#8fa0bd;font-size:13px}
+.hx-tbl .form{gap:2px}.hx-tbl .form span{width:19px;height:19px;font-size:10px}
+.hx-tbl table{table-layout:fixed}
 .form span{font-size:11px;font-weight:700;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;margin-right:3px;background:#3a4760;color:#fff}
 .form span.w{background:var(--lime);color:var(--ink)}
 .form{display:inline-flex;gap:3px}.form span{margin-right:0}
@@ -106,6 +108,14 @@ th:first-child,td:first-child{text-align:left}
 .mvrow{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:10px;align-items:center;background:#f7f9fc;border-radius:6px;padding:10px 12px}
 .up{color:var(--blue);font-weight:700}.dn{color:#b45309;font-weight:700}
 .empty{padding:28px 20px;color:var(--sub);line-height:1.7}
+body.dt{background:#fff}
+body.dt main{gap:0;padding-top:16px}
+body.dt .hero{margin:12px 0 4px}
+body.dt .tabs{margin-bottom:4px}
+body.dt .card{border:0;border-radius:0;border-bottom:1px solid var(--line);background:transparent}
+body.dt .card.pad{padding:18px 0}
+body.dt .grid2{gap:0 28px}
+body.dt .mvrow,body.dt .box{background:#f5f7fb}
 footer{font-size:12px;color:var(--mute);line-height:1.7}
 @media(max-width:720px){
  .gc{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);gap:6px;padding:8px 8px 8px 44px}.gc>svg{display:none}
@@ -113,8 +123,13 @@ footer{font-size:12px;color:var(--mute);line-height:1.7}
  .tm{gap:6px}.tm img,.mono{width:26px;height:26px}.tt strong{font-size:14px}.tt .small{font-size:11px}
  .ct .tm0,.ct .sc{font-size:18px}.ct .st{font-size:11px}
  main{gap:12px;padding-top:16px}h1{font-size:22px}
- .wrap{padding:0 14px}.hx-main{gap:6px;padding:10px 10px 16px}.hx-t .disc{width:54px;height:54px}.hx-t .disc img{width:40px;height:40px}.hx-t strong{font-size:15px}
- .hx-sc{font-size:40px;min-width:0}.hx-main{grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);gap:4px}.hx-t .hb{display:block;width:max-content;margin:0 auto 3px}.hx-time{font-size:32px}.hx-pill{font-size:12px;padding:5px 10px}.hx-tbl{padding:2px 10px 8px}.hx-tbl td{font-size:13px;padding:5px 3px}.hx-tbl th{padding:8px 3px;font-size:12px}
+ .wrap{padding:0 14px}.hx-top{padding:14px 12px 0}.hx-top b{font-size:14px}.hx-top span{font-size:12px}
+ .hx-main{grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);gap:6px;padding:12px 10px 14px}
+ .hx-t{gap:5px}.hx-t .disc{width:40px;height:40px}.hx-t .disc img{width:30px;height:30px}.hx-t .disc .mono{width:30px;height:30px;font-size:15px}.hx-t strong{font-size:13px}
+ .hx-t .hb{display:inline;font-size:10px;padding:1px 4px;margin-right:3px;vertical-align:1px}
+ .hx-sc{font-size:32px;min-width:0}.hx-time{font-size:26px}.hx-pill{font-size:11px;padding:4px 9px}
+ .hx-tbl{margin:0 12px;padding:0 0 8px}.hx-tbl .form span{width:15px;height:15px;font-size:8px;border-radius:3px}.hx-tbl .form{gap:1px}.hx-tbl td.k{font-size:11px}.hx-tbl td{font-size:13px;padding:5px 3px}.hx-tbl th{padding:8px 3px;font-size:12px}
+.hx-time{font-size:32px}.hx-pill{font-size:12px;padding:5px 10px}.hx-tbl{padding:2px 10px 8px}.hx-tbl td{font-size:13px;padding:5px 3px}.hx-tbl th{padding:8px 3px;font-size:12px}
  .bar3{grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr)}.pt{grid-template-columns:1fr;gap:2px}.track{display:none}.tab{padding:10px 12px}.mvrow{grid-template-columns:1fr}.dates{margin-left:0}
 }
 </style>
@@ -511,6 +526,7 @@ function renderOther(D, g, league) {
 
 async function render() {
   const r = route();
+  document.body.classList.toggle('dt', !!r.id);
   renderDates(r.date);
   let D; try { D = await loadDay(r.date); } catch (e) { $('#app').innerHTML = '<div class="card empty">이 날짜의 데이터가 없어요.</div>'; return; }
   if (!r.id) { renderList(D); return; }

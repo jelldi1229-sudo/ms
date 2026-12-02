@@ -108,6 +108,8 @@ def run(date, hours=None):
                                    "gh": x["goals"]["home"], "ga": x["goals"]["away"]})
     except Exception as e:
         snap["errors"].append(f"football: {e}")
+    if snap["errors"] and not (snap["nba"] or snap["kbl"] or snap["soccer"]):
+        print(f"odds: {date} 못 받음 — 다음 실행 때 다시", snap["errors"][:1]); return cur
     hist = cur.get("history", [])
     hist.append({"t": snap["fetched_at"], "nba": {k: {kk: v["odds"].get(kk) for kk in ("ml", "ah", "ou")} for k, v in snap["nba"].items() if v.get("odds")}})
     snap["history"] = hist[-40:]

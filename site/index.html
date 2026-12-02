@@ -207,7 +207,7 @@ function renderList(D) {
     any = true; h += sec('축구', l.lg, l.country + ' · ' + l.games.length + '경기', l.games.slice().sort(byT).map(socCard));
   }
   if (!any) h += '<div class="card empty">이 날짜에는 고른 종목의 경기가 없어요.</div>';
-  h += `<footer>${esc(D.note)}<br>데이터 갱신 ${esc(D.updated)} KST${D.odds_at ? ' · 배당 ' + esc(D.odds_at.replace('T', ' ')) : ''} · 분석 참고용이며 베팅을 권하지 않아요.</footer>`;
+  h += `<footer>${esc(D.note)}<br>데이터 갱신 ${esc(D.updated)} KST${D.odds_at ? ' · 배당 ' + esc(D.odds_at.replace('T', ' ').slice(0, 16)) : ''} · 분석 참고용이며 베팅을 권하지 않아요.</footer>`;
   $('#app').innerHTML = h;
   $('#ftog').onclick = () => { S.fOpen = !S.fOpen; renderList(D); };
   document.querySelectorAll('[data-sport]').forEach(b => b.onclick = () => { S.sport = b.dataset.sport; S.lgs = []; renderList(D); });
@@ -327,7 +327,7 @@ function lineTab(g) {
   }
   const hist = (g.m.hist || []).filter(x => x.ml || x.ah);
   const hTable = hist.length ? `<div class="ttl" style="font-size:14px;margin-top:4px">${esc(L.src)} 배당 기록 <span class="small" style="font-weight:400">사이트가 받아둔 시점별</span></div><div class="scroll"><table style="font-size:13px;min-width:520px"><tr><th>시각 (KST)</th><th>${esc(H)} 승</th><th>${esc(A)} 승</th><th>핸디</th><th>언오버</th></tr>
-    ${hist.map(x => `<tr><td class="n">${esc(x.t.slice(5).replace('T', ' '))}</td><td class="n">${x.ml ? x.ml[0].toFixed(2) : '—'}</td><td class="n">${x.ml ? x.ml[1].toFixed(2) : '—'}</td><td class="n">${x.ah ? '홈 ' + sg(x.ah[0]) : '—'}</td><td class="n">${x.ou ? x.ou[0] : '—'}</td></tr>`).join('')}</table></div>` : '';
+    ${hist.map(x => `<tr><td class="n">${esc(x.t.slice(5, 16).replace('T', ' '))}</td><td class="n">${x.ml ? x.ml[0].toFixed(2) : '—'}</td><td class="n">${x.ml ? x.ml[1].toFixed(2) : '—'}</td><td class="n">${x.ah ? '홈 ' + sg(x.ah[0]) : '—'}</td><td class="n">${x.ou ? x.ou[0] : '—'}</td></tr>`).join('')}</table></div>` : '';
   return `<section class="card pad col" style="gap:12px"><div class="ttl">라인·배당 <span class="small" style="font-weight:400">참고용 · 배당 옆 %는 마진을 뺀 시장 확률</span></div>
     <div class="scroll"><table style="min-width:560px"><tr><th>마켓</th><th style="text-align:left">북메이커</th><th>라인</th><th>${esc(A)} / 오버</th><th>${esc(H)} / 언더</th></tr>
     ${rows.map(r => `<tr><td><b>${r[0]}</b></td><td style="text-align:left;color:var(--sub)">${esc(r[1] || '')}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('')}</table></div>

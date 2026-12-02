@@ -1,0 +1,16 @@
+{
+ "fetched_at": "2026-12-03T01:53+00:00",
+ "nba": {},
+ "kbl": [],
+ "soccer": [],
+ "errors": [
+  "basketball: Free plans do not have access to this date, try from 2026-12-01 to 2026-12-03.",
+  "football: Free plans do not have access to this date, try from 2026-12-01 to 2026-12-03."
+ ],
+ "history": [
+  {
+   "t": "2026-12-03T01:53+00:00",
+   "nba": {}
+  }
+ ]
+}

@@ -1,1 +1,1500 @@
-{"fetched_at": null, "nba": {"memdet": {"odds": {"ml": [1.41, 3.15], "ah": [-7, 1.92, 1.97], "ou": [217, 1.92, 1.95], "h1_ah": [-4.5, 1.95, 1.87, "1xBet"], "h1_ou": [111.5, 1.92, 1.9, "1xBet"], "h1_3w": [1.49, 16.0, 2.85], "q3_ah": [-2.5, 1.9, 1.83, "Bet365"], "bk": "Pinnacle"}, "status": "NS"}, "denphi": {"odds": {"ml": [2.96, 1.44], "ah": [6.5, 1.93, 1.96], "ou": [227.5, 1.91, 1.94], "h1_ah": [3.5, 1.9, 1.9, "1xBet"], "h1_ou": [109.5, 1.91, 1.91, "1xBet"], "h1_3w": [2.8, 15.0, 1.5], "q3_ah": [1.5, 1.86, 1.86, "Bet365"], "bk": "Pinnacle"}, "status": "NS"}, "chabos": {"odds": {"ml": [1.17, 5.63], "ah": [-12.5, 1.98, 1.91], "ou": [207.5, 1.95, 1.92], "h1_ah": [-7, 1.87, 1.87, "Marathon Bet"], "h1_ou": [103, 1.87, 1.87, "Marathon Bet"], "h1_3w": [1.26, 18.75, 4.1], "q3_ah": [-3.5, 1.86, 1.86, "Bet365"], "bk": "Pinnacle"}, "status": "NS"}, "orldal": {"odds": {"ml": [1.87, 2.05], "ah": [-1.5, 1.93, 1.97], "ou": [218, 1.94, 1.94], "h1_ah": [0, 1.82, 2.02, "1xBet"], "h1_ou": [111.5, 1.9, 1.9, "1xBet"], "h1_3w": [1.83, 15.0, 2.05], "q3_ah": [-0.5, 1.9, 1.83, "Bet365"], "bk": "Pinnacle"}, "status": "NS"}, "nykmil": {"odds": {"ml": [3.43, 1.35], "ah": [7.5, 1.96, 1.93], "ou": [220.5, 1.93, 1.94], "h1_ah": [4, 1.89, 1.85, "Marathon Bet"], "h1_ou": [113.5, 1.98, 1.85, "1xBet"], "h1_3w": [2.95, 16.0, 1.44], "q3_ah": [2.5, 1.83, 1.9, "Bet365"], "bk": "Pinnacle"}, "status": "NS"}, "lalnop": {"odds": {"ml": [4.06, 1.28], "ah": [9, 1.97, 1.91], "ou": [229, 1.95, 1.92], "h1_ah": [4.5, 1.9, 1.8, "1xBet"], "h1_ou": [118.5, 1.9, 1.8, "1xBet"], "h1_3w": [3.4, 16.0, 1.38], "q3_ah": [2.5, 1.86, 1.86, "Bet365"], "bk": "Pinnacle"}, "status": "NS"}, "bknokc": {"odds": {"ml": [1.19, 5.15], "ah": [-12, 1.96, 1.93], "ou": [222.5, 1.93, 1.94], "h1_ah": [-6.5, 1.86, 1.97, "1xBet"], "h1_ou": [113.5, 1.88, 1.94, "1xBet"], "h1_3w": [1.33, 17.5, 3.8], "q3_ah": [-3.5, 1.9, 1.83, "Bet365"], "bk": "Pinnacle"}, "status": "NS"}, "indatl": {"odds": {"ml": [1.44, 3.0], "ah": [-6.5, 1.97, 1.93], "ou": [227.5, 1.94, 1.93], "h1_ah": [-3.5, 1.95, 1.87, "1xBet"], "h1_ou": [111.5, 1.91, 1.91, "1xBet"], "h1_3w": [1.54, 15.0, 2.7], "q3_ah": [-1.5, 1.86, 1.86, "Bet365"], "bk": "Pinnacle"}, "status": "NS"}, "torsas": {"odds": {"ml": [1.16, 5.95], "ah": [-13.5, 1.99, 1.91], "ou": [215.5, 1.95, 1.92], "h1_ah": [-7.5, 1.91, 1.91, "1xBet"], "h1_ou": [104.5, 1.88, 1.94, "1xBet"], "h1_3w": [1.26, 17.5, 4.4], "q3_ah": [-3.5, 1.9, 1.83, "Bet365"], "bk": "Pinnacle"}, "status": "NS"}, "sacphx": {"odds": {"ml": [1.25, 4.29], "ah": [-10, 1.97, 1.93], "ou": [223.5, 1.95, 1.92], "h1_ah": [-5.5, 1.85, 1.98, "1xBet"], "h1_ou": [115.5, 1.94, 1.88, "1xBet"], "h1_3w": [1.34, 17.0, 3.65], "q3_ah": [-2.5, 1.86, 1.86, "Bet365"], "bk": "Pinnacle"}, "status": "NS"}, "minlac": {"odds": {"ml": [2.74, 1.5], "ah": [5, 1.97, 1.92], "ou": [216.5, 1.95, 1.92], "h1_ah": [2.5, 1.87, 1.95, "1xBet"], "h1_ou": [105.5, 1.98, 1.85, "1xBet"], "h1_3w": [2.35, 15.0, 1.64], "q3_ah": null, "bk": "Pinnacle"}, "status": "NS"}}, "kbl": [], "soccer": [], "errors": [], "history": [{"t": "2026-12-03T01:10", "nba": {"memdet": {"ml": [1.41, 3.15], "ah": [-7, 1.92, 1.97], "ou": [217, 1.92, 1.95]}, "denphi": {"ml": [2.96, 1.44], "ah": [6.5, 1.93, 1.96], "ou": [227.5, 1.91, 1.94]}, "chabos": {"ml": [1.17, 5.63], "ah": [-12.5, 1.98, 1.91], "ou": [207.5, 1.95, 1.92]}, "orldal": {"ml": [1.87, 2.05], "ah": [-1.5, 1.93, 1.97], "ou": [218, 1.94, 1.94]}, "nykmil": {"ml": [3.43, 1.35], "ah": [7.5, 1.96, 1.93], "ou": [220.5, 1.93, 1.94]}, "lalnop": {"ml": [4.06, 1.28], "ah": [9, 1.97, 1.91], "ou": [229, 1.95, 1.92]}, "bknokc": {"ml": [1.19, 5.15], "ah": [-12, 1.96, 1.93], "ou": [222.5, 1.93, 1.94]}, "indatl": {"ml": [1.44, 3.0], "ah": [-6.5, 1.97, 1.93], "ou": [227.5, 1.94, 1.93]}, "torsas": {"ml": [1.16, 5.95], "ah": [-13.5, 1.99, 1.91], "ou": [215.5, 1.95, 1.92]}, "sacphx": {"ml": [1.25, 4.29], "ah": [-10, 1.97, 1.93], "ou": [223.5, 1.95, 1.92]}, "minlac": {"ml": [2.74, 1.5], "ah": [5, 1.97, 1.92], "ou": [216.5, 1.95, 1.92]}}}]}
+{
+ "fetched_at": "2026-12-03T01:51+00:00",
+ "nba": {
+  "memdet": {
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     1.41,
+     3.15
+    ],
+    "ah": [
+     -7.0,
+     1.92,
+     1.97
+    ],
+    "ou": [
+     217.0,
+     1.92,
+     1.95
+    ],
+    "h1_ah": [
+     -4.5,
+     1.95,
+     1.87,
+     "1xBet"
+    ],
+    "h1_ou": [
+     111.5,
+     1.92,
+     1.9,
+     "1xBet"
+    ],
+    "q3_ah": [
+     -2.5,
+     1.9,
+     1.83,
+     "Bet365"
+    ],
+    "h1_3w": [
+     1.49,
+     16.0,
+     2.85
+    ]
+   },
+   "status": "NS"
+  },
+  "denphi": {
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     2.96,
+     1.44
+    ],
+    "ah": [
+     6.5,
+     1.93,
+     1.96
+    ],
+    "ou": [
+     227.5,
+     1.91,
+     1.94
+    ],
+    "h1_ah": [
+     3.5,
+     1.9,
+     1.9,
+     "1xBet"
+    ],
+    "h1_ou": [
+     109.5,
+     1.91,
+     1.91,
+     "1xBet"
+    ],
+    "q3_ah": [
+     1.5,
+     1.86,
+     1.86,
+     "Bet365"
+    ],
+    "h1_3w": [
+     2.8,
+     15.0,
+     1.5
+    ]
+   },
+   "status": "NS"
+  },
+  "chabos": {
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     1.17,
+     5.63
+    ],
+    "ah": [
+     -12.5,
+     1.98,
+     1.91
+    ],
+    "ou": [
+     207.5,
+     1.95,
+     1.92
+    ],
+    "h1_ah": [
+     -7.0,
+     1.87,
+     1.87,
+     "Marathon Bet"
+    ],
+    "h1_ou": [
+     103.0,
+     1.87,
+     1.87,
+     "Marathon Bet"
+    ],
+    "q3_ah": [
+     -3.5,
+     1.86,
+     1.86,
+     "Bet365"
+    ],
+    "h1_3w": [
+     1.26,
+     18.75,
+     4.1
+    ]
+   },
+   "status": "NS"
+  },
+  "orldal": {
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     1.87,
+     2.05
+    ],
+    "ah": [
+     -1.5,
+     1.93,
+     1.97
+    ],
+    "ou": [
+     218.0,
+     1.94,
+     1.94
+    ],
+    "h1_ah": [
+     0.0,
+     1.82,
+     2.02,
+     "1xBet"
+    ],
+    "h1_ou": [
+     111.5,
+     1.9,
+     1.9,
+     "1xBet"
+    ],
+    "q3_ah": [
+     -0.5,
+     1.9,
+     1.83,
+     "Bet365"
+    ],
+    "h1_3w": [
+     1.83,
+     15.0,
+     2.05
+    ]
+   },
+   "status": "NS"
+  },
+  "nykmil": {
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     3.43,
+     1.35
+    ],
+    "ah": [
+     7.5,
+     1.96,
+     1.93
+    ],
+    "ou": [
+     220.5,
+     1.93,
+     1.94
+    ],
+    "h1_ah": [
+     4.0,
+     1.89,
+     1.85,
+     "Marathon Bet"
+    ],
+    "h1_ou": [
+     113.5,
+     1.98,
+     1.85,
+     "1xBet"
+    ],
+    "q3_ah": [
+     2.5,
+     1.83,
+     1.9,
+     "Bet365"
+    ],
+    "h1_3w": [
+     2.95,
+     16.0,
+     1.44
+    ]
+   },
+   "status": "NS"
+  },
+  "lalnop": {
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     4.06,
+     1.28
+    ],
+    "ah": [
+     9.0,
+     1.97,
+     1.91
+    ],
+    "ou": [
+     229.0,
+     1.95,
+     1.92
+    ],
+    "h1_ah": [
+     4.5,
+     1.9,
+     1.8,
+     "1xBet"
+    ],
+    "h1_ou": [
+     118.5,
+     1.9,
+     1.8,
+     "1xBet"
+    ],
+    "q3_ah": [
+     2.5,
+     1.86,
+     1.86,
+     "Bet365"
+    ],
+    "h1_3w": [
+     3.4,
+     16.0,
+     1.38
+    ]
+   },
+   "status": "NS"
+  },
+  "bknokc": {
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     1.2,
+     5.12
+    ],
+    "ah": [
+     -12.0,
+     1.98,
+     1.91
+    ],
+    "ou": [
+     222.5,
+     1.93,
+     1.94
+    ],
+    "h1_ah": [
+     -7.0,
+     1.86,
+     1.88,
+     "Marathon Bet"
+    ],
+    "h1_ou": [
+     115.5,
+     1.87,
+     1.87,
+     "Marathon Bet"
+    ],
+    "q3_ah": [
+     -3.5,
+     1.9,
+     1.83,
+     "Bet365"
+    ],
+    "h1_3w": [
+     1.25,
+     19.0,
+     4.2
+    ]
+   },
+   "status": "NS"
+  },
+  "indatl": {
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     1.44,
+     3.0
+    ],
+    "ah": [
+     -6.5,
+     1.97,
+     1.93
+    ],
+    "ou": [
+     227.5,
+     1.94,
+     1.93
+    ],
+    "h1_ah": [
+     -3.5,
+     1.95,
+     1.87,
+     "1xBet"
+    ],
+    "h1_ou": [
+     111.5,
+     1.91,
+     1.91,
+     "1xBet"
+    ],
+    "q3_ah": [
+     -1.5,
+     1.86,
+     1.86,
+     "Bet365"
+    ],
+    "h1_3w": [
+     1.54,
+     15.0,
+     2.7
+    ]
+   },
+   "status": "NS"
+  },
+  "torsas": {
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     1.16,
+     5.95
+    ],
+    "ah": [
+     -13.5,
+     1.99,
+     1.91
+    ],
+    "ou": [
+     215.5,
+     1.95,
+     1.92
+    ],
+    "h1_ah": [
+     -7.5,
+     1.91,
+     1.91,
+     "1xBet"
+    ],
+    "h1_ou": [
+     104.5,
+     1.88,
+     1.94,
+     "1xBet"
+    ],
+    "q3_ah": [
+     -3.5,
+     1.9,
+     1.83,
+     "Bet365"
+    ],
+    "h1_3w": [
+     1.26,
+     17.5,
+     4.4
+    ]
+   },
+   "status": "NS"
+  },
+  "sacphx": {
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     1.25,
+     4.29
+    ],
+    "ah": [
+     -10.0,
+     1.97,
+     1.93
+    ],
+    "ou": [
+     223.5,
+     1.95,
+     1.92
+    ],
+    "h1_ah": [
+     -5.5,
+     1.85,
+     1.98,
+     "1xBet"
+    ],
+    "h1_ou": [
+     115.5,
+     1.94,
+     1.88,
+     "1xBet"
+    ],
+    "q3_ah": [
+     -2.5,
+     1.86,
+     1.86,
+     "Bet365"
+    ],
+    "h1_3w": [
+     1.34,
+     17.0,
+     3.65
+    ]
+   },
+   "status": "NS"
+  },
+  "minlac": {
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     2.74,
+     1.5
+    ],
+    "ah": [
+     5.0,
+     1.97,
+     1.92
+    ],
+    "ou": [
+     216.5,
+     1.95,
+     1.92
+    ],
+    "h1_ah": [
+     2.5,
+     1.87,
+     1.95,
+     "1xBet"
+    ],
+    "h1_ou": [
+     105.5,
+     1.98,
+     1.85,
+     "1xBet"
+    ],
+    "q3_ah": null,
+    "h1_3w": [
+     2.35,
+     15.0,
+     1.64
+    ]
+   },
+   "status": "NS"
+  }
+ },
+ "kbl": [
+  {
+   "id": "kbl512115",
+   "time": "19:00",
+   "h": "고양 소노",
+   "a": "서울 SK",
+   "status": "NS",
+   "sh": null,
+   "sa": null,
+   "odds": {
+    "bk": "Bet365",
+    "ml": [
+     1.95,
+     1.74
+    ],
+    "ah": [
+     1.5,
+     1.83,
+     1.83
+    ],
+    "ou": [
+     170.5,
+     1.83,
+     1.83
+    ],
+    "h1_ah": [
+     0.0,
+     1.93,
+     1.78,
+     "Marathon Bet"
+    ],
+    "h1_ou": [
+     87.5,
+     1.83,
+     1.87,
+     "Marathon Bet"
+    ],
+    "q3_ah": null,
+    "h1_3w": [
+     2.02,
+     15.5,
+     1.84
+    ]
+   }
+  },
+  {
+   "id": "kbl512116",
+   "time": "19:00",
+   "h": "창원 LG",
+   "a": "안양 정관장",
+   "status": "NS",
+   "sh": null,
+   "sa": null,
+   "odds": {
+    "bk": "Bet365",
+    "ml": [
+     2.15,
+     1.62
+    ],
+    "ah": [
+     2.5,
+     1.83,
+     1.83
+    ],
+    "ou": [
+     166.5,
+     1.83,
+     1.83
+    ],
+    "h1_ah": [
+     1.0,
+     1.88,
+     1.82,
+     "Marathon Bet"
+    ],
+    "h1_ou": [
+     85.5,
+     1.83,
+     1.87,
+     "Marathon Bet"
+    ],
+    "q3_ah": null,
+    "h1_3w": [
+     2.15,
+     15.5,
+     1.74
+    ]
+   }
+  }
+ ],
+ "soccer": [
+  {
+   "id": "fb1648351",
+   "lid": 81,
+   "lg": "DFB 포칼",
+   "country": "Germany",
+   "round": "Round of 16",
+   "time": "02:00",
+   "status": "NS",
+   "h": "Bayer Leverkusen",
+   "a": "RB Leipzig",
+   "hl": "https://media.api-sports.io/football/teams/168.png",
+   "al": "https://media.api-sports.io/football/teams/173.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1648357",
+   "lid": 81,
+   "lg": "DFB 포칼",
+   "country": "Germany",
+   "round": "Round of 16",
+   "time": "02:00",
+   "status": "NS",
+   "h": "1. FC Kaiserslautern",
+   "a": "SC Freiburg",
+   "hl": "https://media.api-sports.io/football/teams/745.png",
+   "al": "https://media.api-sports.io/football/teams/160.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651665",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "02:30",
+   "status": "NS",
+   "h": "AD Ceuta FC",
+   "a": "Cadiz",
+   "hl": "https://media.api-sports.io/football/teams/10139.png",
+   "al": "https://media.api-sports.io/football/teams/724.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1570561",
+   "lid": 140,
+   "lg": "라리가",
+   "country": "Spain",
+   "round": "Regular Season - 23",
+   "time": "03:00",
+   "status": "NS",
+   "h": "Real Sociedad",
+   "a": "Real Madrid",
+   "hl": "https://media.api-sports.io/football/teams/548.png",
+   "al": "https://media.api-sports.io/football/teams/541.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651674",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "03:00",
+   "status": "NS",
+   "h": "Portugalete",
+   "a": "Deportivo La Coruna",
+   "hl": "https://media.api-sports.io/football/teams/9408.png",
+   "al": "https://media.api-sports.io/football/teams/544.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651679",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "03:00",
+   "status": "NS",
+   "h": "Sant Andreu",
+   "a": "Eibar",
+   "hl": "https://media.api-sports.io/football/teams/5277.png",
+   "al": "https://media.api-sports.io/football/teams/545.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651657",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "04:00",
+   "status": "NS",
+   "h": "Almeria",
+   "a": "Granada CF",
+   "hl": "https://media.api-sports.io/football/teams/723.png",
+   "al": "https://media.api-sports.io/football/teams/715.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651666",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "04:00",
+   "status": "NS",
+   "h": "Cultural Leonesa",
+   "a": "Castellón",
+   "hl": "https://media.api-sports.io/football/teams/725.png",
+   "al": "https://media.api-sports.io/football/teams/5254.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651667",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "04:00",
+   "status": "NS",
+   "h": "Eldense",
+   "a": "Tenerife",
+   "hl": "https://media.api-sports.io/football/teams/9692.png",
+   "al": "https://media.api-sports.io/football/teams/719.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651671",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "04:00",
+   "status": "NS",
+   "h": "Mirandes",
+   "a": "Leganes",
+   "hl": "https://media.api-sports.io/football/teams/799.png",
+   "al": "https://media.api-sports.io/football/teams/537.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651678",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "04:00",
+   "status": "NS",
+   "h": "Sabadell",
+   "a": "Sporting Gijon",
+   "hl": "https://media.api-sports.io/football/teams/9593.png",
+   "al": "https://media.api-sports.io/football/teams/731.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651682",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "04:00",
+   "status": "NS",
+   "h": "Zamora",
+   "a": "Valladolid",
+   "hl": "https://media.api-sports.io/football/teams/9418.png",
+   "al": "https://media.api-sports.io/football/teams/720.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1557490",
+   "lid": 39,
+   "lg": "프리미어리그",
+   "country": "England",
+   "round": "Regular Season - 13",
+   "time": "04:30",
+   "status": "NS",
+   "h": "Chelsea",
+   "a": "Crystal Palace",
+   "hl": "https://media.api-sports.io/football/teams/49.png",
+   "al": "https://media.api-sports.io/football/teams/52.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1557492",
+   "lid": 39,
+   "lg": "프리미어리그",
+   "country": "England",
+   "round": "Regular Season - 13",
+   "time": "04:30",
+   "status": "NS",
+   "h": "Hull City",
+   "a": "Nottingham Forest",
+   "hl": "https://media.api-sports.io/football/teams/64.png",
+   "al": "https://media.api-sports.io/football/teams/65.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1557493",
+   "lid": 39,
+   "lg": "프리미어리그",
+   "country": "England",
+   "round": "Regular Season - 13",
+   "time": "04:30",
+   "status": "NS",
+   "h": "Liverpool",
+   "a": "Sunderland",
+   "hl": "https://media.api-sports.io/football/teams/40.png",
+   "al": "https://media.api-sports.io/football/teams/746.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1557494",
+   "lid": 39,
+   "lg": "프리미어리그",
+   "country": "England",
+   "round": "Regular Season - 13",
+   "time": "04:30",
+   "status": "NS",
+   "h": "Manchester City",
+   "a": "Leeds",
+   "hl": "https://media.api-sports.io/football/teams/50.png",
+   "al": "https://media.api-sports.io/football/teams/63.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1648354",
+   "lid": 81,
+   "lg": "DFB 포칼",
+   "country": "Germany",
+   "round": "Round of 16",
+   "time": "04:45",
+   "status": "NS",
+   "h": "VfL Bochum",
+   "a": "FC Augsburg",
+   "hl": "https://media.api-sports.io/football/teams/176.png",
+   "al": "https://media.api-sports.io/football/teams/170.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1648355",
+   "lid": 81,
+   "lg": "DFB 포칼",
+   "country": "Germany",
+   "round": "Round of 16",
+   "time": "04:45",
+   "status": "NS",
+   "h": "Eintracht Frankfurt",
+   "a": "Borussia Dortmund",
+   "hl": "https://media.api-sports.io/football/teams/169.png",
+   "al": "https://media.api-sports.io/football/teams/165.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1637926",
+   "lid": 137,
+   "lg": "코파 이탈리아",
+   "country": "Italy",
+   "round": "Round of 16",
+   "time": "05:00",
+   "status": "NS",
+   "h": "Como",
+   "a": "Cremonese",
+   "hl": "https://media.api-sports.io/football/teams/895.png",
+   "al": "https://media.api-sports.io/football/teams/520.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651660",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "05:00",
+   "status": "NS",
+   "h": "Arosa",
+   "a": "Celta Vigo",
+   "hl": "https://media.api-sports.io/football/teams/9605.png",
+   "al": "https://media.api-sports.io/football/teams/538.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651675",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "05:00",
+   "status": "NS",
+   "h": "Rayo Majadahonda",
+   "a": "Mallorca",
+   "hl": "https://media.api-sports.io/football/teams/861.png",
+   "al": "https://media.api-sports.io/football/teams/798.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1651680",
+   "lid": 143,
+   "lg": "코파 델 레이",
+   "country": "Spain",
+   "round": "Round of 64",
+   "time": "05:00",
+   "status": "NS",
+   "h": "Sestao River",
+   "a": "Villarreal",
+   "hl": "https://media.api-sports.io/football/teams/9413.png",
+   "al": "https://media.api-sports.io/football/teams/533.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1557487",
+   "lid": 39,
+   "lg": "프리미어리그",
+   "country": "England",
+   "round": "Regular Season - 13",
+   "time": "05:15",
+   "status": "NS",
+   "h": "Aston Villa",
+   "a": "Everton",
+   "hl": "https://media.api-sports.io/football/teams/66.png",
+   "al": "https://media.api-sports.io/football/teams/45.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1557488",
+   "lid": 39,
+   "lg": "프리미어리그",
+   "country": "England",
+   "round": "Regular Season - 13",
+   "time": "05:15",
+   "status": "NS",
+   "h": "Bournemouth",
+   "a": "Brighton",
+   "hl": "https://media.api-sports.io/football/teams/35.png",
+   "al": "https://media.api-sports.io/football/teams/51.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1557489",
+   "lid": 39,
+   "lg": "프리미어리그",
+   "country": "England",
+   "round": "Regular Season - 13",
+   "time": "05:15",
+   "status": "NS",
+   "h": "Brentford",
+   "a": "Arsenal",
+   "hl": "https://media.api-sports.io/football/teams/55.png",
+   "al": "https://media.api-sports.io/football/teams/42.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1557495",
+   "lid": 39,
+   "lg": "프리미어리그",
+   "country": "England",
+   "round": "Regular Season - 13",
+   "time": "05:15",
+   "status": "NS",
+   "h": "Newcastle",
+   "a": "Manchester United",
+   "hl": "https://media.api-sports.io/football/teams/34.png",
+   "al": "https://media.api-sports.io/football/teams/33.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1570555",
+   "lid": 140,
+   "lg": "라리가",
+   "country": "Spain",
+   "round": "Regular Season - 23",
+   "time": "05:30",
+   "status": "NS",
+   "h": "Barcelona",
+   "a": "Atletico Madrid",
+   "hl": "https://media.api-sports.io/football/teams/529.png",
+   "al": "https://media.api-sports.io/football/teams/530.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1653394",
+   "lid": 253,
+   "lg": "MLS",
+   "country": "USA",
+   "round": "Round of 16",
+   "time": "09:00",
+   "status": "NS",
+   "h": "New England Revolution",
+   "a": "Philadelphia Union",
+   "hl": "https://media.api-sports.io/football/teams/1609.png",
+   "al": "https://media.api-sports.io/football/teams/1599.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1653395",
+   "lid": 253,
+   "lg": "MLS",
+   "country": "USA",
+   "round": "Round of 16",
+   "time": "10:30",
+   "status": "NS",
+   "h": "St. Louis City",
+   "a": "Los Angeles FC",
+   "hl": "https://media.api-sports.io/football/teams/20787.png",
+   "al": "https://media.api-sports.io/football/teams/1616.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1653396",
+   "lid": 253,
+   "lg": "MLS",
+   "country": "USA",
+   "round": "Round of 16",
+   "time": "12:00",
+   "status": "NS",
+   "h": "San Jose Earthquakes",
+   "a": "Houston Dynamo",
+   "hl": "https://media.api-sports.io/football/teams/1596.png",
+   "al": "https://media.api-sports.io/football/teams/1600.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1630421",
+   "lid": 18,
+   "lg": "AFC 챔스 투",
+   "country": "World",
+   "round": "Group Stage - 6",
+   "time": "19:00",
+   "status": "NS",
+   "h": "Adelaide United",
+   "a": "BG Pathum United",
+   "hl": "https://media.api-sports.io/football/teams/948.png",
+   "al": "https://media.api-sports.io/football/teams/2769.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1630422",
+   "lid": 18,
+   "lg": "AFC 챔스 투",
+   "country": "World",
+   "round": "Group Stage - 6",
+   "time": "19:00",
+   "status": "NS",
+   "h": "Home United",
+   "a": "Wofoo Tai Po",
+   "hl": "https://media.api-sports.io/football/teams/4204.png",
+   "al": "https://media.api-sports.io/football/teams/4457.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1630423",
+   "lid": 18,
+   "lg": "AFC 챔스 투",
+   "country": "World",
+   "round": "Group Stage - 6",
+   "time": "19:00",
+   "status": "NS",
+   "h": "Machida Zelvia",
+   "a": "Tampines Rovers",
+   "hl": "https://media.api-sports.io/football/teams/303.png",
+   "al": "https://media.api-sports.io/football/teams/4206.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1630424",
+   "lid": 18,
+   "lg": "AFC 챔스 투",
+   "country": "World",
+   "round": "Group Stage - 6",
+   "time": "19:00",
+   "status": "NS",
+   "h": "Shanghai Shenhua",
+   "a": "Svay Rieng",
+   "hl": "https://media.api-sports.io/football/teams/833.png",
+   "al": "https://media.api-sports.io/football/teams/5396.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1630425",
+   "lid": 18,
+   "lg": "AFC 챔스 투",
+   "country": "World",
+   "round": "Group Stage - 6",
+   "time": "21:15",
+   "status": "NS",
+   "h": "Kitchee",
+   "a": "Kuching FA",
+   "hl": "https://media.api-sports.io/football/teams/4453.png",
+   "al": "https://media.api-sports.io/football/teams/10108.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1630426",
+   "lid": 18,
+   "lg": "AFC 챔스 투",
+   "country": "World",
+   "round": "Group Stage - 6",
+   "time": "21:15",
+   "status": "NS",
+   "h": "Phnom Penh Crown",
+   "a": "Gangwon FC",
+   "hl": "https://media.api-sports.io/football/teams/5394.png",
+   "al": "https://media.api-sports.io/football/teams/2746.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1603095",
+   "lid": 307,
+   "lg": "사우디 프로리그",
+   "country": "Saudi-Arabia",
+   "round": "Regular Season - 14",
+   "time": "23:40",
+   "status": "NS",
+   "h": "Al Shabab",
+   "a": "Al-Ettifaq",
+   "hl": "https://media.api-sports.io/football/teams/2940.png",
+   "al": "https://media.api-sports.io/football/teams/2934.png",
+   "gh": null,
+   "ga": null
+  },
+  {
+   "id": "fb1603096",
+   "lid": 307,
+   "lg": "사우디 프로리그",
+   "country": "Saudi-Arabia",
+   "round": "Regular Season - 14",
+   "time": "23:45",
+   "status": "NS",
+   "h": "Al Taawon",
+   "a": "Abha",
+   "hl": "https://media.api-sports.io/football/teams/2936.png",
+   "al": "https://media.api-sports.io/football/teams/2951.png",
+   "gh": null,
+   "ga": null
+  }
+ ],
+ "errors": [],
+ "history": [
+  {
+   "t": "2026-12-03T01:10",
+   "nba": {
+    "memdet": {
+     "ml": [
+      1.41,
+      3.15
+     ],
+     "ah": [
+      -7,
+      1.92,
+      1.97
+     ],
+     "ou": [
+      217,
+      1.92,
+      1.95
+     ]
+    },
+    "denphi": {
+     "ml": [
+      2.96,
+      1.44
+     ],
+     "ah": [
+      6.5,
+      1.93,
+      1.96
+     ],
+     "ou": [
+      227.5,
+      1.91,
+      1.94
+     ]
+    },
+    "chabos": {
+     "ml": [
+      1.17,
+      5.63
+     ],
+     "ah": [
+      -12.5,
+      1.98,
+      1.91
+     ],
+     "ou": [
+      207.5,
+      1.95,
+      1.92
+     ]
+    },
+    "orldal": {
+     "ml": [
+      1.87,
+      2.05
+     ],
+     "ah": [
+      -1.5,
+      1.93,
+      1.97
+     ],
+     "ou": [
+      218,
+      1.94,
+      1.94
+     ]
+    },
+    "nykmil": {
+     "ml": [
+      3.43,
+      1.35
+     ],
+     "ah": [
+      7.5,
+      1.96,
+      1.93
+     ],
+     "ou": [
+      220.5,
+      1.93,
+      1.94
+     ]
+    },
+    "lalnop": {
+     "ml": [
+      4.06,
+      1.28
+     ],
+     "ah": [
+      9,
+      1.97,
+      1.91
+     ],
+     "ou": [
+      229,
+      1.95,
+      1.92
+     ]
+    },
+    "bknokc": {
+     "ml": [
+      1.19,
+      5.15
+     ],
+     "ah": [
+      -12,
+      1.96,
+      1.93
+     ],
+     "ou": [
+      222.5,
+      1.93,
+      1.94
+     ]
+    },
+    "indatl": {
+     "ml": [
+      1.44,
+      3.0
+     ],
+     "ah": [
+      -6.5,
+      1.97,
+      1.93
+     ],
+     "ou": [
+      227.5,
+      1.94,
+      1.93
+     ]
+    },
+    "torsas": {
+     "ml": [
+      1.16,
+      5.95
+     ],
+     "ah": [
+      -13.5,
+      1.99,
+      1.91
+     ],
+     "ou": [
+      215.5,
+      1.95,
+      1.92
+     ]
+    },
+    "sacphx": {
+     "ml": [
+      1.25,
+      4.29
+     ],
+     "ah": [
+      -10,
+      1.97,
+      1.93
+     ],
+     "ou": [
+      223.5,
+      1.95,
+      1.92
+     ]
+    },
+    "minlac": {
+     "ml": [
+      2.74,
+      1.5
+     ],
+     "ah": [
+      5,
+      1.97,
+      1.92
+     ],
+     "ou": [
+      216.5,
+      1.95,
+      1.92
+     ]
+    }
+   }
+  },
+  {
+   "t": "2026-12-03T01:51+00:00",
+   "nba": {
+    "memdet": {
+     "ml": [
+      1.41,
+      3.15
+     ],
+     "ah": [
+      -7.0,
+      1.92,
+      1.97
+     ],
+     "ou": [
+      217.0,
+      1.92,
+      1.95
+     ]
+    },
+    "denphi": {
+     "ml": [
+      2.96,
+      1.44
+     ],
+     "ah": [
+      6.5,
+      1.93,
+      1.96
+     ],
+     "ou": [
+      227.5,
+      1.91,
+      1.94
+     ]
+    },
+    "chabos": {
+     "ml": [
+      1.17,
+      5.63
+     ],
+     "ah": [
+      -12.5,
+      1.98,
+      1.91
+     ],
+     "ou": [
+      207.5,
+      1.95,
+      1.92
+     ]
+    },
+    "orldal": {
+     "ml": [
+      1.87,
+      2.05
+     ],
+     "ah": [
+      -1.5,
+      1.93,
+      1.97
+     ],
+     "ou": [
+      218.0,
+      1.94,
+      1.94
+     ]
+    },
+    "nykmil": {
+     "ml": [
+      3.43,
+      1.35
+     ],
+     "ah": [
+      7.5,
+      1.96,
+      1.93
+     ],
+     "ou": [
+      220.5,
+      1.93,
+      1.94
+     ]
+    },
+    "lalnop": {
+     "ml": [
+      4.06,
+      1.28
+     ],
+     "ah": [
+      9.0,
+      1.97,
+      1.91
+     ],
+     "ou": [
+      229.0,
+      1.95,
+      1.92
+     ]
+    },
+    "bknokc": {
+     "ml": [
+      1.2,
+      5.12
+     ],
+     "ah": [
+      -12.0,
+      1.98,
+      1.91
+     ],
+     "ou": [
+      222.5,
+      1.93,
+      1.94
+     ]
+    },
+    "indatl": {
+     "ml": [
+      1.44,
+      3.0
+     ],
+     "ah": [
+      -6.5,
+      1.97,
+      1.93
+     ],
+     "ou": [
+      227.5,
+      1.94,
+      1.93
+     ]
+    },
+    "torsas": {
+     "ml": [
+      1.16,
+      5.95
+     ],
+     "ah": [
+      -13.5,
+      1.99,
+      1.91
+     ],
+     "ou": [
+      215.5,
+      1.95,
+      1.92
+     ]
+    },
+    "sacphx": {
+     "ml": [
+      1.25,
+      4.29
+     ],
+     "ah": [
+      -10.0,
+      1.97,
+      1.93
+     ],
+     "ou": [
+      223.5,
+      1.95,
+      1.92
+     ]
+    },
+    "minlac": {
+     "ml": [
+      2.74,
+      1.5
+     ],
+     "ah": [
+      5.0,
+      1.97,
+      1.92
+     ],
+     "ou": [
+      216.5,
+      1.95,
+      1.92
+     ]
+    }
+   }
+  }
+ ]
+}

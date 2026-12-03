@@ -71,15 +71,15 @@
     }
    ],
    "mkt": [
-    1.5,
-    226.5
+    2.5,
+    227.5
    ],
    "open": [
     3.5,
     227.5
    ],
    "ml": {
-    "home": 105.0,
+    "home": 106.0,
     "away": -125.0
    },
    "grade": "B",
@@ -111,21 +111,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.5021,
-    "margin_mean": -0.42,
-    "total_mean": 226.9,
-    "home_pts": 113.24,
-    "away_pts": 113.66,
+    "home_win": 0.4826,
+    "margin_mean": -1.22,
+    "total_mean": 227.05,
+    "home_pts": 112.92,
+    "away_pts": 114.13,
     "pace": 102.03,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.117,
     "ppp_away": 1.0735,
     "q_totals": [
-     55.95,
-     57.14,
-     57.03,
-     55.64
+     56.11,
+     57.12,
+     57.04,
+     55.62
     ],
     "fatigue": {
      "home": 0.5,
@@ -138,8 +138,8 @@
      "unc_multi"
     ],
     "debias": {
-     "dm": -0.65,
-     "dt": -1.37
+     "dm": -0.9,
+     "dt": -1.03
     },
     "no_line": false
    }
@@ -190,16 +190,16 @@
     }
    ],
    "mkt": [
-    8.5,
-    222.5
+    null,
+    null
    ],
    "open": [
-    9.5,
-    221.5
+    null,
+    null
    ],
    "ml": {
-    "home": 276.0,
-    "away": -344.0
+    "home": null,
+    "away": null
    },
    "grade": "B",
    "ctx": [],
@@ -218,23 +218,23 @@
      "src": "dpm"
     }
    },
-   "sd_f": 0.9,
+   "sd_f": 1.013,
    "model": {
-    "home_win": 0.2712,
-    "margin_mean": -8.99,
-    "total_mean": 222.79,
-    "home_pts": 106.9,
-    "away_pts": 115.89,
+    "home_win": 0.2952,
+    "margin_mean": -8.13,
+    "total_mean": 225.25,
+    "home_pts": 108.56,
+    "away_pts": 116.69,
     "pace": 101.48,
     "pace_bias": -1.13,
-    "sd_f": 0.9,
+    "sd_f": 1.013,
     "ppp_home": 1.0228,
     "ppp_away": 1.1607,
     "q_totals": [
-     54.96,
-     56.19,
-     56.12,
-     54.52
+     55.68,
+     56.79,
+     56.69,
+     55.12
     ],
     "fatigue": {
      "home": 0.5,
@@ -246,11 +246,8 @@
      "lineup_adj",
      "unc_multi"
     ],
-    "debias": {
-     "dm": -2.37,
-     "dt": -2.72
-    },
-    "no_line": false
+    "debias": null,
+    "no_line": true
    }
   }
  ]

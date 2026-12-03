@@ -24,7 +24,14 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .logo{width:30px;height:30px;border-radius:6px;background:var(--ink);color:var(--lime);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
 .pill{font-size:12px;color:var(--mute);border:1px solid #d8dfea;border-radius:999px;padding:2px 8px}
 #livebadge{margin-left:auto;display:flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:#16a34a;animation:pl 2s infinite}@keyframes pl{50%{opacity:.3}}
-.dates{display:flex;gap:6px;flex-wrap:wrap}
+.dates{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dchip{height:34px;padding:0 10px;border:1px solid #d8dfea;border-radius:6px;background:#fff;color:var(--sub);font-size:12px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.dchip b{font-size:16px;color:var(--ink);font-weight:600}.dchip i{font-style:normal;color:#8aa300;font-weight:700}
+.dchip.on{background:var(--ink);color:#fff;border-color:var(--ink);padding:0 14px}.dchip.on b{color:#fff;font-size:18px;font-weight:700}.dchip.on i{color:var(--lime)}
+.dar{width:34px;height:34px;border:1px solid #d8dfea;border-radius:6px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.dar:disabled{opacity:.35}
+.dcal{position:relative;display:inline-flex}.dcal input{position:absolute;inset:0;opacity:0;pointer-events:none;width:100%;height:100%}
+@media(max-width:640px){.dchip.far{display:none}.dates{flex-wrap:nowrap;width:100%}.dchip{padding:0 4px;flex:1;justify-content:center;min-width:0}.dchip.on{flex:1.5;padding:0 6px}}
 .btn{background:#fff;color:var(--sub);border:1px solid #d8dfea;border-radius:6px;min-height:40px;padding:0 14px}
 .btn.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
 main{padding:24px 0 48px;display:flex;flex-direction:column;gap:16px}
@@ -188,7 +195,7 @@ const LOGO = (k) => 'logos/' + String(k).toLowerCase() + '.png';
 const WD = '일월화수목금토';
 const FAV = (() => { try { return new Set(JSON.parse(localStorage.getItem('ms_fav') || '[]')); } catch (e) { return new Set(); } })();
 const saveFav = () => { try { localStorage.setItem('ms_fav', JSON.stringify([...FAV].slice(-200))); } catch (e) {} };
-const S = { lb: null, idx: null, date: null, data: {}, tab: null, span: 'sea', period: 'FT', live: {}, box: {}, lastPoll: 0, inj: null, injAt: 0, ll: {}, sq: null, lp: null };
+const S = { lb: null, idx: null, date: null, data: {}, tab: null, span: 'sea', period: 'FT', live: {}, box: {}, lastPoll: 0, inj: null, injAt: 0, ll: {}, sq: null, lp: null, nav: null };
 
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60000)); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadDay(d) { if (!S.data[d]) S.data[d] = await getJSON('data/' + d + '.json'); return S.data[d]; }
@@ -197,10 +204,25 @@ function go(date, id) { location.hash = '#/' + date + (id ? '/' + id : ''); }
 
 function dateLabel(d) { const x = new Date(d + 'T00:00:00+09:00'); return (x.getMonth() + 1) + '.' + String(x.getDate()).padStart(2, '0') + ' ' + WD[x.getDay()]; }
 function renderDates(cur) {
-  const ds = S.idx.dates; const i = ds.indexOf(cur); const show = ds.slice(Math.max(0, i - 2), i + 3);
-  $('#dates').innerHTML = show.map(d => `<button class="btn ${d === cur ? 'on' : ''}" data-date="${d}">${d === S.idx.today ? '오늘 ' : ''}${dateLabel(d)}</button>`).join('');
-  $('#dates').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.date));
+  const ds = S.idx.dates, i = ds.indexOf(cur), prev = ds[i - 1], next = ds[i + 1];
+  const md = (d) => d.slice(5).replace('-', '/'), wd = (d) => WD[new Date(d + 'T00:00:00+09:00').getDay()];
+  const chip = (d) => `<button class="dchip ${d === cur ? 'on' : ''} ${Math.abs(ds.indexOf(d) - i) > 1 ? 'far' : ''}" data-date="${d}" ${d === cur ? 'aria-current="date"' : ''}><b class="n">${md(d)}</b>${wd(d)}${d === S.idx.today ? ' <i>오늘</i>' : ''}</button>`;
+  const chev = (dir, d, lab) => `<button class="dar" aria-label="${lab}" ${d ? `data-date="${d}"` : 'disabled'}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
+  $('#dates').innerHTML = chev(-1, prev, '이전 날짜') + ds.slice(Math.max(0, i - 2), i + 3).map(chip).join('') + chev(1, next, '다음 날짜')
+    + `<span class="dcal"><button class="dar" id="dcalbtn" aria-label="날짜 선택"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><input type="date" id="dcalin" tabindex="-1" aria-hidden="true" min="${ds[0]}" max="${ds[ds.length - 1]}" value="${cur}"></span>`;
+  $('#dates').querySelectorAll('[data-date]').forEach(b => b.onclick = () => go(b.dataset.date));
+  const inp = $('#dcalin');
+  $('#dcalbtn').onclick = () => { try { inp.showPicker(); } catch (e) { inp.focus(); inp.click(); } };
+  inp.onchange = () => { const v = inp.value; if (!v) return; const near = ds.includes(v) ? v : ds.reduce((x, y) => Math.abs(new Date(y) - new Date(v)) < Math.abs(new Date(x) - new Date(v)) ? y : x); go(near); };
+  S.nav = { prev, next };
 }
+let _tx = null;
+document.addEventListener('touchstart', (e) => { _tx = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.target } : null; }, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (!_tx || !S.idx || !S.nav || route().id) return; const t = e.changedTouches[0], dx = t.clientX - _tx.x, dy = t.clientY - _tx.y, el = _tx.t; _tx = null;
+  if (Math.abs(dx) < 80 || Math.abs(dy) > 40 || (el.closest && el.closest('input,table,[style*="overflow"]'))) return;
+  const d = dx > 0 ? S.nav.prev : S.nav.next; if (d) go(d);
+}, { passive: true });
 
 // ---------- 실시간: ESPN 공개 데이터 (키 필요 없음, 15초마다) ----------
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';

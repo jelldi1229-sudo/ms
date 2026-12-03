@@ -27,7 +27,6 @@ for _f in ("qblend.json", "liveblend.json"):
     _q = os.path.join(os.path.dirname(HERE), "model", _f)
     if os.path.exists(_q): shutil.copy(_q, os.path.join(os.path.dirname(HERE), "site", "data", _f))
 files = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(DATA, "20*.json")))
-keep = files[-14:]
-for f in files[:-14]: os.remove(os.path.join(DATA, f + ".json"))
+keep = files   # 시즌 내내 보관 (하루 20~65KB)
 save(os.path.join(DATA, "index.json"), {"dates": keep, "today": dates[0], "updated": now_kst().strftime("%Y-%m-%d %H:%M")})
 print("완료", dates)

@@ -13,6 +13,7 @@
 <style>
 :root{--ink:#0f1b33;--sub:#46556f;--mute:#5b6b85;--line:#e1e6ef;--soft:#eef1f6;--bg:#f3f5f9;--blue:#1d4ed8;--lime:#c6f432}
 *{box-sizing:border-box}
+html,body{overflow-x:clip;touch-action:pan-y pinch-zoom}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Noto Sans KR',sans-serif}
 button{font-family:inherit;cursor:pointer;color:inherit}
 button:disabled{cursor:default}
@@ -30,7 +31,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .dchip.on{background:var(--ink);color:#fff;border-color:var(--ink);padding:0 14px}.dchip.on b{color:#fff;font-size:18px;font-weight:700}.dchip.on i{color:var(--lime)}
 .dar{width:34px;height:34px;border:1px solid #d8dfea;border-radius:6px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none;padding:0}
 .dar:disabled{opacity:.35}
-.dcal{position:relative;display:inline-flex}.dcal input{position:absolute;inset:0;opacity:0;pointer-events:none;width:100%;height:100%}
+.dcal{position:relative;display:inline-flex;width:34px;height:34px;overflow:hidden;flex:none}.dcal input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-width:0}
 @media(max-width:640px){.dchip.far{display:none}.dates{flex-wrap:nowrap;width:100%}.dchip{padding:0 4px;flex:1;justify-content:center;min-width:0}.dchip.on{flex:1.5;padding:0 6px}}
 .btn{background:#fff;color:var(--sub);border:1px solid #d8dfea;border-radius:6px;min-height:40px;padding:0 14px}
 .btn.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}

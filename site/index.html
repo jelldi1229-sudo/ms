@@ -661,7 +661,7 @@ function predictCard(g) {
   if (!X) return md ? '<section class="card pad"><div class="small">실시간 예측을 준비하는 중이에요…</div></section>' : '';
   const ll = S.ll[g.id] || {}, num = (k) => { const v = parseFloat(ll[k]); return isNaN(v) ? null : v; };
   const pct = (x) => (x * 100).toFixed(1) + '%';
-  const sideP = (mu, sd, line) => pOver(-mu, sd, line);   // 홈 라인 line(예: −3.5)일 때 홈 커버 확률 = P(마진 + line > 0)
+  const sideP = (mu, sd, line) => pOver(mu, sd, -line);   // 홈 라인 line(예: −3.5)일 때 홈 커버 확률 = P(홈 마진 + line > 0) = P(홈 마진 > −line)
   const fin = g.m.lines;
   const rows = [];
   if (L.hv != null) rows.push(['경기 전 핸디', '홈 ' + sg(L.hv), `${esc(H)} 커버 ${pct(sideP(X.mar, X.sdM, L.hv))} · 예상 핸디 홈 ${sg(-X.mar)}`]);

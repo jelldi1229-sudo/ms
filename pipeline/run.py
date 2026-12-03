@@ -21,6 +21,7 @@ for i, d in enumerate(dates):
     except Exception as e: print('odds 실패(분석은 계속):', e)   # 무료 플랜 100회/일: 오늘 4~6시간, 내일 12시간 간격
     sh([PY, os.path.join(HERE, "build.py"), d], HERE)
 sh([PY, os.path.join(HERE, "calibrate.py")], HERE)
+sh([PY, os.path.join(HERE, "grade.py")], HERE)
 files = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(DATA, "20*.json")))
 keep = files[-14:]
 for f in files[:-14]: os.remove(os.path.join(DATA, f + ".json"))

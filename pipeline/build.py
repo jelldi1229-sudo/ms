@@ -19,6 +19,14 @@ if SL["games"]:
     sh([sys.executable, "sim.py", "."], MODEL); ran = True
     SL = json.load(open(os.path.join(MODEL, "slate.json")))
 Z = np.load(os.path.join(MODEL, "samples.npz")) if ran else None
+CAL = load(os.path.join(MODEL, "calib.json"), None) or {}
+kM, dM, dT = CAL.get("kM", 1.0), CAL.get("dM", 0.0), CAL.get("dT", 0.0)
+CAL_ON = abs(kM - 1) > 1e-6 or abs(dM) > 1e-6 or abs(dT) > 1e-6
+def zm(key, q=None):   # 자동 보정(채택된 경우만): 마진 = kM·m + dM, 총점 = t + dT (쿼터는 1/4씩)
+    x = Z[key]; f = 1.0 if q in (None, "full") else (0.5 if q in ("h1", "h2") else 0.25)
+    if key.endswith("_m"): return kM * x + dM * f
+    if key.endswith("_t"): return x + dT * f
+    return x
 P = json.load(open(os.path.join(MODEL, "params.json")))
 SH, SHT = P["shrink"], P.get("shrink_total", P["shrink"])
 NK = load(os.path.join(MODEL, "names_ko.json"), {})
@@ -148,9 +156,9 @@ for g in SL["games"]:
         lines.update(ml=[mlh, mla] if mlh and mla else None, hv=g["mkt"][0], ah=None, tv=g["mkt"][1], ou=None)
     m = None; per = {}
     if Z is not None and f"{k}|full_m" in Z.files:
-        fm, ft = Z[k + "|full_m"], Z[k + "|full_t"]
+        fm, ft = zm(k + "|full_m"), zm(k + "|full_t")
         m = dict(m=round(float(fm.mean()), 1), t=round(float(ft.mean()), 1), hw=round(float((fm > 0).mean()), 3),
-                 pts=[round(md.get("home_pts", 0), 1), round(md.get("away_pts", 0), 1)])
+                 pts=[round(float((ft.mean() + fm.mean()) / 2), 1), round(float((ft.mean() - fm.mean()) / 2), 1)] if CAL_ON else [round(md.get("home_pts", 0), 1), round(md.get("away_pts", 0), 1)])
         if lines["hv"] is not None:
             m.update(p_ah=round(cover(fm, lines["hv"]), 3), gap_m=round(float(fm.mean()) + lines["hv"], 1))
             m["p_ah_c"] = round(0.5 + (m["p_ah"] - 0.5) * SH, 3)
@@ -158,12 +166,12 @@ for g in SL["games"]:
             m.update(p_ou=round(over(ft, lines["tv"]), 3), gap_t=round(float(ft.mean()) - lines["tv"], 1))
             m["p_ou_c"] = round(0.5 + (m["p_ou"] - 0.5) * SHT, 3)
         for q in ("q1", "q2", "q3", "q4", "h1", "h2"):
-            qm, qt = Z[f"{k}|{q}_m"], Z[f"{k}|{q}_t"]
+            qm, qt = zm(f"{k}|{q}_m", q), zm(f"{k}|{q}_t", q)
             per[q] = dict(m=round(float(qm.mean()), 1), t=round(float(qt.mean()), 1), hw=round(float((qm > 0).mean()), 3), d=round(float((qm == 0).mean()), 3))
-        if o.get("h1_ah"): per["h1"].update(ah=o["h1_ah"], p_ah=round(cover(Z[k + "|h1_m"], o["h1_ah"][0]), 3))
-        if o.get("h1_ou"): per["h1"].update(ou=o["h1_ou"], p_ou=round(over(Z[k + "|h1_t"], o["h1_ou"][0]), 3))
+        if o.get("h1_ah"): per["h1"].update(ah=o["h1_ah"], p_ah=round(cover(zm(k + "|h1_m", "h1"), o["h1_ah"][0]), 3))
+        if o.get("h1_ou"): per["h1"].update(ou=o["h1_ou"], p_ou=round(over(zm(k + "|h1_t", "h1"), o["h1_ou"][0]), 3))
         if o.get("h1_3w"): per["h1"]["w3"] = o["h1_3w"]
-        if o.get("q3_ah"): per["q3"].update(ah=o["q3_ah"], p_ah=round(cover(Z[k + "|q3_m"], o["q3_ah"][0]), 3))
+        if o.get("q3_ah"): per["q3"].update(ah=o["q3_ah"], p_ah=round(cover(zm(k + "|q3_m", "q3"), o["q3_ah"][0]), 3))
     ho, hn = am2dec(dk_mlo.get("home")), am2dec(dk_ml.get("home")); ao, an = am2dec(dk_mlo.get("away")), am2dec(dk_ml.get("away"))
     hist = [{"t": hh["t"], **(hh["nba"].get(gid) or {})} for hh in (ODDS.get("history") or []) if (hh.get("nba") or {}).get(gid)]
     fa, fh = g["factors"]["away"], g["factors"]["home"]
@@ -174,6 +182,7 @@ for g in SL["games"]:
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
                            pat={s: lineup_pattern(g[s2], [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)]) for s, s2 in (('a', 'away'), ('h', 'home'))},
                            outs={s: [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] for s, s2 in (('a', 'away'), ('h', 'home'))},
+                           calib=dict(kM=kM, dM=dM, dT=dT) if CAL_ON else None,
                            inj=dict(a=why((g.get("adj") or {}).get(g["away"], {}).get("why")), h=why((g.get("adj") or {}).get(g["home"], {}).get("why"))), unc=unc)))
 
 # ---------- 4) 이전 파일과 합치기 (끝난 경기 유지 + 점수) ----------

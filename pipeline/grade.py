@@ -1,0 +1,101 @@
+"""경기 전 모델(5만 회 시뮬) 자동 채점 + 자동 보정.
+1) 끝난 경기의 '경기 시작 전에 고정된' 예측을 model/pred_log.json 에 쌓는다.
+2) 적중률(핸디·언오버, 점수 차 구간별), 오차, 편향을 site/data/model_report.json 으로 만든다.
+3) 40경기 이상 쌓이면 보정값(총점 오프셋·마진 배율)을 다시 맞추되,
+   최근 30% 경기(검증 구간)에서 오차와 적중률이 둘 다 나빠지지 않을 때만 model/calib.json 에 채택한다."""
+import json, os, glob
+import numpy as np
+from common import DATA, MODEL, BACK, load, save, now_kst
+
+LOGF, CALF, CLOG = os.path.join(MODEL, "pred_log.json"), os.path.join(MODEL, "calib.json"), os.path.join(MODEL, "calib_log.json")
+log = load(LOGF, []) or []; have = {(r["date"], r["id"]) for r in log}
+DOCS = {}
+for f in glob.glob(os.path.join(BACK, "docs/*.json")):
+    d = json.load(open(f)); DOCS[str(d.get("eid") or d["id"]).lstrip("e")] = d
+added = 0
+for f in sorted(glob.glob(os.path.join(DATA, "20*.json"))):
+    D = load(f, {}) or {}
+    for g in D.get("nba", []):
+        md = (g.get("m") or {}).get("md"); L = (g.get("m") or {}).get("lines") or {}
+        if g.get("status") != "final" or not md or not g.get("score") or (D["date"], g["id"]) in have: continue
+        doc = DOCS.get(str(g.get("eid")))
+        qa = [[doc["periods"][k].get(doc["home"], 0), doc["periods"][k].get(doc["away"], 0)] for k in sorted(doc["periods"], key=int)] if doc else None
+        per = g["m"].get("per") or {}
+        log.append(dict(date=D["date"], id=g["id"], home=g["h"]["k"], away=g["a"]["k"], m=md["m"], t=md["t"], hw=md["hw"],
+                        p_ah=md.get("p_ah"), p_ou=md.get("p_ou"), hv=L.get("hv"), tv=L.get("tv"), src=L.get("src"),
+                        qt=[per.get(f"q{i}", {}).get("t") for i in (1, 2, 3, 4)], qm=[per.get(f"q{i}", {}).get("m") for i in (1, 2, 3, 4)],
+                        fh=g["score"]["h"], fa=g["score"]["a"], qa=qa, calib=g["m"].get("calib")))
+        have.add((D["date"], g["id"])); added += 1
+log.sort(key=lambda r: (r["date"], r["id"])); save(LOGF, log)
+
+def side_hits(rows, kM=1.0, dM=0.0, dT=0.0):
+    ah = [0, 0]; ou = [0, 0]
+    for r in rows:
+        m = kM * r["m"] + dM; t = r["t"] + dT; am = r["fh"] - r["fa"]; at = r["fh"] + r["fa"]
+        if r.get("hv") is not None:
+            pick, res = (m + r["hv"]) > 0, am + r["hv"]
+            if res != 0 and (m + r["hv"]) != 0: ah[1] += 1; ah[0] += (res > 0) == pick
+        if r.get("tv") is not None:
+            pick, res = t > r["tv"], at - r["tv"]
+            if res != 0 and t != r["tv"]: ou[1] += 1; ou[0] += (res > 0) == pick
+    return ah, ou
+def mae(rows, kM=1.0, dM=0.0, dT=0.0):
+    m = np.mean([abs(kM * r["m"] + dM - (r["fh"] - r["fa"])) for r in rows]); t = np.mean([abs(r["t"] + dT - (r["fh"] + r["fa"])) for r in rows])
+    return float(m), float(t)
+rate = lambda x: round(x[0] / x[1], 3) if x[1] else None
+def buckets(rows, key):
+    B = [(0, 0.5), (0.5, 1), (1, 2), (2, 3), (3, 5), (5, 99)]; out = []
+    for lo, hi in B:
+        w = n = 0
+        for r in rows:
+            if key == "ah" and r.get("hv") is not None:
+                gap = r["m"] + r["hv"]; res = (r["fh"] - r["fa"]) + r["hv"]
+            elif key == "ou" and r.get("tv") is not None:
+                gap = r["t"] - r["tv"]; res = (r["fh"] + r["fa"]) - r["tv"]
+            else: continue
+            if lo <= abs(gap) < hi and res != 0 and gap != 0: n += 1; w += (res > 0) == (gap > 0)
+        out.append(dict(lo=lo, hi=hi, w=w, n=n))
+    return out
+
+# ---- 자동 보정 (경기 전 모델) ----
+cal = load(CALF, None) or {"dT": 0.0, "kM": 1.0, "dM": 0.0, "updated": None}
+clog = load(CLOG, []) or []
+today = now_kst().strftime("%Y-%m-%d"); status = None
+raw = [r for r in log if not r.get("calib")]   # 보정 전 원래 예측만으로 맞춘다
+if len(raw) >= 40 and cal.get("checked") != today:
+    cut = int(len(raw) * 0.7); tr, te = raw[:cut], raw[cut:]
+    def fitp(rows):
+        dT = float(np.mean([(r["fh"] + r["fa"]) - r["t"] for r in rows]))
+        X = np.array([r["m"] for r in rows]); Y = np.array([r["fh"] - r["fa"] for r in rows]); kM, dM = np.polyfit(X, Y, 1)
+        return dict(dT=round(dT, 2), kM=round(float(min(1.3, max(0.7, kM))), 3), dM=round(float(max(-3, min(3, dM))), 2))
+    c = fitp(tr)
+    mc, tc = mae(te, cal["kM"], cal["dM"], cal["dT"]); mn, tn = mae(te, c["kM"], c["dM"], c["dT"])
+    ahc, ouc = side_hits(te, cal["kM"], cal["dM"], cal["dT"]); ahn, oun = side_hits(te, c["kM"], c["dM"], c["dT"])
+    ok = mn + tn <= mc + tc and (rate(ahn) or 0) >= (rate(ahc) or 0) - 1e-9 and (rate(oun) or 0) >= (rate(ouc) or 0) - 1e-9
+    entry = dict(date=today, n=len(raw), test_n=len(te), cur=dict(mae_m=round(mc, 2), mae_t=round(tc, 2), ah=rate(ahc), ou=rate(ouc)),
+                 new=dict(mae_m=round(mn, 2), mae_t=round(tn, 2), ah=rate(ahn), ou=rate(oun), **c), adopted=bool(ok))
+    if ok:
+        full = fitp(raw); cal.update(full, updated=today); entry["params"] = full
+    cal["checked"] = today; cal["last"] = entry; clog.append(entry)
+    save(CALF, cal); save(CLOG, clog[-120:])
+    status = entry
+
+ah, ou = side_hits(log); m_mae, t_mae = mae(log) if log else (None, None)
+recent = log[-50:]; rah, rou = side_hits(recent)
+warn = []
+if len(recent) >= 30:
+    if (rate(rah) or 1) < 0.5: warn.append(f"최근 {len(recent)}경기 핸디 적중률 {rate(rah):.1%} — 50% 미만")
+    if (rate(rou) or 1) < 0.5: warn.append(f"최근 {len(recent)}경기 언오버 적중률 {rate(rou):.1%} — 50% 미만")
+    b = float(np.mean([(r["fh"] + r["fa"]) - r["t"] for r in recent]))
+    if abs(b) >= 3: warn.append(f"최근 총점 편향 {b:+.1f}점 (실제 − 모델)")
+report = dict(updated=now_kst().strftime("%Y-%m-%d %H:%M"), n=len(log), ah=dict(w=ah[0], n=ah[1]), ou=dict(w=ou[0], n=ou[1]),
+              recent=dict(n=len(recent), ah=dict(w=rah[0], n=rah[1]), ou=dict(w=rou[0], n=rou[1])),
+              mae_m=round(m_mae, 2) if log else None, mae_t=round(t_mae, 2) if log else None,
+              bias_t=round(float(np.mean([(r["fh"] + r["fa"]) - r["t"] for r in log])), 2) if log else None,
+              bias_m=round(float(np.mean([(r["fh"] - r["fa"]) - r["m"] for r in log])), 2) if log else None,
+              b_ah=buckets(log, "ah"), b_ou=buckets(log, "ou"), calib=cal, calib_log=clog[-10:], warn=warn,
+              games=[dict(date=r["date"], g=f"{r['away']}@{r['home']}", m=r["m"], t=r["t"], hv=r["hv"], tv=r["tv"], f=f"{r['fa']}-{r['fh']}",
+                          ah=None if r["hv"] is None or (r["fh"] - r["fa"] + r["hv"]) == 0 else ((r["fh"] - r["fa"] + r["hv"]) > 0) == ((r["m"] + r["hv"]) > 0),
+                          ou=None if r["tv"] is None or (r["fh"] + r["fa"]) == r["tv"] else ((r["fh"] + r["fa"]) > r["tv"]) == (r["t"] > r["tv"])) for r in log[-40:]][::-1])
+save(os.path.join(DATA, "model_report.json"), report)
+print(f"grade: +{added}경기 기록 (누적 {len(log)}) · 핸디 {ah[0]}/{ah[1]} · 언오버 {ou[0]}/{ou[1]}" + (f" · 보정 {'채택' if status['adopted'] else '보류'}" if status else ""))

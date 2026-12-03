@@ -141,7 +141,7 @@ footer{font-size:12px;color:var(--mute);line-height:1.7}
 <body>
 <header><div class="wrap hd">
   <a class="brand" href="#/"><div class="logo" style="font-size:13px">MS</div><div style="font-weight:900;font-size:20px;letter-spacing:-.02em">MS</div><span class="pill">경기 분석</span></a>
-  <span id="livebadge" class="small"></span><div class="dates" id="dates"></div>
+  <a href="#/report" class="btn" style="display:inline-flex;align-items:center;text-decoration:none;min-height:36px;font-size:13px">모델 성적</a><span id="livebadge" class="small"></span><div class="dates" id="dates"></div>
 </div></header>
 <div class="wrap"><main id="app"><div class="card empty">불러오는 중…</div></main></div>
 <script>
@@ -725,8 +725,30 @@ function renderOther(D, g, league) {
   $('#back').onclick = () => go(D.date);
 }
 
+async function renderReport() {
+  document.body.classList.add('dt'); $('#dates').innerHTML = '';
+  let R; try { R = await getJSON('data/model_report.json'); } catch (e) { $('#app').innerHTML = '<div><button class="btn" id="back">← 경기 목록</button></div><div class="card empty">아직 채점 기록이 없어요.</div>'; $('#back').onclick = () => go(S.idx.today); return; }
+  const pr = (o) => o && o.n ? `${o.w}/${o.n} (${(o.w / o.n * 100).toFixed(1)}%)` : '—';
+  const bk = (B) => `<table style="font-size:13px"><tr><th>모델−라인 차이</th><th>적중</th><th>적중률</th></tr>${B.map(b => `<tr><td>${b.lo}~${b.hi === 99 ? '' : b.hi}점</td><td class="n">${b.w}/${b.n}</td><td class="n">${b.n ? (b.w / b.n * 100).toFixed(1) + '%' : '—'}</td></tr>`).join('')}</table>`;
+  const C = R.calib || {}, L = C.last;
+  const calTxt = L ? `${esc(L.date)} 확인 · 검증 ${L.test_n}경기: 현재 오차 마진 ${L.cur.mae_m}/총점 ${L.cur.mae_t}, 핸디 ${L.cur.ah != null ? (L.cur.ah * 100).toFixed(1) + '%' : '—'}, 언오버 ${L.cur.ou != null ? (L.cur.ou * 100).toFixed(1) + '%' : '—'} → 새 값 ${L.new.mae_m}/${L.new.mae_t}, ${L.new.ah != null ? (L.new.ah * 100).toFixed(1) + '%' : '—'}, ${L.new.ou != null ? (L.new.ou * 100).toFixed(1) + '%' : '—'} · <b>${L.adopted ? '채택' : '보류(나빠짐)'}</b>` : `채점된 경기가 40경기 이상 쌓이면 자동 보정을 시작해요 (지금 ${R.n}경기).`;
+  $('#app').innerHTML = `<div><button class="btn" id="back">← 경기 목록</button></div>
+  <section class="card pad col"><div class="ttl" style="font-size:18px">경기 전 모델 성적 <span class="small" style="font-weight:400">5만 회 시뮬 · 경기 시작 전 고정된 예측으로 채점 · ${esc(R.updated)}</span></div>
+    ${R.warn && R.warn.length ? `<div style="background:#fff1e6;color:#8a4b00;border-radius:6px;padding:8px 10px;font-size:13px">${R.warn.map(esc).join('<br>')}</div>` : ''}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+      <div class="box"><div class="small">채점 경기</div><div class="n" style="font-size:22px;font-weight:700">${R.n}</div></div>
+      <div class="box"><div class="small">핸디 적중</div><div class="n" style="font-size:18px;font-weight:700">${pr(R.ah)}</div><div class="small">최근 ${R.recent.n}: ${pr(R.recent.ah)}</div></div>
+      <div class="box"><div class="small">언오버 적중</div><div class="n" style="font-size:18px;font-weight:700">${pr(R.ou)}</div><div class="small">최근 ${R.recent.n}: ${pr(R.recent.ou)}</div></div>
+      <div class="box"><div class="small">평균 오차 (마진 / 총점)</div><div class="n" style="font-size:18px;font-weight:700">${R.mae_m ?? '—'} / ${R.mae_t ?? '—'}</div><div class="small">편향 마진 ${R.bias_m != null ? sg(R.bias_m) : '—'} · 총점 ${R.bias_t != null ? sg(R.bias_t) : '—'}</div></div></div></section>
+  <section class="card pad grid2"><div class="col"><div class="ttl">핸디 · 차이 구간별</div>${bk(R.b_ah)}</div><div class="col"><div class="ttl">언오버 · 차이 구간별</div>${bk(R.b_ou)}</div></section>
+  <section class="card pad col"><div class="ttl">자동 업그레이드</div><div style="font-size:13px;line-height:1.7">매일 채점 결과로 보정값(총점 오프셋 ${sg(C.dT || 0)}, 마진 배율 ×${(C.kM || 1).toFixed(3)}, 마진 오프셋 ${sg(C.dM || 0)})을 다시 맞추고, 최근 30% 경기에서 오차·적중률이 둘 다 나빠지지 않을 때만 바꿔요.<br>${calTxt}</div></section>
+  <section class="card pad col"><div class="ttl">최근 채점</div><div class="scroll"><table style="font-size:13px;min-width:560px"><tr><th>날짜</th><th>경기</th><th>최종</th><th>모델 마진/총점</th><th>라인</th><th>핸디</th><th>언오버</th></tr>
+    ${R.games.map(x => `<tr><td class="n">${esc(x.date.slice(5))}</td><td>${esc(x.g)}</td><td class="n">${esc(x.f)}</td><td class="n">${sg(x.m)} / ${x.t}</td><td class="n">${x.hv != null ? '홈 ' + sg(x.hv) : '—'} · ${x.tv ?? '—'}</td><td>${x.ah == null ? '—' : x.ah ? '<span class="tag grn">적중</span>' : '<span class="tag red">실패</span>'}</td><td>${x.ou == null ? '—' : x.ou ? '<span class="tag grn">적중</span>' : '<span class="tag red">실패</span>'}</td></tr>`).join('')}</table></div></section>`;
+  $('#back').onclick = () => go(S.idx.today);
+}
 async function render() {
   const r = route();
+  if (r.date === 'report') return renderReport();
   document.body.classList.toggle('dt', !!r.id);
   renderDates(r.date);
   let D; try { D = await loadDay(r.date); } catch (e) { $('#app').innerHTML = '<div class="card empty">이 날짜의 데이터가 없어요.</div>'; return; }

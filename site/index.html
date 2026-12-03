@@ -152,7 +152,7 @@ const LOGO = (k) => 'logos/' + String(k).toLowerCase() + '.png';
 const WD = '일월화수목금토';
 const FAV = (() => { try { return new Set(JSON.parse(localStorage.getItem('ms_fav') || '[]')); } catch (e) { return new Set(); } })();
 const saveFav = () => { try { localStorage.setItem('ms_fav', JSON.stringify([...FAV].slice(-200))); } catch (e) {} };
-const S = { idx: null, date: null, data: {}, sport: 'all', lgs: [], fOpen: false, tab: null, span: 'sea', period: 'FT', live: {}, soc: {}, box: {}, lastPoll: 0 };
+const S = { idx: null, date: null, data: {}, sport: 'all', lgs: [], fOpen: false, tab: null, span: 'sea', period: 'FT', live: {}, soc: {}, box: {}, lastPoll: 0, inj: null, injAt: 0 };
 
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60000)); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadDay(d) { if (!S.data[d]) S.data[d] = await getJSON('data/' + d + '.json'); return S.data[d]; }
@@ -201,6 +201,24 @@ async function pollBox(eid) {
     S.live[eid] = { state: st.type.state, det: nbaSt(st), h: sc.home, a: sc.away };
   } catch (e) { }
 }
+// 부상 명단: ESPN 리그 전체 (1분마다)
+async function pollInj() {
+  if (Date.now() - S.injAt < 55000) return false;
+  try {
+    const j = await espn('basketball/nba/injuries?x=1'), m = {};
+    for (const t of j.injuries || []) {
+      const nick = t.displayName.split(' ').pop();
+      m[nick] = (t.injuries || []).map(i => ({ n: i.athlete.displayName, pos: (i.athlete.position || {}).abbreviation || '', st: i.status, d: i.details || {}, date: i.date, txt: i.shortComment || '' }));
+    }
+    const sig = JSON.stringify(m), changed = sig !== S.injSig; S.inj = m; S.injSig = sig; S.injAt = Date.now(); return changed;
+  } catch (e) { return false; }
+}
+const ST_KO = { 'Out': '결장', 'Day-To-Day': '출전 불투명', 'Questionable': '출전 불투명', 'Doubtful': '출전 어려움', 'Probable': '출전 유력', 'Suspension': '징계' };
+const PART_KO = { knee: '무릎', hamstring: '햄스트링', ankle: '발목', wrist: '손목', back: '허리', foot: '발', groin: '사타구니', calf: '종아리', shoulder: '어깨', hip: '고관절', illness: '질병', rest: '휴식',
+  concussion: '뇌진탕', thumb: '엄지', finger: '손가락', hand: '손', elbow: '팔꿈치', achilles: '아킬레스', quadriceps: '허벅지', quad: '허벅지', toe: '발가락', personal: '개인 사유', oblique: '옆구리',
+  abdomen: '복부', abdominal: '복부', neck: '목', rib: '갈비뼈', shin: '정강이', heel: '발뒤꿈치', adductor: '내전근', leg: '다리', pelvis: '골반', eye: '눈', nose: '코', face: '얼굴', head: '머리',
+  glute: '둔근', plantar: '족저근막', chest: '가슴', forearm: '팔뚝', lower: '하체', jaw: '턱', thigh: '허벅지', mouth: '입', illnes: '질병', 'not injury related': '부상 외 사유' };
+const partKo = (d) => { const w = String(d.type || '').toLowerCase(); const k = Object.keys(PART_KO).find(x => w.includes(x)); const side = d.side === 'Left' ? '왼쪽 ' : d.side === 'Right' ? '오른쪽 ' : ''; return w ? side + (k ? PART_KO[k] : d.type) : ''; };
 const SOC_SLUG = { 39: 'eng.1', 140: 'esp.1', 135: 'ita.1', 78: 'ger.1', 61: 'fra.1', 2: 'uefa.champions', 3: 'uefa.europa', 848: 'uefa.europa.conf', 253: 'usa.1', 307: 'ksa.1',
   143: 'esp.copa_del_rey', 81: 'ger.dfb_pokal', 137: 'ita.coppa_italia', 18: 'afc.cup', 17: 'afc.champions', 45: 'eng.fa', 48: 'eng.league_cup', 66: 'fra.coupe_de_france',
   88: 'ned.1', 94: 'por.1', 98: 'jpn.1', 1: 'fifa.world', 4: 'uefa.euro', 5: 'uefa.nations', 10: 'fifa.friendly', 40: 'eng.2' };
@@ -389,12 +407,34 @@ function playersTab(g) {
       <div class="scroll"><table style="font-size:13px;min-width:720px"><tr><th>선수</th><th>출전</th><th>득점</th><th>리바</th><th>어시</th><th>3점 시도·%</th><th>TS%</th><th>공격 점유</th><th>턴오버</th><th>최근 3경기</th></tr>${rows}</table></div></section>`;
   }).join('') + '<p class="small" style="margin:0">시즌 평균 · 최근 3경기가 시즌보다 3점 이상 높으면 파랑, 낮으면 주황</p>';
 }
+function liveInj(t) {   // ESPN 실시간 명단 + 우리 선수 기록(출전시간·득점)
+  if (!S.inj || !t.nick) return null;
+  const L = S.inj[t.nick]; if (!L) return [];
+  const R = t.roster || {};
+  return L.map(i => { const r = R[i.n]; return { en: i.n, n: r ? r[0] : i.n, st: ST_KO[i.st] || i.st, part: partKo(i.d), ret: i.d.returnDate ? i.d.returnDate.slice(5).replace('-', '/') : '',
+    min: r ? r[1] : 0, pts: r ? r[2] : 0, rot: !!(r && r[1] >= 15), date: i.date, fresh: Date.now() - Date.parse(i.date) < 24 * 3600e3, txt: i.txt }; })
+    .sort((x, y) => (y.st === '결장') - (x.st === '결장') || y.min - x.min);
+}
 function injTab(g) {
-  return `<div class="grid2">${[[g.h, g.m.inj.h], [g.a, g.m.inj.a]].map(([t, im]) => `<section class="card pad col"><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO(t.k)}" alt="" style="width:28px;height:28px;object-fit:contain"><strong style="font-size:16px">${esc(t.n)}</strong></div>
-    ${t.inj.length ? t.inj.map(i => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border-top:1px solid #eef1f6;padding-top:8px"><span><strong>${esc(i.n)}</strong> <span class="small">${esc(i.part)}</span></span>
-      <span class="tag ${i.st === '결장' ? 'red' : i.st === '출전 유력' ? 'grn' : 'yel'}">${esc(i.st)}</span><span style="font-size:12px;color:var(--sub)">${i.min ? '시즌 ' + i.min.toFixed(1) + '분 · ' + i.pts.toFixed(1) + '점' : '로테이션 밖'}${i.flag ? ' · ' + esc(i.flag) : ''}</span><span class="n small" style="text-align:right">${i.ret ? '복귀 예상 ' + esc(i.ret) : ''}</span></div>`).join('') : '<div class="small" style="font-size:14px">결장자 없음</div>'}
-    ${im && im.length ? `<div style="font-size:12px;background:#f5f8ff;border-radius:6px;padding:8px 10px">모델 반영 · ${im.map(x => esc(x[0]) + '(' + x[1] + '%) ' + esc(x[2])).join(', ')}</div>` : ''}</section>`).join('')}</div>
-    ${g.m.unc && g.m.unc.length ? `<p class="small" style="margin:0">출전 불투명(모델은 출전으로 계산): ${g.m.unc.map(esc).join(', ')}</p>` : ''}`;
+  const live = !!S.inj, ago = live ? Math.round((Date.now() - S.injAt) / 60000) : 0;
+  const head = live ? `<p class="small" style="margin:12px 0 0"><span class="dot" style="display:inline-block;vertical-align:1px;margin-right:4px"></span>실시간 · ESPN 부상 명단 1분마다 확인 (${ago ? ago + '분 전' : '방금'})</p>` : '';
+  return head + `<div class="grid2">${[['h', g.h], ['a', g.a]].map(([sd, t]) => {
+    const L = liveInj(t), im = g.m.inj[sd], outs = (g.m.outs || {})[sd];
+    const list = L || t.inj;
+    const missing = L && outs ? L.filter(i => i.st === '결장' && i.min >= 12 && !outs.includes(i.en)) : [];
+    const back = L && outs ? outs.filter(n => { const x = L.find(i => i.en === n); return !x || x.st !== '결장'; }).map(n => (t.roster && t.roster[n] ? t.roster[n][0] : n)) : [];
+    const rows = list.filter(i => L ? (i.min > 0 || i.st !== '결장' || i.fresh) : true).slice(0, 10).map(i => `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border-top:1px solid #eef1f6;padding-top:8px">
+      <span><strong>${esc(i.n)}</strong> <span class="small">${esc(i.part || '')}</span>${i.fresh ? ' <span class="tag blu">24시간 내 업데이트</span>' : ''}</span>
+      <span class="tag ${i.st === '결장' ? 'red' : i.st === '출전 유력' ? 'grn' : 'yel'}">${esc(i.st)}</span>
+      <span style="font-size:12px;color:var(--sub)">${i.min ? '시즌 ' + i.min.toFixed(1) + '분 · ' + i.pts.toFixed(1) + '점' : '로테이션 밖'}${i.flag ? ' · ' + esc(i.flag) : ''}</span>
+      <span class="n small" style="text-align:right">${i.ret ? '복귀 예상 ' + esc(i.ret) : ''}</span>
+      ${i.txt && i.fresh ? `<span style="grid-column:1/-1;font-size:12px;color:var(--mute);line-height:1.5">${esc(i.txt)}</span>` : ''}</div>`).join('');
+    const warn = (missing.length ? `<div style="font-size:12px;background:#fff1e6;color:#8a4b00;border-radius:6px;padding:8px 10px">모델 계산 이후 새 결장: ${missing.map(i => esc(i.n) + ' (' + i.min.toFixed(0) + '분)').join(', ')} — 다음 갱신 때 모델에 반영돼요</div>` : '')
+      + (back.length ? `<div style="font-size:12px;background:#e6f6ea;color:#1d6b33;border-radius:6px;padding:8px 10px">모델은 결장으로 계산했지만 지금 명단에서 빠짐: ${back.map(esc).join(', ')}</div>` : '');
+    return `<section class="card pad col"><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO(t.k)}" alt="" style="width:28px;height:28px;object-fit:contain"><strong style="font-size:16px">${esc(t.n)}</strong></div>
+      ${warn}${rows || '<div class="small" style="font-size:14px">결장자 없음</div>'}
+      ${im && im.length ? `<div style="font-size:12px;background:#f5f8ff;border-radius:6px;padding:8px 10px">모델 반영 · ${im.map(x => esc(x[0]) + '(' + x[1] + '%) ' + esc(x[2])).join(', ')}</div>` : ''}</section>`;
+  }).join('')}</div>${g.m.unc && g.m.unc.length ? `<p class="small" style="margin:8px 0 0">출전 불투명(모델은 출전으로 계산): ${g.m.unc.map(esc).join(', ')}</p>` : ''}`;
 }
 function modelTab(g) {
   const md = g.m.md, L = g.m.lines, per = g.m.per; if (!md) return '<div class="card empty">이 경기는 아직 모델 결과가 없어요.</div>';
@@ -496,6 +536,7 @@ function renderNBA(D, g) {
   const lvst = liveOf(g).st, hasLive = lvst !== 'pre';
   const tabs = (hasLive ? [['live', lvst === 'live' ? '실시간 ●' : '경기 결과']] : []).concat([['power', '전력 비교'], ['players', '선수'], ['inj', '부상·결장'], ['model', '모델 예측'], ['line', '라인·배당']]);
   if (!S.tab || !tabs.some(t => t[0] === S.tab)) S.tab = hasLive ? 'live' : 'power';
+  if (S.tab === 'inj' && Date.now() - S.injAt > 55000) pollInj().then(() => { if (route().id === g.id && S.tab === 'inj') renderNBA(D, g); });
   if (S.tab === 'live' && !S.box[g.eid] && g.eid) pollBox(g.eid).then(() => { if (route().id === g.id) renderNBA(D, g); });
   const md = g.m.md, mid = md ? `<span class="small" style="color:#aab6cc">모델 예상 스코어</span><span class="n" style="font-size:20px;font-weight:700;color:var(--lime)">${md.pts[0].toFixed(1)} : ${md.pts[1].toFixed(1)}</span>` : '';
   const body = { live: liveTab, power: powerTab, players: playersTab, inj: injTab, model: modelTab, line: lineTab }[S.tab](g);
@@ -546,7 +587,8 @@ window.addEventListener('hashchange', () => { const id = route().id; if (id !== 
     try {
       const r = route(), D = S.data[r.date]; if (!D) return;
       const g = r.id && (D.nba || []).find(x => x.id === r.id);
-      await Promise.all([pollNBA(D, false), pollSoccer(D, r.id && r.id.startsWith('fb') ? r.id : null)]);
+      const [, , injCh] = await Promise.all([pollNBA(D, false), pollSoccer(D, r.id && r.id.startsWith('fb') ? r.id : null), g ? pollInj() : Promise.resolve(false)]);
+      if (injCh && g && S.tab === 'inj') sig = '';
       if (g && g.eid && S.tab === 'live' && (liveOf(g).st === 'live' || !S.box[g.eid] || S.box[g.eid].state !== 'post')) await pollBox(g.eid);
       S.lastPoll = Date.now();
       const now = JSON.stringify([S.live, S.soc, g && S.box[g.eid] && S.box[g.eid].at]);

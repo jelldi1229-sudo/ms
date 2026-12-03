@@ -2,7 +2,9 @@
 python3 build.py 2026-12-03 [odds snapshot already saved by odds.py]"""
 import json, glob, os, re, subprocess, sys, datetime as dt
 import numpy as np
-from common import MODEL, BACK, DATA, ODDS_DIR, KO, load, save, now_kst
+from common import MODEL, BACK, DATA, ODDS_DIR, KO, FULL, load, save, now_kst
+NICK = {}
+for _full, _ab in FULL.items(): NICK.setdefault(_ab, _full.split()[-1])
 
 D = sys.argv[1]
 WD = "월화수목금토일"
@@ -94,7 +96,8 @@ def team(t, f):
                 wrk=WRK.get(t), sched="백투백" if f.get("b2b") else f"{f.get('rest', 1)}일 휴식",
                 sea={k: r1(k, SEA[t][k]) for k in KEYS} if t in SEA else None, l10={k: r1(k, L10[t][k]) for k in K10} if t in L10 else None,
                 rk={k: RK[k][t] for k in KEYS} if t in SEA else None, rk10={k: RK10[k][t] for k in K10} if t in L10 else None,
-                ply=players(t), inj=injuries(t))
+                ply=players(t), inj=injuries(t), nick=NICK.get(t, ''),
+                roster={p['name']: [NK.get(p['name'], p['name']), p['min'], p['pts'], p.get('pos', '')] for p in PL.get(t, {}).get('players', []) if p.get('g')})
 
 # ---------- 3) 모델 + 라인 ----------
 def am2dec(x):
@@ -150,6 +153,7 @@ for g in SL["games"]:
                     a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]),
                     m=dict(md=m, per=per, lines=lines, dk=dict(open=g.get("open"), now=g.get("mkt")),
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
+                           outs={s: [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] for s, s2 in (('a', 'away'), ('h', 'home'))},
                            inj=dict(a=why((g.get("adj") or {}).get(g["away"], {}).get("why")), h=why((g.get("adj") or {}).get(g["home"], {}).get("why"))), unc=unc)))
 
 # ---------- 4) 이전 파일과 합치기 (끝난 경기 유지 + 점수) ----------

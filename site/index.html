@@ -540,7 +540,7 @@ function liveTab(g) {
 function renderNBA(D, g) {
   const lvst = liveOf(g).st, hasLive = lvst !== 'pre';
   const tabs = (hasLive ? [['live', lvst === 'live' ? '실시간' : '경기 결과', lvst === 'live' ? '실시간' : '결과']] : []).concat([['power', '전력 비교', '전력'], ['players', '선수', '선수'], ['inj', '부상·결장', '부상'], ['model', '모델 예측', '모델'], ['line', '라인·배당', '배당']]);
-  if (!S.tab || !tabs.some(t => t[0] === S.tab)) S.tab = hasLive ? 'live' : 'power';
+  if (!S.tabUser || !S.tab || !tabs.some(t => t[0] === S.tab)) S.tab = hasLive ? 'live' : 'power';
   if (S.tab === 'inj' && Date.now() - S.injAt > 55000) pollInj().then(() => { if (route().id === g.id && S.tab === 'inj') renderNBA(D, g); });
   if (S.tab === 'live' && !S.box[g.eid] && g.eid) pollBox(g.eid).then(() => { if (route().id === g.id) renderNBA(D, g); });
   const md = g.m.md, mid = md ? `<span class="small" style="color:#aab6cc">모델 예상 스코어</span><span class="n" style="font-size:20px;font-weight:700;color:var(--lime)">${md.pts[0].toFixed(1)} : ${md.pts[1].toFixed(1)}</span>` : '';
@@ -549,7 +549,7 @@ function renderNBA(D, g) {
   $('#app').innerHTML = nbaHero(D, g) + `<nav class="tabs">${tabs.map(t => `<button class="tab ${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}"><span class="lg">${t[1]}</span><span class="sm">${t[2]}</span>${t[0] === 'live' && lvst === 'live' ? '<span class="ld"></span>' : ''}</button>`).join('')}</nav>` + body;
   window.scrollTo(0, y);
   $('#back').onclick = () => go(D.date);
-  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderNBA(D, g); const nav = document.querySelector('.tabs'); if (nav && window.scrollY > nav.offsetTop) window.scrollTo(0, nav.offsetTop); });
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.tabUser = true; renderNBA(D, g); const nav = document.querySelector('.tabs'); if (nav && window.scrollY > nav.offsetTop) window.scrollTo(0, nav.offsetTop); });
   document.querySelectorAll('[data-span]').forEach(b => b.onclick = () => { S.span = b.dataset.span; renderNBA(D, g); });
   document.querySelectorAll('[data-period]').forEach(b => b.onclick = () => { S.period = b.dataset.period; renderNBA(D, g); });
 }
@@ -583,7 +583,7 @@ async function render() {
   renderList(D);
 }
 let lastId = null;
-window.addEventListener('hashchange', () => { const id = route().id; if (id !== lastId) { S.tab = null; S.period = 'FT'; S.span = 'sea'; lastId = id; } render().then(() => window.scrollTo(0, 0)); });
+window.addEventListener('hashchange', () => { const id = route().id; if (id !== lastId) { S.tab = null; S.tabUser = false; S.period = 'FT'; S.span = 'sea'; lastId = id; } render().then(() => window.scrollTo(0, 0)); });
 (async () => {
   try { S.idx = await getJSON('data/index.json'); } catch (e) { $('#app').innerHTML = '<div class="card empty">데이터를 아직 만들지 못했어요. 잠시 뒤 다시 열어 주세요.</div>'; return; }
   lastId = route().id; await render();

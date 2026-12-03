@@ -1,207 +1,179 @@
 {
- "fetched_at": "2026-12-03T10:02+00:00",
+ "fetched_at": "2026-12-03T22:03+09:00",
  "nba": {
   "wasmia": {
-   "odds": null,
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     1.23,
+     4.51
+    ],
+    "ah": [
+     -10.5,
+     1.95,
+     1.93
+    ],
+    "ou": [
+     230.0,
+     1.92,
+     1.93
+    ],
+    "h1_ah": [
+     -5.5,
+     1.86,
+     1.97,
+     "1xBet"
+    ],
+    "h1_ou": [
+     118.5,
+     1.88,
+     1.94,
+     "1xBet"
+    ],
+    "q3_ah": null,
+    "h1_3w": [
+     1.38,
+     16.5,
+     3.55
+    ]
+   },
    "status": "NS"
   },
   "clechi": {
-   "odds": null,
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     2.37,
+     1.65
+    ],
+    "ah": [
+     3.5,
+     1.95,
+     1.93
+    ],
+    "ou": [
+     237.5,
+     1.91,
+     1.94
+    ],
+    "h1_ah": [
+     1.5,
+     1.9,
+     1.9,
+     "1xBet"
+    ],
+    "h1_ou": [
+     115.5,
+     1.9,
+     1.9,
+     "1xBet"
+    ],
+    "q3_ah": null,
+    "h1_3w": [
+     2.37,
+     14.0,
+     1.74
+    ]
+   },
    "status": "NS"
   },
   "utapor": {
-   "odds": null,
+   "odds": {
+    "bk": "Pinnacle",
+    "ml": [
+     1.24,
+     4.33
+    ],
+    "ah": [
+     -10.5,
+     1.96,
+     1.93
+    ],
+    "ou": [
+     224.5,
+     1.95,
+     1.92
+    ],
+    "h1_ah": [
+     -5.5,
+     1.87,
+     1.93,
+     "1xBet"
+    ],
+    "h1_ou": [
+     109.5,
+     1.9,
+     1.9,
+     "1xBet"
+    ],
+    "q3_ah": null,
+    "h1_3w": [
+     1.33,
+     17.0,
+     3.91
+    ]
+   },
    "status": "NS"
   }
  },
- "kbl": [],
- "soccer": [
-  {
-   "id": "fb1603091",
-   "lid": 307,
-   "lg": "사우디 프로리그",
-   "country": "Saudi-Arabia",
-   "round": "Regular Season - 14",
-   "time": "02:30",
-   "status": "NS",
-   "h": "Al-Hilal Saudi FC",
-   "a": "Al Diriyah",
-   "hl": "https://media.api-sports.io/football/teams/2932.png",
-   "al": "https://media.api-sports.io/football/teams/26738.png",
-   "gh": null,
-   "ga": null
-  },
-  {
-   "id": "fb1651661",
-   "lid": 143,
-   "lg": "코파 델 레이",
-   "country": "Spain",
-   "round": "Round of 64",
-   "time": "03:00",
-   "status": "NS",
-   "h": "Atlético Paso",
-   "a": "Sevilla",
-   "hl": "https://media.api-sports.io/football/teams/9791.png",
-   "al": "https://media.api-sports.io/football/teams/536.png",
-   "gh": null,
-   "ga": null
-  },
-  {
-   "id": "fb1651676",
-   "lid": 143,
-   "lg": "코파 델 레이",
-   "country": "Spain",
-   "round": "Round of 64",
-   "time": "03:00",
-   "status": "NS",
-   "h": "Real Ávila",
-   "a": "Getafe",
-   "hl": "https://media.api-sports.io/football/teams/9736.png",
-   "al": "https://media.api-sports.io/football/teams/546.png",
-   "gh": null,
-   "ga": null
-  },
-  {
-   "id": "fb1557496",
-   "lid": 39,
-   "lg": "프리미어리그",
-   "country": "England",
-   "round": "Regular Season - 13",
-   "time": "05:00",
-   "status": "NS",
-   "h": "Tottenham",
-   "a": "Fulham",
-   "hl": "https://media.api-sports.io/football/teams/47.png",
-   "al": "https://media.api-sports.io/football/teams/36.png",
-   "gh": null,
-   "ga": null
-  },
-  {
-   "id": "fb1638134",
-   "lid": 137,
-   "lg": "코파 이탈리아",
-   "country": "Italy",
-   "round": "Round of 16",
-   "time": "05:00",
-   "status": "NS",
-   "h": "Juventus",
-   "a": "Sassuolo",
-   "hl": "https://media.api-sports.io/football/teams/496.png",
-   "al": "https://media.api-sports.io/football/teams/488.png",
-   "gh": null,
-   "ga": null
-  },
-  {
-   "id": "fb1651658",
-   "lid": 143,
-   "lg": "코파 델 레이",
-   "country": "Spain",
-   "round": "Round of 64",
-   "time": "05:00",
-   "status": "NS",
-   "h": "Amorebieta",
-   "a": "Osasuna",
-   "hl": "https://media.api-sports.io/football/teams/9380.png",
-   "al": "https://media.api-sports.io/football/teams/727.png",
-   "gh": null,
-   "ga": null
-  },
-  {
-   "id": "fb1651662",
-   "lid": 143,
-   "lg": "코파 델 레이",
-   "country": "Spain",
-   "round": "Round of 64",
-   "time": "05:00",
-   "status": "NS",
-   "h": "CD Coria",
-   "a": "Malaga",
-   "hl": "https://media.api-sports.io/football/teams/9827.png",
-   "al": "https://media.api-sports.io/football/teams/535.png",
-   "gh": null,
-   "ga": null
-  },
-  {
-   "id": "fb1651670",
-   "lid": 143,
-   "lg": "코파 델 레이",
-   "country": "Spain",
-   "round": "Round of 64",
-   "time": "05:00",
-   "status": "NS",
-   "h": "Real Jaén",
-   "a": "Valencia",
-   "hl": "https://media.api-sports.io/football/teams/5274.png",
-   "al": "https://media.api-sports.io/football/teams/532.png",
-   "gh": null,
-   "ga": null
-  },
-  {
-   "id": "fb1651683",
-   "lid": 143,
-   "lg": "코파 델 레이",
-   "country": "Spain",
-   "round": "Round of 64",
-   "time": "05:00",
-   "status": "NS",
-   "h": "Zaragoza",
-   "a": "Burgos",
-   "hl": "https://media.api-sports.io/football/teams/732.png",
-   "al": "https://media.api-sports.io/football/teams/9580.png",
-   "gh": null,
-   "ga": null
-  },
-  {
-   "id": "fb1556171",
-   "lid": 98,
-   "lg": "J1리그",
-   "country": "Japan",
-   "round": "Regular Season - 18",
-   "time": "18:30",
-   "status": "NS",
-   "h": "FC Tokyo",
-   "a": "Kawasaki Frontale",
-   "hl": "https://media.api-sports.io/football/teams/292.png",
-   "al": "https://media.api-sports.io/football/teams/294.png",
-   "gh": null,
-   "ga": null
-  },
-  {
-   "id": "fb1603097",
-   "lid": 307,
-   "lg": "사우디 프로리그",
-   "country": "Saudi-Arabia",
-   "round": "Regular Season - 14",
-   "time": "21:40",
-   "status": "NS",
-   "h": "NEOM",
-   "a": "Al Kholood",
-   "hl": "https://media.api-sports.io/football/teams/10513.png",
-   "al": "https://media.api-sports.io/football/teams/10509.png",
-   "gh": null,
-   "ga": null
-  },
-  {
-   "id": "fb1603092",
-   "lid": 307,
-   "lg": "사우디 프로리그",
-   "country": "Saudi-Arabia",
-   "round": "Regular Season - 14",
-   "time": "21:55",
-   "status": "NS",
-   "h": "Al Khaleej Saihat",
-   "a": "Al-Ittihad FC",
-   "hl": "https://media.api-sports.io/football/teams/2928.png",
-   "al": "https://media.api-sports.io/football/teams/2938.png",
-   "gh": null,
-   "ga": null
-  }
- ],
  "errors": [],
  "history": [
   {
    "t": "2026-12-03T10:02+00:00",
    "nba": {}
+  },
+  {
+   "t": "2026-12-03T22:03+09:00",
+   "nba": {
+    "wasmia": {
+     "ml": [
+      1.23,
+      4.51
+     ],
+     "ah": [
+      -10.5,
+      1.95,
+      1.93
+     ],
+     "ou": [
+      230.0,
+      1.92,
+      1.93
+     ]
+    },
+    "clechi": {
+     "ml": [
+      2.37,
+      1.65
+     ],
+     "ah": [
+      3.5,
+      1.95,
+      1.93
+     ],
+     "ou": [
+      237.5,
+      1.91,
+      1.94
+     ]
+    },
+    "utapor": {
+     "ml": [
+      1.24,
+      4.33
+     ],
+     "ah": [
+      -10.5,
+      1.96,
+      1.93
+     ],
+     "ou": [
+      224.5,
+      1.95,
+      1.92
+     ]
+    }
+   }
   }
  ]
 }

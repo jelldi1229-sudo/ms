@@ -51,6 +51,9 @@ h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em}
 .tt .small{font-size:12px}
 .tm img,.mono{width:34px;height:34px;object-fit:contain;flex:none}
 img[data-err]{visibility:hidden}
+.lb{margin-top:3px;font-family:'Barlow Condensed','Noto Sans KR',sans-serif;font-size:11px;font-weight:700;border-radius:4px;padding:1px 5px;width:max-content;background:#eef1f6;color:#5b6b85;white-space:nowrap}
+.tm.l .lb{margin-left:auto}
+.lb.ok{background:#e6f6ea;color:#1d6b33}.lb.no{color:#8a97ad;text-decoration:line-through}.lb.ou{background:#fff1e6;color:#b45309}
 .mono{border-radius:50%;background:#e8edf6;display:flex;align-items:center;justify-content:center;font-weight:900}
 .ct{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
 .ct .tm0{font-size:22px;font-weight:700;line-height:1.1}
@@ -80,6 +83,12 @@ img[data-err]{visibility:hidden}
 .hx-tbl th:first-child,.hx-tbl td:first-child{text-align:left}
 .hx-tbl .tot{color:var(--lime);font-weight:700}
 .hx-tbl td.k{color:#8fa0bd;font-size:13px}
+.hx-gr{margin:0 20px 14px;border-top:1px solid rgba(255,255,255,.14);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.hx-gr .t{font-size:12px;color:#8fa0bd}
+.hx-gr .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12px}
+.hx-gr .c{border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.hx-gr .c span:first-child{color:#8fa0bd}.hx-gr b{font-family:'Barlow Condensed','Noto Sans KR',sans-serif;font-size:18px}
+.hx-gr .ok{color:#c6f432;font-weight:700}.hx-gr .no{color:#ff8fa3;font-weight:700}.hx-gr .ps{color:#dbe3f0;font-weight:700}
 .hx-tbl .form{gap:2px}.hx-tbl .form span{width:19px;height:19px;font-size:10px}
 .hx-tbl table{table-layout:fixed}
 .form span{font-size:11px;font-weight:700;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;margin-right:3px;background:#3a4760;color:#fff}
@@ -133,7 +142,7 @@ footer{font-size:12px;color:var(--mute);line-height:1.7}
  .hx-t{gap:5px}.hx-t .disc{width:40px;height:40px}.hx-t .disc img{width:30px;height:30px}.hx-t .disc .mono{width:30px;height:30px;font-size:15px}.hx-t strong{font-size:13px}
  .hx-t .hb{display:inline;font-size:10px;padding:1px 4px;margin-right:3px;vertical-align:1px}
  .hx-sc{font-size:32px;min-width:0}.hx-time{font-size:26px}.hx-pill{font-size:11px;padding:4px 9px}
- .hx-tbl{margin:0 12px;padding:0 0 8px}.hx-tbl .form span{width:15px;height:15px;font-size:8px;border-radius:3px}.hx-tbl .form{gap:1px}.hx-tbl td.k{font-size:11px}.hx-tbl td{font-size:13px;padding:5px 3px}.hx-tbl th{padding:8px 3px;font-size:12px}
+ .hx-tbl{margin:0 12px;padding:0 0 8px}.hx-gr{margin:0 12px 12px}.hx-gr .g{font-size:11px}.hx-gr b{font-size:16px}.hx-tbl .form span{width:15px;height:15px;font-size:8px;border-radius:3px}.hx-tbl .form{gap:1px}.hx-tbl td.k{font-size:11px}.hx-tbl td{font-size:13px;padding:5px 3px}.hx-tbl th{padding:8px 3px;font-size:12px}
 .hx-time{font-size:32px}.hx-pill{font-size:12px;padding:5px 10px}.hx-tbl{padding:2px 10px 8px}.hx-tbl td{font-size:13px;padding:5px 3px}.hx-tbl th{padding:8px 3px;font-size:12px}
  .bar3{grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr)}.pt{grid-template-columns:1fr;gap:2px}.track{display:none}.tab{padding:10px 12px}.mvrow{grid-template-columns:1fr}.dates{margin-left:0}
 }
@@ -280,23 +289,46 @@ function sportsOf(D) {
   const soc = (D.soccer || []).reduce((n, l) => n + l.games.length, 0);
   return [['all', '전체', (D.nba || []).length + soc], ['nba', 'NBA', (D.nba || []).length], ['soccer', '축구', soc]];
 }
-function teamCell(side, name, sub, img) {
+function teamCell(side, name, sub, img, badge) {
   const pic = img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.setAttribute('data-err','1')">` : `<span class="mono">${esc(name).charAt(0)}</span>`;
-  const txt = `<span class="tt"><strong>${esc(name)}</strong><span class="n small">${esc(sub)}</span></span>`;
+  const txt = `<span class="tt"><strong>${esc(name)}</strong><span class="n small">${esc(sub)}</span>${badge || ''}</span>`;
   return `<span class="tm ${side}">${side === 'l' ? txt + pic : pic + txt}</span>`;
 }
 function card(o) {   // 홈 = 왼쪽, 원정 = 오른쪽
-  const mid = o.score ? `<span class="ct"><b class="n sc">${o.score.h} : ${o.score.a}</b><span class="st ${o.live ? 'lv' : ''}">${esc(o.stTxt)}</span></span>`
+  const mid = o.score ? `<span class="ct"><b class="n sc">${o.score.h} : ${o.score.a}</b><span class="st ${o.live ? 'lv' : ''}">${esc(o.stTxt)}</span>${o.cb || ''}</span>`
     : `<span class="ct"><b class="n tm0">${esc(o.time)}</b><span class="st">${esc(o.stTxt || '예정')}</span></span>`;
   const fk = S.curDate + '|' + o.id, on = FAV.has(fk);
   return `<div class="gw"><button class="pin ${on ? 'on' : ''}" data-fav="${esc(fk)}" aria-pressed="${on}" title="${on ? '즐겨찾기 해제' : '즐겨찾기 (맨 위로)'}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gc" data-open="${esc(o.id)}">
-    ${teamCell('l', o.h, o.hsub, o.himg)}${mid}${teamCell('r', o.a, o.asub, o.aimg)}
+    ${teamCell('l', o.h, o.hsub, o.himg, o.hb)}${mid}${teamCell('r', o.a, o.asub, o.aimg, o.ab)}
     <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="#8a97ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
 const stHtml = (lv) => lv.st === 'live' ? `<span class="tag live">${esc(lv.txt)}</span>` : esc(lv.txt);
+// 경기 종료 후 경기 전 기준점(시작 전에 고정된 라인) 채점 — 홈 라인 +면 홈이 플핸, −면 홈이 마핸
+function lineResult(g, lv) {
+  const L = g.m.lines || {}, md = g.m.md; if (!lv || lv.st !== 'final' || lv.h == null) return null;
+  const R = { tv: L.tv, hv: L.hv };
+  if (L.hv != null) {
+    const hres = lv.h - lv.a + L.hv;
+    R.hLab = L.hv > 0 ? '플핸' : L.hv < 0 ? '마핸' : '핸디'; R.aLab = L.hv > 0 ? '마핸' : L.hv < 0 ? '플핸' : '핸디';
+    R.hLine = L.hv; R.aLine = -L.hv; R.ah = hres > 0 ? 'h' : hres < 0 ? 'a' : 'push'; R.margin = lv.h - lv.a;
+    if (md) { const pick = md.m + L.hv > 0 ? 'h' : md.m + L.hv < 0 ? 'a' : null; R.mAh = pick && R.ah !== 'push' ? pick === R.ah : null; R.mAhPick = pick; }
+  }
+  if (L.tv != null) {
+    const tot = lv.h + lv.a; R.tot = tot; R.ou = tot > L.tv ? 'over' : tot < L.tv ? 'under' : 'push';
+    if (md) { const pick = md.t > L.tv ? 'over' : md.t < L.tv ? 'under' : null; R.mOu = pick && R.ou !== 'push' ? pick === R.ou : null; R.mOuPick = pick; }
+  }
+  return R;
+}
+const lnum = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
 function nbaCard(g) {
-  const lv = liveOf(g);
-  return card({ id: g.id, time: g.time, stTxt: lv.st === 'pre' ? '예정' : lv.txt, live: lv.st === 'live', score: lv.st !== 'pre' ? lv : null,
+  const lv = liveOf(g), R = lineResult(g, lv);
+  let hb = '', ab = '', cb = '';
+  if (R && R.ah) {
+    const bd = (lab, line, side) => R.ah === 'push' ? `<span class="lb">${lab} ${lnum(line)} 적특</span>` : R.ah === side ? `<span class="lb ok">${lab} ${lnum(line)} ✓</span>` : `<span class="lb no">${lab} ${lnum(line)}</span>`;
+    hb = bd(R.hLab, R.hLine, 'h'); ab = bd(R.aLab, R.aLine, 'a');
+  }
+  if (R && R.ou) cb = R.ou === 'push' ? `<span class="lb">${R.tv.toFixed(1)} 적특</span>` : `<span class="lb ou">${R.ou === 'over' ? 'O' : 'U'} ${R.tv.toFixed(1)} ✓</span>`;
+  return card({ hb, ab, cb, id: g.id, time: g.time, stTxt: lv.st === 'pre' ? '예정' : lv.txt, live: lv.st === 'live', score: lv.st !== 'pre' ? lv : null,
     a: g.a.n, h: g.h.n, asub: '원정 ' + g.a.rec, hsub: '홈 ' + g.h.rec, aimg: LOGO(g.a.k), himg: LOGO(g.h.k) });
 }
 function kblCard(g) {
@@ -373,7 +405,7 @@ function hero(o) {
     low = `<div class="hx-tbl"><table><tr><th style="text-align:right;width:38%">${esc(o.h.n)}</th><th></th><th style="text-align:left;width:38%">${esc(o.a.n)}</th></tr>${o.info.map(r => `<tr><td class="n" style="text-align:right">${r[1]}</td><td class="k" style="text-align:center;white-space:nowrap">${esc(r[0])}</td><td class="n" style="text-align:left">${r[2]}</td></tr>`).join('')}</table></div>`;
   }
   return `<div><button class="btn" id="back">← 경기 목록</button></div><section class="hero"><div class="hx-top"><b>${esc(o.league)}</b><span>${esc(o.meta)}</span></div>
-    <div class="hx-main">${team(o.h, true)}${mid}${team(o.a, false)}</div>${low}</section>`;
+    <div class="hx-main">${team(o.h, true)}${mid}${team(o.a, false)}</div>${low}${o.grade || ''}</section>`;
 }
 const formChips = (s) => `<span class="form">${(s || '').split('').map(c => `<span class="${c === 'W' ? 'w' : ''}">${c === 'W' ? '승' : '패'}</span>`).join('')}</span>`;
 function nbaHero(D, g) {
@@ -389,7 +421,20 @@ function nbaHero(D, g) {
     ['일정', esc(g.h.sched), esc(g.a.sched)]
   ];
   if (md) info.push(['모델 예상 득점', md.pts[0].toFixed(1), md.pts[1].toFixed(1)]);
-  return hero({ league: 'NBA', meta: D.label.replace(/\s*\(.+\)/, '') + ' ' + g.time + venue, time: g.time, lv: liveOf(g), lines, info,
+  const lv0 = liveOf(g), R = lineResult(g, lv0);
+  let grade = '';
+  if (R && (R.ah || R.ou)) {
+    const cov = R.ah === 'push' ? '<span class="ps">적특</span>' : R.ah ? `<span class="ok">${R.ah === 'h' ? R.hLab : R.aLab} 적중</span>` : '';
+    const ouT = R.ou === 'push' ? '<span class="ps">적특</span>' : R.ou ? `<span class="ok">${R.ou === 'over' ? '오버' : '언더'} (${R.tot})</span>` : '';
+    const mk = (v, lab) => v == null ? '' : v ? `<span class="ok">${lab} ✓</span>` : `<span class="no">${lab} ✗</span>`;
+    const mFav = md ? (md.m >= 0 ? g.h.n : g.a.n) + ' ' + Math.abs(md.m).toFixed(1) : '—';
+    const mRes = [mk(R.mAh, '핸디'), mk(R.mOu, '언오버')].filter(Boolean).join(' ');
+    grade = `<div class="hx-gr"><span class="t">경기 전 기준점 채점</span><div class="g">
+      ${R.ah ? `<div class="c"><span>핸디 (홈 기준)</span><b>${lnum(R.hv)}</b>${cov}<span style="color:#8fa0bd">${esc(R.ah === 'a' ? g.a.n : g.h.n)} ${R.ah === 'a' ? sg(-R.margin) : sg(R.margin)}점</span></div>` : ''}
+      ${R.ou ? `<div class="c"><span>언오버</span><b>${R.tv.toFixed(1)}</b>${ouT}</div>` : ''}
+      ${md ? `<div class="c"><span>모델 예측</span><b>${esc(mFav)}</b><span>${mRes || '—'}</span><span style="color:#8fa0bd">합계 ${md.t.toFixed(1)}</span></div>` : ''}</div></div>`;
+  }
+  return hero({ grade, league: 'NBA', meta: D.label.replace(/\s*\(.+\)/, '') + ' ' + g.time + venue, time: g.time, lv: liveOf(g), lines, info,
     h: { n: g.h.n, img: LOGO(g.h.k) }, a: { n: g.a.n, img: LOGO(g.a.k) } });
 }
 function powerTab(g) {

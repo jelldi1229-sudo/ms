@@ -156,7 +156,7 @@ const LOGO = (k) => 'logos/' + String(k).toLowerCase() + '.png';
 const WD = '일월화수목금토';
 const FAV = (() => { try { return new Set(JSON.parse(localStorage.getItem('ms_fav') || '[]')); } catch (e) { return new Set(); } })();
 const saveFav = () => { try { localStorage.setItem('ms_fav', JSON.stringify([...FAV].slice(-200))); } catch (e) {} };
-const S = { idx: null, date: null, data: {}, sport: 'all', lgs: [], fOpen: false, tab: null, span: 'sea', period: 'FT', live: {}, soc: {}, box: {}, lastPoll: 0, inj: null, injAt: 0 };
+const S = { idx: null, date: null, data: {}, sport: 'all', lgs: [], fOpen: false, tab: null, span: 'sea', period: 'FT', live: {}, soc: {}, box: {}, lastPoll: 0, inj: null, injAt: 0, ll: {}, sq: null };
 
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60000)); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadDay(d) { if (!S.data[d]) S.data[d] = await getJSON('data/' + d + '.json'); return S.data[d]; }
@@ -197,7 +197,7 @@ async function pollBox(eid) {
     const side = {}; c.competitors.forEach(x => side[x.team.id] = x.homeAway);
     const team = {}; (d.boxscore.teams || []).forEach(t => { const m = {}; (t.statistics || []).forEach(x => m[x.label] = x.displayValue); team[side[t.team.id]] = m; });
     const ply = {}; (d.boxscore.players || []).forEach(p => { const S0 = p.statistics[0] || { names: [], athletes: [] };
-      ply[side[p.team.id]] = { names: S0.names, rows: S0.athletes.filter(x => !x.didNotPlay && x.stats && x.stats.length).map(x => ({ n: x.athlete.shortName || x.athlete.displayName, pos: (x.athlete.position || {}).abbreviation || '', st: x.starter, v: x.stats })) }; });
+      ply[side[p.team.id]] = { names: S0.names, rows: S0.athletes.filter(x => !x.didNotPlay && x.stats && x.stats.length).map(x => ({ full: x.athlete.displayName, n: x.athlete.shortName || x.athlete.displayName, pos: (x.athlete.position || {}).abbreviation || '', st: x.starter, v: x.stats })) }; });
     const lines = {}; c.competitors.forEach(x => lines[x.homeAway] = (x.linescores || []).map(l => +l.displayValue));
     const plays = (d.plays || []).slice(-10).reverse().map(p => ({ q: p.period && p.period.number, clk: p.clock && p.clock.displayValue, t: p.text, a: p.awayScore, h: p.homeScore, sc: p.scoringPlay }));
     S.box[eid] = { state: st.type.state, det: nbaSt(st), clock: st.displayClock, period: st.period, team, ply, lines, plays, at: Date.now() };
@@ -501,6 +501,155 @@ function lineTab(g) {
     ${rows.map(r => `<tr><td><b>${r[0]}</b></td><td style="text-align:left;color:var(--sub)">${esc(r[1] || '')}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('')}</table></div>
     ${mv ? '<div class="ttl" style="font-size:14px;margin-top:4px">라인 이동</div>' + mv : ''}${hTable}</section>`;
 }
+// ===== 실시간 예측 엔진 =====
+// 경기 전 모델(결장 반영, 쿼터별 분포)을 기준으로, 실제 페이스는 경과 시간만큼, 실제 효율은 최대 40%까지만 섞는다.
+// (NBA 분석 세션 검증: 경기 중 흐름보다 경기 전 예상이 더 정확 · 리드 되돌림 −0.12/점 · 가비지 타임 · 파울 작전 · 파울 트러블)
+const erf = (x) => { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+const ncdf = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+const pOver = (mu, sd, line) => 1 - ncdf((line - mu) / Math.max(sd, 0.8));
+const made = (v) => String(v || '0-0').split('-').map(Number);
+function liveProject(g) {
+  const B = S.box[g.eid], md = g.m.md, per = g.m.per; if (!B || !md || !per || !per.q1) return null;
+  const lh = B.lines.home || [], la = B.lines.away || [];
+  const sh = lh.reduce((x, y) => x + y, 0), sa = la.reduce((x, y) => x + y, 0);
+  const pr = Math.max(1, B.period || 1), ck = String(B.clock || '0:00').split(':'), left = B.state === 'post' ? 0 : (+ck[0] || 0) + (+ck[1] || 0) / 60;
+  const qlen = pr <= 4 ? 12 : 5, E = pr <= 4 ? (pr - 1) * 12 + (12 - left) : 48 + (pr - 5) * 5 + (5 - left);
+  const between = /종료|하프타임/.test(B.det || '') && B.state === 'in';
+  const curLeft = between ? 0 : left;
+  // 경기 전 기준
+  const P0 = ((g.h.sea || {}).pace + (g.a.sea || {}).pace) / 2 || 99, E0h = md.pts[0] / P0, E0a = md.pts[1] / P0;
+  // 실제 포세션·효율
+  const tH = B.team.home || {}, tA = B.team.away || {};
+  const poss = (t) => { const fg = made(t['FG']), ft = made(t['FT']); return fg[1] - (+t['Offensive Rebounds'] || 0) + (+(t['Total Turnovers'] ?? t['Turnovers']) || 0) + 0.44 * ft[1]; };
+  const pH = poss(tH), pA = poss(tA), pAvg = (pH + pA) / 2;
+  const elapsed = Math.max(E, 0.5), obsPace = pAvg > 0 ? pAvg / Math.min(elapsed, 48) * 48 : P0;
+  const effH = pAvg > 3 ? sh / pAvg : E0h, effA = pAvg > 3 ? sa / pAvg : E0a;
+  const wP = Math.min(1, E / 48), wE = Math.min(0.4, E / 48);
+  const paceB = wP * obsPace + (1 - wP) * P0;
+  let eH = wE * effH + (1 - wE) * E0h, eA = wE * effA + (1 - wE) * E0a;
+  const notes = [];
+  // 선수: 파울 트러블·경기 중 결장·출전
+  const R0 = { home: g.h.roster || {}, away: g.a.roster || {} }, team = { home: g.h, away: g.a };
+  const adj = { home: 1, away: 1 };
+  for (const sd of ['home', 'away']) {
+    const P = B.ply[sd]; if (!P) continue; const ix = (c) => P.names.indexOf(c), R = R0[sd], ppg = (team[sd].sea || {}).ppg || 112;
+    const top = Object.entries(R).sort((x, y) => y[1][2] - x[1][2]).slice(0, 2).map(x => x[0]);
+    for (const r of P.rows) { const pf = +r.v[ix('PF')] || 0;
+      if (top.includes(r.full) && (pf >= 5 || (pf >= 4 && pr <= 3) || (pf >= 3 && pr <= 2))) { adj[sd] *= 0.97; notes.push(`${team[sd].n} ${(R[r.full] || [r.n])[0]} 파울 ${pf}개 → 남은 시간 효율 −3%`); } }
+    if (E >= 8) {
+      const inBox = new Set(P.rows.map(r => r.full)), outs = (g.m.outs || {})[sd === 'home' ? 'h' : 'a'] || [];
+      for (const [nm, v] of Object.entries(R)) {
+        if (v[1] >= 18 && !inBox.has(nm) && !outs.includes(nm)) { const f = 0.3 * v[2] / ppg; adj[sd] *= 1 - f; notes.push(`${team[sd].n} ${v[0]} 미출전(시즌 ${v[1].toFixed(0)}분·${v[2].toFixed(1)}점, 모델은 출전으로 계산) → 효율 −${(f * 100).toFixed(1)}%`); }
+      }
+      for (const nm of outs) if (inBox.has(nm) && R[nm]) { const v = R[nm], f = 0.3 * v[2] / ppg; adj[sd] *= 1 + f; notes.push(`${team[sd].n} ${v[0]} 출전(모델은 결장으로 계산) → 효율 +${(f * 100).toFixed(1)}%`); }
+    }
+  }
+  // 이번 시즌 311경기 검증값: 경기 전 예상 대비 총점 초과분은 남은 시간에 거의 안 이어짐(기울기 ≈0),
+  // 점수 차 초과분은 1Q 후 34%·전반 후 20%·3Q 후 15% 되돌아옴. 남은 득점의 표준편차 ≈ 18·√(남은분/48), 마진 ≈ 15·√(남은분/48)
+  const lead = sh - sa, Q = [];
+  const expSoFar = (key) => { let x = 0; for (let q = 1; q <= Math.min(pr, 4); q++) { const pq = per['q' + q]; if (q < pr) x += pq[key]; else x += pq[key] * (1 - curLeft / 12); } return x; };
+  const devT = sh + sa - expSoFar('t'), devM = lead - expSoFar('m');
+  const bT = 0.02, bM = E <= 12 ? -0.34 : E <= 24 ? -0.34 + (E - 12) / 12 * 0.14 : E <= 36 ? -0.20 + (E - 24) / 12 * 0.05 : -0.15 + Math.min(1, (E - 36) / 12) * 0.05;
+  const remReg = pr <= 4 ? 48 - E : 0;
+  let remH = 0, remA = 0;
+  for (let q = 1; q <= 4; q++) {
+    const pq = per['q' + q];
+    if (q < pr || (q === pr && (B.state === 'post' || between))) { Q.push({ q, st: 'done', h: lh[q - 1] ?? 0, a: la[q - 1] ?? 0 }); continue; }
+    if (pr > 4) { Q.push({ q, st: 'done', h: lh[q - 1] ?? 0, a: la[q - 1] ?? 0 }); continue; }
+    const f = q === pr ? curLeft / 12 : 1, share = remReg > 0 ? (f * 12) / remReg : 0;
+    const t = pq.t * f + bT * devT * share, m = pq.m * f + bM * devM * share;
+    let rh = (t + m) / 2 * adj.home, ra = (t - m) / 2 * adj.away;
+    const ah = q === pr ? (lh[q - 1] ?? 0) : 0, aa = q === pr ? (la[q - 1] ?? 0) : 0;
+    Q.push({ q, st: q === pr ? 'cur' : 'next', h: ah + rh, a: aa + ra, frac: f });
+    remH += rh; remA += ra;
+  }
+  if (pr > 4 && B.state !== 'post') { const ot = per.q4.t / 12 * curLeft; remH += ot / 2 * adj.home; remA += ot / 2 * adj.away; }
+  const R = pr <= 4 ? 48 - E : curLeft;
+  // 가비지 타임·파울 작전
+  if (pr >= 4 && R <= 6 && Math.abs(lead) >= 18) { const sgn = Math.sign(lead), d = (remH - remA) * 0.5 + sgn * 1.0; const tot = remH + remA; remH = (tot - d) / 2 + 0; remA = (tot + d) / 2; notes.push('가비지 타임 구간(4Q 6분 이하·18점 차 이상): 벤치 가동으로 남은 점수 차가 좁혀지는 쪽으로 반영'); }
+  if (pr >= 4 && R <= 1.5 && Math.abs(lead) >= 1 && Math.abs(lead) <= 6 && B.state === 'in') { remH += 2 + (lead > 0 ? 0.3 : 0); remA += 2 + (lead < 0 ? 0.3 : 0); notes.push('종료 직전 접전: 파울 작전으로 자유투 득점 +4점 반영'); }
+  const fh = sh + remH, fa = sa + remA, sdT = Math.max(1, 18 * Math.sqrt(R / 48)), sdM = Math.max(1, 15 * Math.sqrt(R / 48));
+  return { sh, sa, fh, fa, tot: fh + fa, mar: fh - fa, sdT, sdM, Q, R, E, pr, left: curLeft, paceB, obsPace, P0, effH, effA, E0h, E0a, wE, notes, lead, between, devT, devM, bM };
+}
+// 리그 전체에서 같은 흐름이었던 경기 (완료된 쿼터 기준)
+function leaguePattern(g, X) {
+  if (!S.sq || !X) return null;
+  const k = X.Q.filter(q => q.st === 'done').length; if (k < 1 || k > 3) return null;
+  const L = g.m.lines; if (L.hv == null || L.tv == null) return null;
+  const th = X.Q.slice(0, k).reduce((s, q) => s + q.h, 0), ta = X.Q.slice(0, k).reduce((s, q) => s + q.a, 0);
+  const dT = th + ta - L.tv * k / 4, dM = th - ta + L.hv * k / 4;
+  const hit = [];
+  for (const r of S.sq) { const [, , , sp, T, h, a] = r; if (h.length < 4) continue;
+    const h0 = h.slice(0, k).reduce((x, y) => x + y, 0), a0 = a.slice(0, k).reduce((x, y) => x + y, 0);
+    if (Math.abs(h0 + a0 - T * k / 4 - dT) <= 5 && Math.abs(h0 - a0 + sp * k / 4 - dM) <= 5) {
+      const H = h.reduce((x, y) => x + y, 0), A = a.reduce((x, y) => x + y, 0);
+      hit.push({ restDev: (H + A - h0 - a0) - T * (4 - k) / 4, over: H + A > T, push: H + A === T, cover: H - A + sp > 0, cpush: H - A + sp === 0, restM: (H - A - h0 + a0) + sp * (4 - k) / 4 });
+    } }
+  if (!hit.length) return { k, n: 0, dT, dM };
+  const n = hit.length, avg = (f) => hit.reduce((x, y) => x + f(y), 0) / n;
+  const ov = hit.filter(x => x.over).length, un = hit.filter(x => !x.over && !x.push).length, cv = hit.filter(x => x.cover).length, nc = hit.filter(x => !x.cover && !x.cpush).length;
+  return { k, n, dT, dM, restDev: avg(x => x.restDev), restM: avg(x => x.restM), ov, un, cv, nc,
+    projT: th + ta + L.tv * (4 - k) / 4 + avg(x => x.restDev), projM: th - ta - L.hv * (4 - k) / 4 + avg(x => x.restM) };
+}
+function llInput(gid, key, ph) { const v = (S.ll[gid] || {})[key] ?? ''; return `<input class="ll" data-ll="${key}" inputmode="decimal" placeholder="${ph}" value="${esc(v)}" style="width:76px;min-height:36px;border:1px solid #d8dfea;border-radius:6px;padding:0 8px;font:inherit;font-size:14px">`; }
+function predictCard(g) {
+  const X = liveProject(g), H = g.h.n, A = g.a.n, L = g.m.lines, md = g.m.md, per = g.m.per;
+  if (!X) return md ? '<section class="card pad"><div class="small">실시간 예측을 준비하는 중이에요…</div></section>' : '';
+  const ll = S.ll[g.id] || {}, num = (k) => { const v = parseFloat(ll[k]); return isNaN(v) ? null : v; };
+  const pct = (x) => (x * 100).toFixed(1) + '%';
+  const sideP = (mu, sd, line) => pOver(-mu, sd, line);   // 홈 라인 line(예: −3.5)일 때 홈 커버 확률 = P(마진 + line > 0)
+  const fin = g.m.lines;
+  const rows = [];
+  if (L.hv != null) rows.push(['경기 전 핸디', '홈 ' + sg(L.hv), `${esc(H)} 커버 ${pct(sideP(X.mar, X.sdM, L.hv))} · 예상 핸디 홈 ${sg(-X.mar)}`]);
+  if (L.tv != null) rows.push(['경기 전 언오버', String(L.tv), `오버 ${pct(pOver(X.tot, X.sdT, L.tv))} · 예상 총점 ${X.tot.toFixed(1)}`]);
+  const fhl = num('fh'), ftl = num('ft');
+  const live = `<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px">
+    <span>실시간 핸디(홈) ${llInput(g.id, 'fh', '예: -3.5')}</span>${fhl != null ? `<b>${esc(H)} 커버 ${pct(sideP(X.mar, X.sdM, fhl))}</b> · ${esc(A)} ${pct(1 - sideP(X.mar, X.sdM, fhl))}` : ''}
+    <span>실시간 언오버 ${llInput(g.id, 'ft', '예: 221.5')}</span>${ftl != null ? `<b>오버 ${pct(pOver(X.tot, X.sdT, ftl))}</b> · 언더 ${pct(1 - pOver(X.tot, X.sdT, ftl))}` : ''}</div>`;
+  // 쿼터 표
+  const pat = g.m.pat || {}, ph = pat.h, pa = pat.a;
+  const patQ = (q) => ph && pa ? { t: (ph.qf[q - 1] + pa.qa[q - 1]) / 2 + (pa.qf[q - 1] + ph.qa[q - 1]) / 2, m: (ph.qf[q - 1] + pa.qa[q - 1]) / 2 - (pa.qf[q - 1] + ph.qa[q - 1]) / 2 } : null;
+  const cq = X.Q.find(q => q.st !== 'done'), cqn = cq ? cq.q : null;
+  const qhl = num('qh'), qtl = num('qt');
+  const qrows = X.Q.map(q => { const pq = patQ(q.q), done = q.st === 'done', t = q.h + q.a, m = q.h - q.a;
+    const sdT = done ? 0 : 9 * Math.sqrt(q.st === 'cur' ? q.frac : 1), sdM = done ? 0 : 7.5 * Math.sqrt(q.st === 'cur' ? q.frac : 1);
+    const lineCell = !done && q.q === cqn && (qhl != null || qtl != null) ? `${qhl != null ? `${esc(H)} ${sg(qhl)} ${pct(sideP(m, sdM, qhl))}` : ''}${qhl != null && qtl != null ? ' · ' : ''}${qtl != null ? `오버 ${pct(pOver(t, sdT, qtl))}` : ''}` : '';
+    return `<tr style="${q.st === 'cur' ? 'background:#fff5f7' : ''}"><td><b>${q.q}Q</b> <span class="small">${done ? '완료' : q.st === 'cur' ? '진행 중' : '예정'}</span></td>
+      <td class="n" style="font-weight:700">${done ? `${q.h} : ${q.a}` : `${q.h.toFixed(1)} : ${q.a.toFixed(1)}`}</td><td class="n">${done ? t : t.toFixed(1)}</td><td class="n">${done ? sg(m) : sg(Math.round(m * 10) / 10)}</td>
+      <td class="n" style="color:var(--mute)">${per['q' + q.q].t.toFixed(1)}</td><td class="n" style="color:var(--mute)">${pq ? pq.t.toFixed(1) + ' / ' + sg(Math.round(pq.m * 10) / 10) : '—'}</td><td style="font-size:12px">${lineCell}</td></tr>`; }).join('');
+  const qinp = cqn ? `<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px"><span>${cqn}Q 핸디(홈) ${llInput(g.id, 'qh', '예: -1.5')}</span><span>${cqn}Q 언오버 ${llInput(g.id, 'qt', '예: 56.5')}</span></div>` : '';
+  // 리그 패턴
+  const LP = leaguePattern(g, X);
+  let lp = '';
+  if (LP && LP.n) lp = `<div class="ttl" style="font-size:14px">리그 전체 비슷한 흐름 <span class="small" style="font-weight:400">이번 시즌 ${S.sq.length}경기 중 ${LP.k}Q까지 라인 대비 총점 ${sg(Math.round(LP.dT * 10) / 10)}·홈 마진 ${sg(Math.round(LP.dM * 10) / 10)}(각 ±5점)였던 경기</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+      <div class="box"><div class="small">표본</div><div class="n" style="font-size:20px;font-weight:700">${LP.n}경기</div></div>
+      <div class="box"><div class="small">남은 쿼터 총점 (라인 비례 대비)</div><div class="n" style="font-size:20px;font-weight:700">${sg(Math.round(LP.restDev * 10) / 10)}</div></div>
+      <div class="box"><div class="small">마감 총점 오버 / 언더</div><div class="n" style="font-size:20px;font-weight:700">${LP.ov}-${LP.un}</div></div>
+      <div class="box"><div class="small">홈 핸디 커버 / 실패</div><div class="n" style="font-size:20px;font-weight:700">${LP.cv}-${LP.nc}</div></div>
+      <div class="box"><div class="small">패턴 기준 최종</div><div class="n" style="font-size:18px;font-weight:700">총점 ${LP.projT.toFixed(1)} · 홈 ${sg(Math.round(-LP.projM * 10) / 10)}</div></div></div>`;
+  else if (LP) lp = `<div class="small">리그 전체에서 ${LP.k}Q까지 같은 흐름(±5점)이었던 경기가 아직 없어요.</div>`;
+  else lp = `<div class="small">리그 패턴은 1쿼터가 끝나면 나와요.</div>`;
+  const lu = [['h', g.h], ['a', g.a]].map(([sd, t]) => { const p = pat[sd]; return p ? `<div style="font-size:13px;line-height:1.6"><b>${esc(t.n)}</b> · 결장 ${p.outs.length ? p.outs.map(esc).join(', ') : '없음'} 상태로 치른 ${p.n}경기 (${p.w}승 ${p.n - p.w}패): 쿼터 득점 ${p.qf.join(' / ')} · 실점 ${p.qa.join(' / ')} · 평균 ${p.pf}-${p.pa}</div>` : ''; }).join('');
+  const notes = X.notes.length ? `<div style="font-size:12px;background:#f5f8ff;border-radius:6px;padding:8px 10px;line-height:1.6">${X.notes.map(esc).join('<br>')}</div>` : '';
+  const hp = X.R > 0 ? ncdf(X.mar / X.sdM) : (X.mar > 0 ? 1 : 0);
+  return `<section class="card pad col" style="gap:14px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">실시간 예측 <span class="small" style="font-weight:400">경기 전 모델(결장 반영) + 시즌 311경기 검증 보정 · 5초마다</span></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
+      <div class="box"><div class="small">예상 최종 스코어 (홈 : 원정)</div><div class="n" style="font-size:24px;font-weight:700">${X.fh.toFixed(0)} : ${X.fa.toFixed(0)}</div></div>
+      <div class="box"><div class="small">예상 총점</div><div class="n" style="font-size:24px;font-weight:700">${X.tot.toFixed(1)}</div><div class="small">±${X.sdT.toFixed(1)}</div></div>
+      <div class="box"><div class="small">예상 핸디 (홈 기준)</div><div class="n" style="font-size:24px;font-weight:700">${sg(Math.round(-X.mar * 10) / 10)}</div><div class="small">±${X.sdM.toFixed(1)}</div></div>
+      <div class="box"><div class="small">승리 확률</div><div class="n" style="font-size:18px;font-weight:700">${esc(H)} ${pct(hp)}</div><div class="small">${esc(A)} ${pct(1 - hp)}</div></div></div>
+    <table style="font-size:14px">${rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td style="text-align:left">${r[2]}</td></tr>`).join('')}</table>
+    ${live}
+    <div class="small" style="line-height:1.6">지금까지 경기 전 예상 대비 총점 ${sg(Math.round(X.devT * 10) / 10)} · 홈 마진 ${sg(Math.round(X.devM * 10) / 10)} → 남은 시간에 총점은 거의 그대로(2%), 마진 초과분은 ${Math.round(-X.bM * 100)}% 되돌림 반영<br>페이스 48분 환산: 실제 ${X.obsPace.toFixed(1)} · 경기 전 ${X.P0.toFixed(1)} · 포세션당 득점: ${esc(H)} ${X.effH.toFixed(2)}(경기 전 ${X.E0h.toFixed(2)}) · ${esc(A)} ${X.effA.toFixed(2)}(경기 전 ${X.E0a.toFixed(2)})</div>
+    ${notes}
+    <div class="ttl" style="font-size:14px;margin-top:4px">쿼터별 예측</div>
+    <div class="scroll"><table style="font-size:13px;min-width:640px"><tr><th>쿼터</th><th>예상 (홈 : 원정)</th><th>총점</th><th>홈 마진</th><th>경기 전 모델</th><th>라인업 패턴 총점/마진</th><th style="text-align:left">라인 확률</th></tr>${qrows}</table></div>
+    ${qinp}
+    ${lp}
+    ${lu ? `<div class="ttl" style="font-size:14px">결장자 적용 팀 패턴 <span class="small" style="font-weight:400">오늘과 같은 선수가 빠졌던 이번 시즌 경기 · 표본 그대로</span></div>${lu}` : ''}
+    <p class="small" style="margin:0;line-height:1.6">메인 예측: 경기 전 모델(결장 반영 쿼터별 분포) + 이번 시즌 311경기에서 검증한 되돌림 비율 + 파울 트러블·미출전·가비지 타임·파울 작전. 경기 초반 득점 폭발은 남은 쿼터로 거의 이어지지 않아서(기울기 0.0) 실제 슛 효율은 거의 반영하지 않아요. 리그·라인업 패턴은 섞지 않고 따로 보여줘요.</p></section>`;
+}
 function liveTab(g) {
   const B = S.box[g.eid], A = g.a.n, H = g.h.n, md = g.m.md, per = g.m.per || {};
   if (!B) return '<div class="card empty">실시간 데이터를 불러오는 중이에요…</div>';
@@ -532,7 +681,7 @@ function liveTab(g) {
       <div class="scroll"><table style="font-size:13px;min-width:760px"><tr><th>선수</th>${COLS.map(c => `<th>${KO[c]}</th>`).join('')}</tr>${rows}</table></div></section>`; };
   const plays = B.plays.length ? `<section class="card pad col"><div class="ttl">최근 플레이 <span class="small" style="font-weight:400">ESPN 문자 중계 (영문)</span></div>${B.plays.map(p => `<div style="display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:8px;border-top:1px solid #eef1f6;padding-top:6px;font-size:13px${p.sc ? ';font-weight:700' : ''}"><span class="n small">${p.q ? qn(p.q - 1) : ''} ${esc(p.clk || '')}</span><span class="n">${p.h ?? ''}-${p.a ?? ''}</span><span>${esc(p.t)}</span></div>`).join('')}</section>` : '';
   const ago = Math.round((Date.now() - B.at) / 1000);
-  return `<section class="card pad col" style="gap:12px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">${B.state === 'in' ? '<span class="tag live">LIVE</span> ' : ''}${esc(B.det)}</div><span class="small">5초마다 자동 갱신 · ${ago}초 전</span></div>
+  return (B.state === 'in' ? predictCard(g) : '') + `<section class="card pad col" style="gap:12px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">${B.state === 'in' ? '<span class="tag live">LIVE</span> ' : ''}${esc(B.det)}</div><span class="small">5초마다 자동 갱신 · ${ago}초 전</span></div>
     <div class="scroll"><table style="min-width:480px">${qt}</table></div>${pace}</section>
     ${ts ? `<section class="card pad col"><div class="bar3 small" style="max-width:640px;margin:0 auto;width:100%"><strong style="text-align:right;color:var(--ink);font-size:14px">${esc(H)}</strong><span></span><strong style="color:var(--ink);font-size:14px">${esc(A)}</strong></div><table style="font-size:14px;max-width:640px;margin:0 auto">${ts}</table></section>` : ''}
     ${pbox('home', g.h)}${pbox('away', g.a)}${plays}`;
@@ -552,6 +701,8 @@ function renderNBA(D, g) {
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.tabUser = true; renderNBA(D, g); const nav = document.querySelector('.tabs'); if (nav && window.scrollY > nav.offsetTop) window.scrollTo(0, nav.offsetTop); });
   document.querySelectorAll('[data-span]').forEach(b => b.onclick = () => { S.span = b.dataset.span; renderNBA(D, g); });
   document.querySelectorAll('[data-period]').forEach(b => b.onclick = () => { S.period = b.dataset.period; renderNBA(D, g); });
+  document.querySelectorAll('input.ll').forEach(inp => { inp.onchange = () => { (S.ll[g.id] = S.ll[g.id] || {})[inp.dataset.ll] = inp.value.trim(); renderNBA(D, g); }; inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); }; });
+  if (S.tab === 'live' && !S.sq) getJSON('data/season_q.json').then(x => { S.sq = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {});
 }
 function renderOther(D, g, league) {
   const o = g.odds; let rows = '';
@@ -598,7 +749,8 @@ window.addEventListener('hashchange', () => { const id = route().id; if (id !== 
       if (g && g.eid && S.tab === 'live' && (liveOf(g).st === 'live' || !S.box[g.eid] || S.box[g.eid].state !== 'post')) await pollBox(g.eid);
       S.lastPoll = Date.now();
       const now = JSON.stringify([S.live, S.soc, g && S.box[g.eid] && S.box[g.eid].at]);
-      if (now !== sig) { sig = now; if (!r.id) renderList(D); else if (g) renderNBA(D, g); else render(); }
+      const typing = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('ll');
+      if (now !== sig && !typing) { sig = now; if (!r.id) renderList(D); else if (g) renderNBA(D, g); else render(); }
       const n = Object.values(S.live).filter(x => x.state === 'in').length + Object.values(S.soc).filter(x => x.state === 'in').length;
       $('#livebadge').innerHTML = `<span class="dot"></span>${n ? '진행 중 ' + n + '경기 · ' : ''}실시간 갱신 중`;
     } finally { busy = false; }

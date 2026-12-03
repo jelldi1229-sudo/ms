@@ -99,6 +99,25 @@ def team(t, f):
                 ply=players(t), inj=injuries(t), nick=NICK.get(t, ''),
                 roster={p['name']: [NK.get(p['name'], p['name']), p['min'], p['pts'], p.get('pos', '')] for p in PL.get(t, {}).get('players', []) if p.get('g')})
 
+# ---------- 2b) 라인업이 비슷한 경기 표본 (오늘 결장자가 똑같이 빠진 경기) ----------
+def played(d, t, name):
+    return any(p["n"] == name and p.get("played") and (p.get("min") or 0) > 0 for p in (d.get("ps") or {}).get(t, []))
+def espn_outs(t):
+    d = load(os.path.join(BACK, f"dbdocs/rosters_{t}.json"), {}) or {}
+    return [i["player"] for i in d.get("injuries", []) if i.get("status") == "Out"]
+def lineup_pattern(t, outs):
+    outs = list(dict.fromkeys(list(outs) + [o for o in espn_outs(t) if any(p["name"] == o and p["min"] >= 12 for p in PL.get(t, {}).get("players", []))]))
+    core = [p["name"] for p in sorted(PL.get(t, {}).get("players", []), key=lambda p: -p["min"])[:5] if p["name"] not in outs]
+    games = [d for d in DOCS if t in d["teams"] and all(not played(d, t, o) for o in outs) and all(played(d, t, c) for c in core[:3])]
+    if not games: return None
+    o = lambda d: d["away"] if t == d["home"] else d["home"]
+    qf = [[d["periods"].get(str(q), {}).get(t, 0) for d in games] for q in (1, 2, 3, 4)]
+    qa = [[d["periods"].get(str(q), {}).get(o(d), 0) for d in games] for q in (1, 2, 3, 4)]
+    avg = lambda x: round(sum(x) / len(x), 1)
+    return dict(n=len(games), outs=[NK.get(x, x) for x in outs], core=[NK.get(x, x) for x in core[:3]],
+                qf=[avg(x) for x in qf], qa=[avg(x) for x in qa], pf=avg([d["score"][t] for d in games]), pa=avg([d["score"][o(d)] for d in games]),
+                w=sum(1 for d in games if d["score"][t] > d["score"][o(d)]), last=[f"{d['date'][5:].replace('-', '/')} {'vs' if d['home'] == t else '@'} {o(d)} {d['score'][t]}-{d['score'][o(d)]}" for d in games[-5:]])
+
 # ---------- 3) 모델 + 라인 ----------
 def am2dec(x):
     try: x = float(x)
@@ -153,6 +172,7 @@ for g in SL["games"]:
                     a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]),
                     m=dict(md=m, per=per, lines=lines, dk=dict(open=g.get("open"), now=g.get("mkt")),
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
+                           pat={s: lineup_pattern(g[s2], [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)]) for s, s2 in (('a', 'away'), ('h', 'home'))},
                            outs={s: [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] for s, s2 in (('a', 'away'), ('h', 'home'))},
                            inj=dict(a=why((g.get("adj") or {}).get(g["away"], {}).get("why")), h=why((g.get("adj") or {}).get(g["home"], {}).get("why"))), unc=unc)))
 
@@ -186,4 +206,11 @@ out = dict(date=D, label=f"{d0.month}월 {d0.day}일 ({WD[d0.weekday()]})", upda
            odds_at=ODDS.get("fetched_at"), nba=nba, kbl=kbl, soccer=soccer,
            note="NBA 전력·선수·부상: ESPN 공개 데이터 · 모델: NBA 베팅 보드 포세션 시뮬 5만 회 · 배당: API-Sports(없으면 DraftKings)")
 save(fn, out, compact=True)
+SQ = []
+for d in DOCS:
+    L = ((d.get("lines") or {}).get("close") or {})
+    if L.get("spread") is None or L.get("total") is None: continue
+    ks = sorted(d["periods"], key=int)
+    SQ.append([d["date"], d["home"], d["away"], L["spread"], L["total"], [d["periods"][k].get(d["home"], 0) for k in ks], [d["periods"][k].get(d["away"], 0) for k in ks]])
+save(os.path.join(DATA, "season_q.json"), SQ, compact=True)
 print(f"build {D}: NBA {len(nba)} (model {sum(1 for x in nba if x['m'].get('md'))}) · 축구 리그 {len(soccer)}")

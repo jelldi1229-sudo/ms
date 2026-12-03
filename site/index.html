@@ -327,7 +327,7 @@ function lineResult(g, lv) {
   return R;
 }
 const lnum = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
-// 모델 픽: 핸디 = 모델 확률(보정 전)이 낮은 쪽, 언오버 = 높은 쪽 (12/04 경기부터)
+// 모델 픽: 핸디·언오버 모두 모델 확률(보정 전)이 낮은 쪽 (12/04 경기부터)
 const hTag = (line) => line > 0 ? '플핸' : line < 0 ? '마핸' : '핸디';
 function pickRes(g, lv) {   // 끝난 경기의 픽 적중 여부 (true/false/null=적특)
   const pk = g.m.pick; if (!pk || !lv || lv.st !== 'final' || lv.h == null) return {};
@@ -520,7 +520,7 @@ function pickCard(g) {
     ou = `<div class="pkb"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:12px;color:var(--mute)">언오버</b><span class="small" style="margin-left:auto">기준 라인 · ${esc(pk.src || '')}</span></div>
       <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px"><span class="big ou">${o.side === 'o' ? '오버' : '언더'} ${o.tv}</span><span class="n" style="font-size:22px;font-weight:700">${pc(o.p)}</span><span class="small">모델 확률 (보정 전)</span>${res(r.ou)}</div>
       <dl><div><span>시장 총점</span><b>${o.tv}</b></div><div><span>모델 총점 (보정 전)</span><b>${o.mt.toFixed(1)}</b></div><div><span>점수 차이 (모델−시장)</span><b>${sg(o.gap)}점 · ${dir}</b></div></dl>
-      <div class="rec">언오버 픽은 모델 확률이 높은 쪽이에요.<br>지난 기록 — 백테스트 ${rg(bt && bt.ou)} · 12/04 이후 ${rg(nw && nw.ou)}${bk(bt && bt.b_ou, o.gap) ? `<br>차이 ${lab(bk(bt.b_ou, o.gap))} 구간: 백테스트 ${rg(bk(bt.b_ou, o.gap))} · 12/04 이후 ${rg(bk(nw && nw.b_ou, o.gap))}` : ''}</div></div>`;
+      <div class="rec">언오버 픽도 모델 확률이 낮은 쪽이에요.<br>지난 기록 — 백테스트 ${rg(bt && bt.ou)} · 12/04 이후 ${rg(nw && nw.ou)}${bk(bt && bt.b_ou, o.gap) ? `<br>차이 ${lab(bk(bt.b_ou, o.gap))} 구간: 백테스트 ${rg(bk(bt.b_ou, o.gap))} · 12/04 이후 ${rg(bk(nw && nw.b_ou, o.gap))}` : ''}</div></div>`;
   }
   return `<section class="card pad col" style="gap:10px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">모델 픽 <span class="small" style="font-weight:400">${pk.fixed ? '확정 · 경기 중에도 바뀌지 않아요' : '잠정 · 경기 3시간 전에 확정돼요'} · ${esc(pk.at || '')} 기준</span></div></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px">${ah}${ou}</div>

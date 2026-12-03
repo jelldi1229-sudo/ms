@@ -162,7 +162,7 @@ def cover(m, l):
     v = m + l; w = int((v > 0).sum()); lo = int((v < 0).sum()); return w / max(1, w + lo)
 def over(t, l):
     w = int((t > l).sum()); lo = int((t < l).sum()); return w / max(1, w + lo)
-PICK_START = "2026-12-04"   # 이 날짜 경기부터 픽 규칙 적용: 핸디 = 모델 확률이 낮은 쪽, 언오버 = 높은 쪽 (보정 전 확률)
+PICK_START = "2026-12-04"   # 이 날짜 경기부터 픽 규칙 적용: 핸디·언오버 모두 모델 확률이 낮은 쪽 (보정 전 확률)
 PICK_FIX_H = 3              # 경기 시작 3시간 전부터 픽 확정(그 뒤로는 바뀌지 않음), 그 전에는 잠정
 _pf = load(os.path.join(DATA, f"{D}.json"), {}) or {}
 PREVPK = {x["id"]: (x.get("m") or {}).get("pick") for x in _pf.get("nba", [])}
@@ -175,7 +175,7 @@ def make_pick(m, lines, start, gid):
         p = m["p_ah"]; side = "h" if p < 0.5 else "a" if p > 0.5 else ("h" if m["gap_m"] > 0 else "a")
         pk["ah"] = dict(side=side, line=lines["hv"] if side == "h" else -lines["hv"], hv=lines["hv"], p=round(p if side == "h" else 1 - p, 3), mm=m["m"], gap=m["gap_m"])
     if m.get("p_ou0") is not None and lines["tv"] is not None:
-        p = m["p_ou0"]; gt = round(m["t0"] - lines["tv"], 1); side = "o" if p > 0.5 else "u" if p < 0.5 else ("o" if gt > 0 else "u")
+        p = m["p_ou0"]; gt = round(m["t0"] - lines["tv"], 1); side = "o" if p < 0.5 else "u" if p > 0.5 else ("o" if gt > 0 else "u")   # 낮은 쪽
         pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=m["t0"], gap=gt)
     if not pk: return None
     try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)

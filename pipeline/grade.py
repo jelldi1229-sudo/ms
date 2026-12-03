@@ -106,7 +106,7 @@ if BT:
                         bias_t=round(float(np.mean([(r["fh"] + r["fa"]) - r["t"] for r in BT])), 2), b_ah=buckets(BT, "ah"), b_ou=buckets(BT, "ou"))
 report["upgrades"] = (load(os.path.join(MODEL, "upgrade_log.json"), []) or [])[-6:]
 save(os.path.join(DATA, "model_report.json"), report)
-# ---- 픽 규칙 채점: 핸디 = 모델 확률이 낮은 쪽, 언오버 = 높은 쪽 (보정 전 확률, 12/04 경기부터) ----
+# ---- 픽 규칙 채점: 핸디·언오버 모두 모델 확률이 낮은 쪽 (보정 전 확률, 12/04 경기부터) ----
 BK = [(0, 0.5), (0.5, 1), (1, 2), (2, 3), (3, 5), (5, 99)]
 def pk_rows(rows):
     out = []
@@ -147,7 +147,7 @@ if BT:
             side = "h" if r["p_ah"] < 0.5 else "a"; res = am + r["hv"]
             e["ah"] = dict(gap=r["m"] + r["hv"], w=None if res == 0 else (res > 0) == (side == "h"))
         if r["p_ou"] != 0.5:
-            side = "o" if r["p_ou"] > 0.5 else "u"; res = at - r["tv"]
+            side = "o" if r["p_ou"] < 0.5 else "u"; res = at - r["tv"]
             e["ou"] = dict(gap=r["t"] - r["tv"], w=None if res == 0 else (res > 0) == (side == "o"))
         be.append(e)
     report["pk_bt"] = dict(n=len(be), ah=pk_sum(be, "ah"), ou=pk_sum(be, "ou"), b_ah=pk_buckets(be, "ah"), b_ou=pk_buckets(be, "ou"))

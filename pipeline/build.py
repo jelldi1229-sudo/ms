@@ -158,14 +158,23 @@ for g in SL["games"]:
 
 # ---------- 4) 이전 파일과 합치기 (끝난 경기 유지 + 점수) ----------
 fn = os.path.join(DATA, f"{D}.json"); prev = load(fn, {}) or {}
+PREV = {x["id"]: x for x in prev.get("nba", [])}
+byid = {g["id"]: g for g in SCH}
+sched_of = lambda x: byid.get("e" + str(x.get("eid") or ""))
+# 경기가 시작된 뒤에는 경기 전 분석(모델·라인·전력)을 그대로 고정 — 픽이 경기 중에 바뀌지 않게
+for i, x in enumerate(nba):
+    s_ = sched_of(x); p_ = PREV.get(x["id"])
+    if s_ and s_.get("status") in ("inprogress", "closed") and p_ and (p_.get("m") or {}).get("md"):
+        nba[i] = p_
 have = {x["id"] for x in nba}
 for x in prev.get("nba", []):
     if x["id"] not in have: nba.append(x)
-byeid = {g.get("eid"): g for g in SCH}
 for x in nba:
-    s = byeid.get(x.get("eid"))
-    if s and s.get("status") == "closed":
-        x["status"] = "final"; x["score"] = {"a": s.get("as"), "h": s.get("hs")}
+    s_ = sched_of(x)
+    if s_ and s_.get("status") == "closed":
+        x["status"] = "final"; x["score"] = {"a": s_.get("as"), "h": s_.get("hs")}
+    elif s_ and s_.get("status") == "inprogress":
+        x["status"] = "live"
 nba.sort(key=lambda x: (x["time"], x["id"]))
 kbl = []   # KBL은 사용 안 함
 soc = {}

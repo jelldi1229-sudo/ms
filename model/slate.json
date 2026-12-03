@@ -73,21 +73,21 @@
    },
    "sd_f": 0.9,
    "model": {
-    "home_win": 0.7498,
-    "margin_mean": 11.07,
-    "total_mean": 231.5,
-    "home_pts": 121.28,
-    "away_pts": 110.22,
+    "home_win": 0.7483,
+    "margin_mean": 11.01,
+    "total_mean": 231.85,
+    "home_pts": 121.43,
+    "away_pts": 110.42,
     "pace": 101.59,
     "pace_bias": -1.13,
     "sd_f": 0.9,
     "ppp_home": 1.205,
     "ppp_away": 1.0555,
     "q_totals": [
-     57.27,
-     58.38,
-     58.28,
-     56.56
+     57.29,
+     58.46,
+     58.41,
+     56.66
     ],
     "fatigue": {
      "home": 0.0,
@@ -180,10 +180,10 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.4154,
-    "margin_mean": -3.25,
-    "total_mean": 235.65,
-    "home_pts": 116.2,
+    "home_win": 0.4169,
+    "margin_mean": -3.28,
+    "total_mean": 235.62,
+    "home_pts": 116.17,
     "away_pts": 119.45,
     "pace": 103.15,
     "pace_bias": -1.13,
@@ -191,10 +191,10 @@
     "ppp_home": 1.1117,
     "ppp_away": 1.1664,
     "q_totals": [
-     58.16,
-     59.35,
+     58.18,
+     59.37,
      59.3,
-     57.68
+     57.67
     ],
     "fatigue": {
      "home": 0.0,
@@ -234,25 +234,15 @@
    "sit": 0,
    "note": "UTA: 직전 UTA@GSW 12/01(미국) · POR: 직전 MIN@POR 12/01(미국)",
    "unc": {
-    "team": "UTA",
+    "team": "POR",
     "p": 0.5,
-    "d_off": -0.27,
-    "d_de": 0.17,
-    "ko": "조시 그린",
-    "full": "Josh Green",
+    "d_off": -0.41,
+    "d_de": 0.26,
+    "ko": "로버트 윌리엄스",
+    "full": "Robert Williams III",
     "src": "dpm"
    },
-   "unc2": [
-    {
-     "team": "POR",
-     "p": 0.5,
-     "d_off": -0.41,
-     "d_de": 0.26,
-     "ko": "로버트 윌리엄스",
-     "full": "Robert Williams III",
-     "src": "dpm"
-    }
-   ],
+   "unc2": [],
    "mkt": [
     null,
     null
@@ -272,45 +262,47 @@
    "against": [],
    "adj": {
     "UTA": {
-     "off": -1.08,
-     "de": 0.14,
+     "off": -1.35,
+     "de": 0.32,
      "tov": 0.0,
      "why": [
       "Lauri Markkanen 결장(출전시간 비중 13%, 반영 6%, DPM +1.6 · 공격 +1.9) → 공격 -0.9 · 수비 +0.1 (마진 -1.0·토탈 -0.8/100포세션)",
       "Jaren Jackson Jr. 결장(출전시간 비중 11%, 반영 3%, DPM +1.4 · 공격 +0.2) → 공격 -0.3 · 수비 +0.2 (마진 -0.5·토탈 -0.2/100포세션)",
-      "Svi Mykhailiuk 결장(출전시간 비중 8%, 반영 8%, DPM -0.6 · 공격 +0.5) → 공격 -0.6 · 수비 -0.0 (마진 -0.5·토탈 -0.6/100포세션)"
+      "Svi Mykhailiuk 결장(출전시간 비중 8%, 반영 8%, DPM -0.6 · 공격 +0.5) → 공격 -0.6 · 수비 -0.0 (마진 -0.5·토탈 -0.6/100포세션)",
+      "Josh Green 결장(출전시간 비중 8%, 반영 7%, 이적생, DPM +0.2 · 공격 -0.5) → 공격 -0.4 · 수비 +0.3 (마진 -0.7·토탈 -0.2/100포세션)"
      ],
      "src": "dpm"
     },
     "POR": {
-     "off": -0.46,
-     "de": 0.09,
+     "off": -0.5,
+     "de": 0.11,
      "tov": 0.0,
      "why": [
       "Damian Lillard 결장(출전시간 비중 12%, 반영 10%, 이적생, DPM -0.4 · 공격 +0.3) → 공격 -0.7 · 수비 +0.1 (마진 -0.8·토탈 -0.6/100포세션)",
       "Chris Youngblood 결장(출전시간 비중 6%, 반영 2%, DPM -1.8 · 공격 -1.2) → 공격 +0.0 · 수비 +0.0 (마진 -0.0·토탈 +0.0/100포세션)",
-      "Vit Krejci 결장(출전시간 비중 4%, 반영 2%, DPM -0.6 · 공격 -0.7) → 공격 -0.1 · 수비 +0.0 (마진 -0.1·토탈 -0.0/100포세션)"
+      "Vit Krejci 결장(출전시간 비중 4%, 반영 2%, DPM -0.6 · 공격 -0.7) → 공격 -0.1 · 수비 +0.0 (마진 -0.1·토탈 -0.0/100포세션)",
+      "Yang Hansen 결장(출전시간 비중 4%, 반영 2%, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.1 · 수비 +0.0 (마진 -0.1·토탈 -0.1/100포세션)"
      ],
      "src": "dpm"
     }
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.7437,
-    "margin_mean": 10.28,
-    "total_mean": 223.96,
-    "home_pts": 117.12,
-    "away_pts": 106.84,
+    "home_win": 0.7468,
+    "margin_mean": 10.52,
+    "total_mean": 224.14,
+    "home_pts": 117.33,
+    "away_pts": 106.81,
     "pace": 102.01,
     "pace_bias": -1.13,
     "sd_f": 1.075,
-    "ppp_home": 1.1688,
-    "ppp_away": 1.0002,
+    "ppp_home": 1.1711,
+    "ppp_away": 0.9961,
     "q_totals": [
      55.44,
-     56.54,
-     56.42,
-     54.69
+     56.62,
+     56.48,
+     54.73
     ],
     "fatigue": {
      "home": 0.25,
@@ -320,8 +312,7 @@
      "away_heavy",
      "3pt_gap",
      "unc_player",
-     "lineup_adj",
-     "unc_multi"
+     "lineup_adj"
     ],
     "debias": null,
     "no_line": true

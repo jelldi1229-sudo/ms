@@ -577,8 +577,40 @@ const erf = (x) => { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1
 const ncdf = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
 const pOver = (mu, sd, line) => 1 - ncdf((line - mu) / Math.max(sd, 0.8));
 const made = (v) => String(v || '0-0').split('-').map(Number);
+// 경기 중 쿼터 기본값: 시뮬 50% + 비슷한 경기 패턴(라인업·팀 습관·기준점 비슷한 경기·맞대결 중 있는 것의 평균) 50%
+const PAT_W = 0.5, LG_W = 0.5, LG_MIN_N = 5;
+function livePer(g) {
+  const per0 = g.m.per; if (!per0 || !per0.q1) return per0;
+  const qb = g.m.qb, mats = [];
+  if (qb) { for (const k of ['lp', 'tm', 'ln', 'hh']) if (qb[k]) mats.push(qb[k]); }
+  else { const pt = g.m.pat || {}, ph = pt.h, pa = pt.a; if (ph && pa) mats.push({ t: [0, 1, 2, 3].map(i => (ph.qf[i] + pa.qa[i]) / 2 + (pa.qf[i] + ph.qa[i]) / 2), m: [0, 1, 2, 3].map(i => (ph.qf[i] + pa.qa[i]) / 2 - (pa.qf[i] + ph.qa[i]) / 2) }); }
+  if (!mats.length) return per0;
+  const out = Object.assign({}, per0);
+  for (let i = 0; i < 4; i++) {
+    const b = qb && qb.sim ? { t: qb.sim.t[i], m: qb.sim.m[i] } : per0['q' + (i + 1)];
+    const mt = mats.reduce((x, y) => x + y.t[i], 0) / mats.length, mm = mats.reduce((x, y) => x + y.m[i], 0) / mats.length;
+    out['q' + (i + 1)] = Object.assign({}, per0['q' + (i + 1)], { t: (1 - PAT_W) * b.t + PAT_W * mt, m: (1 - PAT_W) * b.m + PAT_W * mm });
+  }
+  out._n = mats.length; return out;
+}
+// 경기 중 최종 예측: 쿼터 기본값 합성 + 실시간 보정 + 리그 전체 비슷한 흐름
 function liveProject(g) {
-  const B = S.box[g.eid], md = g.m.md, per = g.m.per; if (!B || !md || !per || !per.q1) return null;
+  const X = liveProjectBase(g); if (!X) return X;
+  const LP = leaguePattern(g, X);
+  if (LP && LP.n >= LG_MIN_N) {
+    const dT = LG_W * (LP.projT - X.tot), dM = LG_W * (LP.projM - X.mar);
+    const rem = X.Q.filter(q => q.st !== 'done'), sw = rem.reduce((x, q) => x + (q.st === 'cur' ? q.frac : 1), 0);
+    if (sw > 0) {
+      for (const q of rem) { const w = (q.st === 'cur' ? q.frac : 1) / sw; q.h += (dT * w + dM * w) / 2; q.a += (dT * w - dM * w) / 2; }
+      X.fh += (dT + dM) / 2; X.fa += (dT - dM) / 2; X.tot = X.fh + X.fa; X.mar = X.fh - X.fa;
+      X.notes.push(`리그 전체 비슷한 흐름 ${LP.n}경기 반영(50%): 총점 ${sg(Math.round(dT * 10) / 10)} · 홈 마진 ${sg(Math.round(dM * 10) / 10)}`);
+    }
+  }
+  const lpn = (livePer(g) || {})._n; if (lpn) X.notes.push(`쿼터 기본값: 시뮬 50% + 비슷한 경기 패턴 ${lpn}종 평균 50%`);
+  return X;
+}
+function liveProjectBase(g) {
+  const B = S.box[g.eid], md = g.m.md, per = livePer(g); if (!B || !md || !per || !per.q1) return null;
   const lh = B.lines.home || [], la = B.lines.away || [];
   const sh = lh.reduce((x, y) => x + y, 0), sa = la.reduce((x, y) => x + y, 0);
   const pr = Math.max(1, B.period || 1), ck = String(B.clock || '0:00').split(':'), left = B.state === 'post' ? 0 : (+ck[0] || 0) + (+ck[1] || 0) / 60;
@@ -742,7 +774,7 @@ function predictCard(g) {
     ${qbHtml}
     ${lp}
     ${lu ? `<div class="ttl" style="font-size:14px">결장자 적용 팀 패턴 <span class="small" style="font-weight:400">오늘과 같은 선수가 빠졌던 이번 시즌 경기 · 표본 그대로</span></div>${lu}` : ''}
-    <p class="small" style="margin:0;line-height:1.6">메인 예측: 경기 전 모델(결장 반영 쿼터별 분포) + 이번 시즌 311경기에서 검증한 되돌림 비율 + 파울 트러블·미출전·가비지 타임·파울 작전. 경기 초반 득점 폭발은 남은 쿼터로 거의 이어지지 않아서(기울기 0.0) 실제 슛 효율은 거의 반영하지 않아요. 쿼터별 값은 시뮬에 라인업 패턴·팀 습관·기준점이 비슷한 경기·맞대결을 합친 결과이고(위 근거 표), 합칠 때는 검증에서 나아진 재료만 써요. 리그 전체 비슷한 흐름은 따로 보여줘요.${S.lp && S.lp.last ? `<br>자동 업데이트: 매일 끝난 경기로 보정값을 다시 맞추고, 최근 ${S.lp.last.test_n}경기에서 오차가 줄 때만 바꿔요. 마지막 확인 ${esc(S.lp.last.date.slice(5).replace('-', '/'))} — ${S.lp.last.adopted ? '새 값 채택' : '기존 값 유지(새 값이 더 나빴음)'} · 마지막 변경 ${S.lp.updated ? esc(S.lp.updated.slice(5).replace('-', '/')) : '없음'}` : ''}</p></section>`;
+    <p class="small" style="margin:0;line-height:1.6">메인 예측: 경기 전 모델(결장 반영 쿼터별 분포) + 이번 시즌 311경기에서 검증한 되돌림 비율 + 파울 트러블·미출전·가비지 타임·파울 작전. 경기 초반 득점 폭발은 남은 쿼터로 거의 이어지지 않아서(기울기 0.0) 실제 슛 효율은 거의 반영하지 않아요. 남은 쿼터의 기본값은 시뮬 50% + 비슷한 경기 패턴(라인업·팀 습관·기준점이 비슷한 경기·맞대결 평균) 50%이고, 리그 전체에서 같은 흐름이었던 경기가 5경기 이상이면 그 결과도 50% 섞어요(백테스트 없이 적용한 값이라 검증되지 않았어요).${S.lp && S.lp.last ? `<br>자동 업데이트: 매일 끝난 경기로 보정값을 다시 맞추고, 최근 ${S.lp.last.test_n}경기에서 오차가 줄 때만 바꿔요. 마지막 확인 ${esc(S.lp.last.date.slice(5).replace('-', '/'))} — ${S.lp.last.adopted ? '새 값 채택' : '기존 값 유지(새 값이 더 나빴음)'} · 마지막 변경 ${S.lp.updated ? esc(S.lp.updated.slice(5).replace('-', '/')) : '없음'}` : ''}</p></section>`;
 }
 function liveTab(g) {
   const B = S.box[g.eid], A = g.a.n, H = g.h.n, md = g.m.md, per = g.m.per || {};

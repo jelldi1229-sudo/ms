@@ -678,9 +678,12 @@ function predictCard(g) {
   const qrows = X.Q.map(q => { const pq = patQ(q.q), done = q.st === 'done', t = q.h + q.a, m = q.h - q.a;
     const sdT = done ? 0 : 9 * Math.sqrt(q.st === 'cur' ? q.frac : 1), sdM = done ? 0 : 7.5 * Math.sqrt(q.st === 'cur' ? q.frac : 1);
     const lineCell = !done && q.q === cqn && (qhl != null || qtl != null) ? `${qhl != null ? `${esc(H)} ${sg(qhl)} ${pct(sideP(m, sdM, qhl))}` : ''}${qhl != null && qtl != null ? ' · ' : ''}${qtl != null ? `오버 ${pct(pOver(t, sdT, qtl))}` : ''}` : '';
+    const p0 = per['q' + q.q], h0 = (p0.t + p0.m) / 2, a0 = (p0.t - p0.m) / 2, dt = t - p0.t, dm = m - p0.m;
+    const f1 = (v) => Math.round(v * 10) / 10, dc = (v, big) => `<span class="${Math.abs(v) >= big ? (v > 0 ? 'up' : 'dn') : ''}">${sg(f1(v))}</span>`;
     return `<tr style="${q.st === 'cur' ? 'background:#fff5f7' : ''}"><td><b>${q.q}Q</b> <span class="small">${done ? '완료' : q.st === 'cur' ? '진행 중' : '예정'}</span></td>
-      <td class="n" style="font-weight:700">${done ? `${q.h} : ${q.a}` : `${q.h.toFixed(1)} : ${q.a.toFixed(1)}`}</td><td class="n">${done ? t : t.toFixed(1)}</td><td class="n">${done ? sg(m) : sg(Math.round(m * 10) / 10)}</td>
-      <td class="n" style="color:var(--mute)">${per['q' + q.q].t.toFixed(1)}</td><td class="n" style="color:var(--mute)">${pq ? pq.t.toFixed(1) + ' / ' + sg(Math.round(pq.m * 10) / 10) : '—'}</td><td style="font-size:12px">${lineCell}</td></tr>`; }).join('');
+      <td class="n" style="color:var(--sub)">${h0.toFixed(1)} : ${a0.toFixed(1)}<div class="small">총점 ${p0.t.toFixed(1)} · 마진 ${sg(f1(p0.m))}</div></td>
+      <td class="n" style="font-weight:700">${done ? `${q.h} : ${q.a}` : `${q.h.toFixed(1)} : ${q.a.toFixed(1)}`}<div class="small" style="font-weight:400">총점 ${done ? t : t.toFixed(1)} · 마진 ${done ? sg(m) : sg(f1(m))}</div></td>
+      <td class="n">총점 ${dc(dt, 4)}<div class="small">마진 ${dc(dm, 3)}</div></td><td style="font-size:12px">${lineCell}</td></tr>`; }).join('');
   const qinp = cqn ? `<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px"><span>${cqn}Q 핸디(홈) ${llInput(g.id, 'qh', '예: -1.5')}</span><span>${cqn}Q 언오버 ${llInput(g.id, 'qt', '예: 56.5')}</span></div>` : '';
   // 리그 패턴
   const LP = leaguePattern(g, X);
@@ -700,16 +703,16 @@ function predictCard(g) {
   const hp = X.R > 0 ? ncdf(X.mar / X.sdM) : (X.mar > 0 ? 1 : 0);
   return `<section class="card pad col" style="gap:14px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">실시간 예측 <span class="small" style="font-weight:400">경기 전 모델(결장 반영) + 시즌 311경기 검증 보정 · 5초마다</span></div></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
-      <div class="box"><div class="small">예상 최종 스코어 (홈 : 원정)</div><div class="n" style="font-size:24px;font-weight:700">${X.fh.toFixed(0)} : ${X.fa.toFixed(0)}</div></div>
-      <div class="box"><div class="small">예상 총점</div><div class="n" style="font-size:24px;font-weight:700">${X.tot.toFixed(1)}</div><div class="small">±${X.sdT.toFixed(1)}</div></div>
-      <div class="box"><div class="small">예상 핸디 (홈 기준)</div><div class="n" style="font-size:24px;font-weight:700">${sg(Math.round(-X.mar * 10) / 10)}</div><div class="small">±${X.sdM.toFixed(1)}</div></div>
+      <div class="box"><div class="small">예상 최종 스코어 (홈 : 원정)</div><div class="n" style="font-size:24px;font-weight:700">${X.fh.toFixed(0)} : ${X.fa.toFixed(0)}</div><div class="small">경기 전 예측 ${md.pts[0].toFixed(0)} : ${md.pts[1].toFixed(0)}</div></div>
+      <div class="box"><div class="small">예상 총점</div><div class="n" style="font-size:24px;font-weight:700">${X.tot.toFixed(1)}</div><div class="small">±${X.sdT.toFixed(1)} · 경기 전 ${md.t.toFixed(1)}</div></div>
+      <div class="box"><div class="small">예상 핸디 (홈 기준)</div><div class="n" style="font-size:24px;font-weight:700">${sg(Math.round(-X.mar * 10) / 10)}</div><div class="small">±${X.sdM.toFixed(1)} · 경기 전 ${sg(Math.round(-md.m * 10) / 10)}</div></div>
       <div class="box"><div class="small">승리 확률</div><div class="n" style="font-size:18px;font-weight:700">${esc(H)} ${pct(hp)}</div><div class="small">${esc(A)} ${pct(1 - hp)}</div></div></div>
     <table style="font-size:14px">${rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td style="text-align:left">${r[2]}</td></tr>`).join('')}</table>
     ${live}
     <div class="small" style="line-height:1.6">지금까지 경기 전 예상 대비 총점 ${sg(Math.round(X.devT * 10) / 10)} · 홈 마진 ${sg(Math.round(X.devM * 10) / 10)} → 남은 시간에 총점 초과분 ${Math.round(X.bT * 100)}% 이어짐, 마진 초과분 ${Math.round(-X.bM * 100)}% 되돌림 반영<br>페이스 48분 환산: 실제 ${X.obsPace.toFixed(1)} · 경기 전 ${X.P0.toFixed(1)} · 포세션당 득점: ${esc(H)} ${X.effH.toFixed(2)}(경기 전 ${X.E0h.toFixed(2)}) · ${esc(A)} ${X.effA.toFixed(2)}(경기 전 ${X.E0a.toFixed(2)})</div>
     ${notes}
     <div class="ttl" style="font-size:14px;margin-top:4px">쿼터별 예측</div>
-    <div class="scroll"><table style="font-size:13px;min-width:640px"><tr><th>쿼터</th><th>예상 (홈 : 원정)</th><th>총점</th><th>홈 마진</th><th>경기 전 모델</th><th>라인업 패턴 총점/마진</th><th style="text-align:left">라인 확률</th></tr>${qrows}</table></div>
+    <div class="scroll"><table style="font-size:13px;min-width:560px"><tr><th>쿼터</th><th>경기 전 예측<div class="small">고정 · 홈 : 원정</div></th><th>실시간 예상 · 실제<div class="small">홈 : 원정</div></th><th>실시간 − 경기 전</th><th style="text-align:left">라인 확률</th></tr>${qrows}</table></div>
     ${qinp}
     ${qbHtml}
     ${lp}

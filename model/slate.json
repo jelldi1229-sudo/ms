@@ -41,37 +41,10 @@
    },
    "sit": 0,
    "note": "PHI: 직전 DEN@PHI 12/02(미국) · ATL: 직전 IND@ATL 12/02(미국)",
-   "unc": {
-    "team": "PHI",
-    "p": 0.5,
-    "d_off": -0.81,
-    "d_de": 0.1,
-    "ko": "르브론",
-    "full": "LeBron James",
-    "src": "dpm"
-   },
-   "unc2": [
-    {
-     "team": "PHI",
-     "p": 0.5,
-     "d_off": -1.12,
-     "d_de": 0.22,
-     "ko": "엠비드",
-     "full": "Joel Embiid",
-     "src": "dpm"
-    },
-    {
-     "team": "PHI",
-     "p": 0.5,
-     "d_off": -0.05,
-     "d_de": 0.02,
-     "ko": "Dominick Barlow",
-     "full": "Dominick Barlow",
-     "src": "dpm"
-    }
-   ],
+   "unc": null,
+   "unc2": [],
    "mkt": [
-    2.5,
+    1.5,
     227.5
    ],
    "open": [
@@ -79,8 +52,8 @@
     227.5
    ],
    "ml": {
-    "home": 106.0,
-    "away": -125.0
+    "home": -101.0,
+    "away": -117.0
    },
    "grade": "B",
    "ctx": [],
@@ -111,21 +84,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.4826,
-    "margin_mean": -1.22,
-    "total_mean": 227.05,
-    "home_pts": 112.92,
-    "away_pts": 114.13,
+    "home_win": 0.4934,
+    "margin_mean": -0.7,
+    "total_mean": 227.99,
+    "home_pts": 113.64,
+    "away_pts": 114.35,
     "pace": 102.03,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.117,
     "ppp_away": 1.0735,
     "q_totals": [
-     56.11,
-     57.12,
-     57.04,
-     55.62
+     56.17,
+     57.39,
+     57.29,
+     56.03
     ],
     "fatigue": {
      "home": 0.5,
@@ -133,12 +106,10 @@
     },
     "tags": [
      "3pt_gap",
-     "unc_player",
-     "lineup_adj",
-     "unc_multi"
+     "lineup_adj"
     ],
     "debias": {
-     "dm": -0.9,
+     "dm": -0.65,
      "dt": -1.03
     },
     "no_line": false
@@ -170,36 +141,26 @@
    "sit": 0,
    "note": "SAS: 직전 TOR@SAS 12/02(미국) · DAL: 직전 ORL@DAL 12/02(미국)",
    "unc": {
-    "team": "SAS",
+    "team": "DAL",
     "p": 0.5,
-    "d_off": -1.26,
-    "d_de": 0.23,
-    "ko": "캐슬",
-    "full": "Stephon Castle",
+    "d_off": 0.12,
+    "d_de": 0.16,
+    "ko": "케일럽 마틴",
+    "full": "Caleb Martin",
     "src": "dpm"
    },
-   "unc2": [
-    {
-     "team": "DAL",
-     "p": 0.5,
-     "d_off": 0.12,
-     "d_de": 0.16,
-     "ko": "케일럽 마틴",
-     "full": "Caleb Martin",
-     "src": "dpm"
-    }
-   ],
+   "unc2": [],
    "mkt": [
-    null,
-    null
+    8.5,
+    222.5
    ],
    "open": [
-    null,
-    null
+    9.5,
+    221.5
    ],
    "ml": {
-    "home": null,
-    "away": null
+    "home": 276.0,
+    "away": -345.0
    },
    "grade": "B",
    "ctx": [],
@@ -218,23 +179,23 @@
      "src": "dpm"
     }
    },
-   "sd_f": 1.013,
+   "sd_f": 0.9,
    "model": {
-    "home_win": 0.2952,
-    "margin_mean": -8.13,
-    "total_mean": 225.25,
-    "home_pts": 108.56,
-    "away_pts": 116.69,
+    "home_win": 0.2644,
+    "margin_mean": -9.2,
+    "total_mean": 223.21,
+    "home_pts": 107.0,
+    "away_pts": 116.2,
     "pace": 101.48,
     "pace_bias": -1.13,
-    "sd_f": 1.013,
+    "sd_f": 0.9,
     "ppp_home": 1.0228,
     "ppp_away": 1.1607,
     "q_totals": [
-     55.68,
-     56.79,
-     56.69,
-     55.12
+     55.17,
+     56.36,
+     56.17,
+     54.52
     ],
     "fatigue": {
      "home": 0.5,
@@ -243,11 +204,13 @@
     "tags": [
      "home_heavy",
      "unc_player",
-     "lineup_adj",
-     "unc_multi"
+     "lineup_adj"
     ],
-    "debias": null,
-    "no_line": true
+    "debias": {
+     "dm": -2.37,
+     "dt": -2.72
+    },
+    "no_line": false
    }
   }
  ]

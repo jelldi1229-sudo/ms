@@ -50,6 +50,7 @@ h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em}
 .tt strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tt .small{font-size:12px}
 .tm img,.mono{width:34px;height:34px;object-fit:contain;flex:none}
+img[data-err]{visibility:hidden}
 .mono{border-radius:50%;background:#e8edf6;display:flex;align-items:center;justify-content:center;font-weight:900}
 .ct{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
 .ct .tm0{font-size:22px;font-weight:700;line-height:1.1}
@@ -147,6 +148,25 @@ footer{font-size:12px;color:var(--mute);line-height:1.7}
 <script>
 'use strict';
 const $ = (s) => document.querySelector(s);
+// 화면을 통째로 갈아끼우지 않고 바뀐 부분만 고친다 (로고 깜빡임·입력 포커스 유실 방지)
+function morphKids(a, b) {
+  const an = a.childNodes, bn = Array.from(b.childNodes);
+  bn.forEach((nb, i) => {
+    const oa = an[i];
+    if (!oa) { a.appendChild(nb); return; }
+    if (oa.nodeType !== nb.nodeType || (nb.nodeType === 1 && oa.tagName !== nb.tagName)) { a.replaceChild(nb, oa); return; }
+    if (nb.nodeType !== 1) { if (oa.nodeValue !== nb.nodeValue) oa.nodeValue = nb.nodeValue; return; }
+    for (const at of Array.from(oa.attributes)) if (!nb.hasAttribute(at.name) && at.name !== 'data-err') oa.removeAttribute(at.name);
+    for (const at of Array.from(nb.attributes)) if (oa.getAttribute(at.name) !== at.value) {
+      if (oa.tagName === 'INPUT' && at.name === 'value') { if (document.activeElement !== oa) oa.value = at.value; oa.setAttribute('value', at.value); }
+      else oa.setAttribute(at.name, at.value);
+    }
+    if (oa.tagName === 'INPUT' && !nb.hasAttribute('value') && document.activeElement !== oa) oa.value = '';
+    morphKids(oa, nb);
+  });
+  while (an.length > bn.length) a.removeChild(a.lastChild);
+}
+function patch(el, html) { const t = document.createElement('div'); t.innerHTML = html; morphKids(el, t); }
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sg = (v) => v == null ? '—' : (v > 0 ? '+' : '') + (Math.round(v * 10) / 10);
 const pc = (x) => x == null ? '—' : (x * 100).toFixed(1) + '%';
@@ -261,7 +281,7 @@ function sportsOf(D) {
   return [['all', '전체', (D.nba || []).length + soc], ['nba', 'NBA', (D.nba || []).length], ['soccer', '축구', soc]];
 }
 function teamCell(side, name, sub, img) {
-  const pic = img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mono',textContent:'${esc(name).charAt(0)}'}))">` : `<span class="mono">${esc(name).charAt(0)}</span>`;
+  const pic = img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.setAttribute('data-err','1')">` : `<span class="mono">${esc(name).charAt(0)}</span>`;
   const txt = `<span class="tt"><strong>${esc(name)}</strong><span class="n small">${esc(sub)}</span></span>`;
   return `<span class="tm ${side}">${side === 'l' ? txt + pic : pic + txt}</span>`;
 }
@@ -321,7 +341,7 @@ function renderList(D) {
   }
   if (!any) h += '<div class="card empty">이 날짜에는 고른 종목의 경기가 없어요.</div>';
   h += `<footer>${esc(D.note)}<br>데이터 갱신 ${esc(D.updated)} KST${D.odds_at ? ' · 배당 ' + esc(D.odds_at.replace('T', ' ').slice(0, 16)) : ''} · 분석 참고용이며 베팅을 권하지 않아요.</footer>`;
-  $('#app').innerHTML = h; window.scrollTo(0, y0);
+  patch($('#app'), h);
   $('#ftog').onclick = () => { S.fOpen = !S.fOpen; renderList(D); };
   document.querySelectorAll('[data-sport]').forEach(b => b.onclick = () => { S.sport = b.dataset.sport; S.lgs = []; renderList(D); });
   document.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { const v = +b.dataset.lg; S.lgs = S.lgs.includes(v) ? S.lgs.filter(x => x !== v) : S.lgs.concat(v); renderList(D); });
@@ -335,7 +355,7 @@ const PCT = new Set(['tpar', 'tp', 'o_tpar', 'o_tp', 'ftr']), PCT1 = new Set(['t
 const fmt = (k, v) => v == null ? '—' : PCT.has(k) ? (v * 100).toFixed(1) + '%' : k === 'net' ? sg(v) : PCT1.has(k) ? v.toFixed(1) + '%' : v.toFixed(1);
 // 경기 상단: 홈 왼쪽 · 가운데 스코어/상태 · 아래 쿼터 표(경기 중·후) 또는 팀 정보(경기 전)
 function hero(o) {
-  const pic = (t) => `<span class="disc">${t.img ? `<img src="${esc(t.img)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mono',textContent:'${esc(t.n).charAt(0)}'}))">` : `<span class="mono">${esc(t.n).charAt(0)}</span>`}</span>`;
+  const pic = (t) => `<span class="disc">${t.img ? `<img src="${esc(t.img)}" alt="" onerror="this.setAttribute('data-err','1')">` : `<span class="mono">${esc(t.n).charAt(0)}</span>`}</span>`;
   const team = (t, home) => `<div class="hx-t">${pic(t)}<strong>${home ? '<span class="hb">홈</span>' : ''}${esc(t.n)}</strong></div>`;
   const lv = o.lv, started = lv && lv.st !== 'pre';
   let mid;
@@ -697,7 +717,7 @@ function renderNBA(D, g) {
   const md = g.m.md, mid = md ? `<span class="small" style="color:#aab6cc">모델 예상 스코어</span><span class="n" style="font-size:20px;font-weight:700;color:var(--lime)">${md.pts[0].toFixed(1)} : ${md.pts[1].toFixed(1)}</span>` : '';
   const body = { live: liveTab, power: powerTab, players: playersTab, inj: injTab, model: modelTab, line: lineTab }[S.tab](g);
   const y = window.scrollY;
-  $('#app').innerHTML = nbaHero(D, g) + `<nav class="tabs">${tabs.map(t => `<button class="tab ${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}"><span class="lg">${t[1]}</span><span class="sm">${t[2]}</span>${t[0] === 'live' && lvst === 'live' ? '<span class="ld"></span>' : ''}</button>`).join('')}</nav>` + body;
+  patch($('#app'), nbaHero(D, g) + `<nav class="tabs">${tabs.map(t => `<button class="tab ${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}"><span class="lg">${t[1]}</span><span class="sm">${t[2]}</span>${t[0] === 'live' && lvst === 'live' ? '<span class="ld"></span>' : ''}</button>`).join('')}</nav>` + body);
   window.scrollTo(0, y);
   $('#back').onclick = () => go(D.date);
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.tabUser = true; renderNBA(D, g); const nav = document.querySelector('.tabs'); if (nav && window.scrollY > nav.offsetTop) window.scrollTo(0, nav.offsetTop); });

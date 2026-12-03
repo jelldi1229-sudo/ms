@@ -25,6 +25,16 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .logo{width:30px;height:30px;border-radius:6px;background:var(--ink);color:var(--lime);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
 .pill{font-size:12px;color:var(--mute);border:1px solid #d8dfea;border-radius:999px;padding:2px 8px}
 #livebadge{margin-left:auto;display:flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:#16a34a;animation:pl 2s infinite}@keyframes pl{50%{opacity:.3}}
+.pkrow{display:flex;flex-wrap:wrap;gap:6px;padding:6px 14px 2px 54px}
+.pkc{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.pkc small{font-weight:500;opacity:.85;font-size:11px}.pkc.ah{background:var(--ink)}.pkc.ou{background:var(--blue)}.pkc .ptg{font-size:11px;font-weight:700;background:var(--lime);color:var(--ink);border-radius:4px;padding:0 5px}
+.pkc .hit{color:var(--lime)}.pkc .miss{color:#ffb4b4}
+.pkb{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pkb .big{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:6px 12px;font-weight:900;font-size:17px;color:#fff}
+.pkb .big.ah{background:var(--ink)}.pkb .big.ou{background:var(--blue)}.pkb .big .ptg{font-size:11px;font-weight:700;background:var(--lime);color:var(--ink);border-radius:4px;padding:1px 6px}
+.pkb dl{margin:0;display:flex;flex-direction:column;gap:2px;border-top:1px solid #eef1f6;padding-top:8px}.pkb dl div{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--sub)}.pkb dl b{color:var(--ink);text-align:right}
+.pkb .rec{font-size:11px;color:var(--mute);background:var(--bg);border-radius:6px;padding:5px 8px;line-height:1.6}
+@media(max-width:640px){.pkrow{padding-left:44px}}
 .dates{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .dchip{height:34px;padding:0 10px;border:1px solid #d8dfea;border-radius:6px;background:#fff;color:var(--sub);font-size:12px;display:flex;align-items:center;gap:4px;white-space:nowrap}
 .dchip b{font-size:16px;color:var(--ink);font-weight:600}.dchip i{font-style:normal;color:#8aa300;font-weight:700}
@@ -196,7 +206,7 @@ const LOGO = (k) => 'logos/' + String(k).toLowerCase() + '.png';
 const WD = '일월화수목금토';
 const FAV = (() => { try { return new Set(JSON.parse(localStorage.getItem('ms_fav') || '[]')); } catch (e) { return new Set(); } })();
 const saveFav = () => { try { localStorage.setItem('ms_fav', JSON.stringify([...FAV].slice(-200))); } catch (e) {} };
-const S = { lb: null, idx: null, date: null, data: {}, tab: null, span: 'sea', period: 'FT', live: {}, box: {}, lastPoll: 0, inj: null, injAt: 0, ll: {}, sq: null, lp: null, nav: null };
+const S = { lb: null, idx: null, date: null, data: {}, tab: null, span: 'sea', period: 'FT', live: {}, box: {}, lastPoll: 0, inj: null, injAt: 0, ll: {}, sq: null, lp: null, nav: null, mr: null };
 
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60000)); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadDay(d) { if (!S.data[d]) S.data[d] = await getJSON('data/' + d + '.json'); return S.data[d]; }
@@ -297,7 +307,7 @@ function card(o) {   // 홈 = 왼쪽, 원정 = 오른쪽
   const fk = S.curDate + '|' + o.id, on = FAV.has(fk);
   return `<div class="gw"><button class="pin ${on ? 'on' : ''}" data-fav="${esc(fk)}" aria-pressed="${on}" title="${on ? '즐겨찾기 해제' : '즐겨찾기 (맨 위로)'}"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gc" data-open="${esc(o.id)}">
     ${teamCell('l', o.h, o.hsub, o.himg, o.hb)}${mid}${teamCell('r', o.a, o.asub, o.aimg, o.ab)}
-    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="#8a97ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="#8a97ad" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${o.pk || ''}</div>`;
 }
 const stHtml = (lv) => lv.st === 'live' ? `<span class="tag live">${esc(lv.txt)}</span>` : esc(lv.txt);
 // 경기 종료 후 경기 전 기준점(시작 전에 고정된 라인) 채점 — 홈 라인 +면 홈이 플핸, −면 홈이 마핸
@@ -317,6 +327,23 @@ function lineResult(g, lv) {
   return R;
 }
 const lnum = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+// 모델 픽: 핸디 = 모델 확률(보정 전)이 낮은 쪽, 언오버 = 높은 쪽 (12/04 경기부터)
+const hTag = (line) => line > 0 ? '플핸' : line < 0 ? '마핸' : '핸디';
+function pickRes(g, lv) {   // 끝난 경기의 픽 적중 여부 (true/false/null=적특)
+  const pk = g.m.pick; if (!pk || !lv || lv.st !== 'final' || lv.h == null) return {};
+  const r = {};
+  if (pk.ah) { const x = lv.h - lv.a + pk.ah.hv; r.ah = x === 0 ? null : (x > 0) === (pk.ah.side === 'h'); }
+  if (pk.ou) { const x = lv.h + lv.a - pk.ou.tv; r.ou = x === 0 ? null : (x > 0) === (pk.ou.side === 'o'); }
+  return r;
+}
+function pickChips(g, lv) {
+  const pk = g.m.pick; if (!pk) return '';
+  const r = pickRes(g, lv), mk = (v) => v === true ? ' <span class="hit">✓</span>' : v === false ? ' <span class="miss">✗</span>' : v === null ? ' 적특' : '';
+  const tm = (side) => esc(side === 'h' ? g.h.n : g.a.n);
+  const a = pk.ah ? `<span class="pkc ah"><small>핸디</small>${tm(pk.ah.side)} ${lnum(pk.ah.line)}<span class="ptg">${hTag(pk.ah.line)}</span>${mk(r.ah)}</span>` : '';
+  const o = pk.ou ? `<span class="pkc ou"><small>언오버</small>${pk.ou.side === 'o' ? '오버' : '언더'} ${pk.ou.tv}${mk(r.ou)}</span>` : '';
+  return `<div class="pkrow">${a}${o}${pk.fixed ? '' : '<span class="small" style="align-self:center">잠정</span>'}</div>`;
+}
 function nbaCard(g) {
   const lv = liveOf(g), R = lineResult(g, lv);
   let hb = '', ab = '', cb = '';
@@ -326,7 +353,7 @@ function nbaCard(g) {
   }
   if (R && R.ou) cb = R.ou === 'push' ? `<span class="lb">${R.tv.toFixed(1)} 적특</span>` : `<span class="lb ou">${R.ou === 'over' ? '오버' : '언더'} ${R.tv.toFixed(1)}</span>`;
   return card({ hb, ab, cb, id: g.id, time: g.time, stTxt: lv.st === 'pre' ? '예정' : lv.txt, live: lv.st === 'live', score: lv.st !== 'pre' ? lv : null,
-    a: g.a.n, h: g.h.n, asub: '원정 ' + g.a.rec, hsub: '홈 ' + g.h.rec, aimg: LOGO(g.a.k), himg: LOGO(g.h.k) });
+    a: g.a.n, h: g.h.n, asub: '원정 ' + g.a.rec, hsub: '홈 ' + g.h.rec, aimg: LOGO(g.a.k), himg: LOGO(g.h.k), pk: pickChips(g, lv) });
 }
 function renderList(D) {
   const y0 = window.scrollY;
@@ -472,6 +499,33 @@ function injTab(g) {
       ${im && im.length ? `<div style="font-size:12px;background:#f5f8ff;border-radius:6px;padding:8px 10px">모델 반영 · ${im.map(x => esc(x[0]) + '(' + x[1] + '%) ' + esc(x[2])).join(', ')}</div>` : ''}</section>`;
   }).join('')}</div>${g.m.unc && g.m.unc.length ? `<p class="small" style="margin:8px 0 0">출전 불투명(모델은 출전으로 계산): ${g.m.unc.map(esc).join(', ')}</p>` : ''}`;
 }
+function pickCard(g) {
+  const pk = g.m.pick; if (!pk) return '';
+  const H = g.h.n, A = g.a.n, md = g.m.md, lv = liveOf(g), r = pickRes(g, lv), MR = S.mr || {}, bt = MR.pk_bt, nw = MR.pk;
+  const bk = (arr, gap) => arr && arr.find(b => Math.abs(gap) >= b.lo && Math.abs(gap) < b.hi);
+  const rg = (b) => b ? `${b.w}/${b.n}${b.n ? ' (' + (b.w / b.n * 100).toFixed(1) + '%)' : ''}` : '—';
+  const lab = (b) => b ? (b.hi >= 99 ? `${b.lo}점 이상` : `${b.lo}~${b.hi}점`) : '';
+  const res = (v) => v === true ? ' <span class="up">적중</span>' : v === false ? ' <span class="dn">미적중</span>' : v === null ? ' 적특' : '';
+  let ah = '', ou = '';
+  if (pk.ah) {
+    const a = pk.ah, T = a.side === 'h' ? H : A, hv = a.hv, fairH = -a.mm;
+    const dir = Math.abs(a.gap) < 0.05 ? '차이 없음' : (a.gap > 0 ? H : A) + ' 쪽';
+    ah = `<div class="pkb"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:12px;color:var(--mute)">핸디</b><span class="small" style="margin-left:auto">기준 라인 · ${esc(pk.src || '')}</span></div>
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px"><span class="big ah">${esc(T)} ${lnum(a.line)}<span class="ptg">${hTag(a.line)}</span></span><span class="n" style="font-size:22px;font-weight:700">${pc(a.p)}</span><span class="small">모델 확률 (보정 전)</span>${res(r.ah)}</div>
+      <dl><div><span>시장 라인</span><b>${esc(H)} ${lnum(hv)} · ${esc(A)} ${lnum(-hv)}</b></div><div><span>모델이 본 홈 라인</span><b>${esc(H)} ${lnum(Math.round(fairH * 10) / 10)}</b></div><div><span>점수 차이 (모델−시장)</span><b>${Math.abs(a.gap).toFixed(1)}점 · ${dir}</b></div></dl>
+      <div class="rec">핸디 픽은 모델 확률이 낮은 쪽이에요${(a.gap > 0) !== (a.side === 'h') && Math.abs(a.gap) >= 0.05 ? ' (이 경기는 점수 차이로 본 쪽과 달라요)' : ''}.<br>지난 기록 — 백테스트 ${rg(bt && bt.ah)} · 12/04 이후 ${rg(nw && nw.ah)}${bk(bt && bt.b_ah, a.gap) ? `<br>차이 ${lab(bk(bt.b_ah, a.gap))} 구간: 백테스트 ${rg(bk(bt.b_ah, a.gap))} · 12/04 이후 ${rg(bk(nw && nw.b_ah, a.gap))}` : ''}</div></div>`;
+  }
+  if (pk.ou) {
+    const o = pk.ou, dir = Math.abs(o.gap) < 0.05 ? '차이 없음' : o.gap > 0 ? '오버 쪽' : '언더 쪽';
+    ou = `<div class="pkb"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:12px;color:var(--mute)">언오버</b><span class="small" style="margin-left:auto">기준 라인 · ${esc(pk.src || '')}</span></div>
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px"><span class="big ou">${o.side === 'o' ? '오버' : '언더'} ${o.tv}</span><span class="n" style="font-size:22px;font-weight:700">${pc(o.p)}</span><span class="small">모델 확률 (보정 전)</span>${res(r.ou)}</div>
+      <dl><div><span>시장 총점</span><b>${o.tv}</b></div><div><span>모델 총점 (보정 전)</span><b>${o.mt.toFixed(1)}</b></div><div><span>점수 차이 (모델−시장)</span><b>${sg(o.gap)}점 · ${dir}</b></div></dl>
+      <div class="rec">언오버 픽은 모델 확률이 높은 쪽이에요.<br>지난 기록 — 백테스트 ${rg(bt && bt.ou)} · 12/04 이후 ${rg(nw && nw.ou)}${bk(bt && bt.b_ou, o.gap) ? `<br>차이 ${lab(bk(bt.b_ou, o.gap))} 구간: 백테스트 ${rg(bk(bt.b_ou, o.gap))} · 12/04 이후 ${rg(bk(nw && nw.b_ou, o.gap))}` : ''}</div></div>`;
+  }
+  return `<section class="card pad col" style="gap:10px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">모델 픽 <span class="small" style="font-weight:400">${pk.fixed ? '확정 · 경기 중에도 바뀌지 않아요' : '잠정 · 경기 3시간 전에 확정돼요'} · ${esc(pk.at || '')} 기준</span></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px">${ah}${ou}</div>
+    <div class="small" style="line-height:1.6">마핸 = 마이너스 핸디(점수를 주는 쪽), 플핸 = 플러스 핸디(점수를 받는 쪽). 규칙은 12/04 경기부터 적용했고, 백테스트 기록은 지난 172경기를 같은 규칙으로 다시 돌린 값이에요. 표본이 작아서 우연일 수 있어요.</div></section>`;
+}
 function modelTab(g) {
   const md = g.m.md, L = g.m.lines, per = g.m.per; if (!md) return '<div class="card empty">이 경기는 아직 모델 결과가 없어요.</div>';
   const P = [['FT', '경기 전체'], ['h1', '전반'], ['h2', '후반'], ['q1', '1Q'], ['q2', '2Q'], ['q3', '3Q'], ['q4', '4Q']];
@@ -493,7 +547,7 @@ function modelTab(g) {
     note = '쿼터·하프 값은 같은 시뮬레이션에서 나눈 분포예요. 시장 라인이 있는 구간만 갭과 확률을 보여줘요.';
   }
   const qs = ['q1', 'q2', 'q3', 'q4'].map((q, i) => `<div class="box"><div class="small">${i + 1}Q 예상 합계</div><div class="n" style="font-size:22px;font-weight:700">${per[q].t.toFixed(1)}</div><div style="font-size:12px;color:var(--sub)">${esc(fav(per[q].m))}</div></div>`).join('');
-  return `<section class="card pad col" style="gap:14px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><div class="ttl" style="margin-right:auto">모델 예측 <span class="small" style="font-weight:400">NBA 베팅 보드 · 포세션 시뮬 5만 회 · 결장 반영</span></div>
+  return pickCard(g) + `<section class="card pad col" style="gap:14px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><div class="ttl" style="margin-right:auto">모델 예측 <span class="small" style="font-weight:400">NBA 베팅 보드 · 포세션 시뮬 5만 회 · 결장 반영</span></div>
     ${P.map(([k, l]) => `<button class="seg ${p === k ? 'on' : ''}" data-period="${k}">${l}</button>`).join('')}</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline"><span style="font-size:13px;color:var(--sub)">예상 스코어 (홈 : 원정)</span><span class="n" style="font-size:30px;font-weight:700">${esc(score)}</span></div>
     <div class="scroll"><table style="min-width:600px"><tr><th>항목</th><th>시장 라인</th><th>모델</th><th>갭</th><th style="text-align:left">모델 확률</th></tr>${rows}</table></div>
@@ -797,6 +851,7 @@ function renderNBA(D, g) {
   document.querySelectorAll('[data-period]').forEach(b => b.onclick = () => { S.period = b.dataset.period; renderNBA(D, g); });
   document.querySelectorAll('input.ll').forEach(inp => { inp.onchange = () => { (S.ll[g.id] = S.ll[g.id] || {})[inp.dataset.ll] = inp.value.trim(); renderNBA(D, g); }; inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); }; });
   if (S.tab === 'live' && S.lp === null) { S.lp = false; getJSON('data/live_params.json').then(x => { S.lp = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
+  if (S.mr === null && S.tab === 'model') { S.mr = false; getJSON('data/model_report.json').then(x => { S.mr = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if (S.lb === null) { S.lb = false; getJSON('data/liveblend.json').then(x => { S.lb = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if ((S.tab === 'live' || S.tab === 'model') && S.qr === undefined) { S.qr = false; getJSON('data/qblend.json').then(x => { S.qr = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if (S.tab === 'live' && !S.sq) getJSON('data/season_q.json').then(x => { S.sq = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {});

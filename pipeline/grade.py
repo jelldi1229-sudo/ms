@@ -24,7 +24,8 @@ for f in sorted(glob.glob(os.path.join(DATA, "20*.json"))):
         log.append(dict(date=D["date"], id=g["id"], home=g["h"]["k"], away=g["a"]["k"], m=md["m"], t=md["t"], hw=md["hw"],
                         p_ah=md.get("p_ah"), p_ou=md.get("p_ou"), hv=L.get("hv"), tv=L.get("tv"), src=L.get("src"),
                         qt=[per.get(f"q{i}", {}).get("t") for i in (1, 2, 3, 4)], qm=[per.get(f"q{i}", {}).get("m") for i in (1, 2, 3, 4)],
-                        fh=g["score"]["h"], fa=g["score"]["a"], qa=qa, calib=g["m"].get("calib")))
+                        fh=g["score"]["h"], fa=g["score"]["a"], qa=qa, calib=g["m"].get("calib"), pick=g["m"].get("pick"),
+                        p_ou0=md.get("p_ou0"), t0=md.get("t0")))
         have.add((D["date"], g["id"])); added += 1
 log.sort(key=lambda r: (r["date"], r["id"])); save(LOGF, log)
 
@@ -104,5 +105,51 @@ if BT:
                         line_mae_m=round(float(np.mean([abs(r["fh"] - r["fa"] + r["hv"]) for r in BT])), 2), line_mae_t=round(float(np.mean([abs(r["fh"] + r["fa"] - r["tv"]) for r in BT])), 2),
                         bias_t=round(float(np.mean([(r["fh"] + r["fa"]) - r["t"] for r in BT])), 2), b_ah=buckets(BT, "ah"), b_ou=buckets(BT, "ou"))
 report["upgrades"] = (load(os.path.join(MODEL, "upgrade_log.json"), []) or [])[-6:]
+save(os.path.join(DATA, "model_report.json"), report)
+# ---- 픽 규칙 채점: 핸디 = 모델 확률이 낮은 쪽, 언오버 = 높은 쪽 (보정 전 확률, 12/04 경기부터) ----
+BK = [(0, 0.5), (0.5, 1), (1, 2), (2, 3), (3, 5), (5, 99)]
+def pk_rows(rows):
+    out = []
+    for r in rows:
+        pk = r.get("pick")
+        if not pk: continue
+        am, at = r["fh"] - r["fa"], r["fh"] + r["fa"]; e = dict(date=r["date"], g=f"{r['away']}@{r['home']}", f=f"{r['fa']}-{r['fh']}")
+        a = pk.get("ah")
+        if a: res = am + a["hv"]; e["ah"] = dict(side=a["side"], line=a["line"], p=a["p"], gap=a["gap"], w=None if res == 0 else (res > 0) == (a["side"] == "h"))
+        o = pk.get("ou")
+        if o: res = at - o["tv"]; e["ou"] = dict(side=o["side"], tv=o["tv"], p=o["p"], gap=o["gap"], w=None if res == 0 else (res > 0) == (o["side"] == "o"))
+        out.append(e)
+    return out
+def pk_sum(es, key):
+    w = n = 0
+    for e in es:
+        x = e.get(key)
+        if x and x["w"] is not None: n += 1; w += bool(x["w"])
+    return dict(w=w, n=n)
+def pk_buckets(es, key):
+    out = []
+    for lo, hi in BK:
+        w = n = 0
+        for e in es:
+            x = e.get(key)
+            if x and x["w"] is not None and lo <= abs(x["gap"]) < hi: n += 1; w += bool(x["w"])
+        out.append(dict(lo=lo, hi=hi, w=w, n=n))
+    return out
+PE = pk_rows(log)
+report["pk"] = dict(since="2026-12-04", n=len(PE), ah=pk_sum(PE, "ah"), ou=pk_sum(PE, "ou"), b_ah=pk_buckets(PE, "ah"), b_ou=pk_buckets(PE, "ou"), games=PE[-30:][::-1])
+# 백테스트(172경기)로 같은 규칙을 돌린 기록
+if BT:
+    be = []
+    for r in BT:
+        if r.get("p_ah") is None or r.get("p_ou") is None: continue
+        am, at = r["fh"] - r["fa"], r["fh"] + r["fa"]; e = {}
+        if r["p_ah"] != 0.5:
+            side = "h" if r["p_ah"] < 0.5 else "a"; res = am + r["hv"]
+            e["ah"] = dict(gap=r["m"] + r["hv"], w=None if res == 0 else (res > 0) == (side == "h"))
+        if r["p_ou"] != 0.5:
+            side = "o" if r["p_ou"] > 0.5 else "u"; res = at - r["tv"]
+            e["ou"] = dict(gap=r["t"] - r["tv"], w=None if res == 0 else (res > 0) == (side == "o"))
+        be.append(e)
+    report["pk_bt"] = dict(n=len(be), ah=pk_sum(be, "ah"), ou=pk_sum(be, "ou"), b_ah=pk_buckets(be, "ah"), b_ou=pk_buckets(be, "ou"))
 save(os.path.join(DATA, "model_report.json"), report)
 print(f"grade: +{added}경기 기록 (누적 {len(log)}) · 핸디 {ah[0]}/{ah[1]} · 언오버 {ou[0]}/{ou[1]}" + (f" · 보정 {'채택' if status['adopted'] else '보류'}" if status else ""))

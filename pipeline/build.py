@@ -162,6 +162,26 @@ def cover(m, l):
     v = m + l; w = int((v > 0).sum()); lo = int((v < 0).sum()); return w / max(1, w + lo)
 def over(t, l):
     w = int((t > l).sum()); lo = int((t < l).sum()); return w / max(1, w + lo)
+PICK_START = "2026-12-04"   # 이 날짜 경기부터 픽 규칙 적용: 핸디 = 모델 확률이 낮은 쪽, 언오버 = 높은 쪽 (보정 전 확률)
+PICK_FIX_H = 3              # 경기 시작 3시간 전부터 픽 확정(그 뒤로는 바뀌지 않음), 그 전에는 잠정
+_pf = load(os.path.join(DATA, f"{D}.json"), {}) or {}
+PREVPK = {x["id"]: (x.get("m") or {}).get("pick") for x in _pf.get("nba", [])}
+def make_pick(m, lines, start, gid):
+    if not m or D < PICK_START: return None
+    old = PREVPK.get(gid)
+    if old and old.get("fixed"): return old
+    pk = {}
+    if m.get("p_ah") is not None and lines["hv"] is not None:
+        p = m["p_ah"]; side = "h" if p < 0.5 else "a" if p > 0.5 else ("h" if m["gap_m"] > 0 else "a")
+        pk["ah"] = dict(side=side, line=lines["hv"] if side == "h" else -lines["hv"], hv=lines["hv"], p=round(p if side == "h" else 1 - p, 3), mm=m["m"], gap=m["gap_m"])
+    if m.get("p_ou0") is not None and lines["tv"] is not None:
+        p = m["p_ou0"]; gt = round(m["t0"] - lines["tv"], 1); side = "o" if p > 0.5 else "u" if p < 0.5 else ("o" if gt > 0 else "u")
+        pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=m["t0"], gap=gt)
+    if not pk: return None
+    try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
+    except Exception: t0 = None
+    pk.update(src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
+    return pk
 def why(lines):
     res = []
     for w in lines or []:
@@ -192,7 +212,8 @@ for g in SL["games"]:
             m["p_ah_c"] = round(0.5 + (m["p_ah"] - 0.5) * SH, 3)
         if lines["tv"] is not None:
             m.update(p_ou=round(over(ft, lines["tv"]), 3), gap_t=round(float(ft.mean()) - lines["tv"], 1))
-            m["p_ou_c"] = round(0.5 + (over(Z[k + "|full_t"] + dT, lines["tv"]) - 0.5) * SHT, 3)   # 수축 보정 확률은 당기기 전 모델 확률 기준 (예전과 동일)
+            m["p_ou_c"] = round(0.5 + (over(Z[k + "|full_t"] + dT, lines["tv"]) - 0.5) * SHT, 3)
+            m["p_ou0"] = round(over(Z[k + "|full_t"] + dT, lines["tv"]), 3); m["t0"] = round(float((Z[k + "|full_t"] + dT).mean()), 1)   # 당기기 전 모델 확률·총점 (픽 기준)   # 수축 보정 확률은 당기기 전 모델 확률 기준 (예전과 동일)
         try: qb = quarter_blend(g, k, lines["hv"], lines["tv"])
         except Exception as e: print("quarter_blend 실패", k, repr(e)); qb = None
         for q in ("q1", "q2", "q3", "q4", "h1", "h2"):
@@ -208,7 +229,7 @@ for g in SL["games"]:
     unc = [NK.get(u["full"], u["full"]) for u in ([g["unc"]] if g.get("unc") else []) + (g.get("unc2") or [])][:5]
     nba.append(dict(id=gid, eid=g.get("eid"), time=g["kst"], start=sg.get("start"), status="scheduled",
                     a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]),
-                    m=dict(md=m, per=per, qb=qb, lines=lines, dk=dict(open=g.get("open"), now=g.get("mkt")),
+                    m=dict(md=m, per=per, qb=qb, lines=lines, pick=make_pick(m, lines, sg.get('start'), gid), dk=dict(open=g.get("open"), now=g.get("mkt")),
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
                            pat={s: lineup_pattern(g[s2], [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)]) for s, s2 in (('a', 'away'), ('h', 'home'))},
                            outs={s: [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] for s, s2 in (('a', 'away'), ('h', 'home'))},

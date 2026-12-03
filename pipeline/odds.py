@@ -1,4 +1,4 @@
-"""API-Sports: today's NBA/KBL games + odds (basketball v1) and major soccer fixtures (football v3).
+"""API-Sports: today's NBA games + odds (basketball v1).
 Free plan = 100 requests/day per API and 10/minute, so odds are refreshed at most every ODDS_HOURS (default 4)
 and each refresh is saved as a snapshot (model/odds/<date>.json: latest + history for line-movement charts).
 Needs env APISPORTS_KEY; without it this step is skipped and the site falls back to ESPN/DraftKings lines."""
@@ -82,7 +82,7 @@ def run(date, hours=None):
     if lt and lt.tzinfo is None: lt = lt.replace(tzinfo=now_kst().tzinfo)
     if lt and (now_kst() - lt).total_seconds() < hours * 3600:
         print(f"odds: {date} 최근 {last} 에 받음 — 재사용"); return cur
-    snap = {"fetched_at": now_kst().isoformat(timespec="minutes"), "nba": {}, "kbl": [], "soccer": [], "errors": []}
+    snap = {"fetched_at": now_kst().isoformat(timespec="minutes"), "nba": {}, "kbl": [], "errors": []}
     try:
         g = get(BB, f"/games?date={date}&timezone=Asia/Seoul")["response"]
         nba = [x for x in g if x["league"]["id"] == 12]   # KBL은 사용 안 함
@@ -97,24 +97,13 @@ def run(date, hours=None):
                                     "status": x["status"]["short"], "sh": x["scores"]["home"]["total"], "sa": x["scores"]["away"]["total"], "odds": o})
     except Exception as e:
         snap["errors"].append(f"basketball: {e}")
-    try:
-        f = get(FB, f"/fixtures?date={date}&timezone=Asia/Seoul")["response"]
-        for x in f:
-            lid = x["league"]["id"]
-            if lid not in MAJOR: continue
-            snap["soccer"].append({"id": f"fb{x['fixture']['id']}", "lid": lid, "lg": LGK.get(lid, x["league"]["name"]), "country": x["league"]["country"],
-                                   "round": x["league"].get("round"), "time": x["fixture"]["date"][11:16], "status": x["fixture"]["status"]["short"],
-                                   "h": x["teams"]["home"]["name"], "a": x["teams"]["away"]["name"], "hl": x["teams"]["home"]["logo"], "al": x["teams"]["away"]["logo"],
-                                   "gh": x["goals"]["home"], "ga": x["goals"]["away"]})
-    except Exception as e:
-        snap["errors"].append(f"football: {e}")
-    if snap["errors"] and not (snap["nba"] or snap["kbl"] or snap["soccer"]):
+    if snap["errors"] and not (snap["nba"] or snap["kbl"]):
         print(f"odds: {date} 못 받음 — 다음 실행 때 다시", snap["errors"][:1]); return cur
     hist = cur.get("history", [])
     hist.append({"t": snap["fetched_at"], "nba": {k: {kk: v["odds"].get(kk) for kk in ("ml", "ah", "ou")} for k, v in snap["nba"].items() if v.get("odds")}})
     snap["history"] = hist[-40:]
     save(fn, snap)
-    print(f"odds: {date} NBA {len(snap['nba'])} · KBL {len(snap['kbl'])} · 축구 {len(snap['soccer'])} · 오류 {len(snap['errors'])}")
+    print(f"odds: {date} NBA {len(snap['nba'])} · 오류 {len(snap['errors'])}")
     return snap
 
 if __name__ == "__main__":

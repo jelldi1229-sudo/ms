@@ -1,4 +1,4 @@
-"""Build site/data/<KST date>.json: NBA analysis (ESPN power data + model sim) + KBL/soccer schedule and odds.
+"""Build site/data/<KST date>.json: NBA analysis (ESPN power data + model sim) and odds.
 python3 build.py 2026-12-03 [odds snapshot already saved by odds.py]"""
 import json, glob, os, re, subprocess, sys, datetime as dt
 import numpy as np
@@ -231,14 +231,9 @@ for x in nba:
     elif s_ and s_.get("status") == "inprogress":
         x["status"] = "live"
 nba.sort(key=lambda x: (x["time"], x["id"]))
-kbl = []   # KBL은 사용 안 함
-soc = {}
-for x in ODDS.get("soccer") or []:
-    soc.setdefault(x["lid"], {"lid": x["lid"], "lg": x["lg"], "country": x["country"], "games": []})["games"].append(x)
-soccer = list(soc.values()) or prev.get("soccer") or []
 d0 = dt.date.fromisoformat(D)
 out = dict(date=D, label=f"{d0.month}월 {d0.day}일 ({WD[d0.weekday()]})", updated=now_kst().strftime("%Y-%m-%d %H:%M"),
-           odds_at=ODDS.get("fetched_at"), nba=nba, kbl=kbl, soccer=soccer,
+           odds_at=ODDS.get("fetched_at"), nba=nba,
            note="NBA 전력·선수·부상: ESPN 공개 데이터 · 모델: NBA 베팅 보드 포세션 시뮬 5만 회 · 배당: API-Sports(없으면 DraftKings)")
 save(fn, out, compact=True)
 SQ = []
@@ -248,4 +243,4 @@ for d in DOCS:
     ks = sorted(d["periods"], key=int)
     SQ.append([d["date"], d["home"], d["away"], L["spread"], L["total"], [d["periods"][k].get(d["home"], 0) for k in ks], [d["periods"][k].get(d["away"], 0) for k in ks]])
 save(os.path.join(DATA, "season_q.json"), SQ, compact=True)
-print(f"build {D}: NBA {len(nba)} (model {sum(1 for x in nba if x['m'].get('md'))}) · 축구 리그 {len(soccer)}")
+print(f"build {D}: NBA {len(nba)} (model {sum(1 for x in nba if x['m'].get('md'))})")

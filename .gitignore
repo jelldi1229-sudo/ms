@@ -7,3 +7,5 @@ model/backfill/players_all.json
 model/backfill/lineup.json
 model/backfill/matchups.json
 *.log
+model/bt/work/
+model/bt/tmp_tune.json

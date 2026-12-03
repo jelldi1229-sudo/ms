@@ -16,7 +16,7 @@ import json, os, sys
 import numpy as np
 
 DIR = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
-N = 50_000
+N = int(os.environ.get("SIM_N", 50_000))   # 운영은 항상 5만 회 · 백테스트 탐색 때만 줄여서 씀
 PRM = json.load(open(os.path.join(DIR, "params.json")))   # tunables, updated by the daily feedback loop
 LG_ORTG = PRM["lg_ortg"]
 HOME_EDGE = PRM["home_edge"]

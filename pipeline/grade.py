@@ -97,5 +97,12 @@ report = dict(updated=now_kst().strftime("%Y-%m-%d %H:%M"), n=len(log), ah=dict(
               games=[dict(date=r["date"], g=f"{r['away']}@{r['home']}", m=r["m"], t=r["t"], hv=r["hv"], tv=r["tv"], f=f"{r['fa']}-{r['fh']}",
                           ah=None if r["hv"] is None or (r["fh"] - r["fa"] + r["hv"]) == 0 else ((r["fh"] - r["fa"] + r["hv"]) > 0) == ((r["m"] + r["hv"]) > 0),
                           ou=None if r["tv"] is None or (r["fh"] + r["fa"]) == r["tv"] else ((r["fh"] + r["fa"]) > r["tv"]) == (r["t"] > r["tv"])) for r in log[-40:]][::-1])
+BT = load(os.path.join(MODEL, "bt", "bt_log.json"), []) or []
+if BT:
+    bah, bou = side_hits(BT); bm, bt_ = mae(BT)
+    report["bt"] = dict(n=len(BT), first=BT[0]["date"], last=BT[-1]["date"], ah=dict(w=bah[0], n=bah[1]), ou=dict(w=bou[0], n=bou[1]), mae_m=round(bm, 2), mae_t=round(bt_, 2),
+                        line_mae_m=round(float(np.mean([abs(r["fh"] - r["fa"] + r["hv"]) for r in BT])), 2), line_mae_t=round(float(np.mean([abs(r["fh"] + r["fa"] - r["tv"]) for r in BT])), 2),
+                        bias_t=round(float(np.mean([(r["fh"] + r["fa"]) - r["t"] for r in BT])), 2), b_ah=buckets(BT, "ah"), b_ou=buckets(BT, "ou"))
+report["upgrades"] = (load(os.path.join(MODEL, "upgrade_log.json"), []) or [])[-6:]
 save(os.path.join(DATA, "model_report.json"), report)
 print(f"grade: +{added}경기 기록 (누적 {len(log)}) · 핸디 {ah[0]}/{ah[1]} · 언오버 {ou[0]}/{ou[1]}" + (f" · 보정 {'채택' if status['adopted'] else '보류'}" if status else ""))

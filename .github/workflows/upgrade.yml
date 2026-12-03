@@ -1,0 +1,40 @@
+name: 모델 자동 업그레이드 (주 1회)
+
+on:
+  schedule:
+    - cron: "17 20 * * 0"   # 한국 월요일 05:17
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 백테스트로 파라미터 후보 검증
+        run: python3 pipeline/autotune.py
+      - name: 결과 커밋
+        run: |
+          git config user.name "matchboard-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -- model/backfill/status_override.json 2>/dev/null || true
+          git add model/params.json model/upgrade_log.json model/bt/bt_log.json
+          git diff --cached --quiet || git commit -m "모델 자동 업그레이드 점검 $(TZ=Asia/Seoul date '+%m-%d')" -q
+          for i in 1 2 3; do git push -q && break; git pull --rebase -X theirs -q origin main; done
+      - name: 사이트 갱신 실행
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml --ref main

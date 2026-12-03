@@ -21,17 +21,9 @@ FULL = {"Atlanta Hawks": "ATL", "Boston Celtics": "BOS", "Brooklyn Nets": "BKN",
         "New York Knicks": "NYK", "Oklahoma City Thunder": "OKC", "Orlando Magic": "ORL", "Philadelphia 76ers": "PHI", "Phoenix Suns": "PHX",
         "Portland Trail Blazers": "POR", "Sacramento Kings": "SAC", "San Antonio Spurs": "SAS", "Toronto Raptors": "TOR", "Utah Jazz": "UTA",
         "Washington Wizards": "WAS"}
-KBL_KO = [("knights", "서울 SK"), ("sono", "고양 소노"), ("jungkwan", "안양 정관장"), ("kgc", "안양 정관장"), ("sakers", "창원 LG"), ("kcc", "부산 KCC"),
-          ("sonic", "수원 KT"), ("mobis", "울산 현대모비스"), ("promy", "원주 DB"), ("wonju", "원주 DB"), ("samsung", "서울 삼성"), ("thunders", "서울 삼성"),
-          ("kogas", "대구 한국가스공사"), ("pegasus", "대구 한국가스공사")]
-def kbl_name(n):
-    low = n.lower()
-    for k, v in KBL_KO:
-        if k in low: return v
-    return n
-
+KST = dt.timezone(dt.timedelta(hours=9))
 def now_kst():
-    return dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)
+    return dt.datetime.now(KST)
 def kst_date(offset=0):
     return (now_kst() + dt.timedelta(days=offset)).date().isoformat()
 

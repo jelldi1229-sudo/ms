@@ -3,11 +3,11 @@ Free plan = 100 requests/day per API and 10/minute, so odds are refreshed at mos
 and each refresh is saved as a snapshot (model/odds/<date>.json: latest + history for line-movement charts).
 Needs env APISPORTS_KEY; without it this step is skipped and the site falls back to ESPN/DraftKings lines."""
 import os, sys, time, json, urllib.request, datetime as dt
-from common import ODDS_DIR, FULL, kbl_name, now_kst, load, save
+from common import ODDS_DIR, FULL, KST, now_kst, load, save
 
 KEY = os.environ.get("APISPORTS_KEY", "").strip()
 HOURS = float(os.environ.get("ODDS_HOURS", "4"))
-BB, FB = "https://v1.basketball.api-sports.io", "https://v3.football.api-sports.io"
+BB = "https://v1.basketball.api-sports.io"
 _hits = []
 def get(base, path):
     global _hits
@@ -64,13 +64,6 @@ def parse_bb(resp):
             if all(k in d for k in ("Home", "Draw", "Away")): out["h1_3w"] = [d["Home"], d["Draw"], d["Away"]]; break
     return out
 
-MAJOR = [2, 3, 848, 39, 140, 135, 78, 61, 292, 293, 17, 18, 1, 4, 5, 10, 29, 30, 31, 32, 34, 37, 40, 45, 48, 143, 137, 81, 66, 88, 94, 98, 253, 307]
-LGK = {39: "프리미어리그", 140: "라리가", 135: "세리에 A", 78: "분데스리가", 61: "리그 1", 2: "챔피언스리그", 3: "유로파리그", 848: "컨퍼런스리그",
-       292: "K리그1", 293: "K리그2", 98: "J1리그", 17: "AFC 챔스 엘리트", 18: "AFC 챔스 투", 1: "월드컵", 4: "유로", 5: "네이션스리그", 10: "A매치 친선",
-       29: "월드컵 예선(아프리카)", 30: "월드컵 예선(아시아)", 31: "월드컵 예선(북중미)", 32: "월드컵 예선(유럽)", 34: "월드컵 예선(남미)",
-       37: "월드컵 예선 PO", 40: "챔피언십", 45: "FA컵", 48: "EFL컵", 143: "코파 델 레이", 137: "코파 이탈리아", 81: "DFB 포칼",
-       66: "쿠프 드 프랑스", 88: "에레디비시", 94: "프리메이라리가", 253: "MLS", 307: "사우디 프로리그"}
-
 def run(date, hours=None):
     hours = HOURS if hours is None else hours
     """date = KST YYYY-MM-DD. Returns the saved snapshot dict (or the previous one when not due / no key)."""
@@ -78,26 +71,21 @@ def run(date, hours=None):
     if not KEY:
         print("odds: APISPORTS_KEY 없음 — 건너뜀"); return cur
     last = cur.get("fetched_at")
-    lt = dt.datetime.fromisoformat(last) if last else None
-    if lt and lt.tzinfo is None: lt = lt.replace(tzinfo=now_kst().tzinfo)
+    lt = dt.datetime.fromisoformat(last).replace(tzinfo=KST) if last else None   # 저장된 시각은 한국 시간 값 (예전 파일은 +00:00 표기가 붙어 있어도 값은 한국 시간)
     if lt and (now_kst() - lt).total_seconds() < hours * 3600:
         print(f"odds: {date} 최근 {last} 에 받음 — 재사용"); return cur
-    snap = {"fetched_at": now_kst().isoformat(timespec="minutes"), "nba": {}, "kbl": [], "errors": []}
+    snap = {"fetched_at": now_kst().isoformat(timespec="minutes"), "nba": {}, "errors": []}
     try:
         g = get(BB, f"/games?date={date}&timezone=Asia/Seoul")["response"]
-        nba = [x for x in g if x["league"]["id"] == 12]   # KBL은 사용 안 함
+        nba = [x for x in g if x["league"]["id"] == 12]
         for x in nba:
             try: o = parse_bb(get(BB, f"/odds?game={x['id']}")["response"])
             except Exception as e: o = None; snap["errors"].append(f"odds {x['id']}: {e}")
-            if x["league"]["id"] == 12:
-                h, a = FULL.get(x["teams"]["home"]["name"]), FULL.get(x["teams"]["away"]["name"])
-                if h and a: snap["nba"][(a + h).lower()] = {"odds": o, "status": x["status"]["short"]}
-            else:
-                snap["kbl"].append({"id": f"kbl{x['id']}", "time": x["date"][11:16], "h": kbl_name(x["teams"]["home"]["name"]), "a": kbl_name(x["teams"]["away"]["name"]),
-                                    "status": x["status"]["short"], "sh": x["scores"]["home"]["total"], "sa": x["scores"]["away"]["total"], "odds": o})
+            h, a = FULL.get(x["teams"]["home"]["name"]), FULL.get(x["teams"]["away"]["name"])
+            if h and a: snap["nba"][(a + h).lower()] = {"odds": o, "status": x["status"]["short"]}
     except Exception as e:
         snap["errors"].append(f"basketball: {e}")
-    if snap["errors"] and not (snap["nba"] or snap["kbl"]):
+    if snap["errors"] and not snap["nba"]:
         print(f"odds: {date} 못 받음 — 다음 실행 때 다시", snap["errors"][:1]); return cur
     hist = cur.get("history", [])
     hist.append({"t": snap["fetched_at"], "nba": {k: {kk: v["odds"].get(kk) for kk in ("ml", "ah", "ou")} for k, v in snap["nba"].items() if v.get("odds")}})

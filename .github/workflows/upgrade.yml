@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -28,12 +28,16 @@ jobs:
         run: python3 pipeline/autotune.py
       - name: 쿼터 합성 가중치 검증·갱신
         run: python3 pipeline/qblend.py fit
+      - name: 총점 분포 보정(tshrink) 검증·갱신
+        run: python3 pipeline/tshrink.py
+      - name: 경기 중 예측 비율 검증·갱신
+        run: python3 pipeline/livebt.py
       - name: 결과 커밋
         run: |
           git config user.name "matchboard-bot"
           git config user.email "actions@users.noreply.github.com"
           git checkout -- model/backfill/status_override.json 2>/dev/null || true
-          git add model/params.json model/upgrade_log.json model/bt/bt_log.json model/qblend.json
+          git add model/params.json model/upgrade_log.json model/bt/bt_log.json model/qblend.json model/tshrink.json model/liveblend.json
           git diff --cached --quiet || git commit -m "모델 자동 업그레이드 점검 $(TZ=Asia/Seoul date '+%m-%d')" -q
           for i in 1 2 3; do git push -q && break; git pull --rebase -X theirs -q origin main; done
       - name: 사이트 갱신 실행

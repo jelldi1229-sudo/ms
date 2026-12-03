@@ -3,6 +3,7 @@ name: 경기 시간 감시 (결장 즉시 반영)
 on:
   schedule:
     - cron: "35 22 * * *"   # 한국 07:35 시작, 경기 끝날 때까지(최대 5시간 30분)
+    - cron: "5 1 * * *"     # 한국 10:05 (앞 실행이 안 떴을 때를 대비한 백업)
   workflow_dispatch: {}
 
 permissions:
@@ -11,14 +12,14 @@ permissions:
 
 concurrency:
   group: watch
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   watch:
     runs-on: ubuntu-latest
     timeout-minutes: 340
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           sparse-checkout: pipeline
       - name: 2분마다 감시

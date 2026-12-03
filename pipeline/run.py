@@ -23,8 +23,9 @@ for i, d in enumerate(dates):
 sh([PY, os.path.join(HERE, "calibrate.py")], HERE)
 sh([PY, os.path.join(HERE, "grade.py")], HERE)
 import shutil
-_q = os.path.join(os.path.dirname(HERE), "model", "qblend.json")
-if os.path.exists(_q): shutil.copy(_q, os.path.join(os.path.dirname(HERE), "site", "data", "qblend.json"))
+for _f in ("qblend.json", "liveblend.json"):
+    _q = os.path.join(os.path.dirname(HERE), "model", _f)
+    if os.path.exists(_q): shutil.copy(_q, os.path.join(os.path.dirname(HERE), "site", "data", _f))
 files = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(DATA, "20*.json")))
 keep = files[-14:]
 for f in files[:-14]: os.remove(os.path.join(DATA, f + ".json"))

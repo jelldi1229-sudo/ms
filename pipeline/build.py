@@ -23,11 +23,14 @@ Z = np.load(os.path.join(MODEL, "samples.npz")) if ran else None
 CAL = load(os.path.join(MODEL, "calib.json"), None) or {}
 kM, dM, dT = CAL.get("kM", 1.0), CAL.get("dM", 0.0), CAL.get("dT", 0.0)
 CAL_ON = abs(kM - 1) > 1e-6 or abs(dM) > 1e-6 or abs(dT) > 1e-6
+TS = load(os.path.join(MODEL, "tshrink.json"), {}) or {}
+KT = float(TS.get("k", 1.0)) if TS.get("adopted") else 1.0   # 총점 당김 계수(검증 후 채택): 총점 = 라인 + KT × (모델 − 라인)
+DTG = 0.0   # 경기별 총점 이동량 (총점 분포 전체를 라인 쪽으로 옮김)
 QSH = {}   # 쿼터 합성(qblend)으로 옮긴 양: 샘플 키 → 점수. 쿼터 모양만 바뀌고 경기 전체 값은 그대로
 def zm(key, q=None):   # 자동 보정(채택된 경우만): 마진 = kM·m + dM, 총점 = t + dT (쿼터는 1/4씩)
     x = Z[key]; f = 1.0 if q in (None, "full") else (0.5 if q in ("h1", "h2") else 0.25)
     if key.endswith("_m"): return kM * x + dM * f + QSH.get(key, 0)
-    if key.endswith("_t"): return x + dT * f + QSH.get(key, 0)
+    if key.endswith("_t"): return x + (dT + DTG) * f + QSH.get(key, 0)
     return x
 P = json.load(open(os.path.join(MODEL, "params.json")))
 SH, SHT = P["shrink"], P.get("shrink_total", P["shrink"])
@@ -178,8 +181,9 @@ for g in SL["games"]:
     else:
         mlh, mla = am2dec(dk_ml.get("home")), am2dec(dk_ml.get("away"))
         lines.update(ml=[mlh, mla] if mlh and mla else None, hv=g["mkt"][0], ah=None, tv=g["mkt"][1], ou=None)
-    m = None; per = {}; qb = None
+    m = None; per = {}; qb = None; DTG = 0.0
     if Z is not None and f"{k}|full_m" in Z.files:
+        DTG = (1 - KT) * (lines["tv"] - float((Z[k + "|full_t"] + dT).mean())) if KT < 1 and lines["tv"] is not None else 0.0
         fm, ft = zm(k + "|full_m"), zm(k + "|full_t")
         m = dict(m=round(float(fm.mean()), 1), t=round(float(ft.mean()), 1), hw=round(float((fm > 0).mean()), 3),
                  pts=[round(float((ft.mean() + fm.mean()) / 2), 1), round(float((ft.mean() - fm.mean()) / 2), 1)] if CAL_ON else [round(md.get("home_pts", 0), 1), round(md.get("away_pts", 0), 1)])
@@ -188,7 +192,7 @@ for g in SL["games"]:
             m["p_ah_c"] = round(0.5 + (m["p_ah"] - 0.5) * SH, 3)
         if lines["tv"] is not None:
             m.update(p_ou=round(over(ft, lines["tv"]), 3), gap_t=round(float(ft.mean()) - lines["tv"], 1))
-            m["p_ou_c"] = round(0.5 + (m["p_ou"] - 0.5) * SHT, 3)
+            m["p_ou_c"] = round(0.5 + (over(Z[k + "|full_t"] + dT, lines["tv"]) - 0.5) * SHT, 3)   # 수축 보정 확률은 당기기 전 모델 확률 기준 (예전과 동일)
         try: qb = quarter_blend(g, k, lines["hv"], lines["tv"])
         except Exception as e: print("quarter_blend 실패", k, repr(e)); qb = None
         for q in ("q1", "q2", "q3", "q4", "h1", "h2"):
@@ -208,7 +212,7 @@ for g in SL["games"]:
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
                            pat={s: lineup_pattern(g[s2], [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)]) for s, s2 in (('a', 'away'), ('h', 'home'))},
                            outs={s: [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] for s, s2 in (('a', 'away'), ('h', 'home'))},
-                           calib=dict(kM=kM, dM=dM, dT=dT) if CAL_ON else None,
+                           calib=dict(kM=kM, dM=dM, dT=dT) if CAL_ON else None, tshrink=dict(k=KT, dtg=round(DTG, 2)) if KT < 1 else None,
                            inj=dict(a=why((g.get("adj") or {}).get(g["away"], {}).get("why")), h=why((g.get("adj") or {}).get(g["home"], {}).get("why"))), unc=unc)))
 
 # ---------- 4) 이전 파일과 합치기 (끝난 경기 유지 + 점수) ----------

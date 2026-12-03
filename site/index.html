@@ -34,7 +34,6 @@ h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em}
 .col{display:flex;flex-direction:column;gap:10px}
 .ttl{font-size:15px;font-weight:700}
 .small{font-size:12px;color:var(--mute)}
-.ftog{width:100%;display:flex;align-items:center;gap:12px;padding:0 16px;min-height:54px;background:#fff;border:0;text-align:left;border-radius:10px}
 .chip{border:1px solid #d8dfea;background:#fff;border-radius:999px;min-height:38px;padding:0 14px;font-weight:500}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chip:disabled{border-style:dashed;color:#9aa6ba}
@@ -189,7 +188,7 @@ const LOGO = (k) => 'logos/' + String(k).toLowerCase() + '.png';
 const WD = '일월화수목금토';
 const FAV = (() => { try { return new Set(JSON.parse(localStorage.getItem('ms_fav') || '[]')); } catch (e) { return new Set(); } })();
 const saveFav = () => { try { localStorage.setItem('ms_fav', JSON.stringify([...FAV].slice(-200))); } catch (e) {} };
-const S = { idx: null, date: null, data: {}, tab: null, span: 'sea', period: 'FT', live: {}, box: {}, lastPoll: 0, inj: null, injAt: 0, ll: {}, sq: null, lp: null };
+const S = { lb: null, idx: null, date: null, data: {}, tab: null, span: 'sea', period: 'FT', live: {}, box: {}, lastPoll: 0, inj: null, injAt: 0, ll: {}, sq: null, lp: null };
 
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60000)); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadDay(d) { if (!S.data[d]) S.data[d] = await getJSON('data/' + d + '.json'); return S.data[d]; }
@@ -518,14 +517,16 @@ const ncdf = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
 const pOver = (mu, sd, line) => 1 - ncdf((line - mu) / Math.max(sd, 0.8));
 const made = (v) => String(v || '0-0').split('-').map(Number);
 // 경기 중 쿼터 기본값: 시뮬 50% + 비슷한 경기 패턴(라인업·팀 습관·기준점 비슷한 경기·맞대결 중 있는 것의 평균) 50%
-const PAT_W = 0.5, LG_W = 0.5, LG_MIN_N = 5;
+const LG_MIN_N = 5;
+const patW = () => (S.lb && typeof S.lb.patW === 'number' ? S.lb.patW : 0.5), lgW = () => (S.lb && typeof S.lb.lgW === 'number' ? S.lb.lgW : 0.5);
+const wpc = (x) => Math.round(x * 100) + '%';
 function livePer(g) {
   const per0 = g.m.per; if (!per0 || !per0.q1) return per0;
   const qb = g.m.qb, mats = [];
   if (qb) { for (const k of ['lp', 'tm', 'ln', 'hh']) if (qb[k]) mats.push(qb[k]); }
   else { const pt = g.m.pat || {}, ph = pt.h, pa = pt.a; if (ph && pa) mats.push({ t: [0, 1, 2, 3].map(i => (ph.qf[i] + pa.qa[i]) / 2 + (pa.qf[i] + ph.qa[i]) / 2), m: [0, 1, 2, 3].map(i => (ph.qf[i] + pa.qa[i]) / 2 - (pa.qf[i] + ph.qa[i]) / 2) }); }
   if (!mats.length) return per0;
-  const out = Object.assign({}, per0);
+  const out = Object.assign({}, per0), PAT_W = patW();
   for (let i = 0; i < 4; i++) {
     const b = qb && qb.sim ? { t: qb.sim.t[i], m: qb.sim.m[i] } : per0['q' + (i + 1)];
     const mt = mats.reduce((x, y) => x + y.t[i], 0) / mats.length, mm = mats.reduce((x, y) => x + y.m[i], 0) / mats.length;
@@ -537,16 +538,17 @@ function livePer(g) {
 function liveProject(g) {
   const X = liveProjectBase(g); if (!X) return X;
   const LP = leaguePattern(g, X);
-  if (LP && LP.n >= LG_MIN_N) {
+  const LG_W = lgW();
+  if (LP && LP.n >= LG_MIN_N && LG_W > 0) {
     const dT = LG_W * (LP.projT - X.tot), dM = LG_W * (LP.projM - X.mar);
     const rem = X.Q.filter(q => q.st !== 'done'), sw = rem.reduce((x, q) => x + (q.st === 'cur' ? q.frac : 1), 0);
     if (sw > 0) {
       for (const q of rem) { const w = (q.st === 'cur' ? q.frac : 1) / sw; q.h += (dT * w + dM * w) / 2; q.a += (dT * w - dM * w) / 2; }
       X.fh += (dT + dM) / 2; X.fa += (dT - dM) / 2; X.tot = X.fh + X.fa; X.mar = X.fh - X.fa;
-      X.notes.push(`리그 전체 비슷한 흐름 ${LP.n}경기 반영(50%): 총점 ${sg(Math.round(dT * 10) / 10)} · 홈 마진 ${sg(Math.round(dM * 10) / 10)}`);
+      X.notes.push(`리그 전체 비슷한 흐름 ${LP.n}경기 반영(${wpc(LG_W)}): 총점 ${sg(Math.round(dT * 10) / 10)} · 홈 마진 ${sg(Math.round(dM * 10) / 10)}`);
     }
   }
-  const lpn = (livePer(g) || {})._n; if (lpn) X.notes.push(`쿼터 기본값: 시뮬 50% + 비슷한 경기 패턴 ${lpn}종 평균 50%`);
+  const lpn = (livePer(g) || {})._n; if (lpn) X.notes.push(`쿼터 기본값: 시뮬 ${wpc(1 - patW())} + 비슷한 경기 패턴 ${lpn}종 평균 ${wpc(patW())}`);
   return X;
 }
 function liveProjectBase(g) {
@@ -717,7 +719,7 @@ function predictCard(g) {
     ${qbHtml}
     ${lp}
     ${lu ? `<div class="ttl" style="font-size:14px">결장자 적용 팀 패턴 <span class="small" style="font-weight:400">오늘과 같은 선수가 빠졌던 이번 시즌 경기 · 표본 그대로</span></div>${lu}` : ''}
-    <p class="small" style="margin:0;line-height:1.6">메인 예측: 경기 전 모델(결장 반영 쿼터별 분포) + 이번 시즌 311경기에서 검증한 되돌림 비율 + 파울 트러블·미출전·가비지 타임·파울 작전. 경기 초반 득점 폭발은 남은 쿼터로 거의 이어지지 않아서(기울기 0.0) 실제 슛 효율은 거의 반영하지 않아요. 남은 쿼터의 기본값은 시뮬 50% + 비슷한 경기 패턴(라인업·팀 습관·기준점이 비슷한 경기·맞대결 평균) 50%이고, 리그 전체에서 같은 흐름이었던 경기가 5경기 이상이면 그 결과도 50% 섞어요(백테스트 없이 적용한 값이라 검증되지 않았어요).${S.lp && S.lp.last ? `<br>자동 업데이트: 매일 끝난 경기로 보정값을 다시 맞추고, 최근 ${S.lp.last.test_n}경기에서 오차가 줄 때만 바꿔요. 마지막 확인 ${esc(S.lp.last.date.slice(5).replace('-', '/'))} — ${S.lp.last.adopted ? '새 값 채택' : '기존 값 유지(새 값이 더 나빴음)'} · 마지막 변경 ${S.lp.updated ? esc(S.lp.updated.slice(5).replace('-', '/')) : '없음'}` : ''}</p></section>`;
+    <p class="small" style="margin:0;line-height:1.6">메인 예측: 경기 전 모델(결장 반영 쿼터별 분포) + 이번 시즌 311경기에서 검증한 되돌림 비율 + 파울 트러블·미출전·가비지 타임·파울 작전. 경기 초반 득점 폭발은 남은 쿼터로 거의 이어지지 않아서(기울기 0.0) 실제 슛 효율은 거의 반영하지 않아요. 남은 쿼터의 기본값은 시뮬 ${wpc(1 - patW())} + 비슷한 경기 패턴(라인업·팀 습관·기준점이 비슷한 경기·맞대결 평균) ${wpc(patW())}이고, ${lgW() > 0 ? `리그 전체에서 같은 흐름이었던 경기가 5경기 이상이면 그 결과도 ${wpc(lgW())} 섞어요` : '리그 전체 비슷한 흐름은 검증에서 오차가 늘어 지금은 쓰지 않아요'}.${S.lb && S.lb.n ? ` 이 비율은 지난 ${S.lb.n}경기의 1Q·전반·3Q 종료 시점을 다시 돌려 매주 검증해서, 지금 값보다 학습·검증 구간 둘 다 나을 때만 바꿔요(최종 총점·마진 평균 오차: 시뮬만 ${S.lb.sim_only.test[0]}/${S.lb.sim_only.test[1]}, 지금 값 ${S.lb.best_train && S.lb.adopted_change ? S.lb.best_train.test[0] + '/' + S.lb.best_train.test[1] : S.lb.current.test[0] + '/' + S.lb.current.test[1]}, 검증 구간).` : ''}${S.lp && S.lp.last ? `<br>자동 업데이트: 매일 끝난 경기로 보정값을 다시 맞추고, 최근 ${S.lp.last.test_n}경기에서 오차가 줄 때만 바꿔요. 마지막 확인 ${esc(S.lp.last.date.slice(5).replace('-', '/'))} — ${S.lp.last.adopted ? '새 값 채택' : '기존 값 유지(새 값이 더 나빴음)'} · 마지막 변경 ${S.lp.updated ? esc(S.lp.updated.slice(5).replace('-', '/')) : '없음'}` : ''}</p></section>`;
 }
 function liveTab(g) {
   const B = S.box[g.eid], A = g.a.n, H = g.h.n, md = g.m.md, per = g.m.per || {};
@@ -772,6 +774,7 @@ function renderNBA(D, g) {
   document.querySelectorAll('[data-period]').forEach(b => b.onclick = () => { S.period = b.dataset.period; renderNBA(D, g); });
   document.querySelectorAll('input.ll').forEach(inp => { inp.onchange = () => { (S.ll[g.id] = S.ll[g.id] || {})[inp.dataset.ll] = inp.value.trim(); renderNBA(D, g); }; inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); }; });
   if (S.tab === 'live' && S.lp === null) { S.lp = false; getJSON('data/live_params.json').then(x => { S.lp = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
+  if (S.lb === null) { S.lb = false; getJSON('data/liveblend.json').then(x => { S.lb = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if ((S.tab === 'live' || S.tab === 'model') && S.qr === undefined) { S.qr = false; getJSON('data/qblend.json').then(x => { S.qr = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if (S.tab === 'live' && !S.sq) getJSON('data/season_q.json').then(x => { S.sq = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {});
 }

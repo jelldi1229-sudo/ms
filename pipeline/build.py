@@ -3,6 +3,7 @@ python3 build.py 2026-12-03 [odds snapshot already saved by odds.py]"""
 import json, glob, os, re, subprocess, sys, datetime as dt
 import numpy as np
 from common import MODEL, BACK, DATA, ODDS_DIR, KO, FULL, load, save, now_kst
+import qblend
 NICK = {}
 for _full, _ab in FULL.items(): NICK.setdefault(_ab, _full.split()[-1])
 
@@ -22,10 +23,11 @@ Z = np.load(os.path.join(MODEL, "samples.npz")) if ran else None
 CAL = load(os.path.join(MODEL, "calib.json"), None) or {}
 kM, dM, dT = CAL.get("kM", 1.0), CAL.get("dM", 0.0), CAL.get("dT", 0.0)
 CAL_ON = abs(kM - 1) > 1e-6 or abs(dM) > 1e-6 or abs(dT) > 1e-6
+QSH = {}   # 쿼터 합성(qblend)으로 옮긴 양: 샘플 키 → 점수. 쿼터 모양만 바뀌고 경기 전체 값은 그대로
 def zm(key, q=None):   # 자동 보정(채택된 경우만): 마진 = kM·m + dM, 총점 = t + dT (쿼터는 1/4씩)
     x = Z[key]; f = 1.0 if q in (None, "full") else (0.5 if q in ("h1", "h2") else 0.25)
-    if key.endswith("_m"): return kM * x + dM * f
-    if key.endswith("_t"): return x + dT * f
+    if key.endswith("_m"): return kM * x + dM * f + QSH.get(key, 0)
+    if key.endswith("_t"): return x + dT * f + QSH.get(key, 0)
     return x
 P = json.load(open(os.path.join(MODEL, "params.json")))
 SH, SHT = P["shrink"], P.get("shrink_total", P["shrink"])
@@ -126,6 +128,28 @@ def lineup_pattern(t, outs):
                 qf=[avg(x) for x in qf], qa=[avg(x) for x in qa], pf=avg([d["score"][t] for d in games]), pa=avg([d["score"][o(d)] for d in games]),
                 w=sum(1 for d in games if d["score"][t] > d["score"][o(d)]), last=[f"{d['date'][5:].replace('-', '/')} {'vs' if d['home'] == t else '@'} {o(d)} {d['score'][t]}-{d['score'][o(d)]}" for d in games[-5:]])
 
+QBW = load(os.path.join(MODEL, "qblend.json"), {}) or {}
+def adj_outs(g, t):
+    """오늘 결장으로 보는 선수 (모델 보정에 쓴 결장 + ESPN 결장 확정 중 출전시간 12분 이상)"""
+    base = [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get("adj") or {}).get(t, {}).get("why") or []) if re.match(r"(.+?) 결장", w)]
+    return list(dict.fromkeys(base + [o for o in espn_outs(t) if any(p["name"] == o and p["min"] >= 12 for p in PL.get(t, {}).get("players", []))]))
+def qround(f): return None if f is None else dict(t=[round(x, 1) for x in f[0]], m=[round(x, 1) for x in f[1]])
+def quarter_blend(g, k, hv, tv):
+    """쿼터별 합성: 시뮬 쿼터 평균 + 비슷한 경기 패턴(라인업·팀 습관·기준점·맞대결). 채택된 재료만 쿼터 모양을 조정."""
+    sim = {"t": [float(zm(f"{k}|q{i}_t", f"q{i}").mean()) for i in (1, 2, 3, 4)], "m": [float(zm(f"{k}|q{i}_m", f"q{i}").mean()) for i in (1, 2, 3, 4)]}
+    docs_ = [d for d in DOCS if str(d.get("eid")) != str(g.get("eid")) and d.get("periods") and len(d["periods"]) >= 4]
+    F = qblend.feats(docs_, g["home"], g["away"], hv, tv, adj_outs(g, g["home"]), adj_outs(g, g["away"]), PL)
+    nt, nm = qblend.apply(sim["t"], sim["m"], F, QBW)
+    for i in range(4):
+        QSH[f"{k}|q{i+1}_t"] = nt[i] - sim["t"][i]; QSH[f"{k}|q{i+1}_m"] = nm[i] - sim["m"][i]
+    QSH[f"{k}|h1_t"] = QSH[f"{k}|q1_t"] + QSH[f"{k}|q2_t"]; QSH[f"{k}|h2_t"] = QSH[f"{k}|q3_t"] + QSH[f"{k}|q4_t"]
+    QSH[f"{k}|h1_m"] = QSH[f"{k}|q1_m"] + QSH[f"{k}|q2_m"]; QSH[f"{k}|h2_m"] = QSH[f"{k}|q3_m"] + QSH[f"{k}|q4_m"]
+    ad = {x: bool((QBW.get(x) or {}).get("adopted")) for x in ("t", "m")}
+    return dict(sim=dict(t=[round(x, 1) for x in sim["t"]], m=[round(x, 1) for x in sim["m"]]), out=dict(t=[round(x, 1) for x in nt], m=[round(x, 1) for x in nm]),
+                lp=qround(F.get("lp")), tm=qround(F.get("tm")), ln=qround(F.get("ln")), hh=qround(F.get("hh")),
+                n=dict(lp=list(F.get("n_lp") or []), ln=F.get("n_ln"), hh=F.get("n_hh")), adopt=ad,
+                w={x: (QBW.get(x) or {}).get("w") for x in ("t", "m") if ad[x]})
+
 # ---------- 3) 모델 + 라인 ----------
 def am2dec(x):
     try: x = float(x)
@@ -154,7 +178,7 @@ for g in SL["games"]:
     else:
         mlh, mla = am2dec(dk_ml.get("home")), am2dec(dk_ml.get("away"))
         lines.update(ml=[mlh, mla] if mlh and mla else None, hv=g["mkt"][0], ah=None, tv=g["mkt"][1], ou=None)
-    m = None; per = {}
+    m = None; per = {}; qb = None
     if Z is not None and f"{k}|full_m" in Z.files:
         fm, ft = zm(k + "|full_m"), zm(k + "|full_t")
         m = dict(m=round(float(fm.mean()), 1), t=round(float(ft.mean()), 1), hw=round(float((fm > 0).mean()), 3),
@@ -165,6 +189,8 @@ for g in SL["games"]:
         if lines["tv"] is not None:
             m.update(p_ou=round(over(ft, lines["tv"]), 3), gap_t=round(float(ft.mean()) - lines["tv"], 1))
             m["p_ou_c"] = round(0.5 + (m["p_ou"] - 0.5) * SHT, 3)
+        try: qb = quarter_blend(g, k, lines["hv"], lines["tv"])
+        except Exception as e: print("quarter_blend 실패", k, repr(e)); qb = None
         for q in ("q1", "q2", "q3", "q4", "h1", "h2"):
             qm, qt = zm(f"{k}|{q}_m", q), zm(f"{k}|{q}_t", q)
             per[q] = dict(m=round(float(qm.mean()), 1), t=round(float(qt.mean()), 1), hw=round(float((qm > 0).mean()), 3), d=round(float((qm == 0).mean()), 3))
@@ -178,7 +204,7 @@ for g in SL["games"]:
     unc = [NK.get(u["full"], u["full"]) for u in ([g["unc"]] if g.get("unc") else []) + (g.get("unc2") or [])][:5]
     nba.append(dict(id=gid, eid=g.get("eid"), time=g["kst"], start=sg.get("start"), status="scheduled",
                     a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]),
-                    m=dict(md=m, per=per, lines=lines, dk=dict(open=g.get("open"), now=g.get("mkt")),
+                    m=dict(md=m, per=per, qb=qb, lines=lines, dk=dict(open=g.get("open"), now=g.get("mkt")),
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
                            pat={s: lineup_pattern(g[s2], [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)]) for s, s2 in (('a', 'away'), ('h', 'home'))},
                            outs={s: [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] for s, s2 in (('a', 'away'), ('h', 'home'))},

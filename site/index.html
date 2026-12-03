@@ -535,7 +535,7 @@ function modelTab(g) {
     ${P.map(([k, l]) => `<button class="seg ${p === k ? 'on' : ''}" data-period="${k}">${l}</button>`).join('')}</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline"><span style="font-size:13px;color:var(--sub)">예상 스코어 (홈 : 원정)</span><span class="n" style="font-size:30px;font-weight:700">${esc(score)}</span></div>
     <div class="scroll"><table style="min-width:600px"><tr><th>항목</th><th>시장 라인</th><th>모델</th><th>갭</th><th style="text-align:left">모델 확률</th></tr>${rows}</table></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${qs}</div><p class="small" style="margin:0;line-height:1.6">${note}</p></section>`;
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${qs}</div>${qbCard(g)}<p class="small" style="margin:0;line-height:1.6">${note}</p></section>`;
 }
 function lineTab(g) {
   const L = g.m.lines, A = g.a.n, H = g.h.n, per = g.m.per || {}, rows = [];
@@ -663,6 +663,27 @@ function leaguePattern(g, X) {
     projT: th + ta + L.tv * (4 - k) / 4 + avg(x => x.restDev), projM: th - ta - L.hv * (4 - k) / 4 + avg(x => x.restM) };
 }
 function llInput(gid, key, ph) { const v = (S.ll[gid] || {})[key] ?? ''; return `<input class="ll" data-ll="${key}" inputmode="decimal" placeholder="${ph}" value="${esc(v)}" style="width:76px;min-height:36px;border:1px solid #d8dfea;border-radius:6px;padding:0 8px;font:inherit;font-size:14px">`; }
+// 쿼터 합성 근거 표 (경기 전·경기 중 공통)
+function qbCard(g) {
+  const qb = g.m.qb, H = g.h.n, A = g.a.n; let qbHtml = '';
+  if (qb) {
+    const c = (f, i) => f ? `${f.t[i].toFixed(1)} / ${f.m[i] > 0 ? '+' : ''}${f.m[i].toFixed(1)}` : '—';
+    const rw = (nm, f, n, tag) => `<tr><td>${nm}${n ? ` <span class="small">${n}</span>` : ''}${tag ? ` <span class="tag grn">${tag}</span>` : ''}</td>${[0, 1, 2, 3].map(i => `<td class="n">${c(f, i)}</td>`).join('')}</tr>`;
+    const wt = (tg) => qb.adopt[tg] ? Object.entries(qb.w[tg] || {}).map(([k, v]) => ({ lp: '라인업 패턴', tm: '팀 쿼터 습관', ln: '기준점 비슷한 경기', hh: '맞대결' }[k] + ' ' + v.toFixed(2))).join(', ') : '';
+    const n = qb.n || {};
+    const adopted = (k) => (qb.adopt.t && qb.w.t && qb.w.t[k]) || (qb.adopt.m && qb.w.m && qb.w.m[k]) ? '반영' : '';
+    qbHtml = `<div class="ttl" style="font-size:14px;margin-top:4px">쿼터 합성 근거 <span class="small" style="font-weight:400">총점 / 홈 마진 · 칸마다 쿼터별 값</span></div>
+      <div class="scroll"><table style="font-size:13px;min-width:470px"><tr><th></th><th>1Q</th><th>2Q</th><th>3Q</th><th>4Q</th></tr>
+      ${rw('시뮬 (결장·전력·상성)', qb.sim, '', '')}
+      ${rw('라인업 패턴', qb.lp, n.lp && n.lp.length ? `${esc(H)} ${n.lp[0]}경기·${esc(A)} ${n.lp[1]}경기` : '', adopted('lp'))}
+      ${rw('팀 쿼터 습관', qb.tm, '시즌 전체', adopted('tm'))}
+      ${rw('기준점 비슷한 경기', qb.ln, n.ln ? `${n.ln}경기` : '', adopted('ln'))}
+      ${rw('맞대결', qb.hh, n.hh ? `${n.hh}경기` : '이번 시즌 없음', adopted('hh'))}
+      <tr style="font-weight:700;border-top:1px solid #d8dfea"><td>합성 결과</td>${[0, 1, 2, 3].map(i => `<td class="n">${c(qb.out, i)}</td>`).join('')}</tr></table></div>
+      <div class="small" style="line-height:1.6">총점: ${qb.adopt.t ? '패턴 합성 적용 (' + esc(wt('t')) + ')' : '시뮬 그대로 (패턴을 섞은 쪽이 검증에서 더 낫지 않았어요)'} · 마진: ${qb.adopt.m ? '패턴 합성 적용 (' + esc(wt('m')) + ')' : '시뮬 그대로'}${S.qr && S.qr.t ? `<br>검증(과거만 보고 다음 경기 예측, ${S.qr.t.n_test}경기): 쿼터 오차 총점 ${S.qr.t.base_rmse.toFixed(2)}${S.qr.t.adopted ? '→' + S.qr.t.rmse.toFixed(2) : ''} · 마진 ${S.qr.m.base_rmse.toFixed(2)}${S.qr.m.adopted ? '→' + S.qr.m.rmse.toFixed(2) : ''} (RMSE). 합성은 쿼터 사이 모양만 바꾸고 4쿼터 합과 경기 전 픽은 그대로예요. 매주 다시 검증해서 나아질 때만 가중치를 바꿔요.` : ''}</div>`;
+  }
+  return qbHtml;
+}
 function predictCard(g) {
   const X = liveProject(g), H = g.h.n, A = g.a.n, L = g.m.lines, md = g.m.md, per = g.m.per;
   if (!X) return md ? '<section class="card pad"><div class="small">실시간 예측을 준비하는 중이에요…</div></section>' : '';
@@ -701,6 +722,7 @@ function predictCard(g) {
       <div class="box"><div class="small">패턴 기준 최종</div><div class="n" style="font-size:18px;font-weight:700">총점 ${LP.projT.toFixed(1)} · 홈 ${sg(Math.round(-LP.projM * 10) / 10)}</div></div></div>`;
   else if (LP) lp = `<div class="small">리그 전체에서 ${LP.k}Q까지 같은 흐름(±5점)이었던 경기가 아직 없어요.</div>`;
   else lp = `<div class="small">리그 패턴은 1쿼터가 끝나면 나와요.</div>`;
+  const qbHtml = qbCard(g);
   const lu = [['h', g.h], ['a', g.a]].map(([sd, t]) => { const p = pat[sd]; return p ? `<div style="font-size:13px;line-height:1.6"><b>${esc(t.n)}</b> · 결장 ${p.outs.length ? p.outs.map(esc).join(', ') : '없음'} 상태로 치른 ${p.n}경기 (${p.w}승 ${p.n - p.w}패): 쿼터 득점 ${p.qf.join(' / ')} · 실점 ${p.qa.join(' / ')} · 평균 ${p.pf}-${p.pa}</div>` : ''; }).join('');
   const notes = X.notes.length ? `<div style="font-size:12px;background:#f5f8ff;border-radius:6px;padding:8px 10px;line-height:1.6">${X.notes.map(esc).join('<br>')}</div>` : '';
   const hp = X.R > 0 ? ncdf(X.mar / X.sdM) : (X.mar > 0 ? 1 : 0);
@@ -717,9 +739,10 @@ function predictCard(g) {
     <div class="ttl" style="font-size:14px;margin-top:4px">쿼터별 예측</div>
     <div class="scroll"><table style="font-size:13px;min-width:640px"><tr><th>쿼터</th><th>예상 (홈 : 원정)</th><th>총점</th><th>홈 마진</th><th>경기 전 모델</th><th>라인업 패턴 총점/마진</th><th style="text-align:left">라인 확률</th></tr>${qrows}</table></div>
     ${qinp}
+    ${qbHtml}
     ${lp}
     ${lu ? `<div class="ttl" style="font-size:14px">결장자 적용 팀 패턴 <span class="small" style="font-weight:400">오늘과 같은 선수가 빠졌던 이번 시즌 경기 · 표본 그대로</span></div>${lu}` : ''}
-    <p class="small" style="margin:0;line-height:1.6">메인 예측: 경기 전 모델(결장 반영 쿼터별 분포) + 이번 시즌 311경기에서 검증한 되돌림 비율 + 파울 트러블·미출전·가비지 타임·파울 작전. 경기 초반 득점 폭발은 남은 쿼터로 거의 이어지지 않아서(기울기 0.0) 실제 슛 효율은 거의 반영하지 않아요. 리그·라인업 패턴은 섞지 않고 따로 보여줘요.${S.lp && S.lp.last ? `<br>자동 업데이트: 매일 끝난 경기로 보정값을 다시 맞추고, 최근 ${S.lp.last.test_n}경기에서 오차가 줄 때만 바꿔요. 마지막 확인 ${esc(S.lp.last.date.slice(5).replace('-', '/'))} — ${S.lp.last.adopted ? '새 값 채택' : '기존 값 유지(새 값이 더 나빴음)'} · 마지막 변경 ${S.lp.updated ? esc(S.lp.updated.slice(5).replace('-', '/')) : '없음'}` : ''}</p></section>`;
+    <p class="small" style="margin:0;line-height:1.6">메인 예측: 경기 전 모델(결장 반영 쿼터별 분포) + 이번 시즌 311경기에서 검증한 되돌림 비율 + 파울 트러블·미출전·가비지 타임·파울 작전. 경기 초반 득점 폭발은 남은 쿼터로 거의 이어지지 않아서(기울기 0.0) 실제 슛 효율은 거의 반영하지 않아요. 쿼터별 값은 시뮬에 라인업 패턴·팀 습관·기준점이 비슷한 경기·맞대결을 합친 결과이고(위 근거 표), 합칠 때는 검증에서 나아진 재료만 써요. 리그 전체 비슷한 흐름은 따로 보여줘요.${S.lp && S.lp.last ? `<br>자동 업데이트: 매일 끝난 경기로 보정값을 다시 맞추고, 최근 ${S.lp.last.test_n}경기에서 오차가 줄 때만 바꿔요. 마지막 확인 ${esc(S.lp.last.date.slice(5).replace('-', '/'))} — ${S.lp.last.adopted ? '새 값 채택' : '기존 값 유지(새 값이 더 나빴음)'} · 마지막 변경 ${S.lp.updated ? esc(S.lp.updated.slice(5).replace('-', '/')) : '없음'}` : ''}</p></section>`;
 }
 function liveTab(g) {
   const B = S.box[g.eid], A = g.a.n, H = g.h.n, md = g.m.md, per = g.m.per || {};
@@ -774,6 +797,7 @@ function renderNBA(D, g) {
   document.querySelectorAll('[data-period]').forEach(b => b.onclick = () => { S.period = b.dataset.period; renderNBA(D, g); });
   document.querySelectorAll('input.ll').forEach(inp => { inp.onchange = () => { (S.ll[g.id] = S.ll[g.id] || {})[inp.dataset.ll] = inp.value.trim(); renderNBA(D, g); }; inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); }; });
   if (S.tab === 'live' && S.lp === null) { S.lp = false; getJSON('data/live_params.json').then(x => { S.lp = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
+  if ((S.tab === 'live' || S.tab === 'model') && S.qr === undefined) { S.qr = false; getJSON('data/qblend.json').then(x => { S.qr = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if (S.tab === 'live' && !S.sq) getJSON('data/season_q.json').then(x => { S.sq = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {});
 }
 function renderOther(D, g, league) {

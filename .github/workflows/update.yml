@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 30
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,10 +49,17 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A model site/data
           git diff --cached --quiet || git commit -m "데이터 갱신 $(TZ=Asia/Seoul date '+%m-%d %H:%M') KST" -q
-          git push -q || (git pull --rebase -q && git push -q)
+          for i in 1 2 3; do git push -q && break; git pull --rebase -X theirs -q origin main; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      - id: deploy1
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: 배포 재시도
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 20
       - id: deploy
+        if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v4

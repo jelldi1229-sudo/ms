@@ -580,6 +580,66 @@ function lnSum(a) {
 const lnRec = (w, l, p) => `${w}승 ${l}패${p ? ' ' + p + '푸시' : ''}`;
 const lnPct = v => v == null ? '—' : Math.round(v * 100) + '%';
 const lnCls = (v, hi) => v == null ? '' : v >= hi ? 'up' : v <= 1 - hi ? 'dn' : '';
+// ----- 리그 전체 기준표: 배당·라인 구간별로 실제 결과가 어땠는지 (이번 시즌 마감 기준) -----
+function lnFav(r) {   // 핸디 우세팀 기준으로 정리 (핸디 0이면 null)
+  const sp = r[5]; if (!sp) return null; const homeFav = sp < 0, ab = Math.abs(sp), mg = homeFav ? r[3] - r[4] : r[4] - r[3];
+  return { ab, mg, win: mg > 0, cv: Math.sign(mg - ab), fo: homeFav ? r[11] : r[12], uo: homeFav ? r[12] : r[11] };
+}
+function lnBandTable(title, sub, rows, bands, cols, mine, note) {
+  // rows: 이미 변환된 경기들, bands: [라벨, 조건함수], cols: [헤더, 계산함수(경기들)->문자열 HTML]
+  const body = bands.map(([lb, f]) => { const a = rows.filter(f), on = mine && mine(lb, f), cells = cols.map(([, c]) => `<td class="n">${a.length ? c(a) : '—'}</td>`).join('');
+    return `<tr style="${on ? 'background:#fff8e1' : ''}"><td style="text-align:left;white-space:nowrap">${lb}${on ? ' <span class="tag yel">오늘</span>' : ''}</td><td class="n" style="color:var(--sub)">${a.length}</td>${cells}</tr>`; }).join('');
+  return `<div class="ttl" style="font-size:14px;margin-top:6px">${title} <span class="small" style="font-weight:400">${sub}</span></div>
+    <div class="scroll"><table style="font-size:12.5px;width:100%"><tr><th style="text-align:left">구간</th><th>경기</th>${cols.map(([h]) => `<th>${h}</th>`).join('')}</tr>${body}</table></div>${note ? `<div class="small">${note}</div>` : ''}`;
+}
+const lnR = (a, f) => a.length ? a.filter(f).length / a.length : null;
+const lnP = (v, hi = .57, lo = .43) => v == null ? '—' : `<b class="${v >= hi ? 'up' : v <= lo ? 'dn' : ''}">${Math.round(v * 100)}%</b>`;
+const lnAvg = (a, f) => a.length ? a.reduce((x, y) => x + f(y), 0) / a.length : 0;
+function lineRef(g) {
+  const R = S.lnl.rows, L = g.m.lines || {}, hv = L.hv, tv = L.tv, ml = L.ml, ah = L.ah, ou = L.ou, H = g.h.n, A = g.a.n;
+  const fav = R.map(r => ({ r, f: lnFav(r) })).filter(x => x.f), favO = fav.map(x => ({ ...x.f, ml: Math.min(x.r[9] || 99, x.r[10] || 99) })).filter(x => x.ml < 99);
+  const tot = R.map(r => ({ t: r[6], a: r[3] + r[4], d: r[3] + r[4] - r[6], ov: Math.sign(r[3] + r[4] - r[6]), o: r[13], u: r[14] }));
+  const mlNow = ml ? Math.min(ml[0], ml[1]) : null, abNow = hv ? Math.abs(hv) : null;
+  const inB = (v, lo, hi) => v != null && v >= lo && v < hi;
+  // A. 일반승(머니라인) 배당 구간 — 우세팀(배당 낮은 쪽) 기준
+  const mb = [[1.0, 1.12], [1.12, 1.2], [1.2, 1.3], [1.3, 1.45], [1.45, 1.65], [1.65, 1.85], [1.85, 9]].map(([lo, hi]) => [(hi > 8 ? lo.toFixed(2) + '배 이상' : lo.toFixed(2) + '~' + hi.toFixed(2) + '배'), x => x.ml >= lo && x.ml < hi, lo, hi]);
+  const tA = lnBandTable('일반승 배당 구간', '우세팀(배당이 낮은 쪽) 기준', favO, mb.map(b => [b[0], b[1]]), [
+    ['우세팀 승', a => lnP(lnR(a, x => x.win), .8, .5)], ['핸디 커버', a => lnP(lnR(a, x => x.cv > 0))], ['평균 핸디', a => '−' + lnAvg(a, x => x.ab).toFixed(1)], ['평균 마진', a => sg(Math.round(lnAvg(a, x => x.mg) * 10) / 10)]],
+    (lb, f) => { const b = mb.find(q => q[0] === lb); return mlNow != null && b && inB(mlNow, b[2], b[3]); }, mlNow != null ? `오늘 우세팀 승 배당 ${mlNow.toFixed(2)}배 → 같은 구간 기록이 표시돼 있어요. 핸디 커버 = 우세팀이 핸디를 덮은 비율` : '');
+  // B. 핸디 라인 구간
+  const hbl = [['0.5~2.5', 0.5, 2.6], ['3~4.5', 2.6, 4.6], ['5~6.5', 4.6, 6.6], ['7~8.5', 6.6, 8.6], ['9~11.5', 8.6, 11.6], ['12 이상', 11.6, 99]];
+  const tB = lnBandTable('핸디 라인 구간', '우세팀 핸디 크기 기준', fav.map(x => x.f), hbl.map(([lb, lo, hi]) => [lb, x => x.ab >= lo && x.ab < hi]), [
+    ['우세팀 승', a => lnP(lnR(a, x => x.win), .8, .5)], ['핸디 커버', a => lnP(lnR(a, x => x.cv > 0))], ['평균 마진', a => sg(Math.round(lnAvg(a, x => x.mg) * 10) / 10)], ['마진−라인', a => sg(Math.round(lnAvg(a, x => x.mg - x.ab) * 10) / 10)]],
+    lb => { const b = hbl.find(q => q[0] === lb); return abNow != null && inB(abNow, b[1], b[2]); }, abNow != null ? `오늘 핸디 ${sg(hv)}(${hv < 0 ? esc(H) : esc(A)} 우세) · 마진−라인이 +면 우세팀이 라인보다 더 크게 이겼다는 뜻` : '');
+  // C. 총점 라인 구간
+  const tbl = [['216.5 이하', 0, 217], ['217~220.5', 217, 221], ['221~224.5', 221, 225], ['225~228.5', 225, 229], ['229~232.5', 229, 233], ['233~236.5', 233, 237], ['237 이상', 237, 999]];
+  const tC = lnBandTable('총점 라인 구간', '두 팀 합계 점수가 라인을 넘었는지', tot, tbl.map(([lb, lo, hi]) => [lb, x => x.t >= lo && x.t < hi]), [
+    ['오버', a => lnP(lnR(a, x => x.ov > 0))], ['언더', a => lnP(lnR(a, x => x.ov < 0))], ['평균 총점', a => lnAvg(a, x => x.a).toFixed(1)], ['총점−라인', a => sg(Math.round(lnAvg(a, x => x.d) * 10) / 10)]],
+    lb => { const b = tbl.find(q => q[0] === lb); return tv != null && inB(tv, b[1], b[2]); }, tv != null ? `오늘 총점 라인 ${tv}` : '');
+  // D. 라인이 정확히 같거나 가까웠던 경기 (오늘 라인 기준 ±1 / ±2)
+  let near = '';
+  if (tv != null) { const e = tot.filter(x => x.t === tv), n1 = tot.filter(x => Math.abs(x.t - tv) <= 1), n2 = tot.filter(x => Math.abs(x.t - tv) <= 2);
+    const f = a => a.length ? `${a.filter(x => x.ov > 0).length}오버 ${a.filter(x => x.ov < 0).length}언더${a.some(x => !x.ov) ? ' ' + a.filter(x => !x.ov).length + '푸시' : ''} · 평균 총점 ${lnAvg(a, x => x.a).toFixed(1)}` : '없음';
+    near += `<div class="small">총점 <b>${tv}</b> 정확히 같았던 ${e.length}경기: ${f(e)}</div><div class="small">±1점(${n1.length}경기): ${f(n1)}</div><div class="small">±2점(${n2.length}경기): ${f(n2)}</div>`; }
+  if (hv) { const e = fav.filter(x => x.f.ab === Math.abs(hv)).map(x => x.f), f = a => a.length ? `우세팀 ${a.filter(x => x.win).length}승 · 핸디 ${a.filter(x => x.cv > 0).length}커버 ${a.filter(x => x.cv < 0).length}미커버${a.some(x => !x.cv) ? ' ' + a.filter(x => !x.cv).length + '푸시' : ''}` : '없음';
+    near += `<div class="small">핸디 <b>${Math.abs(hv)}</b> 정확히 같았던 ${e.length}경기: ${f(e)}</div>`; }
+  // E. 배당 쏠림 (같은 라인에서 한쪽 배당이 더 낮은 경우)
+  const sk = (d, t = 0.02) => d > t ? 'a' : d < -t ? 'b' : 'e';
+  const tw = tot.filter(x => x.o && x.u).map(x => ({ ...x, k: sk(x.o - x.u) }));    // a: 언더 배당이 더 낮음(시장이 언더 쪽)
+  const fw = fav.filter(x => x.f.fo && x.f.uo).map(x => ({ ...x.f, k: sk(x.f.fo - x.f.uo) })); // a: 우세팀 핸디 배당이 더 낮음
+  const nowT = ou ? sk(ou[0] - ou[1]) : null, nowH = ah && hv ? (hv < 0 ? sk(ah[0] - ah[1]) : sk(ah[1] - ah[0])) : null;
+  const skT = lnBandTable('총점 배당 쏠림', '', tw, [['언더 배당이 더 낮음', x => x.k === 'a'], ['비슷함', x => x.k === 'e'], ['오버 배당이 더 낮음', x => x.k === 'b']], [['오버', a => lnP(lnR(a, x => x.ov > 0))], ['언더', a => lnP(lnR(a, x => x.ov < 0))]], (lb) => nowT && ((nowT === 'a' && lb[0] === '언') || (nowT === 'e' && lb[0] === '비') || (nowT === 'b' && lb[0] === '오')), '배당 차이 0.02 이상이면 쏠림으로 봤어요 (예: 언더 1.87 / 오버 1.93)');
+  const skH = lnBandTable('핸디 배당 쏠림', '', fw, [['우세팀 배당이 더 낮음', x => x.k === 'a'], ['비슷함', x => x.k === 'e'], ['언더독 배당이 더 낮음', x => x.k === 'b']], [['우세팀 커버', a => lnP(lnR(a, x => x.cv > 0))], ['우세팀 승', a => lnP(lnR(a, x => x.win), .8, .5)]], (lb) => nowH && ((nowH === 'a' && lb[0] === '우') || (nowH === 'e' && lb[0] === '비') || (nowH === 'b' && lb[0] === '언')), '');
+  const pc = v => Math.round(v * 100) + '%', sm = [];
+  if (mlNow != null) { const b = mb.find(q => inB(mlNow, q[2], q[3])), a = b ? favO.filter(b[1]) : []; if (a.length) sm.push(`일반승 우세팀 <b>${mlNow.toFixed(2)}배</b> (${b[0]}, ${a.length}경기): 우세팀 승 <b>${pc(lnR(a, x => x.win))}</b> · 핸디 커버 <b>${pc(lnR(a, x => x.cv > 0))}</b>`); }
+  if (abNow != null) { const b = hbl.find(q => inB(abNow, q[1], q[2])), a = fav.map(x => x.f).filter(x => x.ab >= b[1] && x.ab < b[2]); if (a.length) sm.push(`핸디 <b>${sg(hv)}</b> (${b[0]}, ${a.length}경기): 우세팀 핸디 커버 <b>${pc(lnR(a, x => x.cv > 0))}</b> · 평균 마진−라인 <b>${sg(Math.round(lnAvg(a, x => x.mg - x.ab) * 10) / 10)}</b>`); }
+  if (tv != null) { const b = tbl.find(q => inB(tv, q[1], q[2])), a = tot.filter(x => x.t >= b[1] && x.t < b[2]); if (a.length) sm.push(`총점 <b>${tv}</b> (${b[0]}, ${a.length}경기): 오버 <b>${pc(lnR(a, x => x.ov > 0))}</b> · 언더 <b>${pc(lnR(a, x => x.ov < 0))}</b> · 평균 총점 <b>${lnAvg(a, x => x.a).toFixed(1)}</b>`); }
+  return `<section class="card pad col" style="gap:8px"><div class="ttl">배당 기준표 <span class="small" style="font-weight:400">이번 시즌 ${R.length}경기 마감 라인·배당 기준 · 참고용</span></div>
+    ${sm.length ? '<div class="box" style="display:block;text-align:left;background:#fff8e1;border-color:#f3dfa0"><div class="small" style="font-weight:700;margin-bottom:4px">오늘 경기와 같은 구간에서 이번 시즌은</div>' + sm.map(x => '<div style="font-size:13.5px;margin:3px 0">' + x + '</div>').join('') + '</div>' : ''}
+    <div class="small">라인과 배당이 이 구간일 때 실제로 어땠는지 모아 둔 표예요. 노란 줄이 오늘 경기와 같은 구간입니다. 파랑은 57% 이상, 주황은 43% 이하예요.</div>
+    ${tA}${tB}${tC}${near ? '<div class="ttl" style="font-size:14px;margin-top:6px">오늘 라인과 같거나 가까웠던 경기</div>' + near : ''}${skT}${skH}
+    <div class="small">출처: ${esc(S.lnl.src || 'ESPN(DraftKings)')} · 경기 수가 적은 구간은 우연일 수 있어요. 오늘 경기의 현재 배당은 위 표(${esc(L.src || '')})가 기준입니다.</div></section>`;
+}
 function lineHist(g) {
   if (S.lnl === undefined || S.lnl === false) return '<section class="card pad col"><div class="small">배당 기록을 불러오는 중…</div></section>';
   if (!S.lnl || !S.lnl.rows) return '';
@@ -610,9 +670,9 @@ function lineHist(g) {
     if (b) { const x = lnSum(b); lg += `<div class="small">리그 전체, 총점 ${tv} 근처(±5) ${x.n}경기: ${x.o}오버 ${x.u}언더 (오버 ${lnPct(x.or)})</div>`; }
   }
   const btn = (k, v, l, cur) => `<button class="seg ${cur === v ? 'on' : ''}" data-${k}="${v}">${l}</button>`;
-  return `<section class="card pad col" style="gap:10px"><div class="ttl">배당으로 본 최근 경기 <span class="small" style="font-weight:400">마감 라인과 실제 결과 비교</span></div>
+  return lineRef(g) + `<details class="card pad" ${S.lnOpen ? 'open' : ''} data-lndet="1"><summary style="cursor:pointer;font-weight:700">팀별 최근 경기 기록 (참고)</summary><div class="col" style="gap:10px;margin-top:10px"><section class="card pad col" style="gap:10px"><div class="ttl">배당으로 본 최근 경기 <span class="small" style="font-weight:400">마감 라인과 실제 결과 비교</span></div>
     <div style="display:flex;flex-wrap:wrap;gap:6px">${[10, 20, 30].map(n => btn('lnn', n, '최근 ' + n + '경기', N)).join('')}<span style="width:8px"></span>${btn('lnv', 'all', '전체', V)}${btn('lnv', 'same', '같은 장소(홈/원정)만', V)}</div>
-    <div class="small">핸디는 그 팀 기준 라인(−는 우세)이고, 실제 마진이 라인을 넘으면 커버입니다. 언옵은 두 팀 합계 점수가 총점 라인을 넘으면 오버예요. ${esc(S.lnl.src || '')} · ${S.lnl.rows.length}경기${lg ? '' : ''}</div>${lg}</section>${teams.join('')}`;
+    <div class="small">핸디는 그 팀 기준 라인(−는 우세)이고, 실제 마진이 라인을 넘으면 커버입니다. 언옵은 두 팀 합계 점수가 총점 라인을 넘으면 오버예요. ${esc(S.lnl.src || '')} · ${S.lnl.rows.length}경기${lg ? '' : ''}</div>${lg}</section>${teams.join('')}</div></details>`;
 }
 function lineTab(g) {
   const L = g.m.lines, A = g.a.n, H = g.h.n, per = g.m.per || {}, rows = [];
@@ -914,6 +974,7 @@ function renderNBA(D, g) {
   $('#back').onclick = () => go(D.date);
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.tabUser = true; renderNBA(D, g); const nav = document.querySelector('.tabs'); if (nav && window.scrollY > nav.offsetTop) window.scrollTo(0, nav.offsetTop); });
   document.querySelectorAll('[data-span]').forEach(b => b.onclick = () => { S.span = b.dataset.span; renderNBA(D, g); });
+  document.querySelectorAll('[data-lndet]').forEach(d => d.ontoggle = () => { S.lnOpen = d.open; });
   document.querySelectorAll('[data-lnn]').forEach(b => b.onclick = () => { S.lnN = +b.dataset.lnn; renderNBA(D, g); });
   document.querySelectorAll('[data-lnv]').forEach(b => b.onclick = () => { S.lnV = b.dataset.lnv; renderNBA(D, g); });
   document.querySelectorAll('[data-period]').forEach(b => b.onclick = () => { S.period = b.dataset.period; renderNBA(D, g); });

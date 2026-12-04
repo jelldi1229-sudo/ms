@@ -256,13 +256,18 @@ async function pollNBA(D, force) {
     } catch (err) { }
   }
 }
+const koN = (full, fb) => (S.nk && S.nk[full]) || fb || full;
+let koRe = null;
+const koText = (t) => { if (!S.nk || !t) return t; if (!koRe) koRe = new RegExp(Object.keys(S.nk).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'); return koAct(t.replace(koRe, m => S.nk[m])); };
+const KOACT = [[/ enters the game for /, ' ← 교체 (아웃: '], [/ makes /, ' 성공 · '], [/ misses /, ' 실패 · '], [/defensive rebound/, '수비 리바운드'], [/offensive rebound/, '공격 리바운드'], [/\bassists\b/, '어시스트'], [/\bsteals\b/, '스틸'], [/\bblocks\b/, '블록'], [/shooting foul/, '슈팅 파울'], [/personal foul/, '개인 파울'], [/offensive foul/, '공격 파울'], [/loose ball foul/, '루즈볼 파울'], [/technical foul/i, '테크니컬 파울'], [/lost ball turnover/, '턴오버(볼 뺏김)'], [/bad pass/, '턴오버(패스 실수)'], [/traveling/i, '트래블링'], [/turnover/, '턴오버'], [/free throw/i, '자유투'], [/Full timeout/, '풀 타임아웃'], [/\bjumpball\b|Jumpball/, '점프볼'], [/three point/, '3점'], [/two point/, '2점'], [/layup/, '레이업'], [/dunk/, '덩크'], [/jump shot|jumper/, '점퍼']];
+const koAct = (t) => { let o = t; KOACT.forEach(([r, v]) => { o = o.replace(new RegExp(r.source, r.flags + 'g'), v); }); if (/교체 \(아웃: /.test(o)) o += ')'; return o; };
 async function pollBox(eid) {
   try {
     const d = await espn('basketball/nba/summary?event=' + eid), c = d.header.competitions[0], st = c.status;
     const side = {}; c.competitors.forEach(x => side[x.team.id] = x.homeAway);
     const team = {}; (d.boxscore.teams || []).forEach(t => { const m = {}; (t.statistics || []).forEach(x => m[x.label] = x.displayValue); team[side[t.team.id]] = m; });
     const ply = {}; (d.boxscore.players || []).forEach(p => { const S0 = p.statistics[0] || { names: [], athletes: [] };
-      ply[side[p.team.id]] = { names: S0.names, rows: S0.athletes.filter(x => !x.didNotPlay && x.stats && x.stats.length).map(x => ({ id: x.athlete.id, full: x.athlete.displayName, n: x.athlete.shortName || x.athlete.displayName, pos: (x.athlete.position || {}).abbreviation || '', st: x.starter, v: x.stats })) }; });
+      ply[side[p.team.id]] = { names: S0.names, rows: S0.athletes.filter(x => !x.didNotPlay && x.stats && x.stats.length).map(x => ({ id: x.athlete.id, full: x.athlete.displayName, n: x.athlete.shortName || x.athlete.displayName, full: x.athlete.displayName, pos: (x.athlete.position || {}).abbreviation || '', st: x.starter, v: x.stats })) }; });
     const lines = {}; c.competitors.forEach(x => lines[x.homeAway] = (x.linescores || []).map(l => +l.displayValue));
     // 코트 위 선수: 선발 5명에서 시작해 교체 기록(enters the game for)을 순서대로 반영
     const on = {}; (d.boxscore.players || []).forEach(p => (p.statistics[0] || { athletes: [] }).athletes.forEach(x => { if (x.starter) (on[p.team.id] = on[p.team.id] || new Set()).add(x.athlete.id); }));
@@ -809,7 +814,7 @@ function livePlayers(g) {
   const B = S.box[g.eid]; if (!B || !B.ply) return '';
   const COLS = ['MIN', 'PTS', 'FG', '3PT', 'FT', 'REB', 'AST', 'TO', 'STL', 'BLK', 'PF', '+/-'], KO = { MIN: '분', PTS: '득점', FG: '야투', '3PT': '3점', FT: '자유투', REB: '리바', AST: '어시', TO: '턴오버', STL: '스틸', BLK: '블록', PF: '파울', '+/-': '+/−' };
   const pbox = (sd, t) => { const P = B.ply[sd]; if (!P) return ''; const ix = COLS.map(c => P.names.indexOf(c));
-    const rows = P.rows.map(r => { const pf = +r.v[ix[10]] || 0; const onc = B.state === 'in' && B.oc && B.oc.has(r.id); return `<tr><td style="white-space:nowrap">${onc ? '<span class="ocd" title="지금 코트에 있음"></span>' : ''}<strong>${esc(r.n)}</strong> <span class="small">${esc(r.pos)}${r.st ? ' · 선발' : ''}</span>${pf >= 5 ? ' <span class="tag red">파울 ' + pf + '</span>' : pf === 4 ? ' <span class="tag org">파울 4</span>' : ''}</td>${ix.map((j, k) => `<td class="n" style="${k === 1 ? 'font-weight:700' : ''}">${esc(j >= 0 ? r.v[j] : '—')}</td>`).join('')}</tr>`; }).join('');
+    const rows = P.rows.map(r => { const pf = +r.v[ix[10]] || 0; const onc = B.state === 'in' && B.oc && B.oc.has(r.id); return `<tr><td style="white-space:nowrap">${onc ? '<span class="ocd" title="지금 코트에 있음"></span>' : ''}<strong>${esc(koN(r.full, r.n))}</strong> <span class="small">${esc(r.pos)}${r.st ? ' · 선발' : ''}</span>${pf >= 5 ? ' <span class="tag red">파울 ' + pf + '</span>' : pf === 4 ? ' <span class="tag org">파울 4</span>' : ''}</td>${ix.map((j, k) => `<td class="n" style="${k === 1 ? 'font-weight:700' : ''}">${esc(j >= 0 ? r.v[j] : '—')}</td>`).join('')}</tr>`; }).join('');
     return `<section class="card pad col"><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO(t.k)}" alt="" style="width:28px;height:28px;object-fit:contain"><strong style="font-size:16px">${esc(t.n)}</strong><span class="small">선발 먼저 · 파울 4개 이상 표시${B.state === 'in' ? ' · <span class="ocd"></span> 지금 코트' : ''}</span></div>
       <div class="scroll"><table style="font-size:13px;min-width:760px"><tr><th>선수</th>${COLS.map(c => `<th>${KO[c]}</th>`).join('')}</tr>${rows}</table></div></section>`; };
   return pbox('home', g.h) + pbox('away', g.a);
@@ -837,7 +842,7 @@ function liveTab(g) {
   const TK = [['FG', '야투'], ['3PT', '3점'], ['FT', '자유투'], ['Rebounds', '리바운드'], ['Offensive Rebounds', '공격 리바운드'], ['Assists', '어시스트'], ['Turnovers', '턴오버'], ['Steals', '스틸'], ['Blocks', '블록'], ['Points in Paint', '페인트존 득점'], ['Fast Break Points', '속공 득점'], ['Points Conceded Off Turnovers', '턴오버로 내준 점수'], ['Fouls', '파울'], ['Largest Lead', '최다 리드']];
   const tA = B.team.home || {}, tH = B.team.away || {};   // 왼쪽 = 홈
   const ts = TK.filter(k => tA[k[0]] != null || tH[k[0]] != null).map(k => `<tr><td class="n" style="text-align:right">${esc(tA[k[0]] ?? '—')}</td><td style="text-align:center;color:var(--sub)">${k[1]}</td><td class="n" style="text-align:left">${esc(tH[k[0]] ?? '—')}</td></tr>`).join('');
-  const plays = B.plays.length ? `<section class="card pad col"><div class="ttl">최근 플레이 <span class="small" style="font-weight:400">ESPN 문자 중계 (영문)</span></div>${B.plays.map(p => `<div style="display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:8px;border-top:1px solid #eef1f6;padding-top:6px;font-size:13px${p.sc ? ';font-weight:700' : ''}"><span class="n small">${p.q ? qn(p.q - 1) : ''} ${esc(p.clk || '')}</span><span class="n">${p.h ?? ''}-${p.a ?? ''}</span><span>${esc(p.t)}</span></div>`).join('')}</section>` : '';
+  const plays = B.plays.length ? `<section class="card pad col"><div class="ttl">최근 플레이 <span class="small" style="font-weight:400">ESPN 문자 중계 (일부 번역)</span></div>${B.plays.map(p => `<div style="display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:8px;border-top:1px solid #eef1f6;padding-top:6px;font-size:13px${p.sc ? ';font-weight:700' : ''}"><span class="n small">${p.q ? qn(p.q - 1) : ''} ${esc(p.clk || '')}</span><span class="n">${p.h ?? ''}-${p.a ?? ''}</span><span>${esc(koText(p.t))}</span></div>`).join('')}</section>` : '';
   const ago = Math.round((Date.now() - B.at) / 1000);
   return (B.state === 'in' ? predictCard(g) : '') + `<section class="card pad col" style="gap:12px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">${B.state === 'in' ? '<span class="tag live">LIVE</span> ' : ''}${esc(B.det)}</div><span class="small">5초마다 자동 갱신 · ${ago}초 전</span></div>
     <div class="scroll"><table style="min-width:480px">${qt}</table></div>${pace}</section>
@@ -863,6 +868,7 @@ function renderNBA(D, g) {
   document.querySelectorAll('input.ll').forEach(inp => { inp.onchange = () => { (S.ll[g.id] = S.ll[g.id] || {})[inp.dataset.ll] = inp.value.trim(); renderNBA(D, g); }; inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); }; });
   if (S.tab === 'live' && S.lp === null) { S.lp = false; getJSON('data/live_params.json').then(x => { S.lp = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if (S.mr === null && S.tab === 'model') { S.mr = false; getJSON('data/model_report.json').then(x => { S.mr = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
+  if (S.nk === undefined) { S.nk = false; getJSON('data/names_ko.json').then(x => { S.nk = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if (S.lb === null) { S.lb = false; getJSON('data/liveblend.json').then(x => { S.lb = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if ((S.tab === 'live' || S.tab === 'model') && S.qr === undefined) { S.qr = false; getJSON('data/qblend.json').then(x => { S.qr = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if (S.tab === 'live' && !S.sq) getJSON('data/season_q.json').then(x => { S.sq = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {});

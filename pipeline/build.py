@@ -35,6 +35,11 @@ def zm(key, q=None):   # 자동 보정(채택된 경우만): 마진 = kM·m + dM
 P = json.load(open(os.path.join(MODEL, "params.json")))
 SH, SHT = P["shrink"], P.get("shrink_total", P["shrink"])
 NK = load(os.path.join(MODEL, "names_ko.json"), {})
+try:   # 한글 이름이 없는 선수는 영문으로 나옴 → 로그로 알림
+    _pa = load(os.path.join(BACK, "players_all.json"), {})
+    _ms = sorted({r["name"] for rows in _pa.values() for r in rows if r["name"] not in NK})
+    if _ms: print("한글 이름 없는 선수", len(_ms), _ms[:10])
+except Exception: pass
 ODDS = load(os.path.join(ODDS_DIR, f"{D}.json"), {}) or {}
 SCH = load(os.path.join(BACK, "dbdocs/meta_schedule.json"), {"games": []})["games"]
 SCHI = {g["id"]: g for g in SCH}

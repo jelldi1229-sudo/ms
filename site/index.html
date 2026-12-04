@@ -43,6 +43,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .dar:disabled{opacity:.35}
 .dcal{position:relative;display:inline-flex;width:34px;height:34px;overflow:hidden;flex:none}.dcal input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-width:0}
 @media(max-width:640px){.dchip.far{display:none}.dates{flex-wrap:nowrap;width:100%}.dchip{padding:0 4px;flex:1;justify-content:center;min-width:0}.dchip.on{flex:1.5;padding:0 6px}}
+.ocd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e11d48;margin-right:5px;vertical-align:middle}
 .btn{background:#fff;color:var(--sub);border:1px solid #d8dfea;border-radius:6px;min-height:40px;padding:0 14px}
 .btn.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
 main{padding:24px 0 48px;display:flex;flex-direction:column;gap:16px}
@@ -261,10 +262,14 @@ async function pollBox(eid) {
     const side = {}; c.competitors.forEach(x => side[x.team.id] = x.homeAway);
     const team = {}; (d.boxscore.teams || []).forEach(t => { const m = {}; (t.statistics || []).forEach(x => m[x.label] = x.displayValue); team[side[t.team.id]] = m; });
     const ply = {}; (d.boxscore.players || []).forEach(p => { const S0 = p.statistics[0] || { names: [], athletes: [] };
-      ply[side[p.team.id]] = { names: S0.names, rows: S0.athletes.filter(x => !x.didNotPlay && x.stats && x.stats.length).map(x => ({ full: x.athlete.displayName, n: x.athlete.shortName || x.athlete.displayName, pos: (x.athlete.position || {}).abbreviation || '', st: x.starter, v: x.stats })) }; });
+      ply[side[p.team.id]] = { names: S0.names, rows: S0.athletes.filter(x => !x.didNotPlay && x.stats && x.stats.length).map(x => ({ id: x.athlete.id, full: x.athlete.displayName, n: x.athlete.shortName || x.athlete.displayName, pos: (x.athlete.position || {}).abbreviation || '', st: x.starter, v: x.stats })) }; });
     const lines = {}; c.competitors.forEach(x => lines[x.homeAway] = (x.linescores || []).map(l => +l.displayValue));
+    // 코트 위 선수: 선발 5명에서 시작해 교체 기록(enters the game for)을 순서대로 반영
+    const on = {}; (d.boxscore.players || []).forEach(p => (p.statistics[0] || { athletes: [] }).athletes.forEach(x => { if (x.starter) (on[p.team.id] = on[p.team.id] || new Set()).add(x.athlete.id); }));
+    (d.plays || []).forEach(p => { if (p.type && p.type.text === 'Substitution' && p.participants && p.participants.length === 2 && p.team) { const st = on[p.team.id] = on[p.team.id] || new Set(); st.delete(p.participants[1].athlete.id); st.add(p.participants[0].athlete.id); } });
+    const oc = new Set(); Object.values(on).forEach(st => st.forEach(i => oc.add(i)));
     const plays = (d.plays || []).slice(-10).reverse().map(p => ({ q: p.period && p.period.number, clk: p.clock && p.clock.displayValue, t: p.text, a: p.awayScore, h: p.homeScore, sc: p.scoringPlay }));
-    S.box[eid] = { state: st.type.state, det: nbaSt(st), clock: st.displayClock, period: st.period, team, ply, lines, plays, at: Date.now() };
+    S.box[eid] = { state: st.type.state, det: nbaSt(st), clock: st.displayClock, period: st.period, team, ply, lines, plays, oc, at: Date.now() };
     const sc = {}; c.competitors.forEach(x => sc[x.homeAway] = +x.score);
     S.live[eid] = { state: st.type.state, det: nbaSt(st), h: sc.home, a: sc.away };
   } catch (e) { }
@@ -824,8 +829,8 @@ function liveTab(g) {
   // 선수 박스
   const COLS = ['MIN', 'PTS', 'FG', '3PT', 'FT', 'REB', 'AST', 'TO', 'STL', 'BLK', 'PF', '+/-'], KO = { MIN: '분', PTS: '득점', FG: '야투', '3PT': '3점', FT: '자유투', REB: '리바', AST: '어시', TO: '턴오버', STL: '스틸', BLK: '블록', PF: '파울', '+/-': '+/−' };
   const pbox = (sd, t) => { const P = B.ply[sd]; if (!P) return ''; const ix = COLS.map(c => P.names.indexOf(c));
-    const rows = P.rows.map(r => { const pf = +r.v[ix[10]] || 0; return `<tr><td style="white-space:nowrap"><strong>${esc(r.n)}</strong> <span class="small">${esc(r.pos)}${r.st ? ' · 선발' : ''}</span>${pf >= 5 ? ' <span class="tag red">파울 ' + pf + '</span>' : pf === 4 ? ' <span class="tag org">파울 4</span>' : ''}</td>${ix.map((j, k) => `<td class="n" style="${k === 1 ? 'font-weight:700' : ''}">${esc(j >= 0 ? r.v[j] : '—')}</td>`).join('')}</tr>`; }).join('');
-    return `<section class="card pad col"><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO(t.k)}" alt="" style="width:28px;height:28px;object-fit:contain"><strong style="font-size:16px">${esc(t.n)}</strong><span class="small">선발 먼저 · 파울 4개 이상 표시</span></div>
+    const rows = P.rows.map(r => { const pf = +r.v[ix[10]] || 0; const onc = B.state === 'in' && B.oc && B.oc.has(r.id); return `<tr><td style="white-space:nowrap">${onc ? '<span class="ocd" title="지금 코트에 있음"></span>' : ''}<strong>${esc(r.n)}</strong> <span class="small">${esc(r.pos)}${r.st ? ' · 선발' : ''}</span>${pf >= 5 ? ' <span class="tag red">파울 ' + pf + '</span>' : pf === 4 ? ' <span class="tag org">파울 4</span>' : ''}</td>${ix.map((j, k) => `<td class="n" style="${k === 1 ? 'font-weight:700' : ''}">${esc(j >= 0 ? r.v[j] : '—')}</td>`).join('')}</tr>`; }).join('');
+    return `<section class="card pad col"><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO(t.k)}" alt="" style="width:28px;height:28px;object-fit:contain"><strong style="font-size:16px">${esc(t.n)}</strong><span class="small">선발 먼저 · 파울 4개 이상 표시${B.state === 'in' ? ' · <span class="ocd"></span> 지금 코트' : ''}</span></div>
       <div class="scroll"><table style="font-size:13px;min-width:760px"><tr><th>선수</th>${COLS.map(c => `<th>${KO[c]}</th>`).join('')}</tr>${rows}</table></div></section>`; };
   const plays = B.plays.length ? `<section class="card pad col"><div class="ttl">최근 플레이 <span class="small" style="font-weight:400">ESPN 문자 중계 (영문)</span></div>${B.plays.map(p => `<div style="display:grid;grid-template-columns:70px 64px minmax(0,1fr);gap:8px;border-top:1px solid #eef1f6;padding-top:6px;font-size:13px${p.sc ? ';font-weight:700' : ''}"><span class="n small">${p.q ? qn(p.q - 1) : ''} ${esc(p.clk || '')}</span><span class="n">${p.h ?? ''}-${p.a ?? ''}</span><span>${esc(p.t)}</span></div>`).join('')}</section>` : '';
   const ago = Math.round((Date.now() - B.at) / 1000);

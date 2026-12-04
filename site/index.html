@@ -564,6 +564,56 @@ function modelTab(g) {
     <div class="scroll"><table style="min-width:600px"><tr><th>항목</th><th>시장 라인</th><th>모델</th><th>갭</th><th style="text-align:left">모델 확률</th></tr>${rows}</table></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${qs}</div>${qbCard(g)}<p class="small" style="margin:0;line-height:1.6">${note}</p></section>`;
 }
+// ===== 배당으로 본 최근 경기 (마감 라인 vs 실제 결과) =====
+// 데이터: data/lines.json (끝난 경기의 ESPN·DraftKings 마감 핸디/총점). 핸디는 팀 기준(−는 우세), 커버 = 실제 마진 + 라인 > 0
+function lnTeam(k) {
+  return S.lnl.rows.filter(r => r[1] === k || r[2] === k).map(r => {
+    const home = r[1] === k, ln = home ? r[5] : -r[5], mg = home ? r[3] - r[4] : r[4] - r[3], tot = r[3] + r[4], cv = mg + ln;
+    return { d: r[0], opp: home ? r[2] : r[1], home, ln, mg, cv: cv > 0 ? 1 : cv < 0 ? -1 : 0, tl: r[6], tot, ov: tot > r[6] ? 1 : tot < r[6] ? -1 : 0 };
+  }).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+}
+function lnSum(a) {
+  const n = a.length, c = (f, v) => a.filter(x => x[f] === v).length, avg = f => n ? a.reduce((x, y) => x + y[f], 0) / n : 0;
+  const w = c('cv', 1), l = c('cv', -1), pu = c('cv', 0), o = c('ov', 1), u = c('ov', -1), po = c('ov', 0);
+  return { n, w, l, pu, o, u, po, wr: w + l ? w / (w + l) : null, or: o + u ? o / (o + u) : null, ln: avg('ln'), mg: avg('mg'), tl: avg('tl'), tot: avg('tot') };
+}
+const lnRec = (w, l, p) => `${w}승 ${l}패${p ? ' ' + p + '푸시' : ''}`;
+const lnPct = v => v == null ? '—' : Math.round(v * 100) + '%';
+const lnCls = (v, hi) => v == null ? '' : v >= hi ? 'up' : v <= 1 - hi ? 'dn' : '';
+function lineHist(g) {
+  if (S.lnl === undefined || S.lnl === false) return '<section class="card pad col"><div class="small">배당 기록을 불러오는 중…</div></section>';
+  if (!S.lnl || !S.lnl.rows) return '';
+  const N = S.lnN || 20, V = S.lnV || 'all', L = g.m.lines || {}, hv = L.hv, tv = L.tv;
+  const teams = [[g.h, true], [g.a, false]].map(([t, isH]) => {
+    const all = lnTeam(t.k), lst = all.filter(x => V === 'all' || x.home === isH).slice(0, N), S1 = lnSum(lst);
+    const bandA = hv == null ? null : all.filter(x => Math.abs(x.ln - (isH ? hv : -hv)) <= 2), bandT = tv == null ? null : all.filter(x => Math.abs(x.tl - tv) <= 5);
+    const tl = hv == null ? null : (isH ? hv : -hv);
+    const rows = lst.map(x => `<tr><td class="n" style="white-space:nowrap">${x.d.slice(5).replace('-', '/')}</td><td style="white-space:nowrap">${x.home ? '' : '@'}${esc(x.opp)}</td>
+      <td class="n">${sg(x.ln)}</td><td class="n">${sg(x.mg)}</td><td class="n"><b class="${x.cv > 0 ? 'up' : x.cv < 0 ? 'dn' : ''}">${x.cv > 0 ? '커버' : x.cv < 0 ? '미커버' : '푸시'}</b></td>
+      <td class="n">${x.tl}</td><td class="n">${x.tot}</td><td class="n"><b class="${x.ov > 0 ? 'up' : x.ov < 0 ? 'dn' : ''}">${x.ov > 0 ? '오버' : x.ov < 0 ? '언더' : '푸시'}</b></td></tr>`).join('');
+    const chips = `<div style="display:flex;flex-wrap:wrap;gap:8px">
+      <div class="box"><div class="small">핸디 커버</div><div class="n ${lnCls(S1.wr, .6)}" style="font-size:18px;font-weight:700">${lnPct(S1.wr)}</div><div class="small">${lnRec(S1.w, S1.l, S1.pu)}</div></div>
+      <div class="box"><div class="small">언옵 오버</div><div class="n ${lnCls(S1.or, .6)}" style="font-size:18px;font-weight:700">${lnPct(S1.or)}</div><div class="small">${S1.o}오버 ${S1.u}언더${S1.po ? ' ' + S1.po + '푸시' : ''}</div></div>
+      <div class="box"><div class="small">라인 대비 평균 마진</div><div class="n" style="font-size:18px;font-weight:700">${sg(Math.round((S1.mg + S1.ln) * 10) / 10)}</div><div class="small">평균 라인 ${sg(Math.round(S1.ln * 10) / 10)} · 실제 ${sg(Math.round(S1.mg * 10) / 10)}</div></div>
+      <div class="box"><div class="small">총점 라인 대비</div><div class="n" style="font-size:18px;font-weight:700">${sg(Math.round((S1.tot - S1.tl) * 10) / 10)}</div><div class="small">평균 라인 ${S1.tl.toFixed(1)} · 실제 ${S1.tot.toFixed(1)}</div></div></div>`;
+    const bl = [];
+    if (bandA) { const b = lnSum(bandA); bl.push(`<div class="small">오늘 핸디 <b>${sg(tl)}</b> 근처(±2) 시즌 ${b.n}경기: <b class="${lnCls(b.wr, .6)}">${lnRec(b.w, b.l, b.pu)} (${lnPct(b.wr)})</b></div>`); }
+    if (bandT) { const b = lnSum(bandT); bl.push(`<div class="small">오늘 총점 <b>${tv}</b> 근처(±5) 시즌 ${b.n}경기: <b class="${lnCls(b.or, .6)}">${b.o}오버 ${b.u}언더 (오버 ${lnPct(b.or)})</b></div>`); }
+    return `<section class="card pad col"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><img src="${LOGO(t.k)}" alt="" style="width:26px;height:26px;object-fit:contain"><strong style="font-size:16px">${esc(t.n)}</strong><span class="small">${V === 'all' ? '최근 ' + S1.n + '경기' : (isH ? '홈' : '원정') + ' 최근 ' + S1.n + '경기'}</span></div>
+      ${chips}${bl.join('')}
+      <div class="scroll"><table style="font-size:13px;min-width:520px"><tr><th>날짜</th><th style="text-align:left">상대</th><th>핸디</th><th>마진</th><th>결과</th><th>총점 라인</th><th>실제</th><th>언옵</th></tr>${rows}</table></div></section>`;
+  });
+  let lg = '';
+  if (hv != null || tv != null) {
+    const R = S.lnl.rows, a = hv == null ? null : R.filter(r => Math.abs(r[5] - hv) <= 2).map(r => ({ cv: Math.sign(r[3] - r[4] + r[5]), ov: 0, ln: 0, mg: 0, tl: 0, tot: 0 })), b = tv == null ? null : R.filter(r => Math.abs(r[6] - tv) <= 5).map(r => ({ ov: Math.sign(r[3] + r[4] - r[6]), cv: 0, ln: 0, mg: 0, tl: 0, tot: 0 }));
+    if (a) { const x = lnSum(a); lg += `<div class="small">리그 전체, 홈 핸디 ${sg(hv)} 근처(±2) ${x.n}경기: 홈 ${lnRec(x.w, x.l, x.pu)} (홈 커버 ${lnPct(x.wr)})</div>`; }
+    if (b) { const x = lnSum(b); lg += `<div class="small">리그 전체, 총점 ${tv} 근처(±5) ${x.n}경기: ${x.o}오버 ${x.u}언더 (오버 ${lnPct(x.or)})</div>`; }
+  }
+  const btn = (k, v, l, cur) => `<button class="seg ${cur === v ? 'on' : ''}" data-${k}="${v}">${l}</button>`;
+  return `<section class="card pad col" style="gap:10px"><div class="ttl">배당으로 본 최근 경기 <span class="small" style="font-weight:400">마감 라인과 실제 결과 비교</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${[10, 20, 30].map(n => btn('lnn', n, '최근 ' + n + '경기', N)).join('')}<span style="width:8px"></span>${btn('lnv', 'all', '전체', V)}${btn('lnv', 'same', '같은 장소(홈/원정)만', V)}</div>
+    <div class="small">핸디는 그 팀 기준 라인(−는 우세)이고, 실제 마진이 라인을 넘으면 커버입니다. 언옵은 두 팀 합계 점수가 총점 라인을 넘으면 오버예요. ${esc(S.lnl.src || '')} · ${S.lnl.rows.length}경기${lg ? '' : ''}</div>${lg}</section>${teams.join('')}`;
+}
 function lineTab(g) {
   const L = g.m.lines, A = g.a.n, H = g.h.n, per = g.m.per || {}, rows = [];
   if (L.ml) { const q = imp(L.ml); rows.push(['승패', L.src, '—', oddp(L.ml[0], q[0]), oddp(L.ml[1], q[1])]); }
@@ -595,7 +645,7 @@ function lineTab(g) {
   return `<section class="card pad col" style="gap:12px"><div class="ttl">라인·배당 <span class="small" style="font-weight:400">참고용 · 배당 옆 %는 마진을 뺀 시장 확률</span></div>
     <div class="scroll"><table style="min-width:560px"><tr><th>마켓</th><th style="text-align:left">북메이커</th><th>라인</th><th>${esc(H)} / 오버</th><th>${esc(A)} / 언더</th></tr>
     ${rows.map(r => `<tr><td><b>${r[0]}</b></td><td style="text-align:left;color:var(--sub)">${esc(r[1] || '')}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('')}</table></div>
-    ${mv ? '<div class="ttl" style="font-size:14px;margin-top:4px">라인 이동</div>' + mv : ''}${hTable}</section>`;
+    ${mv ? '<div class="ttl" style="font-size:14px;margin-top:4px">라인 이동</div>' + mv : ''}${hTable}</section>` + lineHist(g);
 }
 // ===== 실시간 예측 엔진 =====
 // 경기 전 모델(결장 반영, 쿼터별 분포)을 기준으로, 실제 페이스는 경과 시간만큼, 실제 효율은 최대 40%까지만 섞는다.
@@ -864,10 +914,13 @@ function renderNBA(D, g) {
   $('#back').onclick = () => go(D.date);
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.tabUser = true; renderNBA(D, g); const nav = document.querySelector('.tabs'); if (nav && window.scrollY > nav.offsetTop) window.scrollTo(0, nav.offsetTop); });
   document.querySelectorAll('[data-span]').forEach(b => b.onclick = () => { S.span = b.dataset.span; renderNBA(D, g); });
+  document.querySelectorAll('[data-lnn]').forEach(b => b.onclick = () => { S.lnN = +b.dataset.lnn; renderNBA(D, g); });
+  document.querySelectorAll('[data-lnv]').forEach(b => b.onclick = () => { S.lnV = b.dataset.lnv; renderNBA(D, g); });
   document.querySelectorAll('[data-period]').forEach(b => b.onclick = () => { S.period = b.dataset.period; renderNBA(D, g); });
   document.querySelectorAll('input.ll').forEach(inp => { inp.onchange = () => { (S.ll[g.id] = S.ll[g.id] || {})[inp.dataset.ll] = inp.value.trim(); renderNBA(D, g); }; inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); }; });
   if (S.tab === 'live' && S.lp === null) { S.lp = false; getJSON('data/live_params.json').then(x => { S.lp = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if (S.mr === null && S.tab === 'model') { S.mr = false; getJSON('data/model_report.json').then(x => { S.mr = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
+  if (S.lnl === undefined && S.tab === 'line') { S.lnl = false; getJSON('data/lines.json').then(x => { S.lnl = x; if (route().id === g.id) renderNBA(D, g); }).catch(e => { console.error('lines.json', e && e.stack); S.lnl = null; }); }
   if (S.nk === undefined) { S.nk = false; getJSON('data/names_ko.json').then(x => { S.nk = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if (S.lb === null) { S.lb = false; getJSON('data/liveblend.json').then(x => { S.lb = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }
   if ((S.tab === 'live' || S.tab === 'model') && S.qr === undefined) { S.qr = false; getJSON('data/qblend.json').then(x => { S.qr = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {}); }

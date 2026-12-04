@@ -21,6 +21,7 @@ for i, d in enumerate(dates):
     except Exception as e: print('odds 실패(분석은 계속):', e)   # 무료 플랜 100회/일: 오늘 4~6시간, 내일 12시간 간격
     sh([PY, os.path.join(HERE, "build.py"), d], HERE)
 sh([PY, os.path.join(HERE, "calibrate.py")], HERE)
+sh([PY, os.path.join(HERE, "linelog.py")], HERE)
 sh([PY, os.path.join(HERE, "grade.py")], HERE)
 import shutil
 for _f in ("qblend.json", "liveblend.json", "names_ko.json"):

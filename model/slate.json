@@ -63,21 +63,21 @@
    "adj": {},
    "sd_f": 0.904,
    "model": {
-    "home_win": 0.6987,
-    "margin_mean": 8.98,
-    "total_mean": 219.93,
-    "home_pts": 114.45,
-    "away_pts": 105.47,
+    "home_win": 0.6981,
+    "margin_mean": 8.96,
+    "total_mean": 220.01,
+    "home_pts": 114.49,
+    "away_pts": 105.52,
     "pace": 98.33,
     "pace_bias": -1.13,
     "sd_f": 0.904,
     "ppp_home": 1.1731,
     "ppp_away": 1.0761,
     "q_totals": [
-     54.22,
+     54.25,
      55.35,
-     55.32,
-     53.97
+     55.29,
+     54.03
     ],
     "fatigue": {
      "home": 0.2,
@@ -165,21 +165,21 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.5302,
+    "home_win": 0.5316,
     "margin_mean": 2.64,
-    "total_mean": 230.86,
-    "home_pts": 116.75,
-    "away_pts": 114.11,
+    "total_mean": 231.07,
+    "home_pts": 116.86,
+    "away_pts": 114.21,
     "pace": 102.39,
     "pace_bias": -1.13,
     "sd_f": 1.048,
     "ppp_home": 1.1258,
     "ppp_away": 1.1185,
     "q_totals": [
-     56.97,
-     58.15,
-     57.99,
-     56.62
+     57.06,
+     58.12,
+     58.05,
+     56.69
     ],
     "fatigue": {
      "home": 0.2,
@@ -223,10 +223,18 @@
    },
    "sit": 0,
    "note": "ORL: 직전 ORL@DAL 12/02(미국) · CLE: 직전 CLE@CHI 12/03(미국)",
-   "unc": null,
+   "unc": {
+    "team": "CLE",
+    "p": 0.5,
+    "d_off": -1.01,
+    "d_de": 0.43,
+    "ko": "재럿 앨런",
+    "full": "Jarrett Allen",
+    "src": "dpm"
+   },
    "unc2": [],
    "mkt": [
-    -2.5,
+    -1.5,
     221.5
    ],
    "open": [
@@ -265,21 +273,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.5646,
-    "margin_mean": 2.68,
-    "total_mean": 220.02,
-    "home_pts": 111.35,
-    "away_pts": 108.67,
+    "home_win": 0.5421,
+    "margin_mean": 1.72,
+    "total_mean": 219.54,
+    "home_pts": 110.63,
+    "away_pts": 108.91,
     "pace": 99.42,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1152,
     "ppp_away": 1.0858,
     "q_totals": [
-     54.32,
-     55.4,
-     55.3,
-     53.93
+     54.18,
+     55.31,
+     55.14,
+     53.87
     ],
     "fatigue": {
      "home": 0.0,
@@ -288,10 +296,11 @@
     "tags": [
      "away_rest3",
      "pace_gap",
+     "unc_player",
      "lineup_adj"
     ],
     "debias": {
-     "dm": 0.33,
+     "dm": 0.09,
      "dt": -3.05
     },
     "no_line": false
@@ -325,10 +334,10 @@
    "unc": {
     "team": "NYK",
     "p": 0.5,
-    "d_off": -1.68,
-    "d_de": 0.41,
-    "ko": "타운스",
-    "full": "Karl-Anthony Towns",
+    "d_off": -1.51,
+    "d_de": 0.51,
+    "ko": "아누노비",
+    "full": "OG Anunoby",
     "src": "dpm"
    },
    "unc2": [],
@@ -341,8 +350,8 @@
     215.5
    ],
    "ml": {
-    "home": -484.0,
-    "away": 371.0
+    "home": -600.0,
+    "away": 445.0
    },
    "grade": "B",
    "ctx": [],
@@ -360,32 +369,32 @@
      "src": "dpm"
     },
     "NYK": {
-     "off": 0.03,
-     "de": 0.15,
+     "off": -0.02,
+     "de": 0.0,
      "tov": 0.0,
      "why": [
-      "Andre Drummond 결장(출전시간 비중 6%, 반영 4%, 이적생, DPM -1.1 · 공격 -2.5) → 공격 +0.1 · 수비 +0.2 (마진 -0.2·토탈 +0.3/100포세션)"
+      "Jordan Clarkson 결장(출전시간 비중 4%, 반영 3%, DPM -1.7 · 공격 -0.8) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 -0.0/100포세션)"
      ],
      "src": "dpm"
     }
    },
    "sd_f": 0.972,
    "model": {
-    "home_win": 0.7549,
-    "margin_mean": 11.45,
-    "total_mean": 214.85,
-    "home_pts": 113.15,
-    "away_pts": 101.7,
+    "home_win": 0.7551,
+    "margin_mean": 11.49,
+    "total_mean": 214.78,
+    "home_pts": 113.13,
+    "away_pts": 101.64,
     "pace": 97.49,
     "pace_bias": -1.13,
     "sd_f": 0.972,
-    "ppp_home": 1.197,
-    "ppp_away": 1.0357,
+    "ppp_home": 1.1962,
+    "ppp_away": 1.0332,
     "q_totals": [
-     53.1,
-     54.17,
-     54.05,
-     52.58
+     53.12,
+     54.15,
+     54.07,
+     52.48
     ],
     "fatigue": {
      "home": -0.05,
@@ -457,20 +466,11 @@
      "ko": "잉그램",
      "full": "Brandon Ingram",
      "src": "dpm"
-    },
-    {
-     "team": "MIN",
-     "p": 0.5,
-     "d_off": -0.59,
-     "d_de": 0.8,
-     "ko": "고베르",
-     "full": "Rudy Gobert",
-     "src": "dpm"
     }
    ],
    "mkt": [
     -7.5,
-    221.5
+    220.5
    ],
    "open": [
     -7.5,
@@ -509,21 +509,21 @@
    },
    "sd_f": 0.904,
    "model": {
-    "home_win": 0.674,
-    "margin_mean": 7.86,
-    "total_mean": 221.7,
-    "home_pts": 114.78,
-    "away_pts": 106.92,
+    "home_win": 0.6901,
+    "margin_mean": 8.55,
+    "total_mean": 221.12,
+    "home_pts": 114.84,
+    "away_pts": 106.28,
     "pace": 101.43,
     "pace_bias": -1.13,
     "sd_f": 0.904,
     "ppp_home": 1.1332,
     "ppp_away": 1.0512,
     "q_totals": [
-     54.75,
-     55.84,
-     55.71,
-     54.32
+     54.56,
+     55.67,
+     55.67,
+     54.2
     ],
     "fatigue": {
      "home": -0.3,
@@ -538,7 +538,7 @@
     ],
     "debias": {
      "dm": 1.56,
-     "dt": -3.05
+     "dt": -3.39
     },
     "no_line": false
    }
@@ -621,21 +621,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.5829,
-    "margin_mean": 3.19,
-    "total_mean": 228.17,
-    "home_pts": 115.68,
-    "away_pts": 112.49,
+    "home_win": 0.5845,
+    "margin_mean": 3.23,
+    "total_mean": 228.28,
+    "home_pts": 115.76,
+    "away_pts": 112.53,
     "pace": 99.53,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1789,
     "ppp_away": 1.1122,
     "q_totals": [
-     56.37,
+     56.33,
      57.5,
-     57.33,
-     55.84
+     57.43,
+     55.91
     ],
     "fatigue": {
      "home": -0.3,
@@ -722,21 +722,21 @@
    },
    "sd_f": 0.981,
    "model": {
-    "home_win": 0.8062,
-    "margin_mean": 14.28,
-    "total_mean": 235.86,
-    "home_pts": 125.07,
-    "away_pts": 110.79,
+    "home_win": 0.8046,
+    "margin_mean": 14.29,
+    "total_mean": 235.63,
+    "home_pts": 124.96,
+    "away_pts": 110.67,
     "pace": 101.06,
     "pace_bias": -1.13,
     "sd_f": 0.981,
     "ppp_home": 1.2634,
     "ppp_away": 1.0865,
     "q_totals": [
-     58.48,
-     59.57,
-     59.45,
-     57.45
+     58.43,
+     59.49,
+     59.48,
+     57.34
     ],
     "fatigue": {
      "home": -0.05,

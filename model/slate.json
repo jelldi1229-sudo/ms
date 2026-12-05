@@ -63,21 +63,21 @@
    "adj": {},
    "sd_f": 0.904,
    "model": {
-    "home_win": 0.6985,
-    "margin_mean": 8.99,
-    "total_mean": 220.2,
-    "home_pts": 114.6,
-    "away_pts": 105.6,
+    "home_win": 0.698,
+    "margin_mean": 8.98,
+    "total_mean": 220.3,
+    "home_pts": 114.64,
+    "away_pts": 105.66,
     "pace": 98.33,
     "pace_bias": -1.13,
     "sd_f": 0.904,
     "ppp_home": 1.1731,
     "ppp_away": 1.0761,
     "q_totals": [
-     54.27,
-     55.42,
-     55.32,
-     54.06
+     54.32,
+     55.43,
+     55.35,
+     54.1
     ],
     "fatigue": {
      "home": 0.2,
@@ -172,10 +172,10 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.5334,
-    "margin_mean": 2.75,
-    "total_mean": 231.95,
-    "home_pts": 117.35,
+    "home_win": 0.5332,
+    "margin_mean": 2.77,
+    "total_mean": 231.97,
+    "home_pts": 117.37,
     "away_pts": 114.6,
     "pace": 102.39,
     "pace_bias": -1.13,
@@ -183,10 +183,10 @@
     "ppp_home": 1.1302,
     "ppp_away": 1.1155,
     "q_totals": [
-     57.28,
-     58.38,
-     58.32,
-     56.84
+     57.22,
+     58.41,
+     58.3,
+     56.91
     ],
     "fatigue": {
      "home": 0.2,
@@ -273,21 +273,21 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.5727,
-    "margin_mean": 3.57,
-    "total_mean": 219.77,
-    "home_pts": 111.67,
-    "away_pts": 108.1,
+    "home_win": 0.5707,
+    "margin_mean": 3.44,
+    "total_mean": 220.12,
+    "home_pts": 111.78,
+    "away_pts": 108.34,
     "pace": 99.42,
     "pace_bias": -1.13,
     "sd_f": 1.048,
     "ppp_home": 1.1152,
     "ppp_away": 1.0858,
     "q_totals": [
-     54.23,
-     55.36,
-     55.25,
-     53.88
+     54.29,
+     55.42,
+     55.32,
+     54.0
     ],
     "fatigue": {
      "home": 0.0,
@@ -379,21 +379,21 @@
    },
    "sd_f": 0.972,
    "model": {
-    "home_win": 0.7584,
-    "margin_mean": 11.68,
-    "total_mean": 214.6,
+    "home_win": 0.7583,
+    "margin_mean": 11.75,
+    "total_mean": 214.53,
     "home_pts": 113.14,
-    "away_pts": 101.46,
+    "away_pts": 101.39,
     "pace": 97.49,
     "pace_bias": -1.13,
     "sd_f": 0.972,
     "ppp_home": 1.197,
     "ppp_away": 1.0357,
     "q_totals": [
-     53.03,
-     54.16,
+     53.01,
+     54.17,
      54.02,
-     52.47
+     52.43
     ],
     "fatigue": {
      "home": -0.05,
@@ -517,21 +517,21 @@
    },
    "sd_f": 0.904,
    "model": {
-    "home_win": 0.6736,
-    "margin_mean": 7.76,
-    "total_mean": 221.83,
-    "home_pts": 114.8,
-    "away_pts": 107.03,
+    "home_win": 0.6734,
+    "margin_mean": 7.73,
+    "total_mean": 221.94,
+    "home_pts": 114.83,
+    "away_pts": 107.11,
     "pace": 101.43,
     "pace_bias": -1.13,
     "sd_f": 0.904,
     "ppp_home": 1.1332,
     "ppp_away": 1.0512,
     "q_totals": [
-     54.77,
-     55.94,
-     55.75,
-     54.33
+     54.74,
+     55.89,
+     55.74,
+     54.47
     ],
     "fatigue": {
      "home": -0.3,
@@ -629,21 +629,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.5824,
-    "margin_mean": 3.0,
-    "total_mean": 227.74,
-    "home_pts": 115.37,
-    "away_pts": 112.37,
+    "home_win": 0.5826,
+    "margin_mean": 3.24,
+    "total_mean": 227.92,
+    "home_pts": 115.58,
+    "away_pts": 112.34,
     "pace": 99.53,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1789,
     "ppp_away": 1.1122,
     "q_totals": [
-     56.25,
-     57.34,
-     57.32,
-     55.71
+     56.29,
+     57.38,
+     57.35,
+     55.79
     ],
     "fatigue": {
      "home": -0.3,
@@ -730,21 +730,21 @@
    },
    "sd_f": 0.981,
    "model": {
-    "home_win": 0.801,
-    "margin_mean": 14.2,
-    "total_mean": 235.88,
-    "home_pts": 125.04,
-    "away_pts": 110.84,
+    "home_win": 0.808,
+    "margin_mean": 14.33,
+    "total_mean": 235.98,
+    "home_pts": 125.16,
+    "away_pts": 110.83,
     "pace": 101.06,
     "pace_bias": -1.13,
     "sd_f": 0.981,
     "ppp_home": 1.2634,
     "ppp_away": 1.0865,
     "q_totals": [
-     58.38,
-     59.61,
+     58.47,
+     59.55,
      59.53,
-     57.42
+     57.5
     ],
     "fatigue": {
      "home": -0.05,

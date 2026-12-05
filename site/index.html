@@ -488,7 +488,7 @@ function powerTab(g) {
 }
 // 지난 시즌 맞대결 (2025-26, 정규시즌+플레이오프) — 이번 시즌 맞대결 아래에 보여줌
 function h2hPrev(g) {
-  const L = g.h2hp || []; if (!L.length) return `<section class="card pad col"><div class="ttl">지난 시즌 맞대결</div><div class="small" style="font-size:14px">지난 시즌 맞대결 기록이 없어요.</div></section>`;
+  const L = g.h2hp || []; if (!L.length) return `<section class="card pad col"><div class="ttl">지난 시즌 맞대결</div><div class="small" style="font-size:14px">지난 시즌 맞대결 기록을 불러오지 못했어요. 다음 갱신 때 다시 시도해요.</div></section>`;
   const k = g.h.k, rows = L.map(r => { const hk = r[3], hs = r[4], as = r[2], mine = hk === k ? hs - as : as - hs; return { d: r[0], po: r[5] === 3, ak: r[1], as, hk, hs, mg: mine, tot: hs + as }; });
   const w = rows.filter(x => x.mg > 0).length, avg = f => rows.reduce((a, x) => a + f(x), 0) / rows.length;
   const hh = rows.filter(x => x.hk === k), ha = rows.filter(x => x.hk !== k), rec = a => `${a.filter(x => x.mg > 0).length}승 ${a.filter(x => x.mg < 0).length}패`;

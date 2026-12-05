@@ -273,6 +273,8 @@ async function pollNBA(D, force) {
     } catch (err) { }
   }
 }
+// 남은 시간(분). ESPN 시계는 '5:23'이지만 1분 미만에는 '45.3'(초)로 나옴 → 분으로 잘못 읽으면 쿼터·풀쿼터 예상이 튄다
+const clkMin = (c) => { const t = String(c == null ? '' : c).trim(); if (!t) return 0; if (t.includes(':')) { const [m, sc] = t.split(':'); return (+m || 0) + (+sc || 0) / 60; } return Math.min(12, (parseFloat(t) || 0) / 60); };
 const koN = (full, fb) => (S.nk && S.nk[full]) || fb || full;
 let koRe = null;
 const koText = (t) => { if (!S.nk || !t) return t; if (!koRe) koRe = new RegExp(Object.keys(S.nk).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'); return koAct(t.replace(koRe, m => S.nk[m])); };
@@ -770,7 +772,7 @@ function liveProjectBase(g) {
   const B = S.box[g.eid], md = g.m.md, per = livePer(g); if (!B || !md || !per || !per.q1) return null;
   const lh = B.lines.home || [], la = B.lines.away || [];
   const sh = lh.reduce((x, y) => x + y, 0), sa = la.reduce((x, y) => x + y, 0);
-  const pr = Math.max(1, B.period || 1), ck = String(B.clock || '0:00').split(':'), left = B.state === 'post' ? 0 : (+ck[0] || 0) + (+ck[1] || 0) / 60;
+  const pr = Math.max(1, B.period || 1), left = B.state === 'post' ? 0 : clkMin(B.clock);
   const qlen = pr <= 4 ? 12 : 5, E = pr <= 4 ? (pr - 1) * 12 + (12 - left) : 48 + (pr - 5) * 5 + (5 - left);
   const between = /종료|하프타임/.test(B.det || '') && B.state === 'in';
   const curLeft = between ? 0 : left;
@@ -958,7 +960,7 @@ function liveTab(g) {
   if (md) qt += `<tr style="color:var(--mute)"><td>모델 예상 합계</td>${Array.from({ length: nq }, (_, i) => `<td class="n">${i < 4 && per['q' + (i + 1)] ? per['q' + (i + 1)].t.toFixed(1) : '—'}</td>`).join('')}<td class="n">${md.t.toFixed(1)}</td></tr>`
     + `<tr style="color:var(--mute)"><td>실제 합계 − 모델</td>${Array.from({ length: nq }, (_, i) => { const p = per['q' + (i + 1)]; const v = la[i] != null && lh[i] != null && i < 4 && p ? la[i] + lh[i] - p.t : null; return `<td class="n ${v == null ? '' : v >= 4 ? 'up' : v <= -4 ? 'dn' : ''}">${v == null ? '—' : sg(v)}</td>`; }).join('')}<td></td></tr>`;
   // 진행 시간·페이스 환산
-  const pr = B.period || 0, ck = String(B.clock || '0:00').split(':'), left = (+ck[0] || 0) + (+ck[1] || 0) / 60;
+  const pr = B.period || 0, left = clkMin(B.clock);
   const el = B.state === 'post' ? 48 + Math.max(0, nq - 4) * 5 : pr <= 4 ? (pr - 1) * 12 + (12 - left) : 48 + (pr - 5) * 5 + (5 - left);
   let pace = '';
   if (B.state === 'in' && el >= 6) {

@@ -44,7 +44,7 @@
    "unc": null,
    "unc2": [],
    "mkt": [
-    4.5,
+    5.5,
     206.5
    ],
    "open": [
@@ -52,8 +52,8 @@
     212.5
    ],
    "ml": {
-    "home": 155.0,
-    "away": -185.0
+    "home": 171.0,
+    "away": -205.0
    },
    "grade": "B",
    "ctx": [],
@@ -76,21 +76,21 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.4051,
-    "margin_mean": -4.11,
-    "total_mean": 209.02,
-    "home_pts": 102.46,
-    "away_pts": 106.57,
+    "home_win": 0.3872,
+    "margin_mean": -4.87,
+    "total_mean": 208.87,
+    "home_pts": 102.0,
+    "away_pts": 106.87,
     "pace": 97.67,
     "pace_bias": -1.13,
     "sd_f": 1.048,
     "ppp_home": 1.0723,
     "ppp_away": 1.0895,
     "q_totals": [
-     51.51,
-     52.63,
-     52.46,
-     51.35
+     51.44,
+     52.58,
+     52.51,
+     51.29
     ],
     "fatigue": {
      "home": 0.0,
@@ -100,7 +100,7 @@
      "lineup_adj"
     ],
     "debias": {
-     "dm": -1.39,
+     "dm": -1.63,
      "dt": -8.11
     },
     "no_line": false
@@ -142,16 +142,16 @@
    },
    "unc2": [],
    "mkt": [
-    -3.5,
-    224.5
+    -4.5,
+    223.5
    ],
    "open": [
     -2.5,
     226.5
    ],
    "ml": {
-    "home": -162.0,
-    "away": 136.0
+    "home": -180.0,
+    "away": 151.0
    },
    "grade": "B",
    "ctx": [],
@@ -186,21 +186,21 @@
    },
    "sd_f": 1.015,
    "model": {
-    "home_win": 0.5891,
-    "margin_mean": 3.63,
-    "total_mean": 223.0,
-    "home_pts": 113.32,
-    "away_pts": 109.69,
+    "home_win": 0.5919,
+    "margin_mean": 4.46,
+    "total_mean": 222.78,
+    "home_pts": 113.62,
+    "away_pts": 109.16,
     "pace": 100.6,
     "pace_bias": -1.13,
     "sd_f": 1.015,
     "ppp_home": 1.1403,
     "ppp_away": 1.0632,
     "q_totals": [
-     55.02,
-     56.13,
-     56.06,
-     54.75
+     54.97,
+     56.1,
+     55.94,
+     54.67
     ],
     "fatigue": {
      "home": -0.05,
@@ -212,8 +212,8 @@
      "lineup_adj"
     ],
     "debias": {
-     "dm": 0.58,
-     "dt": -2.04
+     "dm": 0.83,
+     "dt": -2.38
     },
     "no_line": false
    }

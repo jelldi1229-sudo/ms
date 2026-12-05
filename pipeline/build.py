@@ -107,6 +107,9 @@ def players(t):
     return r
 def h2h(a, h):
     return [f"{d['date'][5:].replace('-', '/')} {d['away']} {d['score'][d['away']]} @ {d['home']} {d['score'][d['home']]}" for d in DOCS if set(d["teams"]) == {a, h}]
+PREV = (load(os.path.join(BACK, "prev_season.json"), {}) or {}).get("rows", [])
+def h2h_prev(a, h):   # 지난 시즌 두 팀 맞대결 [날짜, 원정, 원정점수, 홈, 홈점수, 구분(2 정규/3 PO)]
+    return [[r[0], r[2], r[4], r[1], r[3], r[5]] for r in PREV if {r[1], r[2]} == {a, h}]
 r1 = lambda k, v: round(v, 3 if k in ("tpar", "tp", "o_tpar", "o_tp", "ftr") else 1)
 def team(t, f):
     s = ST.get(t, {"w": 0, "l": 0, "hw": 0, "hl": 0, "aw": 0, "al": 0, "last": "", "streak": "", "diff": 0})
@@ -233,7 +236,7 @@ for g in SL["games"]:
     fa, fh = g["factors"]["away"], g["factors"]["home"]
     unc = [NK.get(u["full"], u["full"]) for u in ([g["unc"]] if g.get("unc") else []) + (g.get("unc2") or [])][:5]
     nba.append(dict(id=gid, eid=g.get("eid"), time=g["kst"], start=sg.get("start"), status="scheduled",
-                    a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]),
+                    a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]), h2hp=h2h_prev(g["away"], g["home"]),
                     m=dict(md=m, per=per, qb=qb, lines=lines, pick=make_pick(m, lines, sg.get('start'), gid), dk=dict(open=g.get("open"), now=g.get("mkt")),
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
                            pat={s: lineup_pattern(g[s2], [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)]) for s, s2 in (('a', 'away'), ('h', 'home'))},

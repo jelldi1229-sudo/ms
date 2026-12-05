@@ -484,7 +484,19 @@ function powerTab(g) {
     <button class="seg ${sea ? 'on' : ''}" data-span="sea">시즌</button><button class="seg ${sea ? '' : 'on'}" data-span="l10">최근 10경기</button></div>
     <div class="bar3 small"><strong style="text-align:right;color:var(--ink);font-size:14px">${esc(A.n)}</strong><span></span><strong style="color:var(--ink);font-size:14px">${esc(H.n)}</strong></div>${bars}</section>
   <section class="card pad grid2"><div class="col" style="gap:6px"><div class="ttl">홈·원정 기록</div><div style="line-height:1.8">${esc(g.h.n)} 홈 <b class="n">${g.h.home}</b> · 원정 <span class="n">${g.h.away}</span> · 경기당 득실 <span class="n">${sg(g.h.diff)}</span><br>${esc(g.a.n)} 원정 <b class="n">${g.a.away}</b> · 홈 <span class="n">${g.a.home}</span> · 경기당 득실 <span class="n">${sg(g.a.diff)}</span></div></div>
-    <div class="col" style="gap:6px"><div class="ttl">이번 시즌 맞대결</div>${g.h2h.length ? g.h2h.map(x => `<div class="n">${esc(x)}</div>`).join('') : '<div class="small" style="font-size:14px">이번 시즌 첫 맞대결이에요.</div>'}</div></section>`;
+    <div class="col" style="gap:6px"><div class="ttl">이번 시즌 맞대결</div>${g.h2h.length ? g.h2h.map(x => `<div class="n">${esc(x)}</div>`).join('') : '<div class="small" style="font-size:14px">이번 시즌 첫 맞대결이에요.</div>'}</div></section>${h2hPrev(g)}`;
+}
+// 지난 시즌 맞대결 (2025-26, 정규시즌+플레이오프) — 이번 시즌 맞대결 아래에 보여줌
+function h2hPrev(g) {
+  const L = g.h2hp || []; if (!L.length) return `<section class="card pad col"><div class="ttl">지난 시즌 맞대결</div><div class="small" style="font-size:14px">지난 시즌 맞대결 기록이 없어요.</div></section>`;
+  const k = g.h.k, rows = L.map(r => { const hk = r[3], hs = r[4], as = r[2], mine = hk === k ? hs - as : as - hs; return { d: r[0], po: r[5] === 3, ak: r[1], as, hk, hs, mg: mine, tot: hs + as }; });
+  const w = rows.filter(x => x.mg > 0).length, avg = f => rows.reduce((a, x) => a + f(x), 0) / rows.length;
+  const hh = rows.filter(x => x.hk === k), ha = rows.filter(x => x.hk !== k), rec = a => `${a.filter(x => x.mg > 0).length}승 ${a.filter(x => x.mg < 0).length}패`;
+  const list = rows.slice().reverse().map(x => `<tr><td class="n" style="white-space:nowrap">${x.d.slice(2).replace(/-/g, '.')}${x.po ? ' <span class="tag blu">PO</span>' : ''}</td><td style="text-align:left;white-space:nowrap">${esc(x.ak)} <b class="n">${x.as}</b> @ ${esc(x.hk)} <b class="n">${x.hs}</b></td><td class="n"><b class="${x.mg > 0 ? 'up' : 'dn'}">${x.mg > 0 ? esc(g.h.n) : esc(g.a.n)} 승</b></td><td class="n">${x.tot}</td></tr>`).join('');
+  return `<section class="card pad col" style="gap:8px"><div class="ttl">지난 시즌 맞대결 <span class="small" style="font-weight:400">2025-26 · ${rows.length}경기</span></div>
+    <div style="line-height:1.8"><b>${esc(g.h.n)}</b> <b class="n">${w}승 ${rows.length - w}패</b>${hh.length ? ` · 홈 ${rec(hh)}` : ''}${ha.length ? ` · 원정 ${rec(ha)}` : ''}<br><span class="small" style="font-size:13px">${esc(g.h.n)} 기준 평균 마진 <b class="n">${sg(Math.round(avg(x => x.mg) * 10) / 10)}</b> · 평균 총점 <b class="n">${avg(x => x.tot).toFixed(1)}</b></span></div>
+    <div class="scroll"><table style="font-size:13px"><tr><th>날짜</th><th style="text-align:left">경기 (원정 @ 홈)</th><th>승자</th><th>총점</th></tr>${list}</table></div>
+    <div class="small">지난 시즌 로스터와 달라졌을 수 있어서 참고용으로만 보세요. 로스터 변화는 선수 탭과 부상 탭에서 확인할 수 있어요.</div></section>`;
 }
 function playersTab(g) {
   const lp = livePlayers(g), sn = lp ? '<div class="small" style="margin:4px 2px 0;font-weight:700">경기 전 시즌 기록</div>' : '';

@@ -13,6 +13,7 @@ def sh(cmd, cwd):
 PY = sys.executable; HERE = os.path.dirname(os.path.abspath(__file__))
 sh([PY, "espn.py", "--from", os.environ.get("SEASON_FROM", "2026-10-20"), "--days-ahead", "2"], BACK)
 sh([PY, "players.py"], BACK)
+subprocess.run([PY, os.path.join(HERE, "prevseason.py")], cwd=HERE)   # 지난 시즌 결과(한 번만 받고 이후엔 건너뜀) — 실패해도 계속
 sh([PY, os.path.join(HERE, "daily_update.py")], HERE)
 sh([PY, "teamstats.py"], MODEL)
 dates = [kst_date(0), kst_date(1)]

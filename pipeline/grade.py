@@ -106,14 +106,14 @@ if BT:
                         bias_t=round(float(np.mean([(r["fh"] + r["fa"]) - r["t"] for r in BT])), 2), b_ah=buckets(BT, "ah"), b_ou=buckets(BT, "ou"))
 report["upgrades"] = (load(os.path.join(MODEL, "upgrade_log.json"), []) or [])[-6:]
 save(os.path.join(DATA, "model_report.json"), report)
-# ---- 픽 규칙 채점: 핸디·언오버 모두 모델 확률이 낮은 쪽 (보정 전 확률, 12/04 경기부터) ----
+# ---- 픽 규칙 채점: 핸디·언오버 모두 모델 확률이 높은 쪽 (보정 전 확률). 이전 규칙(낮은 쪽, pick.rule 없음)으로 확정된 픽은 따로 센다 ----
 BK = [(0, 0.5), (0.5, 1), (1, 2), (2, 3), (3, 5), (5, 99)]
 def pk_rows(rows):
     out = []
     for r in rows:
         pk = r.get("pick")
         if not pk: continue
-        am, at = r["fh"] - r["fa"], r["fh"] + r["fa"]; e = dict(date=r["date"], g=f"{r['away']}@{r['home']}", f=f"{r['fa']}-{r['fh']}")
+        am, at = r["fh"] - r["fa"], r["fh"] + r["fa"]; e = dict(date=r["date"], rule=pk.get("rule") or "lo", g=f"{r['away']}@{r['home']}", f=f"{r['fa']}-{r['fh']}")
         a = pk.get("ah")
         if a: res = am + a["hv"]; e["ah"] = dict(side=a["side"], line=a["line"], p=a["p"], gap=a["gap"], w=None if res == 0 else (res > 0) == (a["side"] == "h"))
         o = pk.get("ou")
@@ -135,19 +135,20 @@ def pk_buckets(es, key):
             if x and x["w"] is not None and lo <= abs(x["gap"]) < hi: n += 1; w += bool(x["w"])
         out.append(dict(lo=lo, hi=hi, w=w, n=n))
     return out
-PE = pk_rows(log)
-report["pk"] = dict(since="2026-12-04", n=len(PE), ah=pk_sum(PE, "ah"), ou=pk_sum(PE, "ou"), b_ah=pk_buckets(PE, "ah"), b_ou=pk_buckets(PE, "ou"), games=PE[-30:][::-1])
-# 백테스트(172경기)로 같은 규칙을 돌린 기록
+PE_ALL = pk_rows(log); PE = [e for e in PE_ALL if e["rule"] == "hi"]; PO = [e for e in PE_ALL if e["rule"] != "hi"]
+report["pk"] = dict(since=min([e["date"] for e in PE], default=None), n=len(PE), ah=pk_sum(PE, "ah"), ou=pk_sum(PE, "ou"), b_ah=pk_buckets(PE, "ah"), b_ou=pk_buckets(PE, "ou"), games=PE[-30:][::-1])
+report["pk_old"] = dict(rule="낮은 쪽", n=len(PO), ah=pk_sum(PO, "ah"), ou=pk_sum(PO, "ou"), games=PO[-30:][::-1])
+# 백테스트(172경기)로 같은 규칙(높은 쪽)을 돌린 기록
 if BT:
     be = []
     for r in BT:
         if r.get("p_ah") is None or r.get("p_ou") is None: continue
         am, at = r["fh"] - r["fa"], r["fh"] + r["fa"]; e = {}
         if r["p_ah"] != 0.5:
-            side = "h" if r["p_ah"] < 0.5 else "a"; res = am + r["hv"]
+            side = "h" if r["p_ah"] > 0.5 else "a"; res = am + r["hv"]
             e["ah"] = dict(gap=r["m"] + r["hv"], w=None if res == 0 else (res > 0) == (side == "h"))
         if r["p_ou"] != 0.5:
-            side = "o" if r["p_ou"] < 0.5 else "u"; res = at - r["tv"]
+            side = "o" if r["p_ou"] > 0.5 else "u"; res = at - r["tv"]
             e["ou"] = dict(gap=r["t"] - r["tv"], w=None if res == 0 else (res > 0) == (side == "o"))
         be.append(e)
     report["pk_bt"] = dict(n=len(be), ah=pk_sum(be, "ah"), ou=pk_sum(be, "ou"), b_ah=pk_buckets(be, "ah"), b_ou=pk_buckets(be, "ou"))

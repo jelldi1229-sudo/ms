@@ -83,21 +83,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4321,
-    "margin_mean": -2.62,
-    "total_mean": 237.83,
-    "home_pts": 117.6,
-    "away_pts": 120.23,
+    "home_win": 0.4316,
+    "margin_mean": -2.66,
+    "total_mean": 237.57,
+    "home_pts": 117.46,
+    "away_pts": 120.12,
     "pace": 103.21,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1198,
     "ppp_away": 1.1683,
     "q_totals": [
-     58.64,
-     59.96,
-     59.8,
-     58.26
+     58.68,
+     59.86,
+     59.69,
+     58.16
     ],
     "fatigue": {
      "home": -0.3,
@@ -181,21 +181,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.6366,
-    "margin_mean": 5.31,
-    "total_mean": 215.14,
-    "home_pts": 110.22,
-    "away_pts": 104.92,
+    "home_win": 0.6299,
+    "margin_mean": 5.06,
+    "total_mean": 215.37,
+    "home_pts": 110.21,
+    "away_pts": 105.15,
     "pace": 97.32,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.1246,
     "ppp_away": 1.0504,
     "q_totals": [
-     53.02,
-     54.1,
-     54.06,
-     52.97
+     53.13,
+     54.17,
+     54.12,
+     52.93
     ],
     "fatigue": {
      "home": -0.3,
@@ -237,7 +237,15 @@
    },
    "sit": 0,
    "note": "BKN: 직전 BKN@OKC 12/02(미국) · CHI: 직전 CLE@CHI 12/03(미국)",
-   "unc": null,
+   "unc": {
+    "team": "BKN",
+    "p": 0.5,
+    "d_off": -0.15,
+    "d_de": 0.06,
+    "ko": "데민",
+    "full": "Egor Demin",
+    "src": "dpm"
+   },
    "unc2": [],
    "mkt": [
     null,
@@ -280,21 +288,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.5657,
-    "margin_mean": 2.61,
-    "total_mean": 229.67,
-    "home_pts": 116.14,
-    "away_pts": 113.53,
+    "home_win": 0.567,
+    "margin_mean": 2.75,
+    "total_mean": 229.75,
+    "home_pts": 116.25,
+    "away_pts": 113.5,
     "pace": 102.0,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1401,
     "ppp_away": 1.0967,
     "q_totals": [
-     56.69,
-     57.79,
-     57.81,
-     56.32
+     56.66,
+     57.82,
+     57.8,
+     56.35
     ],
     "fatigue": {
      "home": -0.3,
@@ -303,6 +311,7 @@
     "tags": [
      "home_rest3",
      "away_rest3",
+     "unc_player",
      "lineup_adj"
     ],
     "debias": null,
@@ -364,21 +373,21 @@
    "adj": {},
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4684,
-    "margin_mean": -1.18,
-    "total_mean": 232.59,
-    "home_pts": 115.7,
-    "away_pts": 116.89,
+    "home_win": 0.469,
+    "margin_mean": -1.1,
+    "total_mean": 232.72,
+    "home_pts": 115.81,
+    "away_pts": 116.91,
     "pace": 102.05,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1286,
     "ppp_away": 1.1416,
     "q_totals": [
-     57.42,
-     58.54,
-     58.46,
-     57.06
+     57.46,
+     58.59,
+     58.5,
+     57.04
     ],
     "fatigue": {
      "home": -0.3,

@@ -135,7 +135,7 @@ def pk_buckets(es, key):
             if x and x["w"] is not None and lo <= abs(x["gap"]) < hi: n += 1; w += bool(x["w"])
         out.append(dict(lo=lo, hi=hi, w=w, n=n))
     return out
-CUR_RULE = "ml1"   # 지금 픽 규칙: 핸디 = 시뮬 높은 쪽, 언오버 = 픽 모델 높은 쪽
+CUR_RULE = "ml2"   # 지금 픽 규칙: 핸디 = 시뮬 차이 0.5 미만이면 낮은 쪽·이상이면 높은 쪽, 언오버 = 픽 모델 높은 쪽
 PE_ALL = pk_rows(log); PE = [e for e in PE_ALL if e["rule"] == CUR_RULE]; PO = [e for e in PE_ALL if e["rule"] != CUR_RULE]
 report["pk"] = dict(since=min([e["date"] for e in PE], default=None), n=len(PE), ah=pk_sum(PE, "ah"), ou=pk_sum(PE, "ou"), b_ah=pk_buckets(PE, "ah"), b_ou=pk_buckets(PE, "ou"), games=PE[-30:][::-1])
 report["pk_old"] = dict(rule="이전 규칙", n=len(PO), ah=pk_sum(PO, "ah"), ou=pk_sum(PO, "ou"), games=PO[-30:][::-1])
@@ -147,6 +147,7 @@ if BT:
         am, at = r["fh"] - r["fa"], r["fh"] + r["fa"]; e = {}
         if r["p_ah"] != 0.5:
             side = "h" if r["p_ah"] > 0.5 else "a"; res = am + r["hv"]
+            if abs(r["m"] + r["hv"]) < 0.5: side = "a" if side == "h" else "h"   # 지금 규칙과 같게: 차이 0.5 미만이면 반대쪽
             e["ah"] = dict(gap=r["m"] + r["hv"], w=None if res == 0 else (res > 0) == (side == "h"))
         if r["p_ou"] != 0.5:
             side = "o" if r["p_ou"] > 0.5 else "u"; res = at - r["tv"]

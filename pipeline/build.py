@@ -4,6 +4,7 @@ import json, glob, os, re, subprocess, sys, datetime as dt
 import numpy as np
 from common import MODEL, BACK, DATA, ODDS_DIR, KO, FULL, load, save, now_kst
 import qblend
+import pickml
 NICK = {}
 for _full, _ab in FULL.items(): NICK.setdefault(_ab, _full.split()[-1])
 
@@ -170,11 +171,11 @@ def cover(m, l):
     v = m + l; w = int((v > 0).sum()); lo = int((v < 0).sum()); return w / max(1, w + lo)
 def over(t, l):
     w = int((t > l).sum()); lo = int((t < l).sum()); return w / max(1, w + lo)
-PICK_START = "2026-12-04"   # 이 날짜 경기부터 픽 제공. 규칙: 핸디·언오버 모두 모델 확률이 높은 쪽 (보정 전 확률). 12/04~12/05 확정 픽은 낮은 쪽 규칙이었음 (pick.rule 없음 = 낮은 쪽)
+PICK_START = "2026-12-04"   # 이 날짜 경기부터 픽 제공. 규칙: 핸디 = 시뮬 모델 확률이 높은 쪽(보정 전), 언오버 = 픽 모델(pickml, 결과로 직접 학습) 확률이 높은 쪽 (rule "ml1", 12/07부터). rule "hi" = 둘 다 시뮬 높은 쪽. 12/04~12/05 확정 픽은 낮은 쪽 규칙이었음 (pick.rule 없음 = 낮은 쪽)
 PICK_FIX_H = 3              # 경기 시작 3시간 전부터 픽 확정(그 뒤로는 바뀌지 않음), 그 전에는 잠정
 _pf = load(os.path.join(DATA, f"{D}.json"), {}) or {}
 PREVPK = {x["id"]: (x.get("m") or {}).get("pick") for x in _pf.get("nba", [])}
-def make_pick(m, lines, start, gid):
+def make_pick(m, lines, start, gid, pml=None):
     if not m or D < PICK_START: return None
     old = PREVPK.get(gid)
     if old and old.get("fixed"): return old
@@ -183,12 +184,17 @@ def make_pick(m, lines, start, gid):
         p = m["p_ah"]; side = "h" if p > 0.5 else "a" if p < 0.5 else ("h" if m["gap_m"] > 0 else "a")
         pk["ah"] = dict(side=side, line=lines["hv"] if side == "h" else -lines["hv"], hv=lines["hv"], p=round(p if side == "h" else 1 - p, 3), mm=m["m"], gap=m["gap_m"])
     if m.get("p_ou0") is not None and lines["tv"] is not None:
-        p = m["p_ou0"]; gt = round(m["t0"] - lines["tv"], 1); side = "o" if p > 0.5 else "u" if p < 0.5 else ("o" if gt > 0 else "u")   # 높은 쪽
-        pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=m["t0"], gap=gt)
+        gt = round(m["t0"] - lines["tv"], 1)
+        if pml:   # 픽 모델(경기 결과로 직접 학습)의 오버 확률이 높은 쪽
+            p = pml["p"]; side = "o" if p >= 0.5 else "u"
+            pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=m["t0"], gap=gt, src="ml", top=bool(pml["top"]), rgap=pml["gap"], miss=pml["miss"])
+        else:
+            p = m["p_ou0"]; side = "o" if p > 0.5 else "u" if p < 0.5 else ("o" if gt > 0 else "u")   # 높은 쪽
+            pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=m["t0"], gap=gt)
     if not pk: return None
     try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
     except Exception: t0 = None
-    pk.update(rule="hi", src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
+    pk.update(rule="ml1" if pml else "hi", src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
     return pk
 def why(lines):
     res = []
@@ -235,9 +241,13 @@ for g in SL["games"]:
     hist = [{"t": hh["t"], **(hh["nba"].get(gid) or {})} for hh in (ODDS.get("history") or []) if (hh.get("nba") or {}).get(gid)]
     fa, fh = g["factors"]["away"], g["factors"]["home"]
     unc = [NK.get(u["full"], u["full"]) for u in ([g["unc"]] if g.get("unc") else []) + (g.get("unc2") or [])][:5]
+    OUTS = {s2: list(dict.fromkeys([re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] + espn_outs(g[s2]))) for s2 in ("home", "away")}
+    try: d_et = (dt.datetime.strptime(sg.get("start"), "%Y-%m-%dT%H:%MZ") - dt.timedelta(hours=5)).date().isoformat()
+    except Exception: d_et = D
+    PML = pickml.predict_ou(g["home"], g["away"], d_et, lines["tv"], lines["hv"], OUTS["home"], OUTS["away"]) if m else None
     nba.append(dict(id=gid, eid=g.get("eid"), time=g["kst"], start=sg.get("start"), status="scheduled",
                     a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]), h2hp=h2h_prev(g["away"], g["home"]),
-                    m=dict(md=m, per=per, qb=qb, lines=lines, pick=make_pick(m, lines, sg.get('start'), gid), dk=dict(open=g.get("open"), now=g.get("mkt")),
+                    m=dict(md=m, per=per, qb=qb, lines=lines, pick=make_pick(m, lines, sg.get('start'), gid, PML), pml=PML, dk=dict(open=g.get("open"), now=g.get("mkt")),
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
                            pat={s: lineup_pattern(g[s2], [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)]) for s, s2 in (('a', 'away'), ('h', 'home'))},
                            outs={s: [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] for s, s2 in (('a', 'away'), ('h', 'home'))},

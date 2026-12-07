@@ -1,0 +1,55 @@
+{
+ "fetched_at": "2026-12-07T09:12+09:00",
+ "nba": {
+  "miaind": {
+   "odds": null,
+   "status": "NS"
+  },
+  "chator": {
+   "odds": null,
+   "status": "NS"
+  },
+  "bknchi": {
+   "odds": {
+    "bk": "1xBet",
+    "ml": [
+     1.44,
+     2.52
+    ],
+    "ah": [
+     -5.5,
+     1.88,
+     1.78
+    ],
+    "h1_ah": null,
+    "h1_ou": null,
+    "q3_ah": null
+   },
+   "status": "NS"
+  },
+  "gswnop": {
+   "odds": null,
+   "status": "NS"
+  }
+ },
+ "errors": [],
+ "history": [
+  {
+   "t": "2026-12-07T09:12+09:00",
+   "nba": {
+    "bknchi": {
+     "ml": [
+      1.44,
+      2.52
+     ],
+     "ah": [
+      -5.5,
+      1.88,
+      1.78
+     ],
+     "ou": null
+    }
+   }
+  }
+ ]
+}

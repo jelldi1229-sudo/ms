@@ -44,8 +44,8 @@
    "unc": null,
    "unc2": [],
    "mkt": [
-    3.5,
-    215.5
+    4.5,
+    216.5
    ],
    "open": [
     4.5,
@@ -75,20 +75,20 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.4109,
-    "margin_mean": -3.55,
-    "total_mean": 224.55,
-    "home_pts": 110.5,
-    "away_pts": 114.05,
+    "home_win": 0.3994,
+    "margin_mean": -4.33,
+    "total_mean": 224.54,
+    "home_pts": 110.1,
+    "away_pts": 114.44,
     "pace": 100.87,
     "pace_bias": -1.13,
     "sd_f": 1.048,
     "ppp_home": 1.0956,
     "ppp_away": 1.1373,
     "q_totals": [
-     55.4,
-     56.49,
-     56.45,
+     55.43,
+     56.55,
+     56.39,
      55.08
     ],
     "fatigue": {
@@ -101,8 +101,8 @@
      "lineup_adj"
     ],
     "debias": {
-     "dm": -1.14,
-     "dt": -5.08
+     "dm": -1.39,
+     "dt": -4.74
     },
     "no_line": false
    }
@@ -132,10 +132,28 @@
    },
    "sit": 0,
    "note": "SAS: 직전 TOR@SAS 12/02(미국) · MEM: 직전 MEM@DET 12/02(미국)",
-   "unc": null,
-   "unc2": [],
+   "unc": {
+    "team": "MEM",
+    "p": 0.5,
+    "d_off": -1.16,
+    "d_de": 0.12,
+    "ko": "저롬",
+    "full": "Ty Jerome",
+    "src": "dpm"
+   },
+   "unc2": [
+    {
+     "team": "MEM",
+     "p": 0.5,
+     "d_off": -0.6,
+     "d_de": 0.01,
+     "ko": "코워드",
+     "full": "Cedric Coward",
+     "src": "dpm"
+    }
+   ],
    "mkt": [
-    7.5,
+    8.5,
     219.5
    ],
    "open": [
@@ -143,8 +161,8 @@
     215.5
    ],
    "ml": {
-    "home": null,
-    "away": null
+    "home": 283.0,
+    "away": -354.0
    },
    "grade": "B",
    "ctx": [],
@@ -167,21 +185,21 @@
    },
    "sd_f": 0.9,
    "model": {
-    "home_win": 0.3035,
-    "margin_mean": -7.69,
-    "total_mean": 222.88,
-    "home_pts": 107.6,
-    "away_pts": 115.28,
+    "home_win": 0.2798,
+    "margin_mean": -8.72,
+    "total_mean": 221.74,
+    "home_pts": 106.51,
+    "away_pts": 115.23,
     "pace": 99.75,
     "pace_bias": -1.13,
     "sd_f": 0.9,
     "ppp_home": 1.0644,
     "ppp_away": 1.1733,
     "q_totals": [
-     55.02,
-     56.14,
-     56.01,
-     54.6
+     54.79,
+     55.78,
+     55.8,
+     54.34
     ],
     "fatigue": {
      "home": -0.3,
@@ -190,10 +208,12 @@
     "tags": [
      "home_rest3",
      "away_rest3",
-     "lineup_adj"
+     "unc_player",
+     "lineup_adj",
+     "unc_multi"
     ],
     "debias": {
-     "dm": -2.12,
+     "dm": -2.37,
      "dt": -3.73
     },
     "no_line": false

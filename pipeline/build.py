@@ -175,7 +175,7 @@ PICK_START = "2026-12-04"   # 이 날짜 경기부터 픽 제공. 규칙: 핸디
 PICK_FIX_H = 3              # 경기 시작 3시간 전부터 픽 확정(그 뒤로는 바뀌지 않음), 그 전에는 잠정
 _pf = load(os.path.join(DATA, f"{D}.json"), {}) or {}
 PREVPK = {x["id"]: (x.get("m") or {}).get("pick") for x in _pf.get("nba", [])}
-AH_FLIP_GAP = 0.5   # 핸디: |모델 마진 − 시장| < 0.5점이면 확률 낮은 쪽, 이상이면 높은 쪽 (rule "ml2", 12/08부터)
+AH_FLIP_GAP = 0.9   # 핸디: |모델 마진 − 시장| ≤ 0.9점이면 확률 낮은 쪽, 넘으면 높은 쪽 (rule "ml3", 12/08 11시부터. ml2 = 0.5 미만)
 def make_pick(m, lines, start, gid, pml=None):
     if not m or D < PICK_START: return None
     old = PREVPK.get(gid)
@@ -183,7 +183,7 @@ def make_pick(m, lines, start, gid, pml=None):
     pk = {}
     if m.get("p_ah") is not None and lines["hv"] is not None:
         p = m["p_ah"]; side = "h" if p > 0.5 else "a" if p < 0.5 else ("h" if m["gap_m"] > 0 else "a")
-        flip = abs(m["gap_m"]) < AH_FLIP_GAP   # 모델과 시장 차이가 작으면 시뮬 모델이 오히려 많이 틀림 → 반대쪽
+        flip = abs(m["gap_m"]) <= AH_FLIP_GAP + 1e-9   # 모델과 시장 차이가 작으면 시뮬 모델이 오히려 많이 틀림 → 반대쪽
         if flip: side = "a" if side == "h" else "h"
         pk["ah"] = dict(flip=flip, side=side, line=lines["hv"] if side == "h" else -lines["hv"], hv=lines["hv"], p=round(p if side == "h" else 1 - p, 3), mm=m["m"], gap=m["gap_m"])
     if m.get("p_ou0") is not None and lines["tv"] is not None:
@@ -197,7 +197,7 @@ def make_pick(m, lines, start, gid, pml=None):
     if not pk: return None
     try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
     except Exception: t0 = None
-    pk.update(rule="ml2" if pml else "hi2", src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
+    pk.update(rule="ml3" if pml else "hi3", src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
     return pk
 def why(lines):
     res = []

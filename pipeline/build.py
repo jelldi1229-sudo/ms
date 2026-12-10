@@ -5,6 +5,7 @@ import numpy as np
 from common import MODEL, BACK, DATA, ODDS_DIR, KO, FULL, load, save, now_kst
 import qblend
 import pickml
+import lineupform
 NICK = {}
 for _full, _ab in FULL.items(): NICK.setdefault(_ab, _full.split()[-1])
 
@@ -246,10 +247,11 @@ for g in SL["games"]:
     OUTS = {s2: list(dict.fromkeys([re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] + espn_outs(g[s2]))) for s2 in ("home", "away")}
     try: d_et = (dt.datetime.strptime(sg.get("start"), "%Y-%m-%dT%H:%MZ") - dt.timedelta(hours=5)).date().isoformat()
     except Exception: d_et = D
+    LU = lineupform.game_view(g["home"], g["away"], d_et, OUTS["home"], OUTS["away"]) if m else None
     PML = pickml.predict_ou(g["home"], g["away"], d_et, lines["tv"], lines["hv"], OUTS["home"], OUTS["away"]) if m else None
     nba.append(dict(id=gid, eid=g.get("eid"), time=g["kst"], start=sg.get("start"), status="scheduled",
                     a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]), h2hp=h2h_prev(g["away"], g["home"]),
-                    m=dict(md=m, per=per, qb=qb, lines=lines, pick=make_pick(m, lines, sg.get('start'), gid, PML), pml=PML, dk=dict(open=g.get("open"), now=g.get("mkt")),
+                    m=dict(md=m, per=per, qb=qb, lines=lines, pick=make_pick(m, lines, sg.get('start'), gid, PML), pml=PML, lu=LU, dk=dict(open=g.get("open"), now=g.get("mkt")),
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
                            pat={s: lineup_pattern(g[s2], [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)]) for s, s2 in (('a', 'away'), ('h', 'home'))},
                            outs={s: [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] for s, s2 in (('a', 'away'), ('h', 'home'))},

@@ -484,7 +484,7 @@ function powerTab(g) {
     <button class="seg ${sea ? 'on' : ''}" data-span="sea">시즌</button><button class="seg ${sea ? '' : 'on'}" data-span="l10">최근 10경기</button></div>
     <div class="bar3 small"><strong style="text-align:right;color:var(--ink);font-size:14px">${esc(A.n)}</strong><span></span><strong style="color:var(--ink);font-size:14px">${esc(H.n)}</strong></div>${bars}</section>
   <section class="card pad grid2"><div class="col" style="gap:6px"><div class="ttl">홈·원정 기록</div><div style="line-height:1.8">${esc(g.h.n)} 홈 <b class="n">${g.h.home}</b> · 원정 <span class="n">${g.h.away}</span> · 경기당 득실 <span class="n">${sg(g.h.diff)}</span><br>${esc(g.a.n)} 원정 <b class="n">${g.a.away}</b> · 홈 <span class="n">${g.a.home}</span> · 경기당 득실 <span class="n">${sg(g.a.diff)}</span></div></div>
-    <div class="col" style="gap:6px"><div class="ttl">이번 시즌 맞대결</div>${g.h2h.length ? g.h2h.map(x => `<div class="n">${esc(x)}</div>`).join('') : '<div class="small" style="font-size:14px">이번 시즌 첫 맞대결이에요.</div>'}</div></section>${h2hPrev(g)}`;
+    <div class="col" style="gap:6px"><div class="ttl">이번 시즌 맞대결</div>${g.h2h.length ? g.h2h.map(x => `<div class="n">${esc(x)}</div>`).join('') : '<div class="small" style="font-size:14px">이번 시즌 첫 맞대결이에요.</div>'}</div></section>${luCard(g)}${h2hPrev(g)}`;
 }
 // 지난 시즌 맞대결 (2025-26, 정규시즌+플레이오프) — 이번 시즌 맞대결 아래에 보여줌
 function h2hPrev(g) {
@@ -497,6 +497,32 @@ function h2hPrev(g) {
     <div style="line-height:1.8"><b>${esc(g.h.n)}</b> <b class="n">${w}승 ${rows.length - w}패</b>${hh.length ? ` · 홈 ${rec(hh)}` : ''}${ha.length ? ` · 원정 ${rec(ha)}` : ''}<br><span class="small" style="font-size:13px">${esc(g.h.n)} 기준 평균 마진 <b class="n">${sg(Math.round(avg(x => x.mg) * 10) / 10)}</b> · 평균 총점 <b class="n">${avg(x => x.tot).toFixed(1)}</b></span></div>
     <div class="scroll"><table style="font-size:13px"><tr><th>날짜</th><th style="text-align:left">경기 (원정 @ 홈)</th><th>승자</th><th>총점</th></tr>${list}</table></div>
     <div class="small">지난 시즌 로스터와 달라졌을 수 있어서 참고용으로만 보세요. 로스터 변화는 선수 탭과 부상 탭에서 확인할 수 있어요.</div></section>`;
+}
+// 라인업 분석: 결장자 뺀 예상 로테이션, 비슷한 라인업 경기 기준 공수, 선수 예상 득점·기복 (참고용, 픽 계산에는 안 씀)
+function luCard(g) {
+  const L = g.m && g.m.lu; if (!L) return '';
+  const r1 = v => (Math.round(v * 10) / 10).toFixed(1), nm = n => esc(koN(n, n));
+  const team = (t, X, side) => {
+    const rows = X.rot.map(r => `<tr><td style="text-align:left;white-space:nowrap">${nm(r.n)}</td><td class="n">${r1(r.min)}</td><td class="n"><b>${r1(r.pts)}</b></td><td class="n">${r1(r.ppg)}</td><td class="n">${r.sd == null ? '—' : `<span class="${r.sd >= 7 ? 'dn' : ''}">±${r1(r.sd)}</span>`}</td></tr>`).join('');
+    const outs = X.outs.length ? X.outs.map(o => `${nm(o.n)} <span class="small">(${r1(o.min)}분·${r1(o.ppg)}점)</span>`).join(', ') : '<span class="small">주요 결장 없음</span>';
+    const sim = X.sim.map(x => `<span class="chip" style="cursor:default">${x.d.slice(5).replace('-', '/')} ${x.home ? 'vs' : '@'} ${esc(x.opp)} <b class="${x.pf > x.pa ? 'up' : 'dn'}">${x.pf > x.pa ? '승' : '패'} ${x.pf}-${x.pa}</b></span>`).join('');
+    const dNet = X.netM - X.netS;
+    return `<div class="col" style="gap:8px"><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO(t.k)}" alt="" style="width:24px;height:24px;object-fit:contain"><strong>${esc(t.n)}</strong><span class="small">${side}</span></div>
+      <div class="small" style="font-size:13px">결장: ${outs}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <div class="box"><div class="small">비슷한 라인업 경기 득실 마진</div><div class="n" style="font-size:18px;font-weight:700">${sg(X.netM)}</div><div class="small">시즌 전체 ${sg(X.netS)} (${dNet >= 0 ? '+' : ''}${r1(dNet)})</div></div>
+        <div class="box"><div class="small">공격 / 수비 (리그 대비)</div><div class="n" style="font-size:18px;font-weight:700">${sg(X.offM)} / ${sg(-X.defM)}</div><div class="small">수비는 +일수록 좋음</div></div>
+        <div class="box"><div class="small">비슷한 라인업 승패</div><div class="n" style="font-size:18px;font-weight:700">${X.rec[0]}승 ${X.rec[1]}패</div><div class="small">유효 표본 ${r1(X.neff)}경기 · 기복 ±${r1(X.sd)}</div></div>
+        <div class="box"><div class="small">선수 기록 합산 예상 득점</div><div class="n" style="font-size:18px;font-weight:700">${r1(X.proj)}</div><div class="small">페이스 ${r1(X.pace)}</div></div></div>
+      <div class="small">가장 비슷했던 경기</div><div style="display:flex;flex-wrap:wrap;gap:6px">${sim}</div>
+      <div class="scroll"><table style="font-size:13px;width:100%"><tr><th style="text-align:left">예상 로테이션</th><th>예상 분</th><th>예상 득점</th><th>최근10 평균</th><th>기복</th></tr>${rows}</table></div></div>`;
+  };
+  const LN = g.m.lines || {};
+  return `<section class="card pad col" style="gap:12px"><div class="ttl">라인업 분석 <span class="small" style="font-weight:400">결장자 빼고 · 비슷한 라인업 경기 기준</span></div>
+    <div class="small" style="line-height:1.6">결장자를 뺀 예상 로테이션과 비슷한 라인업으로 뛴 경기만 가중해서 다시 본 팀 기록이에요. 상대 수준을 보정했고, 최근 경기일수록 더 반영했어요. 예상 득점은 선수별 분당 득점 × 예상 출전시간, 기복은 최근 10경기 득점의 표준편차(±7 이상 주황)예요.</div>
+    <div class="box" style="display:block;text-align:left">이 기준으로 본 예상: <b>${esc(g.h.n)} ${r1(L.hs)} : ${r1(L.as_)} ${esc(g.a.n)}</b> · 마진 ${esc(g.h.n)} ${sg(L.m)} · 총점 ${r1(L.t)}${LN.hv != null ? ` <span class="small">(시장 예상 마진 ${esc(g.h.n)} ${sg(-LN.hv)} · 총점 ${LN.tv})</span>` : ''}</div>
+    ${team(g.h, L.h, '홈')}${team(g.a, L.a, '원정')}
+    <div class="small">2시즌 1,281경기로 검증해 보니 시즌 평균만 볼 때보다 정확했지만(핸디 방향 46.5% → 50.6%) 시장 라인보다는 덜 정확해서, 픽 계산에는 섞지 않고 참고용으로 보여줘요.</div></section>`;
 }
 function playersTab(g) {
   const lp = livePlayers(g), sn = lp ? '<div class="small" style="margin:4px 2px 0;font-weight:700">경기 전 시즌 기록</div>' : '';

@@ -136,7 +136,7 @@ def pk_buckets(es, key):
         out.append(dict(lo=lo, hi=hi, w=w, n=n))
     return out
 from build_rules import ah_rule as _ah_rule
-CUR_RULE = "base"   # 지금 픽 규칙: 핸디·언오버 모두 시뮬 모델 확률 높은 쪽, 언오버 = 픽 모델 높은 쪽
+CUR_RULE = "all1"   # 지금 픽 규칙: 종합 픽 모델(pickall) 확률 높은 쪽, 언오버 = 픽 모델 높은 쪽
 PE_ALL = pk_rows(log); PE = [e for e in PE_ALL if e["rule"] == CUR_RULE]; PO = [e for e in PE_ALL if e["rule"] != CUR_RULE]
 report["pk"] = dict(since=min([e["date"] for e in PE], default=None), n=len(PE), ah=pk_sum(PE, "ah"), ou=pk_sum(PE, "ou"), b_ah=pk_buckets(PE, "ah"), b_ou=pk_buckets(PE, "ou"), games=PE[-30:][::-1])
 report["pk_old"] = dict(rule="이전 규칙", n=len(PO), ah=pk_sum(PO, "ah"), ou=pk_sum(PO, "ou"), games=PO[-30:][::-1])
@@ -156,6 +156,7 @@ if BT:
     report["pk_bt"] = dict(n=len(be), ah=pk_sum(be, "ah"), ou=pk_sum(be, "ou"), b_ah=pk_buckets(be, "ah"), b_ou=pk_buckets(be, "ou"))
 try:
     import pickml; report["pk_ml"] = pickml.report()
+    import pickall; report["pk_all"] = pickall.report()
 except Exception as e: print("pickml 검증 기록 실패:", repr(e))
 save(os.path.join(DATA, "model_report.json"), report)
 print(f"grade: +{added}경기 기록 (누적 {len(log)}) · 핸디 {ah[0]}/{ah[1]} · 언오버 {ou[0]}/{ou[1]}" + (f" · 보정 {'채택' if status['adopted'] else '보류'}" if status else ""))

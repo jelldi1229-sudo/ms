@@ -1,6 +1,6 @@
 """Full refresh: ESPN → ratings → odds → build today/tomorrow (KST) → site/data/index.json.
 Run from the repo root: python3 pipeline/run.py"""
-import os, sys, subprocess, glob, datetime as dt
+import os, sys, json, subprocess, glob, datetime as dt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import MODEL, BACK, DATA, kst_date, now_kst, save
 import odds
@@ -21,6 +21,24 @@ for i, d in enumerate(dates):
     try: odds.run(d, hours=None if i == 0 else 12)
     except Exception as e: print('odds 실패(분석은 계속):', e)   # 무료 플랜 100회/일: 오늘 4~6시간, 내일 12시간 간격
     sh([PY, os.path.join(HERE, "build.py"), d], HERE)
+# 지난 며칠 날짜 파일: 늦게 끝나 '진행 중'으로 남은 경기를 결과로 채움 (안 그러면 픽 채점에서 빠짐)
+try:
+    _docs = {}
+    for _f in glob.glob(os.path.join(os.path.dirname(HERE), "model", "backfill", "docs", "*.json")):
+        try: _x = json.load(open(_f, encoding="utf-8"))
+        except Exception: continue
+        if _x.get("status") == "closed" and _x.get("eid"): _docs[str(_x["eid"])] = _x
+    for _k in range(1, 6):
+        _fn = os.path.join(DATA, kst_date(-_k) + ".json")
+        if not os.path.exists(_fn): continue
+        _D = json.load(open(_fn, encoding="utf-8")); _ch = 0
+        for _g in _D.get("nba", []):
+            _x = _docs.get(str(_g.get("eid") or ""))
+            if _x and _g.get("status") != "final":
+                _g["status"] = "final"; _g["score"] = {"a": _x["score"][_x["away"]], "h": _x["score"][_x["home"]]}; _ch += 1
+        if _ch:
+            save(_fn, _D, compact=True); print("지난 날짜 결과 채움", kst_date(-_k), _ch)
+except Exception as e: print("지난 날짜 결과 채우기 실패:", e)
 sh([PY, os.path.join(HERE, "calibrate.py")], HERE)
 sh([PY, os.path.join(HERE, "linelog.py")], HERE)
 sh([PY, os.path.join(HERE, "grade.py")], HERE)

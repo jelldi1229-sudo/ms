@@ -44,20 +44,20 @@
    "unc": {
     "team": "SAS",
     "p": 0.5,
-    "d_off": -0.91,
-    "d_de": 0.2,
-    "ko": "하퍼",
-    "full": "Dylan Harper",
+    "d_off": -2.43,
+    "d_de": 0.62,
+    "ko": "웸바냐마",
+    "full": "Victor Wembanyama",
     "src": "dpm"
    },
    "unc2": [
     {
      "team": "SAS",
      "p": 0.5,
-     "d_off": -0.42,
-     "d_de": 0.09,
-     "ko": "켈던 존슨",
-     "full": "Keldon Johnson",
+     "d_off": -0.91,
+     "d_de": 0.2,
+     "ko": "하퍼",
+     "full": "Dylan Harper",
      "src": "dpm"
     },
     {
@@ -71,7 +71,7 @@
     }
    ],
    "mkt": [
-    2.5,
+    1.5,
     211.5
    ],
    "open": [
@@ -79,32 +79,42 @@
     210.5
    ],
    "ml": {
-    "home": 130.0,
-    "away": -155.0
+    "home": 100.0,
+    "away": -118.0
    },
    "grade": "B",
    "ctx": [],
    "players": [],
    "picks": [],
    "against": [],
-   "adj": {},
+   "adj": {
+    "SAS": {
+     "off": -0.42,
+     "de": 0.09,
+     "tov": 0.0,
+     "why": [
+      "Keldon Johnson 결장(출전시간 비중 10%, 반영 10%, DPM -0.2 · 공격 +0.1) → 공격 -0.7 · 수비 +0.2 (마진 -0.9·토탈 -0.5/100포세션)"
+     ],
+     "src": "dpm"
+    }
+   },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.5134,
-    "margin_mean": 0.34,
-    "total_mean": 218.15,
-    "home_pts": 109.25,
-    "away_pts": 108.91,
+    "home_win": 0.4976,
+    "margin_mean": -0.64,
+    "total_mean": 217.06,
+    "home_pts": 108.21,
+    "away_pts": 108.85,
     "pace": 99.26,
     "pace_bias": -1.13,
     "sd_f": 1.11,
-    "ppp_home": 1.1119,
-    "ppp_away": 1.1106,
+    "ppp_home": 1.1134,
+    "ppp_away": 1.1037,
     "q_totals": [
-     53.8,
-     54.84,
-     54.86,
-     53.56
+     53.5,
+     54.66,
+     54.54,
+     53.26
     ],
     "fatigue": {
      "home": 0.0,
@@ -112,10 +122,11 @@
     },
     "tags": [
      "unc_player",
+     "lineup_adj",
      "unc_multi"
     ],
     "debias": {
-     "dm": -0.9,
+     "dm": -0.65,
      "dt": -6.42
     },
     "no_line": false

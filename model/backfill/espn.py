@@ -54,6 +54,9 @@ d = start
 while d <= today_us + dt.timedelta(days=ahead):
     ds = d.strftime("%Y%m%d"); past = d < today_us
     sb = get(f"{B}/scoreboard?dates={ds}", f"sb_{ds}" if past else None, fresh=not past)
+    # matchboard 12/10: 지난 날짜라도 저장본에 안 끝난 경기가 있으면(자정 넘어 끝난 경기) 다시 받는다 — 안 그러면 결과가 영영 안 들어옴
+    if past and any(e["status"]["type"]["state"] != "post" and e["status"]["type"]["name"] not in ("STATUS_POSTPONED", "STATUS_CANCELED") for e in sb.get("events", [])):
+        sb = get(f"{B}/scoreboard?dates={ds}", f"sb_{ds}", fresh=True)
     for e in sb.get("events", []):
         c = e["competitions"][0]; T = {x["homeAway"]: x for x in c["competitors"]}
         g = {"eid": e["id"], "start": e["date"], "home": ab(T["home"]["team"]["abbreviation"]), "away": ab(T["away"]["team"]["abbreviation"]),

@@ -1,6 +1,11 @@
 """픽 규칙 (build.py·grade.py 공용)"""
 
 def ah_rule(p, gap):
+    """rule "base" (12/10 17시부터): 시뮬 모델 확률 높은 쪽 그대로. 아래 ah_rule_ml4 는 이전 규칙(기록용)."""
+    ps = "h" if p > 0.5 else "a" if p < 0.5 else ("h" if gap > 0 else "a")
+    return ps, False, "base"
+
+def ah_rule_ml4(p, gap):
     """핸디 픽 (rule "ml4", 12/10부터). p = 홈 커버 확률(보정 전), gap = 모델 마진 − 시장(+면 홈 쪽).
     확률 높은 쪽(ps)과 점수 차이가 가리키는 쪽(gs)이 같으면 '같음', 다르면 '엇갈림'.
       차이 0.0    : 확률 높은 쪽 그대로

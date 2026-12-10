@@ -187,7 +187,7 @@ def make_pick(m, lines, start, gid, pml=None):
         pk["ah"] = dict(flip=flip, why=why, side=side, line=lines["hv"] if side == "h" else -lines["hv"], hv=lines["hv"], p=round(p if side == "h" else 1 - p, 3), mm=m["m"], gap=m["gap_m"])
     if m.get("p_ou0") is not None and lines["tv"] is not None:
         gt = round(m["t0"] - lines["tv"], 1)
-        if pml:   # 픽 모델(경기 결과로 직접 학습)의 오버 확률이 높은 쪽
+        if False and pml:   # (12/10 17시 사용 중지) 픽 모델(경기 결과로 직접 학습)의 오버 확률이 높은 쪽
             p = pml["p"]; side = "o" if p >= 0.5 else "u"
             pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=m["t0"], gap=gt, src="ml", top=bool(pml["top"]), rgap=pml["gap"], miss=pml["miss"])
         else:
@@ -196,7 +196,7 @@ def make_pick(m, lines, start, gid, pml=None):
     if not pk: return None
     try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
     except Exception: t0 = None
-    pk.update(rule="ml4" if pml else "hi4", src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
+    pk.update(rule="base", src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
     return pk
 def why(lines):
     res = []

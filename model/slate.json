@@ -1,7 +1,7 @@
 {
- "date": "2026-12-12",
- "date_label": "12월 12일(토)",
- "us_date": "2026-12-11",
+ "date": "2026-12-13",
+ "date_label": "12월 13일(일)",
+ "us_date": "2026-12-12",
  "lede": "",
  "warn": "시장 라인은 ESPN(DraftKings), 부상은 ESPN 기준",
  "limits": "",
@@ -17,61 +17,43 @@
  ],
  "games": [
   {
-   "away": "SAS",
-   "home": "BOS",
-   "id": "e401909456",
-   "eid": "401909456",
-   "kst": "10:00",
-   "time": "12/12(토) 10:00 KST",
+   "away": "MIL",
+   "home": "MEM",
+   "id": "e401910090",
+   "eid": "401910090",
+   "kst": "07:00",
+   "time": "12/13(일) 07:00 KST",
    "factors": {
     "home": {
      "b2b": false,
      "three_in_four": false,
      "tz": 0,
      "heavy_min": 0,
-     "rest": 2
+     "rest": 3
     },
     "away": {
      "b2b": false,
      "three_in_four": false,
      "tz": 0,
-     "heavy_min": 0,
-     "rest": 2
+     "heavy_min": 1,
+     "rest": 1
     }
    },
    "sit": 0,
-   "note": "SAS: 직전 SAS@MEM 12/08(미국) · BOS: 직전 BOS@ATL 12/08(미국)",
-   "unc": {
-    "team": "SAS",
-    "p": 0.5,
-    "d_off": -2.43,
-    "d_de": 0.62,
-    "ko": "웸바냐마",
-    "full": "Victor Wembanyama",
-    "src": "dpm"
-   },
-   "unc2": [
-    {
-     "team": "SAS",
-     "p": 0.5,
-     "d_off": -0.91,
-     "d_de": 0.2,
-     "ko": "하퍼",
-     "full": "Dylan Harper",
-     "src": "dpm"
-    }
-   ],
+   "note": "MIL: 직전 TOR@MIL 12/10(미국) · MEM: 직전 SAS@MEM 12/08(미국)",
+   "unc": null,
+   "unc2": [],
    "mkt": [
-    2.5,
-    213.5
+    null,
+    null
    ],
    "open": [
-    2.5,
-    210.5
+    null,
+    null
    ],
    "ml": {
-    "home": 110.0,
-    "away": -130.0
+    "home": null,
+    "away": null
    },
    "grade": "B",
    "ctx": [],
@@ -79,34 +61,345 @@
    "picks": [],
    "against": [],
    "adj": {
-    "SAS": {
-     "off": -0.62,
-     "de": 0.33,
+    "MIL": {
+     "off": -0.26,
+     "de": 0.24,
      "tov": 0.0,
      "why": [
-      "Keldon Johnson 결장(출전시간 비중 10%, 반영 10%, DPM -0.2 · 공격 +0.1) → 공격 -0.7 · 수비 +0.2 (마진 -0.9·토탈 -0.5/100포세션)",
-      "Luke Kornet 결장(출전시간 비중 6%, 반영 6%, DPM +0.4 · 공격 -1.2) → 공격 -0.3 · 수비 +0.4 (마진 -0.7·토탈 +0.1/100포세션)"
+      "Myles Turner 결장(출전시간 비중 11%, 반영 9%, DPM -0.0 · 공격 -0.9) → 공격 -0.4 · 수비 +0.4 (마진 -0.8·토탈 -0.0/100포세션)"
+     ],
+     "src": "dpm"
+    },
+    "MEM": {
+     "off": -1.58,
+     "de": 0.24,
+     "tov": 0.0,
+     "why": [
+      "Cameron Boozer 결장(출전시간 비중 13%, 반영 7%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.3 · 수비 +0.1 (마진 -0.4·토탈 -0.2/100포세션)",
+      "Ty Jerome 결장(출전시간 비중 12%, 반영 9%, DPM +2.3 · 공격 +2.5) → 공격 -1.8 · 수비 +0.2 (마진 -2.0·토탈 -1.7/100포세션)",
+      "Jerami Grant 결장(출전시간 비중 9%, 반영 5%, 이적생, DPM -0.6 · 공격 -0.4) → 공격 -0.3 · 수비 +0.1 (마진 -0.4·토탈 -0.2/100포세션)",
+      "GG Jackson 결장(출전시간 비중 6%, 반영 3%, DPM -0.6 · 공격 +0.3) → 공격 -0.2 · 수비 +0.0 (마진 -0.2·토탈 -0.2/100포세션)"
      ],
      "src": "dpm"
     }
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.482,
-    "margin_mean": -1.32,
-    "total_mean": 217.6,
-    "home_pts": 108.14,
-    "away_pts": 109.46,
-    "pace": 99.26,
+    "home_win": 0.6794,
+    "margin_mean": 7.35,
+    "total_mean": 230.43,
+    "home_pts": 118.89,
+    "away_pts": 111.54,
+    "pace": 101.07,
     "pace_bias": -1.13,
     "sd_f": 1.11,
-    "ppp_home": 1.1174,
-    "ppp_away": 1.1004,
+    "ppp_home": 1.1911,
+    "ppp_away": 1.0713,
     "q_totals": [
-     53.71,
-     54.83,
-     54.68,
-     53.33
+     56.94,
+     58.14,
+     58.08,
+     56.29
+    ],
+    "fatigue": {
+     "home": -0.3,
+     "away": 0.25
+    },
+    "tags": [
+     "home_rest3",
+     "lineup_adj"
+    ],
+    "debias": null,
+    "no_line": true
+   }
+  },
+  {
+   "away": "CHA",
+   "home": "WAS",
+   "id": "e401910091",
+   "eid": "401910091",
+   "kst": "09:00",
+   "time": "12/13(일) 09:00 KST",
+   "factors": {
+    "home": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 0,
+     "rest": 1
+    },
+    "away": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 0,
+     "rest": 1
+    }
+   },
+   "sit": 0,
+   "note": "CHA: 직전 NYK@CHA 12/10(미국) · WAS: 직전 IND@WAS 12/10(미국)",
+   "unc": null,
+   "unc2": [],
+   "mkt": [
+    null,
+    null
+   ],
+   "open": [
+    null,
+    null
+   ],
+   "ml": {
+    "home": null,
+    "away": null
+   },
+   "grade": "B",
+   "ctx": [],
+   "players": [],
+   "picks": [],
+   "against": [],
+   "adj": {
+    "CHA": {
+     "off": -0.02,
+     "de": 0.0,
+     "tov": 0.0,
+     "why": [
+      "Kon Knueppel 결장(출전시간 비중 2%, 반영 0%, DPM +0.0 · 공격 +0.9) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 -0.0/100포세션)"
+     ],
+     "src": "dpm"
+    },
+    "WAS": {
+     "off": -0.12,
+     "de": 0.03,
+     "tov": 0.0,
+     "why": [
+      "Justin Champagnie 결장(출전시간 비중 8%, 반영 2%, DPM +0.7 · 공격 +0.6) → 공격 -0.2 · 수비 +0.1 (마진 -0.3·토탈 -0.2/100포세션)"
+     ],
+     "src": "dpm"
+    }
+   },
+   "sd_f": 1.075,
+   "model": {
+    "home_win": 0.5329,
+    "margin_mean": 1.37,
+    "total_mean": 217.39,
+    "home_pts": 109.38,
+    "away_pts": 108.01,
+    "pace": 97.47,
+    "pace_bias": -1.13,
+    "sd_f": 1.075,
+    "ppp_home": 1.1088,
+    "ppp_away": 1.0994,
+    "q_totals": [
+     53.59,
+     54.64,
+     54.57,
+     53.49
+    ],
+    "fatigue": {
+     "home": 0.0,
+     "away": 0.0
+    },
+    "tags": [
+     "pace_gap",
+     "3pt_gap",
+     "lineup_adj"
+    ],
+    "debias": null,
+    "no_line": true
+   }
+  },
+  {
+   "away": "ORL",
+   "home": "PHI",
+   "id": "e401910092",
+   "eid": "401910092",
+   "kst": "09:30",
+   "time": "12/13(일) 09:30 KST",
+   "factors": {
+    "home": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 0,
+     "rest": 1
+    },
+    "away": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 1,
+     "rest": 1
+    }
+   },
+   "sit": 0,
+   "note": "ORL: 직전 CHI@ORL 12/10(미국) · PHI: 직전 DET@PHI 12/10(미국)",
+   "unc": null,
+   "unc2": [],
+   "mkt": [
+    null,
+    null
+   ],
+   "open": [
+    null,
+    null
+   ],
+   "ml": {
+    "home": null,
+    "away": null
+   },
+   "grade": "B",
+   "ctx": [],
+   "players": [],
+   "picks": [],
+   "against": [],
+   "adj": {
+    "ORL": {
+     "off": -0.16,
+     "de": 0.02,
+     "tov": 0.0,
+     "why": [
+      "Paolo Banchero 결장(출전시간 비중 14%, 반영 3%, DPM +0.3 · 공격 +0.8) → 공격 -0.3 · 수비 +0.0 (마진 -0.3·토탈 -0.2/100포세션)"
+     ],
+     "src": "dpm"
+    },
+    "PHI": {
+     "off": -1.27,
+     "de": 0.12,
+     "tov": 0.0,
+     "why": [
+      "Jaylen Brown 결장(출전시간 비중 14%, 반영 8%, 이적생, DPM +1.8 · 공격 +3.0) → 공격 -1.6 · 수비 -0.1 (마진 -1.5·토탈 -1.6/100포세션)",
+      "Dean Wade 결장(출전시간 비중 11%, 반영 6%, 이적생, DPM +0.6 · 공격 -0.1) → 공격 -0.5 · 수비 +0.3 (마진 -0.8·토탈 -0.3/100포세션)"
+     ],
+     "src": "dpm"
+    }
+   },
+   "sd_f": 1.021,
+   "model": {
+    "home_win": 0.6056,
+    "margin_mean": 4.05,
+    "total_mean": 213.85,
+    "home_pts": 108.95,
+    "away_pts": 104.9,
+    "pace": 97.37,
+    "pace_bias": -1.13,
+    "sd_f": 1.021,
+    "ppp_home": 1.0928,
+    "ppp_away": 1.0418,
+    "q_totals": [
+     52.74,
+     53.82,
+     53.66,
+     52.56
+    ],
+    "fatigue": {
+     "home": 0.0,
+     "away": 0.25
+    },
+    "tags": [
+     "lineup_adj"
+    ],
+    "debias": null,
+    "no_line": true
+   }
+  },
+  {
+   "away": "GSW",
+   "home": "CLE",
+   "id": "e401910093",
+   "eid": "401910093",
+   "kst": "10:00",
+   "time": "12/13(일) 10:00 KST",
+   "factors": {
+    "home": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 0,
+     "rest": 1
+    },
+    "away": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 0,
+     "rest": 1
+    }
+   },
+   "sit": 0,
+   "note": "GSW: 직전 DEN@GSW 12/10(미국) · CLE: 직전 CLE@MIA 12/10(미국)",
+   "unc": {
+    "team": "GSW",
+    "p": 0.5,
+    "d_off": null,
+    "d_de": null,
+    "ko": "드레이먼드 그린",
+    "full": "Draymond Green"
+   },
+   "unc2": [
+    {
+     "team": "GSW",
+     "p": 0.5,
+     "d_off": -0.47,
+     "d_de": 0.26,
+     "ko": "멜튼",
+     "full": "De'Anthony Melton",
+     "src": "dpm"
+    },
+    {
+     "team": "CLE",
+     "p": 0.5,
+     "d_off": -0.15,
+     "d_de": 0.05,
+     "ko": "토머스",
+     "full": "Meleek Thomas",
+     "src": "dpm"
+    }
+   ],
+   "mkt": [
+    null,
+    null
+   ],
+   "open": [
+    null,
+    null
+   ],
+   "ml": {
+    "home": null,
+    "away": null
+   },
+   "grade": "B",
+   "ctx": [],
+   "players": [],
+   "picks": [],
+   "against": [],
+   "adj": {
+    "CLE": {
+     "off": -0.04,
+     "de": 0.01,
+     "tov": 0.0,
+     "why": [
+      "Norchad Omier 결장(출전시간 비중 5%, 반영 2%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.1 · 수비 +0.0 (마진 -0.1·토탈 -0.0/100포세션)"
+     ],
+     "src": "dpm"
+    }
+   },
+   "sd_f": 1.11,
+   "model": {
+    "home_win": 0.6089,
+    "margin_mean": 4.39,
+    "total_mean": 230.14,
+    "home_pts": 117.26,
+    "away_pts": 112.88,
+    "pace": 100.77,
+    "pace_bias": -1.13,
+    "sd_f": 1.11,
+    "ppp_home": 1.1607,
+    "ppp_away": 1.098,
+    "q_totals": [
+     56.84,
+     58.06,
+     57.8,
+     56.4
     ],
     "fatigue": {
      "home": 0.0,
@@ -117,11 +410,410 @@
      "lineup_adj",
      "unc_multi"
     ],
-    "debias": {
-     "dm": -0.9,
-     "dt": -5.75
+    "debias": null,
+    "no_line": true
+   }
+  },
+  {
+   "away": "NYK",
+   "home": "MIA",
+   "id": "e401910094",
+   "eid": "401910094",
+   "kst": "10:30",
+   "time": "12/13(일) 10:30 KST",
+   "factors": {
+    "home": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 0,
+     "rest": 1
     },
-    "no_line": false
+    "away": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 1,
+     "rest": 1
+    }
+   },
+   "sit": 0,
+   "note": "NYK: 직전 NYK@CHA 12/10(미국) · MIA: 직전 CLE@MIA 12/10(미국)",
+   "unc": {
+    "team": "NYK",
+    "p": 0.5,
+    "d_off": -1.39,
+    "d_de": 0.47,
+    "ko": "아누노비",
+    "full": "OG Anunoby",
+    "src": "dpm"
+   },
+   "unc2": [],
+   "mkt": [
+    null,
+    null
+   ],
+   "open": [
+    null,
+    null
+   ],
+   "ml": {
+    "home": null,
+    "away": null
+   },
+   "grade": "B",
+   "ctx": [],
+   "players": [],
+   "picks": [],
+   "against": [],
+   "adj": {
+    "NYK": {
+     "off": -0.02,
+     "de": 0.0,
+     "tov": 0.0,
+     "why": [
+      "Jordan Clarkson 결장(출전시간 비중 4%, 반영 2%, DPM -1.7 · 공격 -0.8) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 -0.0/100포세션)"
+     ],
+     "src": "dpm"
+    }
+   },
+   "sd_f": 1.11,
+   "model": {
+    "home_win": 0.5358,
+    "margin_mean": 1.49,
+    "total_mean": 226.95,
+    "home_pts": 114.22,
+    "away_pts": 112.73,
+    "pace": 99.09,
+    "pace_bias": -1.13,
+    "sd_f": 1.11,
+    "ppp_home": 1.1452,
+    "ppp_away": 1.1207,
+    "q_totals": [
+     55.98,
+     57.07,
+     57.09,
+     55.7
+    ],
+    "fatigue": {
+     "home": 0.0,
+     "away": 0.25
+    },
+    "tags": [
+     "pace_gap",
+     "unc_player",
+     "lineup_adj"
+    ],
+    "debias": null,
+    "no_line": true
+   }
+  },
+  {
+   "away": "MIN",
+   "home": "PHX",
+   "id": "e401910095",
+   "eid": "401910095",
+   "kst": "11:00",
+   "time": "12/13(일) 11:00 KST",
+   "factors": {
+    "home": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 1,
+     "rest": 1
+    },
+    "away": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 1,
+     "rest": 1
+    }
+   },
+   "sit": 0,
+   "note": "MIN: 직전 MIN@SAC 12/10(미국) · PHX: 직전 OKC@PHX 12/10(미국)",
+   "unc": {
+    "team": "MIN",
+    "p": 0.5,
+    "d_off": -0.33,
+    "d_de": 0.16,
+    "ko": "베링거",
+    "full": "Joan Beringer",
+    "src": "dpm"
+   },
+   "unc2": [
+    {
+     "team": "PHX",
+     "p": 0.5,
+     "d_off": -0.23,
+     "d_de": 0.04,
+     "ko": "케너드",
+     "full": "Luke Kennard",
+     "src": "dpm"
+    }
+   ],
+   "mkt": [
+    null,
+    null
+   ],
+   "open": [
+    null,
+    null
+   ],
+   "ml": {
+    "home": null,
+    "away": null
+   },
+   "grade": "B",
+   "ctx": [],
+   "players": [],
+   "picks": [],
+   "against": [],
+   "adj": {
+    "MIN": {
+     "off": -1.71,
+     "de": 0.14,
+     "tov": 0.0,
+     "why": [
+      "Anthony Edwards 결장(출전시간 비중 14%, 반영 3%, DPM +3.6 · 공격 +4.1) → 공격 -0.9 · 수비 +0.0 (마진 -0.9·토탈 -0.8/100포세션)",
+      "LaMelo Ball 결장(출전시간 비중 12%, 반영 8%, 이적생, DPM +2.6 · 공격 +3.2) → 공격 -1.8 · 수비 +0.1 (마진 -1.9·토탈 -1.7/100포세션)",
+      "Jaylen Clark 결장(출전시간 비중 6%, 반영 3%, DPM -0.2 · 공격 -0.8) → 공격 -0.1 · 수비 +0.1 (마진 -0.3·토탈 -0.0/100포세션)"
+     ],
+     "src": "dpm"
+    }
+   },
+   "sd_f": 1.021,
+   "model": {
+    "home_win": 0.521,
+    "margin_mean": 0.91,
+    "total_mean": 225.93,
+    "home_pts": 113.42,
+    "away_pts": 112.51,
+    "pace": 101.07,
+    "pace_bias": -1.13,
+    "sd_f": 1.021,
+    "ppp_home": 1.1056,
+    "ppp_away": 1.0791,
+    "q_totals": [
+     55.73,
+     56.81,
+     56.74,
+     55.5
+    ],
+    "fatigue": {
+     "home": 0.25,
+     "away": 0.25
+    },
+    "tags": [
+     "pace_gap",
+     "unc_player",
+     "lineup_adj",
+     "unc_multi"
+    ],
+    "debias": null,
+    "no_line": true
+   }
+  },
+  {
+   "away": "DEN",
+   "home": "UTA",
+   "id": "e401910096",
+   "eid": "401910096",
+   "kst": "11:30",
+   "time": "12/13(일) 11:30 KST",
+   "factors": {
+    "home": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 0,
+     "rest": 1
+    },
+    "away": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 0,
+     "rest": 1
+    }
+   },
+   "sit": 0,
+   "note": "DEN: 직전 DEN@GSW 12/10(미국) · UTA: 직전 UTA@LAL 12/10(미국)",
+   "unc": null,
+   "unc2": [],
+   "mkt": [
+    null,
+    null
+   ],
+   "open": [
+    null,
+    null
+   ],
+   "ml": {
+    "home": null,
+    "away": null
+   },
+   "grade": "B",
+   "ctx": [],
+   "players": [],
+   "picks": [],
+   "against": [],
+   "adj": {
+    "DEN": {
+     "off": -0.09,
+     "de": 0.03,
+     "tov": 0.0,
+     "why": [
+      "Spencer Jones 결장(출전시간 비중 7%, 반영 4%, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.2 · 수비 +0.1 (마진 -0.2·토탈 -0.1/100포세션)"
+     ],
+     "src": "dpm"
+    },
+    "UTA": {
+     "off": -0.72,
+     "de": 0.23,
+     "tov": 0.0,
+     "why": [
+      "Jaren Jackson Jr. 결장(출전시간 비중 11%, 반영 3%, DPM +1.4 · 공격 +0.2) → 공격 -0.3 · 수비 +0.1 (마진 -0.4·토탈 -0.2/100포세션)",
+      "Svi Mykhailiuk 결장(출전시간 비중 8%, 반영 7%, DPM -0.6 · 공격 +0.5) → 공격 -0.5 · 수비 -0.0 (마진 -0.5·토탈 -0.5/100포세션)",
+      "Josh Green 결장(출전시간 비중 8%, 반영 6%, 이적생, DPM +0.2 · 공격 -0.5) → 공격 -0.4 · 수비 +0.3 (마진 -0.7·토탈 -0.1/100포세션)"
+     ],
+     "src": "dpm"
+    }
+   },
+   "sd_f": 1.021,
+   "model": {
+    "home_win": 0.3092,
+    "margin_mean": -7.49,
+    "total_mean": 233.78,
+    "home_pts": 113.14,
+    "away_pts": 120.63,
+    "pace": 101.17,
+    "pace_bias": -1.13,
+    "sd_f": 1.021,
+    "ppp_home": 1.1055,
+    "ppp_away": 1.2094,
+    "q_totals": [
+     57.8,
+     58.92,
+     58.82,
+     57.16
+    ],
+    "fatigue": {
+     "home": 0.0,
+     "away": 0.0
+    },
+    "tags": [
+     "lineup_adj"
+    ],
+    "debias": null,
+    "no_line": true
+   }
+  },
+  {
+   "away": "ATL",
+   "home": "POR",
+   "id": "e401910097",
+   "eid": "401910097",
+   "kst": "12:00",
+   "time": "12/13(일) 12:00 KST",
+   "factors": {
+    "home": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 0,
+     "rest": 1
+    },
+    "away": {
+     "b2b": false,
+     "three_in_four": false,
+     "tz": 0,
+     "heavy_min": 0,
+     "rest": 3
+    }
+   },
+   "sit": 0,
+   "note": "ATL: 직전 BOS@ATL 12/08(미국) · POR: 직전 POR@DAL 12/10(미국)",
+   "unc": {
+    "team": "POR",
+    "p": 0.5,
+    "d_off": -0.63,
+    "d_de": 0.12,
+    "ko": "홀리데이",
+    "full": "Jrue Holiday",
+    "src": "dpm"
+   },
+   "unc2": [],
+   "mkt": [
+    null,
+    null
+   ],
+   "open": [
+    null,
+    null
+   ],
+   "ml": {
+    "home": null,
+    "away": null
+   },
+   "grade": "B",
+   "ctx": [],
+   "players": [],
+   "picks": [],
+   "against": [],
+   "adj": {
+    "ATL": {
+     "off": -0.76,
+     "de": 0.33,
+     "tov": 0.0,
+     "why": [
+      "CJ McCollum 결장(출전시간 비중 11%, 반영 7%, DPM +1.1 · 공격 +1.3) → 공격 -1.0 · 수비 +0.1 (마진 -1.1·토탈 -0.8/100포세션)",
+      "Luguentz Dort 결장(출전시간 비중 10%, 반영 9%, 이적생, DPM -0.6 · 공격 -1.3) → 공격 -0.2 · 수비 +0.4 (마진 -0.6·토탈 +0.1/100포세션)",
+      "Asa Newell 결장(출전시간 비중 5%, 반영 1%, DPM -0.6 · 공격 -0.8) → 공격 -0.1 · 수비 +0.0 (마진 -0.1·토탈 -0.0/100포세션)"
+     ],
+     "src": "dpm"
+    },
+    "POR": {
+     "off": -0.41,
+     "de": 0.07,
+     "tov": 0.0,
+     "why": [
+      "Damian Lillard 결장(출전시간 비중 12%, 반영 8%, 이적생, DPM -0.4 · 공격 +0.3) → 공격 -0.6 · 수비 +0.1 (마진 -0.7·토탈 -0.5/100포세션)",
+      "Vit Krejci 결장(출전시간 비중 4%, 반영 2%, DPM -0.6 · 공격 -0.7) → 공격 -0.1 · 수비 +0.0 (마진 -0.1·토탈 -0.0/100포세션)"
+     ],
+     "src": "dpm"
+    }
+   },
+   "sd_f": 1.11,
+   "model": {
+    "home_win": 0.5318,
+    "margin_mean": 1.38,
+    "total_mean": 230.85,
+    "home_pts": 116.11,
+    "away_pts": 114.74,
+    "pace": 103.29,
+    "pace_bias": -1.13,
+    "sd_f": 1.11,
+    "ppp_home": 1.1165,
+    "ppp_away": 1.0773,
+    "q_totals": [
+     56.98,
+     58.15,
+     58.0,
+     56.6
+    ],
+    "fatigue": {
+     "home": 0.0,
+     "away": -0.3
+    },
+    "tags": [
+     "away_rest3",
+     "unc_player",
+     "lineup_adj"
+    ],
+    "debias": null,
+    "no_line": true
    }
   }
  ]

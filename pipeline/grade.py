@@ -136,7 +136,7 @@ def pk_buckets(es, key):
         out.append(dict(lo=lo, hi=hi, w=w, n=n))
     return out
 from build_rules import ah_rule as _ah_rule
-CUR_RULE = "all1"   # 지금 픽 규칙: 종합 픽 모델(pickall) 확률 높은 쪽, 언오버 = 픽 모델 높은 쪽
+CUR_RULE = "all2"   # 지금 픽 규칙: 핸디 = 종합 픽 모델(pickall) 높은 쪽, 언오버 = 시뮬 최종 예상 총점 vs 라인(성적 페이지 방식), 언오버 = 픽 모델 높은 쪽
 PE_ALL = pk_rows(log); PE = [e for e in PE_ALL if e["rule"] == CUR_RULE]; PO = [e for e in PE_ALL if e["rule"] != CUR_RULE]
 report["pk"] = dict(since=min([e["date"] for e in PE], default=None), n=len(PE), ah=pk_sum(PE, "ah"), ou=pk_sum(PE, "ou"), b_ah=pk_buckets(PE, "ah"), b_ou=pk_buckets(PE, "ou"), games=PE[-30:][::-1])
 report["pk_old"] = dict(rule="이전 규칙", n=len(PO), ah=pk_sum(PO, "ah"), ou=pk_sum(PO, "ou"), games=PO[-30:][::-1])

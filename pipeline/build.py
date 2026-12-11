@@ -190,7 +190,10 @@ def make_pick(m, lines, start, gid, pml=None, pa=None):
         pk["ah"] = dict(flip=flip, why=why, f=(pa or {}).get("why"), side=side, line=lines["hv"] if side == "h" else -lines["hv"], hv=lines["hv"], p=round(p if side == "h" else 1 - p, 3), mm=m["m"], gap=m["gap_m"])
     if m.get("p_ou0") is not None and lines["tv"] is not None:
         gt = round(m["t0"] - lines["tv"], 1)
-        if pa:   # 종합 픽 모델 오버 확률 높은 쪽
+        if True:   # 12/11 15시~: 성적 페이지와 같은 방식 — 시뮬 최종 예상 총점(보정 후) > 라인이면 오버
+            tf = m["t"]; side = "o" if tf > lines["tv"] else "u"; p = m.get("p_ou") or 0.5
+            pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=round(tf, 1), gap=round(tf - lines["tv"], 1), src="final")
+        elif pa:   # (12/11 15시 사용 중지) 종합 픽 모델 오버 확률 높은 쪽
             p = pa["p_ou"]; side = "o" if p >= 0.5 else "u"
             pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=m["t0"], gap=gt, src="all")
         elif False and pml:   # (12/10 17시 사용 중지) 픽 모델(경기 결과로 직접 학습)의 오버 확률이 높은 쪽
@@ -202,7 +205,7 @@ def make_pick(m, lines, start, gid, pml=None, pa=None):
     if not pk: return None
     try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
     except Exception: t0 = None
-    pk.update(rule="all1" if pa else "base", src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
+    pk.update(rule="all2" if pa else "base2", src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
     return pk
 def why(lines):
     res = []

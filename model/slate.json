@@ -92,21 +92,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.4844,
+    "home_win": 0.4822,
     "margin_mean": -1.29,
-    "total_mean": 217.59,
-    "home_pts": 108.15,
-    "away_pts": 109.44,
+    "total_mean": 217.69,
+    "home_pts": 108.2,
+    "away_pts": 109.49,
     "pace": 99.26,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1174,
     "ppp_away": 1.1004,
     "q_totals": [
-     53.72,
-     54.82,
-     54.71,
-     53.29
+     53.68,
+     54.8,
+     54.8,
+     53.37
     ],
     "fatigue": {
      "home": 0.0,

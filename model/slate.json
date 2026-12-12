@@ -74,21 +74,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.2652,
-    "margin_mean": -9.79,
-    "total_mean": 219.71,
-    "home_pts": 104.96,
-    "away_pts": 114.75,
+    "home_win": 0.2624,
+    "margin_mean": -9.98,
+    "total_mean": 219.6,
+    "home_pts": 104.81,
+    "away_pts": 114.79,
     "pace": 97.89,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0311,
     "ppp_away": 1.1825,
     "q_totals": [
-     54.4,
-     55.44,
-     55.33,
-     53.63
+     54.33,
+     55.45,
+     55.34,
+     53.61
     ],
     "fatigue": {
      "home": 0.5,
@@ -172,21 +172,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.646,
-    "margin_mean": 5.71,
-    "total_mean": 222.78,
-    "home_pts": 114.25,
-    "away_pts": 108.54,
+    "home_win": 0.6454,
+    "margin_mean": 5.69,
+    "total_mean": 222.69,
+    "home_pts": 114.19,
+    "away_pts": 108.5,
     "pace": 99.53,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1335,
     "ppp_away": 1.0481,
     "q_totals": [
-     55.03,
-     56.14,
-     56.0,
-     54.61
+     54.99,
+     56.12,
+     55.93,
+     54.62
     ],
     "fatigue": {
      "home": 0.0,
@@ -286,21 +286,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.4684,
-    "margin_mean": -1.17,
-    "total_mean": 221.84,
-    "home_pts": 110.33,
-    "away_pts": 111.5,
+    "home_win": 0.4694,
+    "margin_mean": -1.19,
+    "total_mean": 221.89,
+    "home_pts": 110.35,
+    "away_pts": 111.54,
     "pace": 99.63,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0768,
     "ppp_away": 1.1047,
     "q_totals": [
-     54.7,
-     55.82,
-     55.68,
-     54.53
+     54.69,
+     55.8,
+     55.72,
+     54.54
     ],
     "fatigue": {
      "home": 0.0,
@@ -361,32 +361,33 @@
    "against": [],
    "adj": {
     "CHI": {
-     "off": -0.11,
-     "de": 0.04,
+     "off": -0.6,
+     "de": 0.05,
      "tov": 0.0,
      "why": [
-      "Caleb Wilson 결장(출전시간 비중 13%, 반영 5%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.2 · 수비 +0.1 (마진 -0.2·토탈 -0.1/100포세션)"
+      "Caleb Wilson 결장(출전시간 비중 13%, 반영 5%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.2 · 수비 +0.1 (마진 -0.2·토탈 -0.1/100포세션)",
+      "Norman Powell 결장(출전시간 비중 12%, 반영 7%, 이적생, DPM +0.5 · 공격 +1.4) → 공격 -0.8 · 수비 +0.0 (마진 -0.8·토탈 -0.8/100포세션)"
      ],
      "src": "dpm"
     }
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.2968,
-    "margin_mean": -7.95,
-    "total_mean": 228.3,
-    "home_pts": 110.18,
-    "away_pts": 118.12,
+    "home_win": 0.2865,
+    "margin_mean": -8.43,
+    "total_mean": 227.79,
+    "home_pts": 109.68,
+    "away_pts": 118.11,
     "pace": 100.56,
     "pace_bias": -1.13,
     "sd_f": 1.013,
-    "ppp_home": 1.0644,
-    "ppp_away": 1.1967,
+    "ppp_home": 1.0563,
+    "ppp_away": 1.1969,
     "q_totals": [
-     56.47,
-     57.5,
-     57.51,
-     55.81
+     56.35,
+     57.45,
+     57.34,
+     55.65
     ],
     "fatigue": {
      "home": 0.0,
@@ -476,11 +477,11 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.7535,
-    "margin_mean": 10.49,
-    "total_mean": 220.64,
-    "home_pts": 115.56,
-    "away_pts": 105.07,
+    "home_win": 0.7551,
+    "margin_mean": 10.62,
+    "total_mean": 220.65,
+    "home_pts": 115.64,
+    "away_pts": 105.01,
     "pace": 99.46,
     "pace_bias": -1.13,
     "sd_f": 1.021,
@@ -488,9 +489,9 @@
     "ppp_away": 1.0085,
     "q_totals": [
      54.67,
-     55.66,
-     55.62,
-     53.85
+     55.72,
+     55.6,
+     53.81
     ],
     "fatigue": {
      "home": 0.25,
@@ -571,21 +572,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.4696,
-    "margin_mean": -1.05,
-    "total_mean": 235.5,
-    "home_pts": 117.22,
-    "away_pts": 118.28,
+    "home_win": 0.4731,
+    "margin_mean": -0.89,
+    "total_mean": 235.46,
+    "home_pts": 117.28,
+    "away_pts": 118.18,
     "pace": 102.81,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1339,
     "ppp_away": 1.1505,
     "q_totals": [
-     58.1,
-     59.31,
-     59.11,
-     57.79
+     58.05,
+     59.28,
+     59.19,
+     57.74
     ],
     "fatigue": {
      "home": 0.5,

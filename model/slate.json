@@ -93,21 +93,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.28,
-    "margin_mean": -9.25,
-    "total_mean": 219.55,
-    "home_pts": 105.15,
-    "away_pts": 114.4,
+    "home_win": 0.2819,
+    "margin_mean": -9.13,
+    "total_mean": 219.51,
+    "home_pts": 105.19,
+    "away_pts": 114.32,
     "pace": 97.89,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0301,
     "ppp_away": 1.1829,
     "q_totals": [
-     54.34,
-     55.39,
-     55.2,
-     53.73
+     54.32,
+     55.38,
+     55.32,
+     53.6
     ],
     "fatigue": {
      "home": 0.5,
@@ -148,7 +148,15 @@
    },
    "sit": 0,
    "note": "TOR: 직전 TOR@MIL 12/10(미국) · OKC: 직전 OKC@PHX 12/10(미국)",
-   "unc": null,
+   "unc": {
+    "team": "TOR",
+    "p": 0.5,
+    "d_off": -0.5,
+    "d_de": 0.22,
+    "ko": "머레이보일스",
+    "full": "Collin Murray-Boyles",
+    "src": "dpm"
+   },
    "unc2": [],
    "mkt": [
     null,
@@ -193,27 +201,28 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6448,
-    "margin_mean": 5.61,
+    "home_win": 0.6544,
+    "margin_mean": 6.08,
     "total_mean": 222.65,
-    "home_pts": 114.13,
-    "away_pts": 108.52,
+    "home_pts": 114.36,
+    "away_pts": 108.28,
     "pace": 99.53,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1335,
     "ppp_away": 1.0481,
     "q_totals": [
-     54.97,
-     56.06,
-     55.98,
-     54.6
+     54.93,
+     56.04,
+     56.03,
+     54.59
     ],
     "fatigue": {
      "home": 0.0,
      "away": 0.25
     },
     "tags": [
+     "unc_player",
      "lineup_adj"
     ],
     "debias": null,
@@ -291,21 +300,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.4871,
-    "margin_mean": -0.47,
-    "total_mean": 221.53,
-    "home_pts": 110.53,
-    "away_pts": 111.0,
+    "home_win": 0.4879,
+    "margin_mean": -0.45,
+    "total_mean": 221.62,
+    "home_pts": 110.59,
+    "away_pts": 111.03,
     "pace": 99.63,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0863,
     "ppp_away": 1.0881,
     "q_totals": [
-     54.64,
-     55.74,
-     55.64,
-     54.42
+     54.61,
+     55.8,
+     55.62,
+     54.49
     ],
     "fatigue": {
      "home": 0.0,
@@ -376,21 +385,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.2826,
-    "margin_mean": -8.48,
-    "total_mean": 227.53,
-    "home_pts": 109.53,
-    "away_pts": 118.01,
+    "home_win": 0.2871,
+    "margin_mean": -8.33,
+    "total_mean": 227.67,
+    "home_pts": 109.67,
+    "away_pts": 118.0,
     "pace": 100.56,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.0563,
     "ppp_away": 1.1969,
     "q_totals": [
-     56.21,
-     57.45,
-     57.34,
-     55.59
+     56.31,
+     57.49,
+     57.35,
+     55.55
     ],
     "fatigue": {
      "home": 0.0,
@@ -480,11 +489,11 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.7561,
-    "margin_mean": 10.54,
-    "total_mean": 220.53,
-    "home_pts": 115.54,
-    "away_pts": 104.99,
+    "home_win": 0.7558,
+    "margin_mean": 10.56,
+    "total_mean": 220.72,
+    "home_pts": 115.64,
+    "away_pts": 105.08,
     "pace": 99.46,
     "pace_bias": -1.13,
     "sd_f": 1.021,
@@ -492,9 +501,9 @@
     "ppp_away": 1.0085,
     "q_totals": [
      54.59,
-     55.66,
-     55.6,
-     53.82
+     55.68,
+     55.63,
+     53.93
     ],
     "fatigue": {
      "home": 0.25,
@@ -575,21 +584,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.4709,
-    "margin_mean": -1.0,
-    "total_mean": 235.4,
-    "home_pts": 117.2,
-    "away_pts": 118.2,
+    "home_win": 0.4683,
+    "margin_mean": -1.07,
+    "total_mean": 235.44,
+    "home_pts": 117.19,
+    "away_pts": 118.25,
     "pace": 102.81,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1339,
     "ppp_away": 1.1505,
     "q_totals": [
-     58.07,
-     59.32,
-     59.13,
-     57.71
+     58.09,
+     59.19,
+     59.23,
+     57.74
     ],
     "fatigue": {
      "home": 0.5,

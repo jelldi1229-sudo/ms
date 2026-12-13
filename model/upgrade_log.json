@@ -79,5 +79,32 @@
   ],
   "proposal": {},
   "adopted": false
+ },
+ {
+  "date": "2026-12-14",
+  "base_test": {
+   "J": 36.511,
+   "mae_m": 11.563,
+   "mae_t": 14.452,
+   "ah": 30,
+   "ahn": 82,
+   "ou": 37,
+   "oun": 83,
+   "n": 83
+  },
+  "tried": [
+   "lg_ortg",
+   "pace_bias",
+   "home_edge",
+   "moved_pull",
+   "form_env",
+   "form_ind",
+   "nudge_alpha",
+   "mkt_w",
+   "lineup_w_dpm",
+   "margin_extra_sd"
+  ],
+  "proposal": {},
+  "adopted": false
  }
 ]

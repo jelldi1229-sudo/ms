@@ -1,0 +1,63 @@
+{
+ "fetched_at": "2026-12-13T09:06+09:00",
+ "nba": {
+  "bosbkn": {
+   "odds": {
+    "bk": "1xBet",
+    "ml": [
+     3.85,
+     1.29
+    ],
+    "ah": [
+     8.5,
+     1.93,
+     1.93
+    ],
+    "h1_ah": null,
+    "h1_ou": null,
+    "q3_ah": null
+   },
+   "status": "NS"
+  },
+  "torokc": {
+   "odds": null,
+   "status": "NS"
+  },
+  "detind": {
+   "odds": null,
+   "status": "NS"
+  },
+  "houchi": {
+   "odds": null,
+   "status": "NS"
+  },
+  "lacsas": {
+   "odds": null,
+   "status": "NS"
+  },
+  "nopsac": {
+   "odds": null,
+   "status": "NS"
+  }
+ },
+ "errors": [],
+ "history": [
+  {
+   "t": "2026-12-13T09:06+09:00",
+   "nba": {
+    "bosbkn": {
+     "ml": [
+      3.85,
+      1.29
+     ],
+     "ah": [
+      8.5,
+      1.93,
+      1.93
+     ],
+     "ou": null
+    }
+   }
+  }
+ ]
+}

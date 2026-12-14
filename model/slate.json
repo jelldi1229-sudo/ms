@@ -50,17 +50,7 @@
     "full": "Dylan Harper",
     "src": "dpm"
    },
-   "unc2": [
-    {
-     "team": "SAS",
-     "p": 0.5,
-     "d_off": -1.13,
-     "d_de": 0.19,
-     "ko": "폭스",
-     "full": "De'Aaron Fox",
-     "src": "dpm"
-    }
-   ],
+   "unc2": [],
    "mkt": [
     null,
     null
@@ -80,10 +70,11 @@
    "against": [],
    "adj": {
     "SAS": {
-     "off": -0.39,
-     "de": 0.09,
+     "off": -1.52,
+     "de": 0.28,
      "tov": 0.0,
      "why": [
+      "De'Aaron Fox 결장(출전시간 비중 12%, 반영 10%, DPM +2.2 · 공격 +2.0) → 공격 -1.9 · 수비 +0.3 (마진 -2.2·토탈 -1.6/100포세션)",
       "Keldon Johnson 결장(출전시간 비중 10%, 반영 9%, DPM -0.2 · 공격 +0.1) → 공격 -0.6 · 수비 +0.1 (마진 -0.8·토탈 -0.5/100포세션)"
      ],
      "src": "dpm"
@@ -100,21 +91,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4804,
-    "margin_mean": -0.69,
-    "total_mean": 229.51,
-    "home_pts": 114.41,
-    "away_pts": 115.1,
+    "home_win": 0.4996,
+    "margin_mean": 0.07,
+    "total_mean": 228.83,
+    "home_pts": 114.45,
+    "away_pts": 114.38,
     "pace": 100.96,
     "pace_bias": -1.13,
     "sd_f": 1.075,
-    "ppp_home": 1.1048,
-    "ppp_away": 1.1353,
+    "ppp_home": 1.1079,
+    "ppp_away": 1.1167,
     "q_totals": [
-     56.63,
-     57.81,
-     57.68,
-     56.27
+     56.48,
+     57.64,
+     57.54,
+     56.12
     ],
     "fatigue": {
      "home": 0.0,
@@ -123,8 +114,7 @@
     "tags": [
      "away_heavy",
      "unc_player",
-     "lineup_adj",
-     "unc_multi"
+     "lineup_adj"
     ],
     "debias": null,
     "no_line": true
@@ -199,20 +189,20 @@
    "sd_f": 1.075,
    "model": {
     "home_win": 0.4603,
-    "margin_mean": -1.44,
-    "total_mean": 234.84,
-    "home_pts": 116.7,
-    "away_pts": 118.14,
+    "margin_mean": -1.39,
+    "total_mean": 234.93,
+    "home_pts": 116.77,
+    "away_pts": 118.16,
     "pace": 102.03,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.133,
     "ppp_away": 1.1442,
     "q_totals": [
-     57.99,
-     59.14,
-     59.07,
-     57.54
+     57.95,
+     59.17,
+     59.04,
+     57.55
     ],
     "fatigue": {
      "home": 0.25,

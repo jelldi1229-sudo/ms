@@ -78,34 +78,25 @@
       "Keldon Johnson 결장(출전시간 비중 10%, 반영 9%, DPM -0.2 · 공격 +0.1) → 공격 -0.6 · 수비 +0.1 (마진 -0.8·토탈 -0.5/100포세션)"
      ],
      "src": "dpm"
-    },
-    "CLE": {
-     "off": -0.04,
-     "de": 0.01,
-     "tov": 0.0,
-     "why": [
-      "Norchad Omier 결장(출전시간 비중 5%, 반영 2%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.1 · 수비 +0.0 (마진 -0.1·토탈 -0.0/100포세션)"
-     ],
-     "src": "dpm"
     }
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4996,
-    "margin_mean": 0.07,
-    "total_mean": 228.83,
+    "home_win": 0.4992,
+    "margin_mean": -0.02,
+    "total_mean": 228.92,
     "home_pts": 114.45,
-    "away_pts": 114.38,
+    "away_pts": 114.47,
     "pace": 100.96,
     "pace_bias": -1.13,
     "sd_f": 1.075,
-    "ppp_home": 1.1079,
-    "ppp_away": 1.1167,
+    "ppp_home": 1.1086,
+    "ppp_away": 1.1165,
     "q_totals": [
-     56.48,
-     57.64,
-     57.54,
-     56.12
+     56.47,
+     57.59,
+     57.58,
+     56.16
     ],
     "fatigue": {
      "home": 0.0,
@@ -188,21 +179,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4603,
-    "margin_mean": -1.39,
-    "total_mean": 234.93,
-    "home_pts": 116.77,
-    "away_pts": 118.16,
+    "home_win": 0.4648,
+    "margin_mean": -1.25,
+    "total_mean": 234.88,
+    "home_pts": 116.82,
+    "away_pts": 118.06,
     "pace": 102.03,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.133,
     "ppp_away": 1.1442,
     "q_totals": [
-     57.95,
-     59.17,
-     59.04,
-     57.55
+     57.98,
+     59.1,
+     59.03,
+     57.65
     ],
     "fatigue": {
      "home": 0.25,

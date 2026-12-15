@@ -52,16 +52,16 @@
    },
    "unc2": [],
    "mkt": [
-    null,
-    null
+    4.5,
+    227.5
    ],
    "open": [
-    null,
-    null
+    4.5,
+    227.5
    ],
    "ml": {
-    "home": null,
-    "away": null
+    "home": 162.0,
+    "away": -194.0
    },
    "grade": "B",
    "ctx": [],
@@ -81,23 +81,23 @@
      "src": "dpm"
     }
    },
-   "sd_f": 1.075,
+   "sd_f": 1.015,
    "model": {
-    "home_win": 0.5102,
-    "margin_mean": 0.44,
-    "total_mean": 228.93,
-    "home_pts": 114.68,
-    "away_pts": 114.24,
+    "home_win": 0.48,
+    "margin_mean": -1.0,
+    "total_mean": 228.04,
+    "home_pts": 113.52,
+    "away_pts": 114.52,
     "pace": 100.96,
     "pace_bias": -1.13,
-    "sd_f": 1.075,
+    "sd_f": 1.015,
     "ppp_home": 1.1124,
     "ppp_away": 1.1134,
     "q_totals": [
-     56.45,
-     57.67,
-     57.55,
-     56.17
+     56.21,
+     57.38,
+     57.3,
+     56.03
     ],
     "fatigue": {
      "home": 0.0,
@@ -108,8 +108,11 @@
      "unc_player",
      "lineup_adj"
     ],
-    "debias": null,
-    "no_line": true
+    "debias": {
+     "dm": -1.39,
+     "dt": -1.03
+    },
+    "no_line": false
    }
   },
   {
@@ -148,16 +151,16 @@
    },
    "unc2": [],
    "mkt": [
-    null,
-    null
+    1.5,
+    230.5
    ],
    "open": [
-    null,
-    null
+    1.5,
+    230.5
    ],
    "ml": {
-    "home": null,
-    "away": null
+    "home": 106.0,
+    "away": -125.0
    },
    "grade": "B",
    "ctx": [],
@@ -188,21 +191,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4519,
-    "margin_mean": -1.73,
-    "total_mean": 234.81,
-    "home_pts": 116.54,
-    "away_pts": 118.27,
+    "home_win": 0.4395,
+    "margin_mean": -2.51,
+    "total_mean": 234.69,
+    "home_pts": 116.09,
+    "away_pts": 118.6,
     "pace": 102.03,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.133,
     "ppp_away": 1.1442,
     "q_totals": [
-     57.98,
-     59.17,
-     59.04,
-     57.48
+     57.95,
+     59.07,
+     59.02,
+     57.49
     ],
     "fatigue": {
      "home": 0.25,
@@ -213,8 +216,11 @@
      "unc_player",
      "lineup_adj"
     ],
-    "debias": null,
-    "no_line": true
+    "debias": {
+     "dm": -0.65,
+     "dt": -0.02
+    },
+    "no_line": false
    }
   }
  ]

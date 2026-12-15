@@ -129,6 +129,10 @@ def played(d, t, name):
 def espn_outs(t):
     d = load(os.path.join(BACK, f"dbdocs/rosters_{t}.json"), {}) or {}
     return [i["player"] for i in d.get("injuries", []) if i.get("status") == "Out"]
+def espn_doubt(t):   # 출전 불투명(데이 투 데이) 중 평소 12분 이상 뛰는 선수
+    d = load(os.path.join(BACK, f"dbdocs/rosters_{t}.json"), {}) or {}
+    mins = {p["name"]: p["min"] for p in PL.get(t, {}).get("players", [])}
+    return [i["player"] for i in d.get("injuries", []) if i.get("status") == "Day-To-Day" and mins.get(i["player"], 0) >= 12]
 def lineup_pattern(t, outs):
     outs = list(dict.fromkeys(list(outs) + [o for o in espn_outs(t) if any(p["name"] == o and p["min"] >= 12 for p in PL.get(t, {}).get("players", []))]))
     core = [p["name"] for p in sorted(PL.get(t, {}).get("players", []), key=lambda p: -p["min"])[:5] if p["name"] not in outs]
@@ -179,9 +183,24 @@ _pf = load(os.path.join(DATA, f"{D}.json"), {}) or {}
 PREVPK = {x["id"]: (x.get("m") or {}).get("pick") for x in _pf.get("nba", [])}
 from build_rules import ah_rule
 def make_pick(m, lines, start, gid, pml=None, pa=None):
+    """확정 전엔 매번 새로 계산. 확정 뒤엔 확정 픽을 그대로 두고, 경기 시작 전까지 '지금 다시 보면'(now)과 패스 여부만 갱신."""
     if not m or D < PICK_START: return None
+    new = _fresh_pick(m, lines, start, pml, pa)
     old = PREVPK.get(gid)
-    if old and old.get("fixed"): return old
+    if old and old.get("fixed"):
+        try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
+        except Exception: t0 = None
+        if new and t0 and dt.datetime.now(dt.timezone.utc) < t0:
+            nw = dict(at=now_kst().strftime("%m-%d %H:%M"))
+            for k in ("ah", "ou"):
+                if new.get(k) and old.get(k):
+                    nw[k] = dict(side=new[k]["side"], p=new[k]["p"], line=new[k].get("line", new[k].get("tv")))
+                    nw["pass_" + k] = new[k]["side"] != old[k]["side"]   # 패스: 확정 뒤 최신 정보로 다시 보니 반대쪽
+            nw["risk"] = new.get("risk")
+            old["now"] = nw
+        return old
+    return new
+def _fresh_pick(m, lines, start, pml=None, pa=None):
     pk = {}
     if m.get("p_ah") is not None and lines["hv"] is not None:
         p = m["p_ah"]; side = "h" if p > 0.5 else "a" if p < 0.5 else ("h" if m["gap_m"] > 0 else "a")
@@ -203,6 +222,15 @@ def make_pick(m, lines, start, gid, pml=None, pa=None):
             p = m["p_ou0"]; side = "o" if p > 0.5 else "u" if p < 0.5 else ("o" if gt > 0 else "u")   # 높은 쪽
             pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=m["t0"], gap=gt)
     if not pk: return None
+    # 추천·주의·민감 (MSF 방식을 NBA 검증 결과로 맞춤)
+    if pa and pk.get("ah"):
+        pk["ah"]["rec"] = bool(pa.get("rec")); pk["ah"]["sup"] = pa.get("sup"); pk["ah"]["nsup"] = pa.get("nsup")
+        dw = pa.get("doubt") or {}
+        if dw.get("who"):
+            alt_side = "h" if dw["p_ah"] >= 0.5 else "a"
+            pk["risk"] = dict(lv="민감" if alt_side != pk["ah"]["side"] else "주의", who=dw["who"], alt=alt_side, alt_p=round(dw["p_ah"] if alt_side == "h" else 1 - dw["p_ah"], 3))
+        else: pk["risk"] = dict(lv="무관", who=[])
+    if pk.get("ou"): pk["ou"]["warn"] = abs(pk["ou"].get("gap") or 0) >= 3   # 시뮬 총점이 라인과 3점 이상 차이: 이번 시즌 41/94(43.6%)
     try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
     except Exception: t0 = None
     pk.update(rule="all2" if pa else "base2", src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
@@ -257,6 +285,11 @@ for g in SL["games"]:
     except Exception: d_et = D
     LU = lineupform.game_view(g["home"], g["away"], d_et, OUTS["home"], OUTS["away"]) if m else None
     PA = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"], OUTS["away"]) if m else None
+    if PA:   # 출전 불투명(데이 투 데이) 주요 선수가 빠지면 픽이 바뀌는지
+        DBT = {s2: [p for p in espn_doubt(g[s2]) if p not in OUTS[s2]] for s2 in ("home", "away")}
+        if DBT["home"] or DBT["away"]:
+            PA2 = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"] + DBT["home"], OUTS["away"] + DBT["away"])
+            if PA2: PA["doubt"] = dict(who=[NK.get(x, x) for x in DBT["home"] + DBT["away"]], p_ah=PA2["p_ah"])
     PML = pickml.predict_ou(g["home"], g["away"], d_et, lines["tv"], lines["hv"], OUTS["home"], OUTS["away"]) if m else None
     nba.append(dict(id=gid, eid=g.get("eid"), time=g["kst"], start=sg.get("start"), status="scheduled",
                     a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]), h2hp=h2h_prev(g["away"], g["home"]),

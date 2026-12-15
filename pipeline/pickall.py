@@ -92,6 +92,9 @@ def _mt(H, A, LG, k):
 
 AH_NAMES = ["핸디", "라인업 기준 예상−라인", "시즌 기준 예상−라인", "홈/원정 성적 차", "휴식일 차", "홈 백투백", "원정 백투백", "홈 4일3경기", "원정 4일3경기", "홈 연승연패", "원정 연승연패",
             "최근5 승률 차", "홈 최근 커버", "원정 최근 커버", "홈 결장", "원정 결장", "기복 합", "홈 공격 상성", "원정 공격 상성", "페이스 차"]
+# 근거 갈래 (추천 판단용). 검증(처음 보는 2시즌 843경기): 픽 쪽을 받치는 갈래 3개 52.2% · 4개 이상 53.6% · 5개 이상 58.8%(지난 57.1%, 이번 66.7%)
+GROUPS = {"라인업": [1, 2, 14, 15], "상성": [17, 18, 19], "흐름": [9, 10, 11, 12, 13], "일정": [4, 5, 6, 7, 8], "홈원정": [3], "기복": [16]}
+REC_MIN = 5
 def _fa(H, A, LG, sp):
     mM, tM, pM = _mt(H, A, LG, "M"); mS, tS, _ = _mt(H, A, LG, "S")
     return [sp, mM + sp, mS + sp, H["venue"] - A["venue"], H["rest"] - A["rest"], H["b2b"], A["b2b"], H["g3"], A["g3"], H["streak"], A["streak"], H["l5"] - A["l5"],
@@ -148,8 +151,11 @@ def predict(home, away, date_et, hv, tv, outs_h=(), outs_a=()):
         # 근거: 표준화 값 × 계수 → 홈 커버 쪽(+)/원정 쪽(−) 기여 큰 순
         mdl = c["m_ah"]; z = mdl[0].transform(xa)[0] * mdl[-1].coef_[0]
         why = sorted([(AH_NAMES[i], round(float(z[i]), 3)) for i in range(len(z))], key=lambda t: -abs(t[1]))[:5]
+        sd_ = 1 if pa_ >= 0.5 else -1
+        sup = {k: round(float(sum(z[i] for i in v)) * sd_, 3) for k, v in GROUPS.items()}   # +면 픽 쪽을 받침
+        nsup = sum(1 for v in sup.values() if v > 0)
         mM, tM, _ = _mt(H, A, LG, "M")
-        return dict(p_ah=round(pa_, 3), p_ou=round(po_, 3), why=why, lu_m=round(mM, 1), lu_t=round(tM + 2 * LG * (H["paceM"] + A["paceM"]) / 200, 1),
+        return dict(p_ah=round(pa_, 3), p_ou=round(po_, 3), why=why, sup=sup, nsup=nsup, rec=nsup >= REC_MIN, lu_m=round(mM, 1), lu_t=round(tM + 2 * LG * (H["paceM"] + A["paceM"]) / 200, 1),
                     f=dict(rest=[H["rest"], A["rest"]], b2b=[H["b2b"], A["b2b"]], streak=[H["streak"], A["streak"]], venue=[round(H["venue"], 1), round(A["venue"], 1)],
                            miss=[round(H["miss"]), round(A["miss"])], l5=[H["l5"], A["l5"]]))
     except Exception as e:

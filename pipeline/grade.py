@@ -117,7 +117,12 @@ def pk_rows(rows):
         a = pk.get("ah")
         if a: res = am + a["hv"]; e["ah"] = dict(side=a["side"], line=a["line"], p=a["p"], gap=a["gap"], w=None if res == 0 else (res > 0) == (a["side"] == "h"))
         o = pk.get("ou")
-        if o: res = at - o["tv"]; e["ou"] = dict(side=o["side"], tv=o["tv"], p=o["p"], gap=o["gap"], w=None if res == 0 else (res > 0) == (o["side"] == "o"))
+        if o: res = at - o["tv"]; e["ou"] = dict(side=o["side"], tv=o["tv"], p=o["p"], gap=o["gap"], w=None if res == 0 else (res > 0) == (o["side"] == "o"), warn=o.get("warn"))
+        if a and "rec" in a: e["ah"]["rec"] = a["rec"]; e["ah"]["nsup"] = a.get("nsup")
+        if pk.get("risk"): e["risk"] = pk["risk"].get("lv")
+        nw = pk.get("now") or {}
+        for k in ("ah", "ou"):   # 패스: 확정 뒤 다시 보니 반대쪽 → 그 반대쪽(지금 다시 보면)도 따로 채점
+            if nw.get("pass_" + k) and e.get(k) and e[k]["w"] is not None: e["pass_" + k] = True; e["now_" + k + "_w"] = not e[k]["w"]
         out.append(e)
     return out
 def pk_sum(es, key):
@@ -138,6 +143,15 @@ def pk_buckets(es, key):
 from build_rules import ah_rule as _ah_rule
 CUR_RULE = "all2"   # 지금 픽 규칙: 핸디 = 종합 픽 모델(pickall) 높은 쪽, 언오버 = 시뮬 최종 예상 총점 vs 라인(성적 페이지 방식), 언오버 = 픽 모델 높은 쪽
 PE_ALL = pk_rows(log); PE = [e for e in PE_ALL if e["rule"] == CUR_RULE]; PO = [e for e in PE_ALL if e["rule"] != CUR_RULE]
+def tag_sum(es):   # 추천·주의·민감·패스별 성적
+    f = lambda L, k="ah": pk_sum(L, k)
+    T = [e for e in es if e.get("ah") and "rec" in e["ah"]]
+    return dict(n=len(T), rec=f([e for e in T if e["ah"].get("rec")]), norec=f([e for e in T if not e["ah"].get("rec")]),
+                risk={lv: f([e for e in T if e.get("risk") == lv]) for lv in ("무관", "주의", "민감")},
+                ou_warn=f([e for e in es if e.get("ou") and e["ou"].get("warn")], "ou"), ou_ok=f([e for e in es if e.get("ou") and e["ou"].get("warn") is False], "ou"),
+                pass_ah=dict(first=f([e for e in es if e.get("pass_ah")]), now=dict(w=sum(1 for e in es if e.get("pass_ah") and e.get("now_ah_w")), n=sum(1 for e in es if e.get("pass_ah")))),
+                pass_ou=dict(first=f([e for e in es if e.get("pass_ou")], "ou"), now=dict(w=sum(1 for e in es if e.get("pass_ou") and e.get("now_ou_w")), n=sum(1 for e in es if e.get("pass_ou")))))
+report["pk_tags"] = tag_sum(PE_ALL)
 report["pk"] = dict(since=min([e["date"] for e in PE], default=None), n=len(PE), ah=pk_sum(PE, "ah"), ou=pk_sum(PE, "ou"), b_ah=pk_buckets(PE, "ah"), b_ou=pk_buckets(PE, "ou"), games=PE[-30:][::-1])
 report["pk_old"] = dict(rule="이전 규칙", n=len(PO), ah=pk_sum(PO, "ah"), ou=pk_sum(PO, "ou"), games=PO[-30:][::-1])
 # 백테스트(172경기)로 같은 규칙(높은 쪽)을 돌린 기록

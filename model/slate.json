@@ -59,19 +59,28 @@
      "ko": "프리차드",
      "full": "Payton Pritchard",
      "src": "dpm"
+    },
+    {
+     "team": "WAS",
+     "p": 0.5,
+     "d_off": -0.02,
+     "d_de": 0.01,
+     "ko": "사르",
+     "full": "Alex Sarr",
+     "src": "dpm"
     }
    ],
    "mkt": [
     -11.5,
-    216.5
+    217.5
    ],
    "open": [
     -11.5,
     215.5
    ],
    "ml": {
-    "home": -574.0,
-    "away": 429.0
+    "home": -585.0,
+    "away": 435.0
    },
    "grade": "B",
    "ctx": [],
@@ -91,21 +100,21 @@
    },
    "sd_f": 1.066,
    "model": {
-    "home_win": 0.7619,
-    "margin_mean": 12.46,
-    "total_mean": 215.75,
-    "home_pts": 114.1,
-    "away_pts": 101.64,
+    "home_win": 0.7508,
+    "margin_mean": 11.7,
+    "total_mean": 216.19,
+    "home_pts": 113.94,
+    "away_pts": 102.24,
     "pace": 98.34,
     "pace_bias": -1.13,
     "sd_f": 1.066,
     "ppp_home": 1.198,
     "ppp_away": 1.0263,
     "q_totals": [
-     53.35,
-     54.46,
-     54.35,
-     52.69
+     53.48,
+     54.61,
+     54.47,
+     52.73
     ],
     "fatigue": {
      "home": 0.5,
@@ -119,7 +128,7 @@
     ],
     "debias": {
      "dm": 2.55,
-     "dt": -4.74
+     "dt": -4.4
     },
     "no_line": false
    }
@@ -152,16 +161,16 @@
    "unc": null,
    "unc2": [],
    "mkt": [
-    null,
-    null
+    -2.5,
+    212.5
    ],
    "open": [
-    null,
-    null
+    -2.5,
+    212.5
    ],
    "ml": {
-    "home": null,
-    "away": null
+    "home": -141.0,
+    "away": 119.0
    },
    "grade": "B",
    "ctx": [],
@@ -169,6 +178,15 @@
    "picks": [],
    "against": [],
    "adj": {
+    "LAC": {
+     "off": -0.03,
+     "de": 0.01,
+     "tov": 0.0,
+     "why": [
+      "Yanic Konan Niederhauser 결장(출전시간 비중 5%, 반영 1%, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.1 · 수비 +0.0 (마진 -0.1·토탈 -0.0/100포세션)"
+     ],
+     "src": "dpm"
+    },
     "CHA": {
      "off": -0.02,
      "de": 0.0,
@@ -181,21 +199,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.582,
-    "margin_mean": 3.21,
-    "total_mean": 213.21,
-    "home_pts": 108.21,
-    "away_pts": 105.0,
+    "home_win": 0.5809,
+    "margin_mean": 3.55,
+    "total_mean": 207.15,
+    "home_pts": 105.35,
+    "away_pts": 101.8,
     "pace": 96.48,
     "pace_bias": -1.13,
     "sd_f": 1.075,
-    "ppp_home": 1.1248,
-    "ppp_away": 1.0594,
+    "ppp_home": 1.1249,
+    "ppp_away": 1.0589,
     "q_totals": [
-     52.63,
-     53.61,
-     53.54,
-     52.4
+     51.05,
+     52.1,
+     52.06,
+     50.93
     ],
     "fatigue": {
      "home": 0.0,
@@ -206,8 +224,11 @@
      "3pt_gap",
      "lineup_adj"
     ],
-    "debias": null,
-    "no_line": true
+    "debias": {
+     "dm": 0.33,
+     "dt": -6.09
+    },
+    "no_line": false
    }
   },
   {
@@ -235,27 +256,19 @@
    },
    "sit": 0,
    "note": "PHX: 직전 ATL@PHX 12/14(미국) · DET: 직전 BKN@DET 12/14(미국)",
-   "unc": {
-    "team": "PHX",
-    "p": 0.5,
-    "d_off": -0.67,
-    "d_de": 0.19,
-    "ko": "길레스피",
-    "full": "Collin Gillespie",
-    "src": "dpm"
-   },
+   "unc": null,
    "unc2": [],
    "mkt": [
-    null,
-    null
+    -5.5,
+    215.5
    ],
    "open": [
-    null,
-    null
+    -5.5,
+    216.5
    ],
    "ml": {
-    "home": null,
-    "away": null
+    "home": -197.0,
+    "away": 165.0
    },
    "grade": "B",
    "ctx": [],
@@ -264,11 +277,13 @@
    "against": [],
    "adj": {
     "PHX": {
-     "off": -0.22,
-     "de": 0.04,
+     "off": -0.91,
+     "de": 0.23,
      "tov": 0.0,
      "why": [
-      "Luke Kennard 결장(출전시간 비중 7%, 반영 5%, 이적생, DPM -0.5 · 공격 +0.1) → 공격 -0.4 · 수비 +0.1 (마진 -0.4·토탈 -0.3/100포세션)"
+      "Collin Gillespie 결장(출전시간 비중 11%, 반영 11%, DPM +0.7 · 공격 +0.5) → 공격 -1.1 · 수비 +0.3 (마진 -1.4·토탈 -0.8/100포세션)",
+      "Luke Kennard 결장(출전시간 비중 7%, 반영 5%, 이적생, DPM -0.5 · 공격 +0.1) → 공격 -0.4 · 수비 +0.1 (마진 -0.4·토탈 -0.3/100포세션)",
+      "Koa Peat 결장(출전시간 비중 2%, 반영 1%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 -0.0/100포세션)"
      ],
      "src": "dpm"
     },
@@ -286,34 +301,36 @@
      "src": "dpm"
     }
    },
-   "sd_f": 1.021,
+   "sd_f": 0.964,
    "model": {
-    "home_win": 0.5315,
-    "margin_mean": 1.24,
-    "total_mean": 215.88,
-    "home_pts": 108.56,
-    "away_pts": 107.32,
+    "home_win": 0.5454,
+    "margin_mean": 2.72,
+    "total_mean": 210.78,
+    "home_pts": 106.75,
+    "away_pts": 104.03,
     "pace": 97.57,
     "pace_bias": -1.13,
-    "sd_f": 1.021,
-    "ppp_home": 1.0863,
-    "ppp_away": 1.0733,
+    "sd_f": 0.964,
+    "ppp_home": 1.0895,
+    "ppp_away": 1.0619,
     "q_totals": [
-     53.22,
-     54.28,
-     54.21,
-     53.11
+     51.91,
+     52.94,
+     52.92,
+     51.91
     ],
     "fatigue": {
      "home": 0.5,
      "away": 0.0
     },
     "tags": [
-     "unc_player",
      "lineup_adj"
     ],
-    "debias": null,
-    "no_line": true
+    "debias": {
+     "dm": 1.07,
+     "dt": -5.08
+    },
+    "no_line": false
    }
   },
   {
@@ -350,7 +367,16 @@
     "full": "Tyrese Haliburton",
     "src": "dpm"
    },
-   "unc2": [],
+   "unc2": [
+    {
+     "team": "GSW",
+     "p": 0.5,
+     "d_off": null,
+     "d_de": null,
+     "ko": "드레이먼드 그린",
+     "full": "Draymond Green"
+    }
+   ],
    "mkt": [
     null,
     null
@@ -382,21 +408,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4954,
-    "margin_mean": -0.01,
-    "total_mean": 227.99,
-    "home_pts": 113.99,
-    "away_pts": 114.0,
+    "home_win": 0.4973,
+    "margin_mean": 0.07,
+    "total_mean": 228.04,
+    "home_pts": 114.05,
+    "away_pts": 113.99,
     "pace": 100.91,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1179,
     "ppp_away": 1.1177,
     "q_totals": [
-     56.21,
-     57.39,
-     57.29,
-     55.92
+     56.28,
+     57.4,
+     57.31,
+     55.93
     ],
     "fatigue": {
      "home": 0.25,
@@ -476,21 +502,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4572,
+    "home_win": 0.4589,
     "margin_mean": -1.59,
-    "total_mean": 221.45,
-    "home_pts": 109.93,
-    "away_pts": 111.52,
+    "total_mean": 221.31,
+    "home_pts": 109.86,
+    "away_pts": 111.45,
     "pace": 98.98,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.0898,
     "ppp_away": 1.1047,
     "q_totals": [
-     54.64,
-     55.76,
-     55.55,
-     54.39
+     54.58,
+     55.73,
+     55.61,
+     54.33
     ],
     "fatigue": {
      "home": 0.0,
@@ -532,24 +558,15 @@
    "sit": 0,
    "note": "DAL: 직전 MIL@DAL 12/14(미국) · BKN: 직전 BKN@DET 12/14(미국)",
    "unc": {
-    "team": "BKN",
+    "team": "DAL",
     "p": 0.5,
-    "d_off": -0.03,
-    "d_de": 0.0,
-    "ko": "트레이 머피",
-    "full": "Trey Murphy III",
+    "d_off": -0.61,
+    "d_de": 0.06,
+    "ko": "어빙",
+    "full": "Kyrie Irving",
     "src": "dpm"
    },
    "unc2": [
-    {
-     "team": "DAL",
-     "p": 0.5,
-     "d_off": -0.61,
-     "d_de": 0.06,
-     "ko": "어빙",
-     "full": "Kyrie Irving",
-     "src": "dpm"
-    },
     {
      "team": "DAL",
      "p": 0.5,
@@ -600,21 +617,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.4288,
-    "margin_mean": -2.72,
-    "total_mean": 221.91,
-    "home_pts": 109.59,
-    "away_pts": 112.32,
+    "home_win": 0.4267,
+    "margin_mean": -2.75,
+    "total_mean": 221.72,
+    "home_pts": 109.49,
+    "away_pts": 112.23,
     "pace": 100.21,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0654,
     "ppp_away": 1.1175,
     "q_totals": [
-     54.65,
-     55.81,
+     54.75,
      55.84,
-     54.51
+     55.73,
+     54.36
     ],
     "fatigue": {
      "home": 0.75,
@@ -656,24 +673,15 @@
    "sit": 0,
    "note": "SAS: 직전 LAC@SAS 12/13(미국) · TOR: 직전 TOR@CHA 12/14(미국)",
    "unc": {
-    "team": "TOR",
+    "team": "SAS",
     "p": 0.5,
-    "d_off": -0.68,
-    "d_de": 0.05,
-    "ko": "배럿",
-    "full": "RJ Barrett",
+    "d_off": -0.89,
+    "d_de": 0.19,
+    "ko": "하퍼",
+    "full": "Dylan Harper",
     "src": "dpm"
    },
    "unc2": [
-    {
-     "team": "SAS",
-     "p": 0.5,
-     "d_off": -0.89,
-     "d_de": 0.19,
-     "ko": "하퍼",
-     "full": "Dylan Harper",
-     "src": "dpm"
-    },
     {
      "team": "TOR",
      "p": 0.5,
@@ -726,11 +734,11 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.4343,
-    "margin_mean": -2.52,
-    "total_mean": 220.71,
-    "home_pts": 109.1,
-    "away_pts": 111.61,
+    "home_win": 0.4411,
+    "margin_mean": -2.21,
+    "total_mean": 220.96,
+    "home_pts": 109.37,
+    "away_pts": 111.58,
     "pace": 100.08,
     "pace_bias": -1.13,
     "sd_f": 1.021,
@@ -738,9 +746,9 @@
     "ppp_away": 1.0903,
     "q_totals": [
      54.47,
-     55.47,
-     55.43,
-     54.25
+     55.56,
+     55.49,
+     54.33
     ],
     "fatigue": {
      "home": 0.5,
@@ -824,20 +832,20 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.5504,
-    "margin_mean": 1.95,
-    "total_mean": 230.46,
-    "home_pts": 116.2,
-    "away_pts": 114.25,
+    "home_win": 0.5477,
+    "margin_mean": 1.87,
+    "total_mean": 230.66,
+    "home_pts": 116.26,
+    "away_pts": 114.4,
     "pace": 102.97,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1263,
     "ppp_away": 1.1015,
     "q_totals": [
-     56.86,
-     58.03,
-     57.93,
+     56.95,
+     58.01,
+     58.0,
      56.52
     ],
     "fatigue": {
@@ -876,19 +884,27 @@
    },
    "sit": 0,
    "note": "MIA: 직전 MIA@CHI 12/14(미국) · MEM: 직전 GSW@MEM 12/14(미국)",
-   "unc": null,
+   "unc": {
+    "team": "MIA",
+    "p": 0.5,
+    "d_off": -0.02,
+    "d_de": 0.05,
+    "ko": "요비치",
+    "full": "Nikola Jovic",
+    "src": "dpm"
+   },
    "unc2": [],
    "mkt": [
-    null,
-    null
+    1.5,
+    230.5
    ],
    "open": [
-    null,
-    null
+    1.5,
+    230.5
    ],
    "ml": {
-    "home": null,
-    "away": null
+    "home": 107.0,
+    "away": -126.0
    },
    "grade": "B",
    "ctx": [],
@@ -910,20 +926,20 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.4624,
-    "margin_mean": -1.53,
-    "total_mean": 231.99,
-    "home_pts": 115.23,
-    "away_pts": 116.76,
+    "home_win": 0.4491,
+    "margin_mean": -2.21,
+    "total_mean": 231.93,
+    "home_pts": 114.86,
+    "away_pts": 117.07,
     "pace": 101.25,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1177,
     "ppp_away": 1.1517,
     "q_totals": [
-     57.26,
-     58.42,
-     58.32,
+     57.25,
+     58.38,
+     58.31,
      56.85
     ],
     "fatigue": {
@@ -931,10 +947,14 @@
      "away": 0.0
     },
     "tags": [
+     "unc_player",
      "lineup_adj"
     ],
-    "debias": null,
-    "no_line": true
+    "debias": {
+     "dm": -0.65,
+     "dt": -0.02
+    },
+    "no_line": false
    }
   },
   {
@@ -962,15 +982,7 @@
    },
    "sit": 0,
    "note": "NYK: 직전 NYK@HOU 12/14(미국) · NOP: 직전 NOP@LAL 12/14(미국)",
-   "unc": {
-    "team": "NYK",
-    "p": 0.5,
-    "d_off": -0.47,
-    "d_de": 0.13,
-    "ko": "맥브라이드",
-    "full": "Miles McBride",
-    "src": "dpm"
-   },
+   "unc": null,
    "unc2": [],
    "mkt": [
     null,
@@ -991,10 +1003,12 @@
    "against": [],
    "adj": {
     "NYK": {
-     "off": -0.02,
-     "de": 0.0,
+     "off": -0.4,
+     "de": 0.14,
      "tov": 0.0,
      "why": [
+      "Miles McBride 결장(출전시간 비중 8%, 반영 6%, DPM +1.2 · 공격 +0.8) → 공격 -0.8 · 수비 +0.2 (마진 -1.0·토탈 -0.6/100포세션)",
+      "Mohamed Diawara 결장(출전시간 비중 5%, 반영 3%, DPM -2.8 · 공격 -2.0) → 공격 +0.1 · 수비 +0.0 (마진 +0.1·토탈 +0.1/100포세션)",
       "Jordan Clarkson 결장(출전시간 비중 4%, 반영 2%, DPM -1.7 · 공격 -0.8) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 -0.0/100포세션)"
      ],
      "src": "dpm"
@@ -1012,20 +1026,20 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.3235,
-    "margin_mean": -6.76,
-    "total_mean": 228.67,
-    "home_pts": 110.95,
-    "away_pts": 117.72,
+    "home_win": 0.3321,
+    "margin_mean": -6.36,
+    "total_mean": 228.61,
+    "home_pts": 111.13,
+    "away_pts": 117.49,
     "pace": 100.23,
     "pace_bias": -1.13,
     "sd_f": 1.013,
-    "ppp_home": 1.0774,
-    "ppp_away": 1.1839,
+    "ppp_home": 1.0797,
+    "ppp_away": 1.1776,
     "q_totals": [
-     56.55,
-     57.64,
-     57.51,
+     56.46,
+     57.63,
+     57.55,
      55.94
     ],
     "fatigue": {
@@ -1035,7 +1049,6 @@
     "tags": [
      "pace_gap",
      "3pt_gap",
-     "unc_player",
      "lineup_adj"
     ],
     "debias": null,
@@ -1119,21 +1132,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.7928,
-    "margin_mean": 12.54,
+    "home_win": 0.7956,
+    "margin_mean": 12.52,
     "total_mean": 226.04,
-    "home_pts": 119.29,
-    "away_pts": 106.75,
+    "home_pts": 119.28,
+    "away_pts": 106.76,
     "pace": 100.27,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.2187,
     "ppp_away": 1.0075,
     "q_totals": [
-     56.08,
-     57.15,
-     57.01,
-     54.99
+     56.05,
+     57.14,
+     57.06,
+     54.96
     ],
     "fatigue": {
      "home": 0.0,
@@ -1184,30 +1197,21 @@
    },
    "unc2": [
     {
-     "team": "HOU",
-     "p": 0.5,
-     "d_off": -0.51,
-     "d_de": 0.3,
-     "ko": "밴블릿",
-     "full": "Fred VanVleet",
-     "src": "dpm"
-    },
-    {
-     "team": "MIL",
-     "p": 0.5,
-     "d_off": -0.38,
-     "d_de": 0.06,
-     "ko": "하케스",
-     "full": "Jaime Jaquez Jr.",
-     "src": "dpm"
-    },
-    {
      "team": "MIL",
      "p": 0.5,
      "d_off": 0.19,
      "d_de": -0.07,
      "ko": "쿠즈마",
      "full": "Kyle Kuzma",
+     "src": "dpm"
+    },
+    {
+     "team": "MIL",
+     "p": 0.5,
+     "d_off": -0.15,
+     "d_de": 0.05,
+     "ko": "아멘트",
+     "full": "Nate Ament",
      "src": "dpm"
     }
    ],
@@ -1230,10 +1234,11 @@
    "against": [],
    "adj": {
     "MIL": {
-     "off": -0.25,
-     "de": 0.23,
+     "off": -0.62,
+     "de": 0.28,
      "tov": 0.0,
      "why": [
+      "Jaime Jaquez Jr. 결장(출전시간 비중 12%, 반영 9%, 이적생, DPM -0.5 · 공격 +0.1) → 공격 -0.6 · 수비 +0.1 (마진 -0.7·토탈 -0.5/100포세션)",
       "Myles Turner 결장(출전시간 비중 11%, 반영 8%, DPM -0.0 · 공격 -0.9) → 공격 -0.4 · 수비 +0.4 (마진 -0.8·토탈 -0.0/100포세션)"
      ],
      "src": "dpm"
@@ -1241,21 +1246,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.7051,
-    "margin_mean": 8.61,
-    "total_mean": 229.22,
-    "home_pts": 118.91,
-    "away_pts": 110.31,
+    "home_win": 0.7227,
+    "margin_mean": 9.37,
+    "total_mean": 229.18,
+    "home_pts": 119.28,
+    "away_pts": 109.91,
     "pace": 100.8,
     "pace_bias": -1.13,
     "sd_f": 1.11,
-    "ppp_home": 1.2183,
-    "ppp_away": 1.0528,
+    "ppp_home": 1.2192,
+    "ppp_away": 1.0467,
     "q_totals": [
-     56.74,
-     57.84,
-     57.7,
-     55.97
+     56.8,
+     57.79,
+     57.78,
+     55.92
     ],
     "fatigue": {
      "home": 1.0,
@@ -1344,6 +1349,15 @@
    "picks": [],
    "against": [],
    "adj": {
+    "LAL": {
+     "off": 0.01,
+     "de": 0.0,
+     "tov": 0.0,
+     "why": [
+      "Bronny James 결장(출전시간 비중 1%, 반영 0%, DPM -2.3 · 공격 -1.8) → 공격 +0.0 · 수비 +0.0 (마진 +0.0·토탈 +0.0/100포세션)"
+     ],
+     "src": "dpm"
+    },
     "MIN": {
      "off": -0.58,
      "de": 0.09,
@@ -1357,21 +1371,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.5553,
-    "margin_mean": 2.14,
-    "total_mean": 233.68,
-    "home_pts": 117.91,
-    "away_pts": 115.77,
+    "home_win": 0.5526,
+    "margin_mean": 2.11,
+    "total_mean": 233.49,
+    "home_pts": 117.8,
+    "away_pts": 115.69,
     "pace": 101.72,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.1502,
-    "ppp_away": 1.1395,
+    "ppp_away": 1.1396,
     "q_totals": [
-     57.7,
-     58.82,
-     58.72,
-     57.29
+     57.63,
+     58.74,
+     58.68,
+     57.26
     ],
     "fatigue": {
      "home": 0.25,

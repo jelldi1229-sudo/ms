@@ -372,7 +372,8 @@ function pickChips(g, lv) {
   const tm = (side) => esc(side === 'h' ? g.h.n : g.a.n);
   const a = pk.ah ? `<span class="pkc ah"><small>핸디</small>${tm(pk.ah.side)} ${lnum(pk.ah.line)}<span class="ptg">${hTag(pk.ah.line)}</span>${mk(r.ah)}</span>` : '';
   const o = pk.ou ? `<span class="pkc ou"><small>언오버</small>${pk.ou.side === 'o' ? '오버' : '언더'} ${pk.ou.tv}${mk(r.ou)}</span>` : '';
-  return `<div class="pkrow">${a}${o}${pkTags(pk)}${pk.fixed ? '' : '<span class="small" style="align-self:center">잠정</span>'}</div>`;
+  const nw = pk.now || {}, na = (nw.chg_ah || nw.pass_ah) && nw.ah ? `<span class="pkc ah" style="box-shadow:0 0 0 2px #ef233c"><small>바뀐 핸디</small>${tm(nw.ah.side)} ${lnum(nw.ah.line)}<span class="ptg">${hTag(nw.ah.line)}</span></span>` : '', no = (nw.chg_ou || nw.pass_ou) && nw.ou ? `<span class="pkc ou" style="box-shadow:0 0 0 2px #ef233c"><small>바뀐 언오버</small>${nw.ou.side === 'o' ? '오버' : '언더'} ${nw.ou.line}</span>` : '';
+  return `<div class="pkrow">${a}${o}${na}${no}${pkTags(pk)}${pk.fixed ? '' : '<span class="small" style="align-self:center">잠정</span>'}</div>`;
 }
 function nbaCard(g) {
   const lv = liveOf(g), R = lineResult(g, lv);
@@ -572,7 +573,9 @@ function injTab(g) {
 // 추천·주의·민감·패스 표시 (MSF 방식을 NBA 검증으로 맞춤)
 function pkTags(pk, big) {
   if (!pk) return ''; const t = [], nw = pk.now || {};
-  if (nw.pass_ah || nw.pass_ou) t.push(`<span class="tag pass">패스${nw.pass_ah && nw.pass_ou ? '' : nw.pass_ah ? ' 핸디' : ' 언오버'}</span>`);
+  const cA = nw.chg_ah || nw.pass_ah, cO = nw.chg_ou || nw.pass_ou;
+  if (cA || cO) t.push(`<span class="tag pass">바뀜${cA && cO ? '' : cA ? ' 핸디' : ' 언오버'}</span>`);
+  if (cA && nw.ah && nw.ah.rec) t.push('<span class="tag grn">바뀐 픽 추천</span>');
   if (pk.ah && pk.ah.rec) t.push('<span class="tag grn">추천</span>');
   const rk = (pk.risk || {}).lv; if (rk === '민감') t.push('<span class="tag org">민감</span>'); else if (rk === '주의') t.push('<span class="tag yel">주의</span>');
   if (pk.ou && pk.ou.warn) t.push('<span class="tag yel">언오버 주의</span>');
@@ -580,8 +583,9 @@ function pkTags(pk, big) {
 }
 function pkTagBox(g, pk) {
   if (!pk) return ''; const L = [], nw = pk.now || {}, tm = s => esc(s === 'h' ? g.h.n : g.a.n), MR = S.mr || {}, T = MR.pk_tags, q = b => b && b.n ? `${b.w}/${b.n} (${(b.w / b.n * 100).toFixed(1)}%)` : '아직 없음';
-  if (nw.pass_ah) L.push(`<b style="color:#ef233c">패스(핸디)</b> 확정 뒤 최신 정보(${esc(nw.at)})로 다시 보니 <b>${tm(nw.ah.side)} ${lnum(nw.ah.line)}</b> 쪽(${(nw.ah.p * 100).toFixed(1)}%)이에요. 확정 픽은 그대로 두고 두 쪽 다 채점해요.`);
-  if (nw.pass_ou) L.push(`<b style="color:#ef233c">패스(언오버)</b> 최신 정보로 다시 보니 <b>${nw.ou.side === 'o' ? '오버' : '언더'} ${nw.ou.line}</b> 쪽이에요.`);
+  const rs = a => a && a.length ? ` <span class="small">근거: ${esc(a.join(' · '))}</span>` : '';
+  if (nw.chg_ah || nw.pass_ah) L.push(`<b style="color:#ef233c">바뀜(핸디)</b> 확정 뒤 최신 정보(${esc(nw.at)})로 다시 보니 <b>${tm(nw.ah.side)} ${lnum(nw.ah.line)}</b>(${(nw.ah.p * 100).toFixed(1)}%)${nw.ah.rec ? ' · <b class="up">추천</b>' : ''}이에요.${rs(nw.why_ah)} 확정 픽은 그대로 두고 두 쪽 다 채점해요.`);
+  if (nw.chg_ou || nw.pass_ou) L.push(`<b style="color:#ef233c">바뀜(언오버)</b> 다시 보니 <b>${nw.ou.side === 'o' ? '오버' : '언더'} ${nw.ou.line}</b>이에요.${rs(nw.why_ou)}`);
   const nm = o => Object.entries(o || {}).filter(([, v]) => v > 0).map(([k]) => k).join('·') || '없음', cn = o => Object.entries(o || {}).filter(([, v]) => v < 0).map(([k]) => k).join('·') || '없음';
   const wr = pk.ah && pk.ah.wp != null ? ` · 받침 무게 ${pk.ah.wp.toFixed(2)} vs 반대 ${pk.ah.wc.toFixed(2)}${pk.ah.wc > 0 ? ` (${(pk.ah.wp / pk.ah.wc).toFixed(1)}배)` : ''}` : '';
   if (pk.ah && pk.ah.rec) L.push(`<b class="up">추천</b> 핸디 픽을 받쳐주는 그림 ${pk.ah.nsup}개(${esc(nm(pk.ah.sup))}), 반대 그림 ${esc(cn(pk.ah.sup))}${wr}. 받침 그림 5개 이상이거나, 4개 이상에 받침 무게가 반대의 2배 이상이면 추천이에요. 검증(처음 보는 845경기)에서 추천 196경기 58.7%, 추천 아님 50.1%였어요.`);
@@ -591,7 +595,7 @@ function pkTagBox(g, pk) {
   else if (rk.lv === '주의') L.push(`<b style="color:#a16207">주의</b> 출전 불투명: ${esc((rk.who || []).join(', '))}. 빠져도 핸디 픽 방향은 같아요(${tm(rk.alt)} ${(rk.alt_p * 100).toFixed(1)}%).`);
   if (pk.ou && pk.ou.warn) L.push(`<b style="color:#a16207">언오버 주의</b> 모델 총점이 라인과 ${Math.abs(pk.ou.gap).toFixed(1)}점 차이 나요. 이번 시즌 3점 이상 차이 난 경기는 41/94(43.6%)로 오히려 덜 맞았어요.`);
   if (!L.length) return '';
-  const rec = T && T.n ? `<div class="small" style="margin-top:4px">표시별 실제 성적 — 추천 ${q(T.rec)} · 추천 아님 ${q(T.norec)} · 민감 ${q(T.risk && T.risk['민감'])} · 패스 핸디(확정 픽) ${q(T.pass_ah && T.pass_ah.first)}</div>` : '';
+  const rec = T && T.n ? `<div class="small" style="margin-top:4px">표시별 실제 성적 — 추천 ${q(T.rec)} · 추천 아님 ${q(T.norec)} · 민감 ${q(T.risk && T.risk['민감'])} · 바뀜 핸디 — 확정 픽 ${q(T.pass_ah && T.pass_ah.first)} / 바뀐 픽 ${q(T.pass_ah && T.pass_ah.now)}</div>` : '';
   return `<div class="box" style="display:block;text-align:left;font-size:13px;line-height:1.7">${L.join('<br>')}${rec}</div>`;
 }
 function pickCard(g) {
@@ -619,7 +623,7 @@ function pickCard(g) {
   }
   return `<section class="card pad col" style="gap:10px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">모델 픽 <span class="small" style="font-weight:400">${pk.fixed ? '확정 · 경기 중에도 바뀌지 않아요' : '잠정 · 경기 3시간 전에 확정돼요'} · ${esc(pk.at || '')} 기준</span></div>${pkTags(pk)}</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px">${ah}${ou}</div>${pkTagBox(g, pk)}
-    <div class="small" style="line-height:1.6">마핸 = 마이너스 핸디(점수를 주는 쪽), 플핸 = 플러스 핸디(점수를 받는 쪽). 핸디는 종합 모델(라인업·홈원정·연승연패·휴식·상성·결장·기복) 확률이 높은 쪽, 언오버는 모델 최종 예상 총점(보정 후)과 라인 비교예요(12/11부터). 추천은 핸디 픽을 받쳐주는 그림이 5개 이상이거나 4개 이상에 받침 무게가 반대의 2배 이상일 때, 주의·민감은 출전 불투명 선수가 있을 때(민감 = 그 선수가 빠지면 픽이 바뀜), 패스는 확정 뒤 최신 정보로 다시 보니 반대쪽일 때예요. 핸디 백테스트는 지난 경기를 같은 규칙으로 다시 돌린 값이에요. 이미 확정된 픽은 바뀌지 않아요. 표본이 작아서 우연일 수 있어요.</div></section>`;
+    <div class="small" style="line-height:1.6">마핸 = 마이너스 핸디(점수를 주는 쪽), 플핸 = 플러스 핸디(점수를 받는 쪽). 핸디는 종합 모델(라인업·홈원정·연승연패·휴식·상성·결장·기복) 확률이 높은 쪽, 언오버는 모델 최종 예상 총점(보정 후)과 라인 비교예요(12/11부터). 추천은 핸디 픽을 받쳐주는 그림이 5개 이상이거나 4개 이상에 받침 무게가 반대의 2배 이상일 때, 주의·민감은 출전 불투명 선수가 있을 때(민감 = 그 선수가 빠지면 픽이 바뀜), 바뀜은 확정 뒤 라인 변동이나 결장·출전 불투명 변동이 생겨 다시 보니 반대쪽일 때예요(근거 없는 흔들림은 표시 안 해요). 핸디 백테스트는 지난 경기를 같은 규칙으로 다시 돌린 값이에요. 이미 확정된 픽은 바뀌지 않아요. 표본이 작아서 우연일 수 있어요.</div></section>`;
 }
 function modelTab(g) {
   const md = g.m.md, L = g.m.lines, per = g.m.per; if (!md) return '<div class="card empty">이 경기는 아직 모델 결과가 없어요.</div>';

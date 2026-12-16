@@ -121,8 +121,9 @@ def pk_rows(rows):
         if a and "rec" in a: e["ah"]["rec"] = a["rec"]; e["ah"]["nsup"] = a.get("nsup")
         if pk.get("risk"): e["risk"] = pk["risk"].get("lv")
         nw = pk.get("now") or {}
-        for k in ("ah", "ou"):   # 패스: 확정 뒤 다시 보니 반대쪽 → 그 반대쪽(지금 다시 보면)도 따로 채점
-            if nw.get("pass_" + k) and e.get(k) and e[k]["w"] is not None: e["pass_" + k] = True; e["now_" + k + "_w"] = not e[k]["w"]
+        for k in ("ah", "ou"):   # 바뀜: 확정 뒤 근거(라인·결장 변동)가 있어 반대쪽이 된 픽 → 바뀐 픽도 따로 채점
+            if (nw.get("chg_" + k) or nw.get("pass_" + k)) and e.get(k) and e[k]["w"] is not None:
+                e["pass_" + k] = True; e["now_" + k + "_w"] = not e[k]["w"]; e["now_" + k + "_rec"] = bool((nw.get(k) or {}).get("rec"))
         out.append(e)
     return out
 def pk_sum(es, key):
@@ -150,6 +151,7 @@ def tag_sum(es):   # 추천·주의·민감·패스별 성적
                 risk={lv: f([e for e in T if e.get("risk") == lv]) for lv in ("무관", "주의", "민감")},
                 ou_warn=f([e for e in es if e.get("ou") and e["ou"].get("warn")], "ou"), ou_ok=f([e for e in es if e.get("ou") and e["ou"].get("warn") is False], "ou"),
                 pass_ah=dict(first=f([e for e in es if e.get("pass_ah")]), now=dict(w=sum(1 for e in es if e.get("pass_ah") and e.get("now_ah_w")), n=sum(1 for e in es if e.get("pass_ah")))),
+                chg_rec=dict(w=sum(1 for e in es if e.get("pass_ah") and e.get("now_ah_rec") and e.get("now_ah_w")), n=sum(1 for e in es if e.get("pass_ah") and e.get("now_ah_rec"))),
                 pass_ou=dict(first=f([e for e in es if e.get("pass_ou")], "ou"), now=dict(w=sum(1 for e in es if e.get("pass_ou") and e.get("now_ou_w")), n=sum(1 for e in es if e.get("pass_ou")))))
 report["pk_tags"] = tag_sum(PE_ALL)
 report["pk"] = dict(since=min([e["date"] for e in PE], default=None), n=len(PE), ah=pk_sum(PE, "ah"), ou=pk_sum(PE, "ou"), b_ah=pk_buckets(PE, "ah"), b_ou=pk_buckets(PE, "ou"), games=PE[-30:][::-1])

@@ -182,8 +182,27 @@ PICK_FIX_H = 3              # 경기 시작 3시간 전부터 픽 확정(그 뒤
 _pf = load(os.path.join(DATA, f"{D}.json"), {}) or {}
 PREVPK = {x["id"]: (x.get("m") or {}).get("pick") for x in _pf.get("nba", [])}
 from build_rules import ah_rule
-def make_pick(m, lines, start, gid, pml=None, pa=None):
-    """확정 전엔 매번 새로 계산. 확정 뒤엔 확정 픽을 그대로 두고, 경기 시작 전까지 '지금 다시 보면'(now)과 패스 여부만 갱신."""
+def _snap(lines, ctx):   # 확정할 때의 라인·결장·불투명 명단 (바뀜 근거 비교용)
+    ctx = ctx or {}
+    return dict(hv=lines.get("hv"), tv=lines.get("tv"), src=lines.get("src"),
+                outs={k: sorted(v) for k, v in (ctx.get("outs") or {}).items()}, doubt={k: sorted(v) for k, v in (ctx.get("doubt") or {}).items()})
+def _reasons(sn, lines, ctx, key):
+    """확정 때와 지금을 비교한 바뀜 근거. key: ah(핸디)/ou(언오버)"""
+    R = []
+    if key == "ah" and sn.get("hv") is not None and lines.get("hv") is not None and sn["hv"] != lines["hv"]: R.append(f"핸디 라인 변동 (홈 {sn['hv']:+g} → {lines['hv']:+g})")
+    if key == "ou" and sn.get("tv") is not None and lines.get("tv") is not None and sn["tv"] != lines["tv"]: R.append(f"총점 라인 변동 ({sn['tv']:g} → {lines['tv']:g})")
+    now = _snap(lines, ctx)
+    for nm, lab in (("outs", "결장"), ("doubt", "출전 불투명")):
+        if nm not in sn: continue
+        for side in ("home", "away"):
+            a, b = set(sn[nm].get(side) or []), set(now[nm].get(side) or [])
+            if a != b:
+                ch = [f"+{NK.get(x, x)}" for x in sorted(b - a)] + [f"−{NK.get(x, x)}" for x in sorted(a - b)]
+                R.append(f"{lab} 변동 ({', '.join(ch)})")
+    return R
+def make_pick(m, lines, start, gid, pml=None, pa=None, ctx=None):
+    """확정 전엔 매번 새로 계산. 확정 뒤엔 확정 픽을 그대로 두고, 경기 시작 전까지 다시 계산해
+    라인 변동·결장/불투명 변동이 있을 때만 반대쪽이면 '바뀜'(새 픽, 추천 여부 포함)으로 표시. 근거 없는 흔들림은 무시."""
     if not m or D < PICK_START: return None
     new = _fresh_pick(m, lines, start, pml, pa)
     old = PREVPK.get(gid)
@@ -191,14 +210,18 @@ def make_pick(m, lines, start, gid, pml=None, pa=None):
         try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
         except Exception: t0 = None
         if new and t0 and dt.datetime.now(dt.timezone.utc) < t0:
+            sn = old.get("snap") or dict(hv=(old.get("ah") or {}).get("hv"), tv=(old.get("ou") or {}).get("tv"))   # 예전 확정 픽은 라인만 비교
             nw = dict(at=now_kst().strftime("%m-%d %H:%M"))
             for k in ("ah", "ou"):
                 if new.get(k) and old.get(k):
-                    nw[k] = dict(side=new[k]["side"], p=new[k]["p"], line=new[k].get("line", new[k].get("tv")))
-                    nw["pass_" + k] = new[k]["side"] != old[k]["side"]   # 패스: 확정 뒤 최신 정보로 다시 보니 반대쪽
+                    R = _reasons(sn, lines, ctx, k)
+                    nw[k] = dict(side=new[k]["side"], p=new[k]["p"], line=new[k].get("line", new[k].get("tv")), rec=new[k].get("rec"), nsup=new[k].get("nsup"))
+                    nw["chg_" + k] = bool(R) and new[k]["side"] != old[k]["side"]
+                    nw["why_" + k] = R
             nw["risk"] = new.get("risk")
             old["now"] = nw
         return old
+    if new: new["snap"] = _snap(lines, ctx)
     return new
 def _fresh_pick(m, lines, start, pml=None, pa=None):
     pk = {}
@@ -285,15 +308,15 @@ for g in SL["games"]:
     except Exception: d_et = D
     LU = lineupform.game_view(g["home"], g["away"], d_et, OUTS["home"], OUTS["away"]) if m else None
     PA = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"], OUTS["away"]) if m else None
+    DBT = {s2: [p for p in espn_doubt(g[s2]) if p not in OUTS[s2]] for s2 in ("home", "away")}
     if PA:   # 출전 불투명(데이 투 데이) 주요 선수가 빠지면 픽이 바뀌는지
-        DBT = {s2: [p for p in espn_doubt(g[s2]) if p not in OUTS[s2]] for s2 in ("home", "away")}
         if DBT["home"] or DBT["away"]:
             PA2 = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"] + DBT["home"], OUTS["away"] + DBT["away"])
             if PA2: PA["doubt"] = dict(who=[NK.get(x, x) for x in DBT["home"] + DBT["away"]], p_ah=PA2["p_ah"])
     PML = pickml.predict_ou(g["home"], g["away"], d_et, lines["tv"], lines["hv"], OUTS["home"], OUTS["away"]) if m else None
     nba.append(dict(id=gid, eid=g.get("eid"), time=g["kst"], start=sg.get("start"), status="scheduled",
                     a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]), h2hp=h2h_prev(g["away"], g["home"]),
-                    m=dict(md=m, per=per, qb=qb, lines=lines, pick=make_pick(m, lines, sg.get('start'), gid, PML, PA), pml=PML, pa=PA, lu=LU, dk=dict(open=g.get("open"), now=g.get("mkt")),
+                    m=dict(md=m, per=per, qb=qb, lines=lines, pick=make_pick(m, lines, sg.get('start'), gid, PML, PA, dict(outs=OUTS, doubt=DBT)), pml=PML, pa=PA, lu=LU, dk=dict(open=g.get("open"), now=g.get("mkt")),
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
                            pat={s: lineup_pattern(g[s2], [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)]) for s, s2 in (('a', 'away'), ('h', 'home'))},
                            outs={s: [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] for s, s2 in (('a', 'away'), ('h', 'home'))},

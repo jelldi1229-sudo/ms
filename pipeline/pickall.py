@@ -92,9 +92,13 @@ def _mt(H, A, LG, k):
 
 AH_NAMES = ["핸디", "라인업 기준 예상−라인", "시즌 기준 예상−라인", "홈/원정 성적 차", "휴식일 차", "홈 백투백", "원정 백투백", "홈 4일3경기", "원정 4일3경기", "홈 연승연패", "원정 연승연패",
             "최근5 승률 차", "홈 최근 커버", "원정 최근 커버", "홈 결장", "원정 결장", "기복 합", "홈 공격 상성", "원정 공격 상성", "페이스 차"]
-# 근거 갈래 (추천 판단용). 검증(처음 보는 2시즌 843경기): 픽 쪽을 받치는 갈래 3개 52.2% · 4개 이상 53.6% · 5개 이상 58.8%(지난 57.1%, 이번 66.7%)
+# 근거 그림 (추천 판단용). 그림 안 근거를 합쳐서 픽 쪽(+)이면 받침, 반대(−)면 반대 그림.
+# 추천 (12/17 업그레이드): 받침 그림 5개 이상, 또는 받침 4개 이상 + 받침 무게가 반대 무게의 2배 이상.
+# 검증(처음 보는 2시즌 845경기): 추천 196경기 58.7%(지난 57.6%, 이번 62.2%) · 추천 아님 649경기 50.1%.
+# 이전 기준(받침 5개 이상만) 119경기 58.8%. MSF식(그림 안 근거 하나라도 받치면 셈)·5그림·7그림 나누기는 더 낮아서 안 씀.
 GROUPS = {"라인업": [1, 2, 14, 15], "상성": [17, 18, 19], "흐름": [9, 10, 11, 12, 13], "일정": [4, 5, 6, 7, 8], "홈원정": [3], "기복": [16]}
 REC_MIN = 5
+REC_W = 2.0
 def _fa(H, A, LG, sp):
     mM, tM, pM = _mt(H, A, LG, "M"); mS, tS, _ = _mt(H, A, LG, "S")
     return [sp, mM + sp, mS + sp, H["venue"] - A["venue"], H["rest"] - A["rest"], H["b2b"], A["b2b"], H["g3"], A["g3"], H["streak"], A["streak"], H["l5"] - A["l5"],
@@ -154,8 +158,10 @@ def predict(home, away, date_et, hv, tv, outs_h=(), outs_a=()):
         sd_ = 1 if pa_ >= 0.5 else -1
         sup = {k: round(float(sum(z[i] for i in v)) * sd_, 3) for k, v in GROUPS.items()}   # +면 픽 쪽을 받침
         nsup = sum(1 for v in sup.values() if v > 0)
+        V = z * sd_; wp = float(V[V > 0].sum()); wc = float(-V[V < 0].sum())
+        rec = nsup >= REC_MIN or (nsup >= 4 and wp >= REC_W * wc)
         mM, tM, _ = _mt(H, A, LG, "M")
-        return dict(p_ah=round(pa_, 3), p_ou=round(po_, 3), why=why, sup=sup, nsup=nsup, rec=nsup >= REC_MIN, lu_m=round(mM, 1), lu_t=round(tM + 2 * LG * (H["paceM"] + A["paceM"]) / 200, 1),
+        return dict(p_ah=round(pa_, 3), p_ou=round(po_, 3), why=why, sup=sup, nsup=nsup, rec=bool(rec), wp=round(wp, 3), wc=round(wc, 3), con=[k for k, v in sup.items() if v < 0], lu_m=round(mM, 1), lu_t=round(tM + 2 * LG * (H["paceM"] + A["paceM"]) / 200, 1),
                     f=dict(rest=[H["rest"], A["rest"]], b2b=[H["b2b"], A["b2b"]], streak=[H["streak"], A["streak"]], venue=[round(H["venue"], 1), round(A["venue"], 1)],
                            miss=[round(H["miss"]), round(A["miss"])], l5=[H["l5"], A["l5"]]))
     except Exception as e:

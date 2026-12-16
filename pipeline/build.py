@@ -224,7 +224,7 @@ def _fresh_pick(m, lines, start, pml=None, pa=None):
     if not pk: return None
     # 추천·주의·민감 (MSF 방식을 NBA 검증 결과로 맞춤)
     if pa and pk.get("ah"):
-        pk["ah"]["rec"] = bool(pa.get("rec")); pk["ah"]["sup"] = pa.get("sup"); pk["ah"]["nsup"] = pa.get("nsup")
+        pk["ah"]["rec"] = bool(pa.get("rec")); pk["ah"]["sup"] = pa.get("sup"); pk["ah"]["nsup"] = pa.get("nsup"); pk["ah"]["wp"] = pa.get("wp"); pk["ah"]["wc"] = pa.get("wc")
         dw = pa.get("doubt") or {}
         if dw.get("who"):
             alt_side = "h" if dw["p_ah"] >= 0.5 else "a"

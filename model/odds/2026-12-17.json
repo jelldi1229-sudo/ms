@@ -1,0 +1,64 @@
+{
+ "fetched_at": "2026-12-16T09:02+09:00",
+ "nba": {
+  "wasbos": {
+   "odds": null,
+   "status": "NS"
+  },
+  "laccha": {
+   "odds": null,
+   "status": "NS"
+  },
+  "phxdet": {
+   "odds": null,
+   "status": "NS"
+  },
+  "gswind": {
+   "odds": null,
+   "status": "NS"
+  },
+  "cleorl": {
+   "odds": null,
+   "status": "NS"
+  },
+  "dalbkn": {
+   "odds": null,
+   "status": "NS"
+  },
+  "sastor": {
+   "odds": null,
+   "status": "NS"
+  },
+  "sacokc": {
+   "odds": null,
+   "status": "NS"
+  },
+  "miamem": {
+   "odds": null,
+   "status": "NS"
+  },
+  "nyknop": {
+   "odds": null,
+   "status": "NS"
+  },
+  "utachi": {
+   "odds": null,
+   "status": "NS"
+  },
+  "milhou": {
+   "odds": null,
+   "status": "NS"
+  },
+  "lalmin": {
+   "odds": null,
+   "status": "NS"
+  }
+ },
+ "errors": [],
+ "history": [
+  {
+   "t": "2026-12-16T09:02+09:00",
+   "nba": {}
+  }
+ ]
+}

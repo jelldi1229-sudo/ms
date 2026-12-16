@@ -41,15 +41,7 @@
    },
    "sit": 0,
    "note": "POR: 직전 DEN@POR 12/15(미국) · IND: 직전 DET@IND 12/13(미국)",
-   "unc": {
-    "team": "IND",
-    "p": 0.5,
-    "d_off": -0.36,
-    "d_de": 0.05,
-    "ko": "할리버튼",
-    "full": "Tyrese Haliburton",
-    "src": "dpm"
-   },
+   "unc": null,
    "unc2": [],
    "mkt": [
     null,
@@ -94,21 +86,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4647,
-    "margin_mean": -1.39,
-    "total_mean": 229.89,
-    "home_pts": 114.25,
-    "away_pts": 115.64,
+    "home_win": 0.4688,
+    "margin_mean": -1.07,
+    "total_mean": 230.09,
+    "home_pts": 114.51,
+    "away_pts": 115.58,
     "pace": 102.38,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.0954,
     "ppp_away": 1.1137,
     "q_totals": [
-     56.76,
-     57.93,
-     57.77,
-     56.3
+     56.77,
+     57.94,
+     57.84,
+     56.45
     ],
     "fatigue": {
      "home": -0.05,
@@ -117,7 +109,6 @@
     "tags": [
      "home_rest3",
      "3pt_gap",
-     "unc_player",
      "lineup_adj"
     ],
     "debias": null,
@@ -194,21 +185,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6191,
-    "margin_mean": 4.63,
-    "total_mean": 223.78,
-    "home_pts": 114.21,
-    "away_pts": 109.57,
+    "home_win": 0.6192,
+    "margin_mean": 4.59,
+    "total_mean": 223.52,
+    "home_pts": 114.05,
+    "away_pts": 109.46,
     "pace": 100.43,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1231,
     "ppp_away": 1.0598,
     "q_totals": [
-     55.2,
-     56.36,
-     56.24,
-     54.9
+     55.16,
+     56.34,
+     56.16,
+     54.82
     ],
     "fatigue": {
      "home": 0.0,
@@ -289,21 +280,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.6269,
-    "margin_mean": 5.13,
-    "total_mean": 238.4,
-    "home_pts": 121.77,
-    "away_pts": 116.63,
+    "home_win": 0.6265,
+    "margin_mean": 5.07,
+    "total_mean": 238.75,
+    "home_pts": 121.91,
+    "away_pts": 116.84,
     "pace": 102.58,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1969,
     "ppp_away": 1.1093,
     "q_totals": [
-     58.91,
-     60.08,
-     60.0,
-     58.32
+     58.97,
+     60.19,
+     60.06,
+     58.42
     ],
     "fatigue": {
      "home": 0.0,

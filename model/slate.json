@@ -95,20 +95,20 @@
    "sd_f": 1.075,
    "model": {
     "home_win": 0.4639,
-    "margin_mean": -1.32,
-    "total_mean": 230.05,
-    "home_pts": 114.36,
-    "away_pts": 115.68,
+    "margin_mean": -1.36,
+    "total_mean": 229.74,
+    "home_pts": 114.19,
+    "away_pts": 115.55,
     "pace": 102.38,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.0954,
     "ppp_away": 1.1137,
     "q_totals": [
-     56.76,
-     57.9,
-     57.85,
-     56.41
+     56.7,
+     57.83,
+     57.78,
+     56.31
     ],
     "fatigue": {
      "home": -0.05,
@@ -149,26 +149,8 @@
    },
    "sit": 0,
    "note": "DAL: 직전 MIL@DAL 12/14(미국) · PHI: 직전 PHI@ORL 12/14(미국)",
-   "unc": {
-    "team": "DAL",
-    "p": 0.5,
-    "d_off": -0.61,
-    "d_de": 0.06,
-    "ko": "어빙",
-    "full": "Kyrie Irving",
-    "src": "dpm"
-   },
-   "unc2": [
-    {
-     "team": "DAL",
-     "p": 0.5,
-     "d_off": -0.13,
-     "d_de": 0.21,
-     "ko": "워싱턴",
-     "full": "P.J. Washington",
-     "src": "dpm"
-    }
-   ],
+   "unc": null,
+   "unc2": [],
    "mkt": [
     null,
     null
@@ -188,51 +170,51 @@
    "against": [],
    "adj": {
     "DAL": {
-     "off": -0.02,
-     "de": 0.01,
+     "off": -0.14,
+     "de": 0.21,
      "tov": 0.0,
      "why": [
-      "Sergio de Larrea 결장(출전시간 비중 5%, 반영 1%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 -0.0/100포세션)"
+      "P.J. Washington 결장(출전시간 비중 13%, 반영 12%, DPM -1.0 · 공격 -1.2) → 공격 -0.2 · 수비 +0.3 (마진 -0.6·토탈 +0.1/100포세션)",
+      "Sergio de Larrea 결장(출전시간 비중 5%, 반영 1%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 -0.0/100포세션)",
+      "Jett Howard 결장(출전시간 비중 2%, 반영 0%, 이적생, DPM -2.4 · 공격 -1.0) → 공격 +0.0 · 수비 -0.0 (마진 +0.0·토탈 +0.0/100포세션)"
      ],
      "src": "dpm"
     },
     "PHI": {
-     "off": -1.19,
-     "de": 0.12,
+     "off": -0.94,
+     "de": -0.01,
      "tov": 0.0,
      "why": [
       "Jaylen Brown 결장(출전시간 비중 14%, 반영 8%, 이적생, DPM +1.8 · 공격 +3.0) → 공격 -1.5 · 수비 -0.1 (마진 -1.4·토탈 -1.5/100포세션)",
-      "Dean Wade 결장(출전시간 비중 11%, 반영 6%, 이적생, DPM +0.6 · 공격 -0.1) → 공격 -0.5 · 수비 +0.2 (마진 -0.7·토탈 -0.3/100포세션)"
+      "Labaron Philon Jr. 결장(출전시간 비중 3%, 반영 2%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.1 · 수비 +0.0 (마진 -0.1·토탈 -0.1/100포세션)"
      ],
      "src": "dpm"
     }
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6218,
-    "margin_mean": 4.7,
-    "total_mean": 223.48,
-    "home_pts": 114.09,
-    "away_pts": 109.39,
+    "home_win": 0.6214,
+    "margin_mean": 4.89,
+    "total_mean": 223.97,
+    "home_pts": 114.43,
+    "away_pts": 109.54,
     "pace": 100.43,
     "pace_bias": -1.13,
     "sd_f": 1.021,
-    "ppp_home": 1.1197,
-    "ppp_away": 1.0621,
+    "ppp_home": 1.1271,
+    "ppp_away": 1.058,
     "q_totals": [
-     55.12,
-     56.3,
-     56.2,
-     54.79
+     55.26,
+     56.41,
+     56.28,
+     54.95
     ],
     "fatigue": {
      "home": 0.0,
      "away": 0.25
     },
     "tags": [
-     "unc_player",
-     "lineup_adj",
-     "unc_multi"
+     "lineup_adj"
     ],
     "debias": null,
     "no_line": true
@@ -306,21 +288,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.6221,
-    "margin_mean": 4.99,
-    "total_mean": 238.59,
-    "home_pts": 121.79,
-    "away_pts": 116.8,
+    "home_win": 0.6246,
+    "margin_mean": 5.04,
+    "total_mean": 238.66,
+    "home_pts": 121.85,
+    "away_pts": 116.81,
     "pace": 102.58,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1969,
     "ppp_away": 1.1093,
     "q_totals": [
-     59.0,
-     60.05,
-     60.04,
-     58.39
+     58.98,
+     60.18,
+     59.99,
+     58.41
     ],
     "fatigue": {
      "home": 0.0,

@@ -1,0 +1,24 @@
+{
+ "fetched_at": "2026-12-17T09:57+09:00",
+ "nba": {
+  "porind": {
+   "odds": null,
+   "status": "NS"
+  },
+  "dalphi": {
+   "odds": null,
+   "status": "NS"
+  },
+  "atlden": {
+   "odds": null,
+   "status": "NS"
+  }
+ },
+ "errors": [],
+ "history": [
+  {
+   "t": "2026-12-17T09:57+09:00",
+   "nba": {}
+  }
+ ]
+}

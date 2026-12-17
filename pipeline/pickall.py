@@ -40,6 +40,11 @@ def _games():
 def _ratings(L):
     P = sum(g["poss"] for g in L); return 100 * sum(g["pf"] for g in L) / P, 100 * sum(g["pa"] for g in L) / P
 
+def _vsplit(A, H, home):   # 홈팀은 홈 경기, 원정팀은 원정 경기만 본 공격·수비 (최근 15경기, 표본 적으면 전체 쪽으로 당김)
+    V = [a for a, x in zip(A, H) if x["home"] == home][-15:]; B = A[-15:]; k = len(V); w = k / (k + 5)
+    f = lambda L, i: float(np.mean([a[i] for a in L])) if L else 0.0
+    return dict(vo=w * f(V, 0) + (1 - w) * f(B, 0), vd=w * f(V, 1) + (1 - w) * f(B, 1))
+
 class Engine:
     def __init__(self):
         self.H = collections.defaultdict(list); self.tot = collections.defaultdict(lambda: [0.0, 0.0, 0.0])   # season -> pf, pa, poss
@@ -85,7 +90,7 @@ class Engine:
                     miss=float(sum(np.mean(v) for n, v in pl.items() if n not in avail and len(v) >= 5 and np.mean(v) >= 15)),
                     rest=min(rest, 4), b2b=int(rest == 0), g3=int(sum(1 for x in H[-3:] if (d0 - dt.date.fromisoformat(x["d"])).days <= 3) >= 2),
                     streak=st, l5=sum(x["pf"] > x["pa"] for x in H[-5:]) / min(5, len(H)), ats10=float(np.mean(ats)) if ats else 0.0, ou10=float(np.mean(ou)) if ou else 0.0,
-                    venue=float(np.mean(ven)) if len(ven) >= 3 else float(np.mean([a[0] - a[1] for a in A])))
+                    venue=float(np.mean(ven)) if len(ven) >= 3 else float(np.mean([a[0] - a[1] for a in A])), prevhome=int(H[-1]["home"]), **_vsplit(A, H, home))
     def add(self, g):
         s = g["s"]
         for T, O, pf, pa, pl, home in ((g["h"], g["a"], g["hp"], g["ap"], g["ph"], True), (g["a"], g["h"], g["ap"], g["hp"], g["pa"], False)):
@@ -107,6 +112,8 @@ AH_NAMES = ["핸디", "라인업 기준 예상−라인", "시즌 기준 예상�
 # 검증(처음 보는 2시즌 845경기): 추천 196경기 58.7%(지난 57.6%, 이번 62.2%) · 추천 아님 649경기 50.1%.
 # 12/18: 핸디에 페인트존 득점 상성 추가(검증 858경기 52.2% → 52.7%, 추천 199경기 59.8%), 언오버에 3점 상성 추가(51.4% → 51.9%). 속공·턴오버·어시스트·다음 날 백투백은 떨어져서 안 넣음.
 # 역배: 추천 + 핸디 픽이 플핸(언더독) + 핸디 3점 이하면 언더독 일반승 → 검증 29경기 17승(59%), 평균 배당 2.12, 수익률 +22%(지난 시즌 +18%, 이번 시즌 +39%). 모델 승리 확률로 직접 고르는 방식은 −16~−25%라 안 씀.
+# 12/18 2차: 유튜브 분석가가 맞힌 방식 반영 — ① 편한 일정(홈팀이 직전 경기 홈 + 2일 이상 휴식)이면 핸디 홈: 858경기 52.7% → 54.0%(두 시즌 모두 상승)
+#   ② 언오버에 홈팀 홈 공격 + 원정팀 원정 수비 추가: 51.9% → 52.9%. 홈·원정 따로 본 예상 점수차, 3점 의존도 경고는 떨어져서 안 넣음.
 # 이전 기준(받침 5개 이상만) 119경기 58.8%. MSF식(그림 안 근거 하나라도 받치면 셈)·5그림·7그림 나누기는 더 낮아서 안 씀.
 GROUPS = {"라인업": [1, 2, 14, 15], "상성": [17, 18, 19, 20], "흐름": [9, 10, 11, 12, 13], "일정": [4, 5, 6, 7, 8], "홈원정": [3], "기복": [16]}
 REC_MIN = 5
@@ -120,7 +127,10 @@ def _fo(H, A, LG, sp, tot):
     mM, tM, pM = _mt(H, A, LG, "M"); mS, tS, _ = _mt(H, A, LG, "S")
     h3 = lambda X, Y: X["sty"]["tpar"] * X["sty"]["tp"] + Y["sty"]["o_tpar"] * Y["sty"]["o_tp"]
     return [tot, tM - tot, tS - tot, pM, H["b2b"] + A["b2b"], H["rest"] + A["rest"], H["ou10"], A["ou10"], H["miss"] + A["miss"], H["sdM"] + A["sdM"], H["streak"] + A["streak"], abs(sp or 0),
-            h3(H, A) + h3(A, H)]
+            h3(H, A) + h3(A, H), H["vo"] + A["vd"] - 2 * LG]
+
+def _comfy(H):   # 편한 일정: 직전 경기가 홈이고 2일 이상 쉬고 다시 홈 (검증 156경기 홈 핸디 92승 59%)
+    return int(H["rest"] >= 2 and H["prevhome"] == 1)
 
 def _fit(X, y):
     from sklearn.linear_model import LogisticRegression
@@ -130,15 +140,15 @@ def _fit(X, y):
 
 def _train():
     if _C: return _C
-    E = Engine(); XA, XO, ya, yo, D, S = [], [], [], [], [], []
+    E = Engine(); XA, XO, ya, yo, D, S, CF = [], [], [], [], [], [], []
     for g in _games():
         H = E.team(g["s"], g["h"], g["d"], set(g["ph"]), True); A = E.team(g["s"], g["a"], g["d"], set(g["pa"]), False)
         if H and A and g["sp"] is not None and g["tot"] is not None and len(E.SR[g["s"]]) >= 25:
             LG = E.LG(g["s"])
             XA.append(_fa(H, A, LG, g["sp"])); XO.append(_fo(H, A, LG, g["sp"], g["tot"]))
-            ya.append(g["hp"] - g["ap"] + g["sp"]); yo.append(g["hp"] + g["ap"] - g["tot"]); D.append(g["d"]); S.append(g["s"])
+            ya.append(g["hp"] - g["ap"] + g["sp"]); yo.append(g["hp"] + g["ap"] - g["tot"]); D.append(g["d"]); S.append(g["s"]); CF.append(_comfy(H))
         E.add(g)
-    XA, XO, ya, yo, D, S = map(np.array, (XA, XO, ya, yo, D, S)); mon = np.array([d[:7] for d in D])
+    XA, XO, ya, yo, D, S, CF = map(np.array, (XA, XO, ya, yo, D, S, CF)); mon = np.array([d[:7] for d in D])
     rec = {}
     for nm, X, y in (("ah", XA, ya), ("ou", XO, yo)):
         P = np.full(len(y), np.nan)
@@ -149,6 +159,10 @@ def _train():
         ok = ~np.isnan(P) & (y != 0); h = (P > 0.5) == (y > 0)
         r = lambda mk: dict(w=int(h[mk].sum()), n=int(mk.sum()))
         rec[nm] = dict(all=r(ok), prev=r(ok & (S == "prev")), cur=r(ok & (S == "cur")))
+        if nm == "ah":   # 편한 일정 규칙 적용 후 / 편한 일정 경기의 홈 핸디
+            h2 = np.where(CF == 1, y > 0, h); r2 = lambda mk: dict(w=int(h2[mk].sum()), n=int(mk.sum()))
+            rec["ah_rule"] = dict(all=r2(ok), prev=r2(ok & (S == "prev")), cur=r2(ok & (S == "cur")))
+            cm = (CF == 1) & (y != 0); rec["comfy"] = dict(w=int((y[cm] > 0).sum()), n=int(cm.sum()))
         _C["m_" + nm] = _fit(X[y != 0], (y[y != 0] > 0).astype(int))
     _C.update(E=E, wf=rec, n=int(len(ya)))
     return _C
@@ -177,10 +191,12 @@ def predict(home, away, date_et, hv, tv, outs_h=(), outs_a=()):
         rec = nsup >= REC_MIN or (nsup >= 4 and wp >= REC_W * wc)
         mM, tM, _ = _mt(H, A, LG, "M")
         # 역배: 추천 + 핸디 픽이 플핸(언더독) + 핸디 3점 이하 → 언더독 일반승
+        comfy = _comfy(H); tired = int(A["b2b"] == 1 and A["prevhome"] == 0)
+        if comfy and sd_ == -1: rec = False   # 편한 일정 규칙으로 홈으로 바뀌면 모델 쪽 추천은 해당 없음
         dog_home = hv > 0; pick_dog = (sd_ == 1) == dog_home
-        dog = bool(rec and pick_dog and 0 < abs(hv) < 3.5)
+        dog = bool(rec and pick_dog and 0 < abs(hv) < 3.5 and not (comfy and sd_ == -1))
         R = lambda X: {k: round(v, 3) for k, v in X["sty"].items()}
-        return dict(dog=dog, dog_side="home" if dog_home else "away", sty=[R(H), R(A)], last=[H["last"], A["last"]], p_ah=round(pa_, 3), p_ou=round(po_, 3), why=why, sup=sup, nsup=nsup, rec=bool(rec), wp=round(wp, 3), wc=round(wc, 3), con=[k for k, v in sup.items() if v < 0], lu_m=round(mM, 1), lu_t=round(tM + 2 * LG * (H["paceM"] + A["paceM"]) / 200, 1),
+        return dict(comfy=comfy, tired=tired, prevhome=[H["prevhome"], A["prevhome"]], dog=dog, dog_side="home" if dog_home else "away", sty=[R(H), R(A)], last=[H["last"], A["last"]], p_ah=round(pa_, 3), p_ou=round(po_, 3), why=why, sup=sup, nsup=nsup, rec=bool(rec), wp=round(wp, 3), wc=round(wc, 3), con=[k for k, v in sup.items() if v < 0], lu_m=round(mM, 1), lu_t=round(tM + 2 * LG * (H["paceM"] + A["paceM"]) / 200, 1),
                     f=dict(rest=[H["rest"], A["rest"]], b2b=[H["b2b"], A["b2b"]], streak=[H["streak"], A["streak"]], venue=[round(H["venue"], 1), round(A["venue"], 1)],
                            miss=[round(H["miss"]), round(A["miss"])], l5=[H["l5"], A["l5"]]))
     except Exception as e:

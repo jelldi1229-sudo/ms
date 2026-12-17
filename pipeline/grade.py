@@ -119,6 +119,7 @@ def pk_rows(rows):
         o = pk.get("ou")
         if o: res = at - o["tv"]; e["ou"] = dict(side=o["side"], tv=o["tv"], p=o["p"], gap=o["gap"], w=None if res == 0 else (res > 0) == (o["side"] == "o"), warn=o.get("warn"))
         if a and "rec" in a: e["ah"]["rec"] = a["rec"]; e["ah"]["nsup"] = a.get("nsup")
+        if a and a.get("comfy"): e["ah"]["comfy"] = True
         if pk.get("risk"): e["risk"] = pk["risk"].get("lv")
         dg = pk.get("dog")
         if dg: e["dog"] = dict(side=dg["side"], odd=dg.get("odd"), w=(am > 0) == (dg["side"] == "h") if am != 0 else None)   # 역배: 언더독 일반승
@@ -154,6 +155,7 @@ def tag_sum(es):   # 추천·주의·민감·패스별 성적
                 ou_warn=f([e for e in es if e.get("ou") and e["ou"].get("warn")], "ou"), ou_ok=f([e for e in es if e.get("ou") and e["ou"].get("warn") is False], "ou"),
                 pass_ah=dict(first=f([e for e in es if e.get("pass_ah")]), now=dict(w=sum(1 for e in es if e.get("pass_ah") and e.get("now_ah_w")), n=sum(1 for e in es if e.get("pass_ah")))),
                 chg_rec=dict(w=sum(1 for e in es if e.get("pass_ah") and e.get("now_ah_rec") and e.get("now_ah_w")), n=sum(1 for e in es if e.get("pass_ah") and e.get("now_ah_rec"))),
+                comfy=f([e for e in es if e.get("ah") and e["ah"].get("comfy")]),
                 dog=dict(w=sum(1 for e in es if e.get("dog") and e["dog"]["w"]), n=sum(1 for e in es if e.get("dog") and e["dog"]["w"] is not None),
                          ret=round(sum(((e["dog"]["odd"] or 0) - 1 if e["dog"]["w"] else -1) for e in es if e.get("dog") and e["dog"]["w"] is not None), 2)),
                 pass_ou=dict(first=f([e for e in es if e.get("pass_ou")], "ou"), now=dict(w=sum(1 for e in es if e.get("pass_ou") and e.get("now_ou_w")), n=sum(1 for e in es if e.get("pass_ou")))))

@@ -229,6 +229,7 @@ def _fresh_pick(m, lines, start, pml=None, pa=None):
         p = m["p_ah"]; side = "h" if p > 0.5 else "a" if p < 0.5 else ("h" if m["gap_m"] > 0 else "a")
         side, flip, why = ah_rule(p, m["gap_m"])
         if pa: p = pa["p_ah"]; side = "h" if p >= 0.5 else "a"; flip = False; why = "all"   # 종합 픽 모델
+        if pa and pa.get("comfy"): flip = side == "a"; side = "h"; why = "comfy"   # 편한 일정 홈팀 → 홈 (검증 92/156)
         pk["ah"] = dict(flip=flip, why=why, f=(pa or {}).get("why"), side=side, line=lines["hv"] if side == "h" else -lines["hv"], hv=lines["hv"], p=round(p if side == "h" else 1 - p, 3), mm=m["m"], gap=m["gap_m"])
     if m.get("p_ou0") is not None and lines["tv"] is not None:
         gt = round(m["t0"] - lines["tv"], 1)
@@ -259,6 +260,7 @@ def _fresh_pick(m, lines, start, pml=None, pa=None):
     if pk.get("ou"): pk["ou"]["warn"] = abs(pk["ou"].get("gap") or 0) >= 3   # 시뮬 총점이 라인과 3점 이상 차이: 이번 시즌 41/94(43.6%)
     try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
     except Exception: t0 = None
+    if pk.get("ah") and pa: pk["ah"]["comfy"] = bool(pa.get("comfy")); pk["ah"]["tired"] = bool(pa.get("tired"))
     pk.update(rule="all2" if pa else "base2", src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
     return pk
 def why(lines):
@@ -297,8 +299,11 @@ def story(g, pa, pk, lines, outs, lu):
     db = [NK.get(x, x) for x in outs["doubt"]["home"] + outs["doubt"]["away"]]
     if db: o2.append(f"출전 불투명: {', '.join(db[:4])}")
     rs, bb = pa["f"]["rest"], pa["f"]["b2b"]
-    sc = lambda n, r, b: f"{n} {'백투백' if b else f'{r}일 휴식'}"
-    o2.append(f"{sc(nA, rs[1], bb[1])} · {sc(nH, rs[0], bb[0])}")
+    ph = pa.get("prevhome") or [None, None]
+    sc = lambda n, r, b, w: f"{n} {'백투백' if b else f'{r}일 휴식'}" + ("" if w is None else f"(직전 {'홈' if w else '원정'})")
+    o2.append(f"{sc(nA, rs[1], bb[1], ph[1])} · {sc(nH, rs[0], bb[0], ph[0])}")
+    if pa.get("comfy"): o2.append(f"{nH}는 홈 경기 뒤 쉬고 다시 홈이라 편한 일정 — 이런 홈팀은 지난 경기에서 핸디 59%")
+    if pa.get("tired"): o2.append(f"{nA}는 원정에서 원정으로 이어지는 백투백")
     out.append(["결장·일정", " / ".join(o2)])
     sup = pa.get("sup") or {}
     lm = pa.get("lu_m"); hv = lines.get("hv")
@@ -320,7 +325,7 @@ def story(g, pa, pk, lines, outs, lu):
     rk = pk.get("risk") or {}
     if rk.get("lv") == "민감": c2 += f". {', '.join(rk['who'])} 빠지면 픽이 {N[rk['alt']]} 쪽으로 바뀜"
     out.append(["반대 근거", c2])
-    cl = f"{me} {'플핸' if ah['line'] > 0 else '마핸'} {ah['line']:+g} ({ah['p'] * 100:.0f}%)"
+    cl = f"{me} {'플핸' if ah['line'] > 0 else '마핸'} {ah['line']:+g} ({ah['p'] * 100:.0f}%)" + (" · 편한 일정 규칙" if ah.get("why") == "comfy" else "")
     tags = []
     if ah.get("rec"): tags.append("추천")
     if pk.get("dog"): tags.append(f"역배 {N[pk['dog']['side']]} 일반승" + (f" {pk['dog']['odd']:.2f}" if pk['dog'].get('odd') else ""))

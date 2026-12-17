@@ -253,6 +253,9 @@ def _fresh_pick(m, lines, start, pml=None, pa=None):
             alt_side = "h" if dw["p_ah"] >= 0.5 else "a"
             pk["risk"] = dict(lv="민감" if alt_side != pk["ah"]["side"] else "주의", who=dw["who"], alt=alt_side, alt_p=round(dw["p_ah"] if alt_side == "h" else 1 - dw["p_ah"], 3))
         else: pk["risk"] = dict(lv="무관", who=[])
+        if pa.get("dog"):   # 역배: 추천 + 플핸 픽 + 핸디 3점 이하 → 언더독 일반승 (검증 29경기 17승, 수익률 +22%)
+            ds = "h" if pa.get("dog_side") == "home" else "a"; ml = lines.get("ml")
+            pk["dog"] = dict(side=ds, odd=(ml[0] if ds == "h" else ml[1]) if ml else None)
     if pk.get("ou"): pk["ou"]["warn"] = abs(pk["ou"].get("gap") or 0) >= 3   # 시뮬 총점이 라인과 3점 이상 차이: 이번 시즌 41/94(43.6%)
     try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
     except Exception: t0 = None
@@ -265,6 +268,66 @@ def why(lines):
         if m and m.group(3).strip() not in ("공격 -0.0 · 수비 +0.0", "공격 +0.0 · 수비 -0.0"):
             res.append([NK.get(m.group(1), m.group(1)), int(m.group(2)), m.group(3).strip()])
     return sorted(res, key=lambda x: -x[1])[:4]
+def story(g, pa, pk, lines, outs, lu):
+    """픽 카드 설명: 직전 경기 → 득점 구조 → 결장·일정 → 상성 → 배당 → 반대 근거 → 결론"""
+    if not pa or not pk or not pk.get("ah"): return None
+    H, A = g["home"], g["away"]; nH, nA = KO.get(H, H), KO.get(A, A); N = {"h": nH, "a": nA}
+    ah = pk["ah"]; sd = ah["side"]; me, op = (nH, nA) if sd == "h" else (nA, nH)
+    out = []
+    def last(n, x):
+        if not x: return None
+        r = "승" if x["pf"] > x["pa"] else "패"
+        return f"{n} {x['d'][5:].replace('-', '/')} {'홈' if x['home'] else '원정'}에서 {KO.get(x['opp'], x['opp'])} 상대 {x['pf']}-{x['pa']} {r}({x['pf'] - x['pa']:+d})"
+    L = [t for t in (last(nA, pa["last"][1]), last(nH, pa["last"][0])) if t]
+    st = pa["f"]["streak"]; sk = lambda n, v: f"{n} {abs(v)}연{'승' if v > 0 else '패'}" if abs(v) >= 2 else None
+    L += [t for t in (sk(nA, st[1]), sk(nH, st[0])) if t]
+    if L: out.append(["직전 경기", " · ".join(L)])
+    sh, sa = pa["sty"]
+    pc = lambda v: f"{v * 100:.0f}%"
+    t3 = f"{nA}는 득점의 {pc(sa['pts3'])}가 3점(성공률 {pc(sa['tp'])}), {nH}는 {pc(sh['pts3'])}(성공률 {pc(sh['tp'])})"
+    d3 = f"상대 3점 허용률은 {nA} {pc(sa['o_tp'])} · {nH} {pc(sh['o_tp'])}"
+    pt = f"페인트존 득점은 100번 공격당 {nA} {sa['paint']:.0f}점(허용 {sa['o_paint']:.0f}) · {nH} {sh['paint']:.0f}점(허용 {sh['o_paint']:.0f})"
+    pe = (sh["paint"] + sa["o_paint"]) - (sa["paint"] + sh["o_paint"])
+    pw = f" → 페인트존 싸움은 {nH if pe > 0 else nA} 쪽이 유리({abs(pe):.0f}점)" if abs(pe) >= 4 else " → 페인트존 싸움은 비슷"
+    out.append(["득점 구조", f"{t3}. {d3}. {pt}{pw}."])
+    o2 = []
+    for k, n in (("a", nA), ("h", nH)):
+        os_ = [NK.get(x, x) for x in outs["outs"]["home" if k == "h" else "away"]][:4]
+        if os_: o2.append(f"{n} 결장: {', '.join(os_)}")
+    db = [NK.get(x, x) for x in outs["doubt"]["home"] + outs["doubt"]["away"]]
+    if db: o2.append(f"출전 불투명: {', '.join(db[:4])}")
+    rs, bb = pa["f"]["rest"], pa["f"]["b2b"]
+    sc = lambda n, r, b: f"{n} {'백투백' if b else f'{r}일 휴식'}"
+    o2.append(f"{sc(nA, rs[1], bb[1])} · {sc(nH, rs[0], bb[0])}")
+    out.append(["결장·일정", " / ".join(o2)])
+    sup = pa.get("sup") or {}
+    lm = pa.get("lu_m"); hv = lines.get("hv")
+    m2 = []
+    if lm is not None and hv is not None:
+        m2.append(f"오늘 나올 선수들로만 계산하면 {nH if lm > 0 else nA} {abs(lm):.1f}점 우세 예상(라인은 {nH if hv < 0 else nA} {abs(hv):g}점 우세)")
+    m2.append(f"묶음별로 {me} 쪽을 받치는 건 " + (", ".join(k for k, v in sup.items() if v > 0) or "없음"))
+    out.append(["상성", ". ".join(m2)])
+    ml = lines.get("ml"); dk = (g.get("open"), g.get("mkt"))
+    b2 = [f"핸디 {nH} {hv:+g}" if hv is not None else None, f"기준점 {lines['tv']:g}" if lines.get("tv") is not None else None,
+          f"일반승 {nA} {ml[1]:.2f} · {nH} {ml[0]:.2f}" if ml else None]
+    if dk[0] and dk[1] and dk[0][0] is not None and dk[1][0] is not None and dk[0][0] != dk[1][0]:
+        b2.append(f"핸디가 처음 {nH} {dk[0][0]:+g}에서 {dk[1][0]:+g}로 움직임")
+    out.append(["배당", " · ".join(t for t in b2 if t)])
+    con = [k for k, v in sup.items() if v < 0]
+    neg = [w for w, v in (pa.get("why") or []) if (v < 0) == (sd == "h")][:2]
+    c2 = (f"{op} 쪽 근거: " + ", ".join(con)) if con else "반대쪽을 받치는 묶음은 없음"
+    pass
+    rk = pk.get("risk") or {}
+    if rk.get("lv") == "민감": c2 += f". {', '.join(rk['who'])} 빠지면 픽이 {N[rk['alt']]} 쪽으로 바뀜"
+    out.append(["반대 근거", c2])
+    cl = f"{me} {'플핸' if ah['line'] > 0 else '마핸'} {ah['line']:+g} ({ah['p'] * 100:.0f}%)"
+    tags = []
+    if ah.get("rec"): tags.append("추천")
+    if pk.get("dog"): tags.append(f"역배 {N[pk['dog']['side']]} 일반승" + (f" {pk['dog']['odd']:.2f}" if pk['dog'].get('odd') else ""))
+    ou = pk.get("ou")
+    if ou: cl += f" · {'오버' if ou['side'] == 'o' else '언더'} {ou['tv']:g} (예상 총점 {ou['mt']:.1f})"
+    out.append(["결론", cl + (" · " + " · ".join(tags) if tags else "")])
+    return out
 nba = []
 for g in SL["games"]:
     k = g["away"] + g["home"]; gid = k.lower(); md = g.get("model") or {}
@@ -313,10 +376,13 @@ for g in SL["games"]:
         if DBT["home"] or DBT["away"]:
             PA2 = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"] + DBT["home"], OUTS["away"] + DBT["away"])
             if PA2: PA["doubt"] = dict(who=[NK.get(x, x) for x in DBT["home"] + DBT["away"]], p_ah=PA2["p_ah"])
+    PK = make_pick(m, lines, sg.get('start'), gid, None, PA, dict(outs=OUTS, doubt=DBT))
+    try: STY = story(g, PA, PK, lines, dict(outs=OUTS, doubt=DBT), LU)
+    except Exception as e: print("story 실패", gid, repr(e)); STY = None
     PML = pickml.predict_ou(g["home"], g["away"], d_et, lines["tv"], lines["hv"], OUTS["home"], OUTS["away"]) if m else None
     nba.append(dict(id=gid, eid=g.get("eid"), time=g["kst"], start=sg.get("start"), status="scheduled",
                     a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]), h2hp=h2h_prev(g["away"], g["home"]),
-                    m=dict(md=m, per=per, qb=qb, lines=lines, pick=make_pick(m, lines, sg.get('start'), gid, PML, PA, dict(outs=OUTS, doubt=DBT)), pml=PML, pa=PA, lu=LU, dk=dict(open=g.get("open"), now=g.get("mkt")),
+                    m=dict(md=m, per=per, qb=qb, lines=lines, pick=PK, story=STY, pml=PML, pa=PA, lu=LU, dk=dict(open=g.get("open"), now=g.get("mkt")),
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
                            pat={s: lineup_pattern(g[s2], [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)]) for s, s2 in (('a', 'away'), ('h', 'home'))},
                            outs={s: [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] for s, s2 in (('a', 'away'), ('h', 'home'))},

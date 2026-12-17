@@ -19,7 +19,7 @@ def _games():
     G = []
     prev = json.load(open(os.path.join(BACK, "prev_games.json"), encoding="utf-8"))
     for r in prev["rows"]:
-        d, h, a, hp, ap, sp, tot, bh, ba, ph, pa = r
+        d, h, a, hp, ap, sp, tot, bh, ba, ph, pa = r[:11]
         G.append(dict(season="2025-26", date=d, h=h, a=a, hp=hp, ap=ap, sp=sp, tot=tot, box={h: bh, a: ba}, ply={h: dict(ph), a: dict(pa)}))
     for f in glob.glob(os.path.join(BACK, "docs", "*.json")):
         try: x = json.load(open(f, encoding="utf-8"))

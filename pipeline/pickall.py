@@ -17,9 +17,11 @@ def _games():
     G = {}
     prev = json.load(open(os.path.join(BACK, "prev_games.json"), encoding="utf-8"))
     for r in prev["rows"]:
-        d, h, a, hp, ap, sp, tot, bh, ba, ph, pa = r
+        d, h, a, hp, ap, sp, tot, bh, ba, ph, pa = r[:11]; ex = r[11] if len(r) > 11 else {}
         po = lambda b: b[0] + 0.44 * b[4] - b[6] + b[8]
-        G[(d, h, a)] = dict(s="prev", d=d, h=h, a=a, hp=hp, ap=ap, poss=(po(bh) + po(ba)) / 2, sp=sp, tot=tot, ph={n: m for n, m in ph}, pa={n: m for n, m in pa})
+        bx = lambda b, x: dict(fga=b[0], fgm=b[1], tpa=b[2], tpm=b[3], fta=b[4], tov=b[8], ast=(x or [0, 0, 0])[0], paint=(x or [0, 0, 0])[1], fb=(x or [0, 0, 0])[2])
+        G[(d, h, a)] = dict(s="prev", d=d, h=h, a=a, hp=hp, ap=ap, poss=(po(bh) + po(ba)) / 2, sp=sp, tot=tot, ph={n: m for n, m in ph}, pa={n: m for n, m in pa},
+                            bh=bx(bh, ex.get("xh")), ba=bx(ba, ex.get("xa")))
     for f in glob.glob(os.path.join(BACK, "docs", "*.json")):
         try: x = json.load(open(f, encoding="utf-8"))
         except Exception: continue
@@ -31,7 +33,8 @@ def _games():
         except Exception: continue
         L = (x.get("lines") or {}).get("close") or {}
         P = lambda t: {p["n"]: p.get("min") or 0 for p in (x.get("ps") or {}).get(t, []) if p.get("played") and p.get("min")}
-        G[(d, h, a)] = dict(s="cur", d=d, h=h, a=a, hp=x["score"][h], ap=x["score"][a], poss=poss, sp=L.get("spread"), tot=L.get("total"), ph=P(h), pa=P(a))
+        B = lambda t: {k: ts[t].get(k, 0) or 0 for k in ("fga", "fgm", "tpa", "tpm", "fta", "tov", "ast", "paint", "fb")}
+        G[(d, h, a)] = dict(s="cur", d=d, h=h, a=a, hp=x["score"][h], ap=x["score"][a], poss=poss, sp=L.get("spread"), tot=L.get("total"), ph=P(h), pa=P(a), bh=B(h), ba=B(a))
     return sorted(G.values(), key=lambda g: (g["d"], g["h"]))
 
 def _ratings(L):
@@ -70,7 +73,13 @@ class Engine:
             else: break
         ats = [x["cov"] for x in H[-10:] if x["cov"] is not None]; ou = [x["oum"] for x in H[-10:] if x["oum"] is not None]
         ven = [a[0] - a[1] for a, x in zip(A, H) if x["home"] == home]
-        return dict(offM=offM, defM=defM, offS=float(np.mean([a[0] for a in A])), defS=float(np.mean([a[1] for a in A])),
+        L = H[-20:]; P_ = sum(x["poss"] for x in L)
+        sm = lambda who, k: sum(x[who][k] for x in L)
+        sty = dict(tpar=sm("me", "tpa") / max(1, sm("me", "fga")), tp=sm("me", "tpm") / max(1, sm("me", "tpa")), o_tpar=sm("op", "tpa") / max(1, sm("op", "fga")), o_tp=sm("op", "tpm") / max(1, sm("op", "tpa")),
+                   paint=100 * sm("me", "paint") / P_, o_paint=100 * sm("op", "paint") / P_, tovr=100 * sm("me", "tov") / P_, o_tovr=100 * sm("op", "tov") / P_,
+                   astr=sm("me", "ast") / max(1, sm("me", "fgm")), pts3=3 * sm("me", "tpm") / max(1, sum(x["pf"] for x in L)), ptsp=sm("me", "paint") / max(1, sum(x["pf"] for x in L)))
+        last = H[-1]
+        return dict(sty=sty, last=dict(opp=last["opp"], pf=last["pf"], pa=last["pa"], home=last["home"], d=last["d"]), offM=offM, defM=defM, offS=float(np.mean([a[0] for a in A])), defS=float(np.mean([a[1] for a in A])),
                     paceM=float(np.dot(W, [x["poss"] for x in H])), paceS=float(np.mean([x["poss"] for x in H])),
                     sdM=float(np.sqrt(np.dot(W, [((a[0] - a[1]) - (offM - defM)) ** 2 for a in A]))),
                     miss=float(sum(np.mean(v) for n, v in pl.items() if n not in avail and len(v) >= 5 and np.mean(v) >= 15)),
@@ -81,7 +90,8 @@ class Engine:
         s = g["s"]
         for T, O, pf, pa, pl, home in ((g["h"], g["a"], g["hp"], g["ap"], g["ph"], True), (g["a"], g["h"], g["ap"], g["hp"], g["pa"], False)):
             cov = None if g["sp"] is None else (pf - pa) + (g["sp"] if home else -g["sp"]); oum = None if g["tot"] is None else g["hp"] + g["ap"] - g["tot"]
-            self.H[(s, T)].append(dict(opp=O, pf=pf, pa=pa, poss=g["poss"], pl=pl, d=g["d"], home=home, cov=cov, oum=oum))
+            me, op = (g["bh"], g["ba"]) if home else (g["ba"], g["bh"])
+            self.H[(s, T)].append(dict(opp=O, pf=pf, pa=pa, poss=g["poss"], pl=pl, d=g["d"], home=home, cov=cov, oum=oum, me=me, op=op))
         t = self.tot[s]; t[0] += g["hp"] + g["ap"]; t[1] += g["hp"] + g["ap"]; t[2] += 2 * g["poss"]
         for T in (g["h"], g["a"]): self.SR[s][T] = _ratings(self.H[(s, T)])
 
@@ -91,21 +101,26 @@ def _mt(H, A, LG, k):
     return ph - pa, ph + pa, pc
 
 AH_NAMES = ["핸디", "라인업 기준 예상−라인", "시즌 기준 예상−라인", "홈/원정 성적 차", "휴식일 차", "홈 백투백", "원정 백투백", "홈 4일3경기", "원정 4일3경기", "홈 연승연패", "원정 연승연패",
-            "최근5 승률 차", "홈 최근 커버", "원정 최근 커버", "홈 결장", "원정 결장", "기복 합", "홈 공격 상성", "원정 공격 상성", "페이스 차"]
+            "최근5 승률 차", "홈 최근 커버", "원정 최근 커버", "홈 결장", "원정 결장", "기복 합", "홈 공격 상성", "원정 공격 상성", "페이스 차", "페인트존 상성"]
 # 근거 그림 (추천 판단용). 그림 안 근거를 합쳐서 픽 쪽(+)이면 받침, 반대(−)면 반대 그림.
 # 추천 (12/17 업그레이드): 받침 그림 5개 이상, 또는 받침 4개 이상 + 받침 무게가 반대 무게의 2배 이상.
 # 검증(처음 보는 2시즌 845경기): 추천 196경기 58.7%(지난 57.6%, 이번 62.2%) · 추천 아님 649경기 50.1%.
+# 12/18: 핸디에 페인트존 득점 상성 추가(검증 858경기 52.2% → 52.7%, 추천 199경기 59.8%), 언오버에 3점 상성 추가(51.4% → 51.9%). 속공·턴오버·어시스트·다음 날 백투백은 떨어져서 안 넣음.
+# 역배: 추천 + 핸디 픽이 플핸(언더독) + 핸디 3점 이하면 언더독 일반승 → 검증 29경기 17승(59%), 평균 배당 2.12, 수익률 +22%(지난 시즌 +18%, 이번 시즌 +39%). 모델 승리 확률로 직접 고르는 방식은 −16~−25%라 안 씀.
 # 이전 기준(받침 5개 이상만) 119경기 58.8%. MSF식(그림 안 근거 하나라도 받치면 셈)·5그림·7그림 나누기는 더 낮아서 안 씀.
-GROUPS = {"라인업": [1, 2, 14, 15], "상성": [17, 18, 19], "흐름": [9, 10, 11, 12, 13], "일정": [4, 5, 6, 7, 8], "홈원정": [3], "기복": [16]}
+GROUPS = {"라인업": [1, 2, 14, 15], "상성": [17, 18, 19, 20], "흐름": [9, 10, 11, 12, 13], "일정": [4, 5, 6, 7, 8], "홈원정": [3], "기복": [16]}
 REC_MIN = 5
 REC_W = 2.0
 def _fa(H, A, LG, sp):
     mM, tM, pM = _mt(H, A, LG, "M"); mS, tS, _ = _mt(H, A, LG, "S")
     return [sp, mM + sp, mS + sp, H["venue"] - A["venue"], H["rest"] - A["rest"], H["b2b"], A["b2b"], H["g3"], A["g3"], H["streak"], A["streak"], H["l5"] - A["l5"],
-            H["ats10"], A["ats10"], H["miss"], A["miss"], H["sdM"] + A["sdM"], H["offM"] + A["defM"] - LG, A["offM"] + H["defM"] - LG, H["paceM"] - A["paceM"]]
+            H["ats10"], A["ats10"], H["miss"], A["miss"], H["sdM"] + A["sdM"], H["offM"] + A["defM"] - LG, A["offM"] + H["defM"] - LG, H["paceM"] - A["paceM"],
+            (H["sty"]["paint"] + A["sty"]["o_paint"]) - (A["sty"]["paint"] + H["sty"]["o_paint"])]
 def _fo(H, A, LG, sp, tot):
     mM, tM, pM = _mt(H, A, LG, "M"); mS, tS, _ = _mt(H, A, LG, "S")
-    return [tot, tM - tot, tS - tot, pM, H["b2b"] + A["b2b"], H["rest"] + A["rest"], H["ou10"], A["ou10"], H["miss"] + A["miss"], H["sdM"] + A["sdM"], H["streak"] + A["streak"], abs(sp or 0)]
+    h3 = lambda X, Y: X["sty"]["tpar"] * X["sty"]["tp"] + Y["sty"]["o_tpar"] * Y["sty"]["o_tp"]
+    return [tot, tM - tot, tS - tot, pM, H["b2b"] + A["b2b"], H["rest"] + A["rest"], H["ou10"], A["ou10"], H["miss"] + A["miss"], H["sdM"] + A["sdM"], H["streak"] + A["streak"], abs(sp or 0),
+            h3(H, A) + h3(A, H)]
 
 def _fit(X, y):
     from sklearn.linear_model import LogisticRegression
@@ -161,7 +176,11 @@ def predict(home, away, date_et, hv, tv, outs_h=(), outs_a=()):
         V = z * sd_; wp = float(V[V > 0].sum()); wc = float(-V[V < 0].sum())
         rec = nsup >= REC_MIN or (nsup >= 4 and wp >= REC_W * wc)
         mM, tM, _ = _mt(H, A, LG, "M")
-        return dict(p_ah=round(pa_, 3), p_ou=round(po_, 3), why=why, sup=sup, nsup=nsup, rec=bool(rec), wp=round(wp, 3), wc=round(wc, 3), con=[k for k, v in sup.items() if v < 0], lu_m=round(mM, 1), lu_t=round(tM + 2 * LG * (H["paceM"] + A["paceM"]) / 200, 1),
+        # 역배: 추천 + 핸디 픽이 플핸(언더독) + 핸디 3점 이하 → 언더독 일반승
+        dog_home = hv > 0; pick_dog = (sd_ == 1) == dog_home
+        dog = bool(rec and pick_dog and 0 < abs(hv) < 3.5)
+        R = lambda X: {k: round(v, 3) for k, v in X["sty"].items()}
+        return dict(dog=dog, dog_side="home" if dog_home else "away", sty=[R(H), R(A)], last=[H["last"], A["last"]], p_ah=round(pa_, 3), p_ou=round(po_, 3), why=why, sup=sup, nsup=nsup, rec=bool(rec), wp=round(wp, 3), wc=round(wc, 3), con=[k for k, v in sup.items() if v < 0], lu_m=round(mM, 1), lu_t=round(tM + 2 * LG * (H["paceM"] + A["paceM"]) / 200, 1),
                     f=dict(rest=[H["rest"], A["rest"]], b2b=[H["b2b"], A["b2b"]], streak=[H["streak"], A["streak"]], venue=[round(H["venue"], 1), round(A["venue"], 1)],
                            miss=[round(H["miss"]), round(A["miss"])], l5=[H["l5"], A["l5"]]))
     except Exception as e:

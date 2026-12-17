@@ -341,115 +341,153 @@ def _bat(w):
 def J(w, a, b): return f"{w}{a if _bat(w) else b}"   # J(이름, "은", "는")
 def EY(w): return f"{w}{'이에요' if _bat(w) else '예요'}"
 GPLAIN = {"라인업": "오늘 라인업", "상성": "공수 상성", "흐름": "최근 흐름", "일정": "일정", "홈원정": "홈·원정 성적", "기복": "경기력 기복"}
+def _role(p):
+    R = []
+    if p["pts"] >= 17: R.append("주 득점원")
+    if p["ast"] >= 5.5: R.append("공격 조립")
+    if p["reb"] >= 8: R.append("리바운드·골밑")
+    if p["tpa"] >= 6 and p["tp"] >= 36: R.append("외곽 슈터")
+    if not R: R.append("주전 로테이션")
+    return R
+def _outline(n, p, opp, ORK, rest, first=True):
+    """빠진 선수 한 명: 역할 → 무엇이 약해지는지 → 상대에게 어떤 이득인지"""
+    R = _role(p); st = f"{p['n']}(평균 {p['pts']:.1f}점 {p['reb']:.1f}리바 {p['ast']:.1f}어시)"
+    s = f"{J(n, '은', '는')} {st}{'이' if _bat(p['n']) else '가'} 빠져요. " if first else f"{st}도 없어요. "
+    eff = []; gain = []
+    if "주 득점원" in R:
+        nx = max(rest, key=lambda q: q["pts"]) if rest else None
+        eff.append(f"팀 득점을 책임지던 선수라 공격 생산량이 크게 줄고" + (f", 득점 부담이 {nx['n']}({nx['pts']:.1f}점)에게 몰려요" if nx else ""))
+        if 0 < ORK.get("drtg", 99) <= 10: gain.append(f"{J(opp, '은', '는')} 수비 효율 리그 {ORK['drtg']}위라 득점원이 빠진 팀을 묶기 좋은 상대예요")
+    if "공격 조립" in R:
+        eff.append("공을 운반하고 찬스를 만들어 주던 선수가 없어서 공격 흐름이 끊기기 쉬워요")
+        if 0 < ORK.get("ftov", 99) <= 10: gain.append(f"{J(opp, '은', '는')} 턴오버 유도가 리그 {ORK['ftov']}위라 실책을 노리기 좋아요")
+    if "리바운드·골밑" in R:
+        eff.append("골밑 높이와 리바운드가 약해져요")
+        if 0 < ORK.get("orebp", 99) <= 10: gain.append(f"{J(opp, '은', '는')} 공격 리바운드 리그 {ORK['orebp']}위라 세컨드 찬스가 늘 수 있어요")
+    if "외곽 슈터" in R:
+        eff.append(f"3점(성공률 {p['tp']}%)으로 공간을 벌려 주던 선수라 수비가 안쪽을 좁혀 막기 쉬워져요")
+    if R == ["주전 로테이션"]: eff.append("벤치가 얇아져서 주전들이 더 오래 뛰어야 해요")
+    return s + ". ".join(eff + gain) + "."
 def talk(TA, TH, pa, pk, lines, outs, doubt, dk):
     if not pa or not pk or not pk.get("ah"): return None
-    nA, nH = TA["n"], TH["n"]; N = {"h": nH, "a": nA}; T = {"h": TH, "a": TA}
-    ah = pk["ah"]; sd = ah["side"]; od = "a" if sd == "h" else "h"; me, op = N[sd], N[od]
-    S = [f"{J(nA, '과', '와')} {nH}의 경기예요."]
-    # 1) 흐름
+    nA, nH = TA["n"], TH["n"]; N = {"h": nH, "a": nA}; T = {"h": TH, "a": TA}; O = {"h": "a", "a": "h"}
+    ah = pk["ah"]; sd = ah["side"]; me, op = N[sd], N[O[sd]]
+    SE = {k: T[k].get("sea") or {} for k in "ha"}; L10 = {k: T[k].get("l10") or {} for k in "ha"}; RK = {k: T[k].get("rk") or {} for k in "ha"}
+    P1, P2, P3, P4 = [f"{J(nA, '과', '와')} {nH}의 경기예요."], [], [], []
+    # 1) 흐름 — 직전 경기와 최근 10경기
     st = {"h": pa["f"]["streak"][0], "a": pa["f"]["streak"][1]}
     for k, x in (("h", pa["last"][0]), ("a", pa["last"][1])):
         if not x: continue
         n = N[k]; mg = x["pf"] - x["pa"]; opn = KO.get(x["opp"], x["opp"])
         r = ("크게 이겼어요" if mg >= 15 else "이겼어요") if mg > 0 else ("크게 졌어요" if mg <= -15 else "졌어요")
-        s = f"{J(n, '은', '는')} 직전 {opn}전에서 {x['pf']}-{x['pa']}, {abs(mg)}점 차로 {r}"
+        s = f"{J(n, '은', '는')} 직전 {opn}전에서 {x['pf']}-{x['pa']}로 {r}" if False else f"{J(n, '은', '는')} 직전 {opn}전에서 {x['pf']}-{x['pa']}, {abs(mg)}점 차로 {r}"
         v = st[k]
         if v >= 3: s = s[:-2] + f"고, {v}연승 중이에요"
         elif v <= -3: s = s[:-2] + f"고, {-v}연패 중이에요"
         s += "."
-        t = T[k]; se, l10 = t.get("sea") or {}, t.get("l10") or {}
-        if se.get("net") is not None and l10.get("net") is not None and abs(l10["net"] - se["net"]) >= 4:
-            s += f" 넷 레이팅이 시즌 {se['net']:+.1f}에서 최근 10경기 {l10['net']:+.1f}까지 {'확 올라왔어요' if l10['net'] > se['net'] else '많이 떨어졌어요'}."
-        S.append(s)
-    B = [len(S)]
-    # 2) 결장
+        se, l = SE[k], L10[k]
+        if l.get("ppg") and se.get("ppg"):
+            do, dd = l["ortg"] - se["ortg"], l["drtg"] - se["drtg"]
+            if do <= -3: s += f" 최근 10경기는 평균 {l['ppg']:.0f}점에 그쳐 공격이 시즌 때보다 확 식었어요."
+            elif do >= 3: s += f" 최근 10경기는 평균 {l['ppg']:.0f}점으로 공격이 시즌보다 살아났어요."
+            if dd >= 3: s += f" 수비도 최근 10경기 평균 {l['oppg']:.0f}점을 내줄 만큼 헐거워졌어요."
+            elif dd <= -3: s += f" 최근엔 평균 {l['oppg']:.0f}점만 내줄 정도로 수비가 단단해졌어요."
+        P1.append(s)
+    # 2) 결장·일정 — 누가 빠지면 뭐가 약해지고 상대에게 뭐가 유리한지
     for k in ("a", "h"):
-        t = T[k]; big = [p for p in (t.get("ply") or []) if p.get("st") == "결장" and p["min"] >= 24]
-        if big:
-            pts = sum(p["pts"] for p in big)
-            s = f"{J(N[k], '은', '는')} {'·'.join(p['n'] for p in big[:3])}{'이' if _bat(big[min(2, len(big) - 1)]['n']) else '가'} 빠져서 경기당 {pts:.0f}점이 비어요"
-            left = [p for p in (t.get("ply") or []) if not p.get("st") or p.get("st") in ("출전 유력",)]
-            if len(big) >= 2 and left:
-                top = max(left, key=lambda p: p["pts"]); s += f". {top['n']}({top['pts']:.0f}점){'이' if _bat(top['n']) else '가'} 더 많이 끌어야 하는 경기예요"
-            S.append(s + ".")
-    db = [NK.get(x, x) for x in doubt["home"] + doubt["away"]]
-    if db: S.append(f"{'·'.join(db[:3])}{'은' if _bat(db[min(2, len(db) - 1)]) else '는'} 출전이 불투명해요.")
-    # 3) 일정
-    rs, bb, ph = pa["f"]["rest"], pa["f"]["b2b"], pa.get("prevhome") or [None, None]
-    if pa.get("tired"): S.append(f"{J(nA, '은', '는')} 원정에서 원정으로 이어지는 백투백이라 체력 부담이 커요.")
-    elif bb[1]: S.append(f"{J(nA, '은', '는')} 백투백 원정이에요.")
-    if bb[0]: S.append(f"{nH}도 홈 백투백이라 체력이 넉넉하진 않아요." if bb[1] else f"{J(nH, '은', '는')} 홈이지만 백투백이에요.")
-    if pa.get("comfy"): S.append(f"{J(nH, '은', '는')} 홈 경기 뒤 {rs[0]}일 쉬고 다시 홈이라 일정이 편해요. 이런 홈팀은 지난 경기들에서 핸디 59%였어요.")
+        t = T[k]; ply = t.get("ply") or []
+        big = [p for p in ply if p.get("st") == "결장" and (p["min"] >= 24 or p["pts"] >= 15)]
+        rest = [p for p in ply if not p.get("st") or p.get("st") == "출전 유력"]
+        for i, p in enumerate(big[:2]): P2.append(_outline(N[k], p, N[O[k]], RK[O[k]], rest, i == 0))
+        if len(big) > 2: P2.append(f"{J(N[k], '은', '는')} {', '.join(p['n'] for p in big[2:4])}까지 빠져 로테이션도 얇아요.")
+    for k, key in (("h", "home"), ("a", "away")):
+        for nm in doubt[key][:2]:
+            pl = next((p for p in (T[k].get("ply") or []) if p["n"] == NK.get(nm, nm)), None)
+            if pl: P2.append(f"{N[k]} {pl['n']}(평균 {pl['pts']:.1f}점)는 출전이 불투명해요. 빠지면 {'·'.join(_role(pl))} 쪽이 약해지니 경기 전 결장 발표를 보세요.")
+    rs, bb = pa["f"]["rest"], pa["f"]["b2b"]
+    if pa.get("tired"): P2.append(f"{J(nA, '은', '는')} 원정에서 원정으로 이동하는 백투백이라 다리가 무거울 수 있어요. 후반 들어 슛이 짧아지고 수비 전환이 느려지는 경기가 많아요.")
+    elif bb[1]: P2.append(f"{J(nA, '은', '는')} 백투백 원정이라 체력 부담이 있어요.")
+    if bb[0]: P2.append(f"{nH}도 홈 백투백이라 체력이 넉넉하진 않아요." if bb[1] else f"{J(nH, '은', '는')} 홈이지만 백투백이에요.")
+    if pa.get("comfy"): P2.append(f"{J(nH, '은', '는')} 홈 경기를 치르고 {rs[0]}일 쉰 뒤 이동 없이 다시 홈이에요. 이런 일정의 홈팀은 핸디를 잘 챙겨 왔어요.")
     elif not bb[0] and not bb[1] and abs(rs[0] - rs[1]) >= 2:
-        k = "h" if rs[0] > rs[1] else "a"; S.append(f"휴식은 {J(N[k], '이', '가')} {abs(rs[0] - rs[1])}일 더 쉬었어요.")
-    B.append(len(S))
-    # 4) 구조·상성
-    sh, sa = pa["sty"]; SY = {"h": sh, "a": sa}
-    pe = (sh["paint"] + sa["o_paint"]) - (sa["paint"] + sh["o_paint"])
+        k = "h" if rs[0] > rs[1] else "a"; P2.append(f"휴식은 {J(N[k], '이', '가')} {abs(rs[0] - rs[1])}일 더 쉬어서 체력은 앞서요.")
+    # 3) 상성·시장
+    for k in ("h", "a"):
+        o = O[k]; r, ro = RK[k], RK[o]
+        if 0 < r.get("ortg", 99) <= 8 and ro.get("drtg", 0) >= 21:
+            P3.append(f"{N[k]} 공격(공격 효율 리그 {r['ortg']}위)이 {N[o]} 수비(수비 효율 {ro['drtg']}위)를 상대로는 편한 경기예요.")
+        if 0 < r.get("tpar", 99) <= 6:
+            P3.append(f"{J(N[k], '은', '는')} 3점 시도가 리그 {r['tpar']}번째로 많은 팀이라 그날 3점 컨디션에 따라 경기가 크게 갈려요" + (f". 게다가 {J(N[o], '은', '는')} 상대 3점을 리그 {ro['o_tp']}번째로 적게 허용하는 팀이에요." if 0 < ro.get("o_tp", 99) <= 10 else "."))
+        if r.get("tp", 0) >= 26: P3.append(f"{J(N[k], '은', '는')} 3점 성공률이 리그 {r['tp']}위로 외곽이 약해요.")
+        if r.get("tovp", 0) >= 24 and 0 < ro.get("ftov", 99) <= 8: P3.append(f"{J(N[k], '은', '는')} 턴오버가 많은 편(리그 {r['tovp']}위)인데 {J(N[o], '이', '가')} 공 뺏는 데 강해서(리그 {ro['ftov']}위) 속공을 내줄 수 있어요.")
+        if 0 < r.get("orebp", 99) <= 8 and ro.get("drebp", 0) >= 22: P3.append(f"리바운드는 {J(N[k], '이', '가')} 유리해요 — 공격 리바운드 리그 {r['orebp']}위인데 {N[o]} 수비 리바운드는 {ro['drebp']}위예요.")
+    sh, sa = pa["sty"]; pe = (sh["paint"] + sa["o_paint"]) - (sa["paint"] + sh["o_paint"])
     if abs(pe) >= 4:
-        k = "h" if pe > 0 else "a"; S.append(f"골밑은 {J(N[k], '이', '가')} 유리해요 — 100번 공격당 페인트존 득점 {SY[k]['paint']:.0f}점인데 상대는 {SY['a' if k == 'h' else 'h']['o_paint']:.0f}점을 내주는 팀이에요.")
-    for k in ("h", "a"):
-        if SY[k]["pts3"] >= 0.38: S.append(f"{J(N[k], '은', '는')} 득점의 {SY[k]['pts3'] * 100:.0f}%를 3점에 기대는 팀이라 3점이 안 들어가는 날엔 흔들릴 수 있어요.")
-    for k in ("h", "a"):
-        rk = T[k].get("rk") or {}; bits = []
-        if rk.get("drtg", 0) >= 25: bits.append(f"수비 효율 {rk['drtg']}위")
-        if rk.get("tp", 0) >= 27: bits.append(f"3점 성공률 {rk['tp']}위")
-        if rk.get("tovp", 0) >= 27: bits.append(f"턴오버 {rk['tovp']}위")
-        good = []
-        if 0 < rk.get("ortg", 99) <= 5: good.append(f"공격 효율 {rk['ortg']}위")
-        if 0 < rk.get("drtg", 99) <= 5: good.append(f"수비 효율 {rk['drtg']}위")
-        if bits: S.append(f"{N[k]} 약점은 {EY(', '.join(bits))}.")
-        if good: S.append(f"{N[k]} 강점은 {EY(', '.join(good))}.")
-    # 5) 라인업 기준 예상과 시장
+        k = "h" if pe > 0 else "a"; P3.append(f"골밑 싸움은 {J(N[k], '이', '가')} 유리해요. 페인트존 득점이 많은 팀인데 {J(N[O[k]], '이', '가')} 골밑을 많이 내주는 편이에요.")
     lm, hv = pa.get("lu_m"), lines.get("hv")
     if lm is not None and hv is not None:
         lk = "h" if lm > 0 else "a"; mk = "h" if hv < 0 else "a"
-        s = f"오늘 나올 선수만으로 계산하면 {J(N[lk], '이', '가')} {abs(lm):.1f}점 앞서는데, 핸디는 {N[mk]} {abs(hv):g}점 우세로 나왔어요"
-        if lk != mk: s += f". 라인업만 보면 시장이 {N[mk]}를 너무 높게 본 셈이에요"
-        S.append(s + ".")
+        if abs(lm) < 2: P3.append(f"빠진 선수들까지 생각하면 오늘 전력은 거의 비슷한데, 핸디는 {N[mk]} {abs(hv):g}점 우세로 나왔어요." + (f" {N[mk]}에게 많이 준 라인이에요." if abs(hv) >= 4 else ""))
+        elif lk != mk: P3.append(f"빠진 선수들까지 생각하면 오늘 전력은 {J(N[lk], '이', '가')} 더 낫다고 보는데, 핸디는 {N[mk]} {abs(hv):g}점 우세로 나왔어요. {N[mk]}에게 너무 많이 준 라인이에요.")
+        elif abs(abs(lm) - abs(hv)) >= 4: P3.append(f"전력 차이는 {N[lk]} 쪽이 맞지만, " + (f"핸디 {abs(hv):g}점은 생각보다 작게 나왔어요." if abs(lm) > abs(hv) else f"핸디 {abs(hv):g}점은 좀 크게 나왔어요."))
     if dk and dk[0] and dk[1] and dk[0][0] is not None and dk[1][0] is not None and abs(dk[1][0] - dk[0][0]) >= 1.5:
         mv = dk[1][0] - dk[0][0]; k = "h" if mv < 0 else "a"
-        S.append(f"핸디가 처음 {nH} {dk[0][0]:+g}에서 {dk[1][0]:+g}로 움직였어요 — 시장 돈이 {N[k]} 쪽으로 몰렸어요.")
-    # 6) 반대 근거
-    con = [GPLAIN.get(k, k) for k, v in (ah.get("sup") or pa.get("sup") or {}).items() if v < 0]
-    pro = [GPLAIN.get(k, k) for k, v in (ah.get("sup") or pa.get("sup") or {}).items() if v > 0]
-    if pro: S.append(f"모델이 {me} 쪽을 보는 근거는 {EY(', '.join(pro))}.")
-    if con: S.append(f"반대로 {', '.join(con)}{'은' if _bat(con[-1]) else '는'} {op} 쪽이에요.")
-    B.append(len(S))
-    # 7) 결론
-    lab = "플핸" if ah["line"] > 0 else "마핸"; ou = pk.get("ou")
+        P3.append(f"핸디가 처음 {nH} {dk[0][0]:+g}에서 {dk[1][0]:+g}로 움직였어요. 시장 돈이 {N[k]} 쪽으로 몰린 거예요.")
+    sup = ah.get("sup") or pa.get("sup") or {}
+    pro = [GPLAIN.get(k, k) for k, v in sup.items() if v > 0]; con = [GPLAIN.get(k, k) for k, v in sup.items() if v < 0]
+    if pro and con: P3.append(f"정리하면 {', '.join(pro)}{'은' if _bat(pro[-1]) else '는'} {me} 편, {', '.join(con)}{'은' if _bat(con[-1]) else '는'} {op} 편이에요.")
+    # 4) 결론 — 확률 대신 말로
+    lab = "플핸" if ah["line"] > 0 else "마핸"; ou = pk.get("ou"); p = ah["p"]
     s = f"그래서 {me} {lab}({ah['line']:+g})"
     if ou: s += f"에 {'오버' if ou['side'] == 'o' else '언더'}({ou['tv']:g})"
     s += "를 봐요."
-    p = ah["p"]
-    if ah.get("why") == "comfy": s += f" 핸디는 편한 일정 규칙으로 고른 픽이에요."
-    elif p >= 0.6: s += f" 핸디 확률 {p * 100:.0f}%로 오늘 자신 있는 쪽이에요."
-    elif p < 0.53: s += f" 다만 핸디 확률이 {p * 100:.0f}%로 거의 반반이라 크게 가져갈 경기는 아니에요."
-    if ah.get("rec"): s += " 받쳐주는 그림이 충분해서 추천이에요."
-    if pk.get("dog"): s += f" {J(N[pk['dog']['side']], '이', '가')} 그냥 이기는 역배(일반승 {pk['dog']['odd']:.2f})까지도 나올 수 있다고 봐요." if pk["dog"].get("odd") else ""
+    if ah.get("why") == "comfy": s += f" 핸디는 {nH}의 편한 일정을 믿고 가는 픽이에요."
+    elif ah.get("rec") or p >= 0.6: s += " 근거가 한쪽으로 확실히 몰려 있어서 오늘 자신 있는 경기예요."
+    elif p < 0.53: s += " 다만 양쪽 근거가 팽팽해서 가볍게 보는 게 맞아요."
+    if pk.get("dog") and pk["dog"].get("odd"): s += f" {J(N[pk['dog']['side']], '이', '가')} 그냥 이기는 역배(일반승 {pk['dog']['odd']:.2f})까지도 나올 수 있다고 봐요."
     if ou:
-        s += f" 예상 총점은 {ou['mt']:.1f}점" + ("으로 라인과 차이가 커서 오히려 조심할 구간이에요." if ou.get("warn") else "이에요." if abs(ou["gap"]) >= 1 else "으로 라인과 거의 같아서 언오버는 근소해요.")
+        l = [L10[k].get("ppg") for k in "ha"]; pc = [RK[k].get("pace", 15) for k in "ha"]
+        why = []
+        if all(x <= 10 for x in pc): why.append("두 팀 다 빠른 팀이라 공격 횟수가 많아요")
+        elif all(x >= 20 for x in pc): why.append("두 팀 다 느린 팀이라 공격 횟수가 적어요")
+        if all(l):
+            sm = sum(l)
+            if ou["side"] == "o" and sm > ou["tv"]: why.append(f"두 팀 최근 10경기 득점을 합치면 평균 {sm:.0f}점으로 기준점보다 높아요")
+            if ou["side"] == "u" and sm < ou["tv"]: why.append(f"두 팀 최근 10경기 득점을 합쳐도 평균 {sm:.0f}점으로 기준점에 못 미쳐요")
+        for k in "ha":
+            r = RK[k]
+            if ou["side"] == "o":
+                if 0 < r.get("pace", 99) <= 5 and not all(x <= 10 for x in pc): why.append(f"{J(N[k], '은', '는')} 리그에서 {r['pace']}번째로 빠른 팀이에요")
+                if r.get("drtg", 0) >= 22: why.append(f"{N[k]} 수비가 리그 {r['drtg']}위로 약해요")
+                if 0 < r.get("ppg", 99) <= 7: why.append(f"{J(N[k], '은', '는')} 득점 리그 {r['ppg']}위 팀이에요")
+            else:
+                if r.get("pace", 0) >= 25 and not all(x >= 20 for x in pc): why.append(f"{J(N[k], '은', '는')} 리그에서 손꼽히게 느린 팀이에요")
+                if 0 < r.get("drtg", 99) <= 8: why.append(f"{N[k]} 수비가 리그 {r['drtg']}위로 단단해요")
+                if r.get("tp", 0) >= 25: why.append(f"{N[k]} 3점 성공률이 {r['tp']}위라 외곽에서 점수가 잘 안 나와요")
+        w_ = "오버" if ou["side"] == "o" else "언더"
+        if len(why) == 1: s += f" {w_}는 {why[0]}."
+        elif why: s += f" {w_}를 보는 이유는 이래요. " + " ".join(x + "." for x in why[:3])
+        if ou.get("warn"): s += " 다만 언오버는 기준점과 생각이 많이 갈리는 경기라 조심하세요."
     rk = pk.get("risk") or {}
-    if rk.get("lv") == "민감": s += f" {'·'.join(rk['who'])} 출전 여부에 따라 픽이 {N[rk['alt']]} 쪽으로 뒤집힐 수 있으니 결장 발표를 꼭 확인하세요."
-    elif rk.get("lv") == "주의": s += f" {'·'.join(rk['who'])}{'은' if _bat(rk['who'][-1]) else '는'} 빠져도 방향은 같아요."
-    S.append(s)
-    cut = [0] + B + [len(S)]
-    return [" ".join(S[a:b]) for a, b in zip(cut, cut[1:]) if S[a:b]]
+    if rk.get("lv") == "민감": s += f" {'·'.join(rk['who'])}{'이' if _bat(rk['who'][-1]) else '가'} 빠지면 {N[rk['alt']]} 쪽으로 판단이 바뀌니 결장 발표를 꼭 확인하세요."
+    P4.append(s)
+    return [" ".join(x) for x in (P1, P2, P3, P4) if x]
 def brief(nba):
     G = [x for x in nba if (x["m"].get("pick") or {}).get("ah") and x.get("status") == "scheduled"]
     if not G: return None
     nm = lambda x, s: x["h"]["n"] if s == "h" else x["a"]["n"]
-    rec = [x for x in G if x["m"]["pick"]["ah"].get("rec")]; dog = [x for x in G if x["m"]["pick"].get("dog")]
+    lab = lambda x: f"{nm(x, x['m']['pick']['ah']['side'])} {'플핸' if x['m']['pick']['ah']['line'] > 0 else '마핸'}"
+    rec = [x for x in G if x["m"]["pick"]["ah"].get("rec")]; dog = [x for x in G if (x["m"]["pick"].get("dog") or {}).get("odd")]
     sen = [x for x in G if (x["m"]["pick"].get("risk") or {}).get("lv") == "민감"]; cf = [x for x in G if x["m"]["pick"]["ah"].get("comfy")]
-    top = [x for x in sorted(G, key=lambda x: -x["m"]["pick"]["ah"]["p"])[:2] if x["m"]["pick"]["ah"]["p"] >= 0.55]
+    thin = [x for x in G if x["m"]["pick"]["ah"]["p"] < 0.53 and not x["m"]["pick"]["ah"].get("rec")]
     S = [f"오늘 남은 경기는 {len(G)}경기예요."]
-    if rec: S.append("추천은 " + EY(", ".join(f"{nm(x, x['m']['pick']['ah']['side'])} {'플핸' if x['m']['pick']['ah']['line'] > 0 else '마핸'}" for x in rec)) + ".")
-    else: S.append("오늘은 추천 조건을 채운 경기가 없어요.")
-    if dog: S.append("역배는 " + ", ".join(f"{nm(x, x['m']['pick']['dog']['side'])} 일반승({x['m']['pick']['dog']['odd']:.2f})" for x in dog if x["m"]["pick"]["dog"].get("odd")) + "까지 노려볼 만해요.")
-    if cf: S.append("편한 일정 홈팀은 " + EY(", ".join(x["h"]["n"] for x in cf)) + ".")
-    if top: S.append("모델 확률이 가장 높은 핸디는 " + ", ".join(f"{nm(x, x['m']['pick']['ah']['side'])}({x['m']['pick']['ah']['p'] * 100:.0f}%)" for x in top) + "예요.")
-    if sen: S.append(", ".join(f"{x['a']['n']}-{x['h']['n']}" for x in sen) + " 경기는 출전 불투명 선수 때문에 픽이 뒤집힐 수 있어 결장 발표를 확인하세요.")
+    S.append(("가장 자신 있는 건 " + EY(", ".join(lab(x) for x in rec)) + ".") if rec else "오늘은 근거가 한쪽으로 확실히 몰린 경기가 없어요.")
+    if dog: S.append("역배는 " + ", ".join(f"{nm(x, x['m']['pick']['dog']['side'])} 일반승({x['m']['pick']['dog']['odd']:.2f})" for x in dog) + "까지 노려볼 만해요.")
+    if cf: S.append("일정이 편한 홈팀은 " + EY(", ".join(x["h"]["n"] for x in cf)) + ".")
+    if thin: S.append(", ".join(f"{x['a']['n']}-{x['h']['n']}" for x in thin) + " 경기는 근거가 팽팽해서 가볍게 보세요.")
+    if sen: S.append(", ".join(f"{x['a']['n']}-{x['h']['n']}" for x in sen) + " 경기는 출전 불투명 선수에 따라 판단이 바뀌니 결장 발표를 확인하세요.")
     return " ".join(S)
+
 nba = []
 
 for g in SL["games"]:

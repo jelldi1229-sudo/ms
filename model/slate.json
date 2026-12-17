@@ -94,21 +94,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.3837,
-    "margin_mean": -4.7,
-    "total_mean": 227.01,
-    "home_pts": 111.15,
-    "away_pts": 115.86,
+    "home_win": 0.384,
+    "margin_mean": -4.63,
+    "total_mean": 226.95,
+    "home_pts": 111.16,
+    "away_pts": 115.79,
     "pace": 102.43,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.0642,
     "ppp_away": 1.1317,
     "q_totals": [
-     56.07,
-     57.17,
-     57.14,
-     55.57
+     55.99,
+     57.2,
+     57.12,
+     55.6
     ],
     "fatigue": {
      "home": 1.0,
@@ -197,21 +197,21 @@
    },
    "sd_f": 0.904,
    "model": {
-    "home_win": 0.7126,
-    "margin_mean": 8.16,
-    "total_mean": 219.62,
-    "home_pts": 113.89,
-    "away_pts": 105.73,
+    "home_win": 0.7135,
+    "margin_mean": 8.17,
+    "total_mean": 219.81,
+    "home_pts": 113.99,
+    "away_pts": 105.82,
     "pace": 100.22,
     "pace_bias": -1.13,
     "sd_f": 0.904,
     "ppp_home": 1.1512,
     "ppp_away": 1.0147,
     "q_totals": [
-     54.33,
-     55.31,
-     55.28,
-     53.74
+     54.34,
+     55.41,
+     55.32,
+     53.8
     ],
     "fatigue": {
      "home": 0.0,
@@ -256,7 +256,7 @@
    "unc": null,
    "unc2": [],
    "mkt": [
-    -5.5,
+    -4.5,
     233.5
    ],
    "open": [
@@ -296,21 +296,21 @@
    },
    "sd_f": 1.015,
    "model": {
-    "home_win": 0.6258,
-    "margin_mean": 5.67,
-    "total_mean": 239.71,
-    "home_pts": 122.69,
-    "away_pts": 117.02,
+    "home_win": 0.623,
+    "margin_mean": 4.85,
+    "total_mean": 239.9,
+    "home_pts": 122.37,
+    "away_pts": 117.52,
     "pace": 102.58,
     "pace_bias": -1.13,
     "sd_f": 1.015,
     "ppp_home": 1.197,
     "ppp_away": 1.1091,
     "q_totals": [
-     59.24,
-     60.35,
-     60.3,
-     58.67
+     59.22,
+     60.45,
+     60.33,
+     58.76
     ],
     "fatigue": {
      "home": 0.0,
@@ -321,7 +321,7 @@
      "lineup_adj"
     ],
     "debias": {
-     "dm": 1.07,
+     "dm": 0.83,
      "dt": 0.99
     },
     "no_line": false

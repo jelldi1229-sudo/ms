@@ -123,12 +123,19 @@ def moves(t):
 def proj(t):   # RotoWire 예상/확정 라인업
     r = RW.get(t)
     if not r: return None
-    return dict(status=r["status"], st=[[pos, NK.get(_full(t, n), _full(t, n))] for pos, n, _ in r["starters"]], mnp=[[NK.get(_full(t, n), _full(t, n)), tg] for n, tg in r["mnp"]])
+    PS = ["PG", "SG", "SF", "PF", "C"]
+    return dict(status=r["status"], st=[[pos or PS[i], NK.get(_full(t, n), _full(t, n))] for i, (pos, n, _) in enumerate(r["starters"])], mnp=[[NK.get(_full(t, n), _full(t, n)), tg] for n, tg in r["mnp"]])
 def _full(t, n):   # RotoWire 이름 → 우리 기록 이름
     k = _nm(n)
     for p in PL.get(t, {}).get("players", []):
         if _nm(p["name"]) == k: return p["name"]
     ft, p = _find(n); return p["name"] if p else n
+RWK = {"OUT": "결장", "OFS": "결장", "SUSP": "결장", "QUES": "출전 불투명", "GTD": "출전 불투명", "Q": "출전 불투명", "DOUBT": "출전 어려움", "D": "출전 어려움", "PROB": "출전 유력", "P": "출전 유력"}
+def rw_status(t):   # RotoWire 기준 {우리 이름: 상태} — 선발 예상은 ""(출전)
+    r = RW.get(t) or {}; m = {}
+    for _, n, _t in r.get("starters", []): m[_full(t, n)] = ""
+    for n, tg in r.get("mnp", []): m[_full(t, n)] = RWK.get((tg or "").upper(), tg or "")
+    return m
 def rw_outs(t):
     r = RW.get(t) or {}
     return [_full(t, n) for n, tg in r.get("mnp", []) if (tg or "").lower().startswith("out")]
@@ -144,8 +151,11 @@ def players(t):
             st_ = next((i["status"] for i in _ros(t).get("injuries", []) if _nm(i["player"]) == _nm(x) and not i.get("traded")), None)
             ps.append(dict(p, status=st_, _from=ft))
     ps = sorted(ps, key=lambda p: -p["min"])[:9]
+    rws = rw_status(t)
     r = []
     for p in ps:
+        if p["name"] in rws:   # RotoWire가 더 최신 — 상태를 덮어씀
+            k = {v: k for k, v in STK.items()}; p = dict(p, status={"결장": "Out", "출전 불투명": "Questionable", "출전 어려움": "Doubtful", "출전 유력": "Probable"}.get(rws[p["name"]]) if rws[p["name"]] else None)
         l3 = p.get("last3") or {}
         r.append(dict(n=NK.get(p["name"], p["name"]), pos=p.get("pos", ""), min=p["min"], pts=p["pts"], reb=p["reb"], ast=p["ast"], tpa=p["tpa"],
                       tp=round(100 * (p["tp"] or 0)), ts=round(100 * (p["ts"] or 0)), usg=p.get("usg"), tov=p["tov"], l3=l3.get("pts"), l3m=l3.get("min"),
@@ -582,7 +592,8 @@ for g in SL["games"]:
     hist = [{"t": hh["t"], **(hh["nba"].get(gid) or {})} for hh in (ODDS.get("history") or []) if (hh.get("nba") or {}).get(gid)]
     fa, fh = g["factors"]["away"], g["factors"]["home"]
     unc = [NK.get(u["full"], u["full"]) for u in ([g["unc"]] if g.get("unc") else []) + (g.get("unc2") or [])][:5]
-    OUTS = {s2: list(dict.fromkeys([re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] + espn_outs(g[s2]) + rw_outs(g[s2]))) for s2 in ("home", "away")}
+    OUTS = {s2: [x for x in dict.fromkeys([re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] + espn_outs(g[s2]) + rw_outs(g[s2]))
+                 if rw_status(g[s2]).get(x, "결장") == "결장"] for s2 in ("home", "away")}   # RotoWire가 선발·불투명으로 보는 선수는 결장에서 뺌(더 최신)
     try: d_et = (dt.datetime.strptime(sg.get("start"), "%Y-%m-%dT%H:%MZ") - dt.timedelta(hours=5)).date().isoformat()
     except Exception: d_et = D
     LU = lineupform.game_view(g["home"], g["away"], d_et, OUTS["home"], OUTS["away"]) if m else None

@@ -333,7 +333,125 @@ def story(g, pa, pk, lines, outs, lu):
     if ou: cl += f" · {'오버' if ou['side'] == 'o' else '언더'} {ou['tv']:g} (예상 총점 {ou['mt']:.1f})"
     out.append(["결론", cl + (" · " + " · ".join(tags) if tags else "")])
     return out
+# ---------- 총평: 분석가처럼 말로 풀어 쓴 경기별 글 ----------
+def _bat(w):
+    c = (w or " ")[-1]
+    if "가" <= c <= "힣": return (ord(c) - 0xAC00) % 28 != 0
+    return c in "013678"
+def J(w, a, b): return f"{w}{a if _bat(w) else b}"   # J(이름, "은", "는")
+def EY(w): return f"{w}{'이에요' if _bat(w) else '예요'}"
+GPLAIN = {"라인업": "오늘 라인업", "상성": "공수 상성", "흐름": "최근 흐름", "일정": "일정", "홈원정": "홈·원정 성적", "기복": "경기력 기복"}
+def talk(TA, TH, pa, pk, lines, outs, doubt, dk):
+    if not pa or not pk or not pk.get("ah"): return None
+    nA, nH = TA["n"], TH["n"]; N = {"h": nH, "a": nA}; T = {"h": TH, "a": TA}
+    ah = pk["ah"]; sd = ah["side"]; od = "a" if sd == "h" else "h"; me, op = N[sd], N[od]
+    S = [f"{J(nA, '과', '와')} {nH}의 경기예요."]
+    # 1) 흐름
+    st = {"h": pa["f"]["streak"][0], "a": pa["f"]["streak"][1]}
+    for k, x in (("h", pa["last"][0]), ("a", pa["last"][1])):
+        if not x: continue
+        n = N[k]; mg = x["pf"] - x["pa"]; opn = KO.get(x["opp"], x["opp"])
+        r = ("크게 이겼어요" if mg >= 15 else "이겼어요") if mg > 0 else ("크게 졌어요" if mg <= -15 else "졌어요")
+        s = f"{J(n, '은', '는')} 직전 {opn}전에서 {x['pf']}-{x['pa']}, {abs(mg)}점 차로 {r}"
+        v = st[k]
+        if v >= 3: s = s[:-2] + f"고, {v}연승 중이에요"
+        elif v <= -3: s = s[:-2] + f"고, {-v}연패 중이에요"
+        s += "."
+        t = T[k]; se, l10 = t.get("sea") or {}, t.get("l10") or {}
+        if se.get("net") is not None and l10.get("net") is not None and abs(l10["net"] - se["net"]) >= 4:
+            s += f" 넷 레이팅이 시즌 {se['net']:+.1f}에서 최근 10경기 {l10['net']:+.1f}까지 {'확 올라왔어요' if l10['net'] > se['net'] else '많이 떨어졌어요'}."
+        S.append(s)
+    B = [len(S)]
+    # 2) 결장
+    for k in ("a", "h"):
+        t = T[k]; big = [p for p in (t.get("ply") or []) if p.get("st") == "결장" and p["min"] >= 24]
+        if big:
+            pts = sum(p["pts"] for p in big)
+            s = f"{J(N[k], '은', '는')} {'·'.join(p['n'] for p in big[:3])}{'이' if _bat(big[min(2, len(big) - 1)]['n']) else '가'} 빠져서 경기당 {pts:.0f}점이 비어요"
+            left = [p for p in (t.get("ply") or []) if not p.get("st") or p.get("st") in ("출전 유력",)]
+            if len(big) >= 2 and left:
+                top = max(left, key=lambda p: p["pts"]); s += f". {top['n']}({top['pts']:.0f}점){'이' if _bat(top['n']) else '가'} 더 많이 끌어야 하는 경기예요"
+            S.append(s + ".")
+    db = [NK.get(x, x) for x in doubt["home"] + doubt["away"]]
+    if db: S.append(f"{'·'.join(db[:3])}{'은' if _bat(db[min(2, len(db) - 1)]) else '는'} 출전이 불투명해요.")
+    # 3) 일정
+    rs, bb, ph = pa["f"]["rest"], pa["f"]["b2b"], pa.get("prevhome") or [None, None]
+    if pa.get("tired"): S.append(f"{J(nA, '은', '는')} 원정에서 원정으로 이어지는 백투백이라 체력 부담이 커요.")
+    elif bb[1]: S.append(f"{J(nA, '은', '는')} 백투백 원정이에요.")
+    if bb[0]: S.append(f"{nH}도 홈 백투백이라 체력이 넉넉하진 않아요." if bb[1] else f"{J(nH, '은', '는')} 홈이지만 백투백이에요.")
+    if pa.get("comfy"): S.append(f"{J(nH, '은', '는')} 홈 경기 뒤 {rs[0]}일 쉬고 다시 홈이라 일정이 편해요. 이런 홈팀은 지난 경기들에서 핸디 59%였어요.")
+    elif not bb[0] and not bb[1] and abs(rs[0] - rs[1]) >= 2:
+        k = "h" if rs[0] > rs[1] else "a"; S.append(f"휴식은 {J(N[k], '이', '가')} {abs(rs[0] - rs[1])}일 더 쉬었어요.")
+    B.append(len(S))
+    # 4) 구조·상성
+    sh, sa = pa["sty"]; SY = {"h": sh, "a": sa}
+    pe = (sh["paint"] + sa["o_paint"]) - (sa["paint"] + sh["o_paint"])
+    if abs(pe) >= 4:
+        k = "h" if pe > 0 else "a"; S.append(f"골밑은 {J(N[k], '이', '가')} 유리해요 — 100번 공격당 페인트존 득점 {SY[k]['paint']:.0f}점인데 상대는 {SY['a' if k == 'h' else 'h']['o_paint']:.0f}점을 내주는 팀이에요.")
+    for k in ("h", "a"):
+        if SY[k]["pts3"] >= 0.38: S.append(f"{J(N[k], '은', '는')} 득점의 {SY[k]['pts3'] * 100:.0f}%를 3점에 기대는 팀이라 3점이 안 들어가는 날엔 흔들릴 수 있어요.")
+    for k in ("h", "a"):
+        rk = T[k].get("rk") or {}; bits = []
+        if rk.get("drtg", 0) >= 25: bits.append(f"수비 효율 {rk['drtg']}위")
+        if rk.get("tp", 0) >= 27: bits.append(f"3점 성공률 {rk['tp']}위")
+        if rk.get("tovp", 0) >= 27: bits.append(f"턴오버 {rk['tovp']}위")
+        good = []
+        if 0 < rk.get("ortg", 99) <= 5: good.append(f"공격 효율 {rk['ortg']}위")
+        if 0 < rk.get("drtg", 99) <= 5: good.append(f"수비 효율 {rk['drtg']}위")
+        if bits: S.append(f"{N[k]} 약점은 {EY(', '.join(bits))}.")
+        if good: S.append(f"{N[k]} 강점은 {EY(', '.join(good))}.")
+    # 5) 라인업 기준 예상과 시장
+    lm, hv = pa.get("lu_m"), lines.get("hv")
+    if lm is not None and hv is not None:
+        lk = "h" if lm > 0 else "a"; mk = "h" if hv < 0 else "a"
+        s = f"오늘 나올 선수만으로 계산하면 {J(N[lk], '이', '가')} {abs(lm):.1f}점 앞서는데, 핸디는 {N[mk]} {abs(hv):g}점 우세로 나왔어요"
+        if lk != mk: s += f". 라인업만 보면 시장이 {N[mk]}를 너무 높게 본 셈이에요"
+        S.append(s + ".")
+    if dk and dk[0] and dk[1] and dk[0][0] is not None and dk[1][0] is not None and abs(dk[1][0] - dk[0][0]) >= 1.5:
+        mv = dk[1][0] - dk[0][0]; k = "h" if mv < 0 else "a"
+        S.append(f"핸디가 처음 {nH} {dk[0][0]:+g}에서 {dk[1][0]:+g}로 움직였어요 — 시장 돈이 {N[k]} 쪽으로 몰렸어요.")
+    # 6) 반대 근거
+    con = [GPLAIN.get(k, k) for k, v in (ah.get("sup") or pa.get("sup") or {}).items() if v < 0]
+    pro = [GPLAIN.get(k, k) for k, v in (ah.get("sup") or pa.get("sup") or {}).items() if v > 0]
+    if pro: S.append(f"모델이 {me} 쪽을 보는 근거는 {EY(', '.join(pro))}.")
+    if con: S.append(f"반대로 {', '.join(con)}{'은' if _bat(con[-1]) else '는'} {op} 쪽이에요.")
+    B.append(len(S))
+    # 7) 결론
+    lab = "플핸" if ah["line"] > 0 else "마핸"; ou = pk.get("ou")
+    s = f"그래서 {me} {lab}({ah['line']:+g})"
+    if ou: s += f"에 {'오버' if ou['side'] == 'o' else '언더'}({ou['tv']:g})"
+    s += "를 봐요."
+    p = ah["p"]
+    if ah.get("why") == "comfy": s += f" 핸디는 편한 일정 규칙으로 고른 픽이에요."
+    elif p >= 0.6: s += f" 핸디 확률 {p * 100:.0f}%로 오늘 자신 있는 쪽이에요."
+    elif p < 0.53: s += f" 다만 핸디 확률이 {p * 100:.0f}%로 거의 반반이라 크게 가져갈 경기는 아니에요."
+    if ah.get("rec"): s += " 받쳐주는 그림이 충분해서 추천이에요."
+    if pk.get("dog"): s += f" {J(N[pk['dog']['side']], '이', '가')} 그냥 이기는 역배(일반승 {pk['dog']['odd']:.2f})까지도 나올 수 있다고 봐요." if pk["dog"].get("odd") else ""
+    if ou:
+        s += f" 예상 총점은 {ou['mt']:.1f}점" + ("으로 라인과 차이가 커서 오히려 조심할 구간이에요." if ou.get("warn") else "이에요." if abs(ou["gap"]) >= 1 else "으로 라인과 거의 같아서 언오버는 근소해요.")
+    rk = pk.get("risk") or {}
+    if rk.get("lv") == "민감": s += f" {'·'.join(rk['who'])} 출전 여부에 따라 픽이 {N[rk['alt']]} 쪽으로 뒤집힐 수 있으니 결장 발표를 꼭 확인하세요."
+    elif rk.get("lv") == "주의": s += f" {'·'.join(rk['who'])}{'은' if _bat(rk['who'][-1]) else '는'} 빠져도 방향은 같아요."
+    S.append(s)
+    cut = [0] + B + [len(S)]
+    return [" ".join(S[a:b]) for a, b in zip(cut, cut[1:]) if S[a:b]]
+def brief(nba):
+    G = [x for x in nba if (x["m"].get("pick") or {}).get("ah") and x.get("status") == "scheduled"]
+    if not G: return None
+    nm = lambda x, s: x["h"]["n"] if s == "h" else x["a"]["n"]
+    rec = [x for x in G if x["m"]["pick"]["ah"].get("rec")]; dog = [x for x in G if x["m"]["pick"].get("dog")]
+    sen = [x for x in G if (x["m"]["pick"].get("risk") or {}).get("lv") == "민감"]; cf = [x for x in G if x["m"]["pick"]["ah"].get("comfy")]
+    top = [x for x in sorted(G, key=lambda x: -x["m"]["pick"]["ah"]["p"])[:2] if x["m"]["pick"]["ah"]["p"] >= 0.55]
+    S = [f"오늘 남은 경기는 {len(G)}경기예요."]
+    if rec: S.append("추천은 " + EY(", ".join(f"{nm(x, x['m']['pick']['ah']['side'])} {'플핸' if x['m']['pick']['ah']['line'] > 0 else '마핸'}" for x in rec)) + ".")
+    else: S.append("오늘은 추천 조건을 채운 경기가 없어요.")
+    if dog: S.append("역배는 " + ", ".join(f"{nm(x, x['m']['pick']['dog']['side'])} 일반승({x['m']['pick']['dog']['odd']:.2f})" for x in dog if x["m"]["pick"]["dog"].get("odd")) + "까지 노려볼 만해요.")
+    if cf: S.append("편한 일정 홈팀은 " + EY(", ".join(x["h"]["n"] for x in cf)) + ".")
+    if top: S.append("모델 확률이 가장 높은 핸디는 " + ", ".join(f"{nm(x, x['m']['pick']['ah']['side'])}({x['m']['pick']['ah']['p'] * 100:.0f}%)" for x in top) + "예요.")
+    if sen: S.append(", ".join(f"{x['a']['n']}-{x['h']['n']}" for x in sen) + " 경기는 출전 불투명 선수 때문에 픽이 뒤집힐 수 있어 결장 발표를 확인하세요.")
+    return " ".join(S)
 nba = []
+
 for g in SL["games"]:
     k = g["away"] + g["home"]; gid = k.lower(); md = g.get("model") or {}
     sg = SCHI.get(g["id"], {}); L = sg.get("lines") or {}
@@ -385,9 +503,12 @@ for g in SL["games"]:
     try: STY = story(g, PA, PK, lines, dict(outs=OUTS, doubt=DBT), LU)
     except Exception as e: print("story 실패", gid, repr(e)); STY = None
     PML = pickml.predict_ou(g["home"], g["away"], d_et, lines["tv"], lines["hv"], OUTS["home"], OUTS["away"]) if m else None
+    TA, TH = team(g["away"], fa), team(g["home"], fh)
+    try: TLK = talk(TA, TH, PA, PK, lines, OUTS, DBT, (g.get("open"), g.get("mkt")))
+    except Exception as e: print("talk 실패", gid, repr(e)); TLK = None
     nba.append(dict(id=gid, eid=g.get("eid"), time=g["kst"], start=sg.get("start"), status="scheduled",
-                    a=team(g["away"], fa), h=team(g["home"], fh), h2h=h2h(g["away"], g["home"]), h2hp=h2h_prev(g["away"], g["home"]),
-                    m=dict(md=m, per=per, qb=qb, lines=lines, pick=PK, story=STY, pml=PML, pa=PA, lu=LU, dk=dict(open=g.get("open"), now=g.get("mkt")),
+                    a=TA, h=TH, h2h=h2h(g["away"], g["home"]), h2hp=h2h_prev(g["away"], g["home"]),
+                    m=dict(md=m, per=per, qb=qb, lines=lines, pick=PK, story=STY, talk=TLK, pml=PML, pa=PA, lu=LU, dk=dict(open=g.get("open"), now=g.get("mkt")),
                            mlm=dict(open=[ho, ao], now=[hn, an]) if ho and hn and ao and an else None, hist=hist,
                            pat={s: lineup_pattern(g[s2], [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)]) for s, s2 in (('a', 'away'), ('h', 'home'))},
                            outs={s: [re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] for s, s2 in (('a', 'away'), ('h', 'home'))},
@@ -416,7 +537,7 @@ for x in nba:
 nba.sort(key=lambda x: (x["time"], x["id"]))
 d0 = dt.date.fromisoformat(D)
 out = dict(date=D, label=f"{d0.month}월 {d0.day}일 ({WD[d0.weekday()]})", updated=now_kst().strftime("%Y-%m-%d %H:%M"),
-           odds_at=ODDS.get("fetched_at"), nba=nba,
+           odds_at=ODDS.get("fetched_at"), nba=nba, brief=brief(nba),
            note="NBA 전력·선수·부상: ESPN 공개 데이터 · 모델: NBA 베팅 보드 포세션 시뮬 5만 회 · 배당: API-Sports(없으면 DraftKings)")
 save(fn, out, compact=True)
 SQ = []

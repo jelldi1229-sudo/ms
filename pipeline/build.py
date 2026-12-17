@@ -94,19 +94,62 @@ def injuries(t):
     d = load(os.path.join(BACK, f"dbdocs/rosters_{t}.json"), {}) or {}; pl = {p["name"]: p for p in PL.get(t, {}).get("players", [])}
     out = []
     for i in d.get("injuries", []):
+        if i.get("traded"): continue   # 트레이드로 떠난 선수는 부상 목록이 아니라 이적으로 따로 표시
         part, say = note_ko(i.get("note")); p = pl.get(i["player"]); st = STK.get(i["status"], i["status"])
         flag = "기사상 " + say if say and say != st and not (st == "결장" and say == "결장 확정") else ""
         out.append(dict(n=NK.get(i["player"], i["player"]), st=st, part=part, flag=flag, ret=(i.get("ret") or "")[5:].replace("-", "/"),
                         min=p["min"] if p else 0, pts=p["pts"] if p else 0, rot=bool(p and p["min"] >= 15)))
     out.sort(key=lambda x: -x["min"]); return [i for i in out if i["rot"] or i["min"] > 0 or i["st"] != "결장"][:8]
+RW = (load(os.path.join(BACK, "dbdocs/rw_lineups.json"), {}) or {}).get("teams", {})
+def _nm(n):
+    import unicodedata
+    n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower()
+    n = re.sub(r"\b(jr|sr|ii|iii|iv)\b\.?", "", n); return re.sub(r"[^a-z]", "", n)
+def _ros(t): return load(os.path.join(BACK, f"dbdocs/rosters_{t}.json"), {}) or {}
+def _find(name):   # 다른 팀 기록에서 선수 찾기 (이적 합류 선수)
+    k = _nm(name)
+    for tt, v in PL.items():
+        for p in v.get("players", []):
+            if _nm(p["name"]) == k: return tt, p
+    return None, None
+def moves(t):
+    d = _ros(t); pl = {p["name"]: p for p in PL.get(t, {}).get("players", [])}
+    gone = [dict(n=NK.get(x, x), pts=pl[x]["pts"], min=pl[x]["min"]) for x in d.get("gone", []) if x in pl]
+    new = []
+    for x in d.get("new", []):
+        ft, p = _find(x)
+        if p and ft != t and p["min"] >= 10: new.append(dict(n=NK.get(p["name"], p["name"]), pts=p["pts"], min=p["min"], frm=KO.get(ft, ft)))
+    return dict(gone=gone, new=new) if gone or new else None
+def proj(t):   # RotoWire 예상/확정 라인업
+    r = RW.get(t)
+    if not r: return None
+    return dict(status=r["status"], st=[[pos, NK.get(_full(t, n), _full(t, n))] for pos, n, _ in r["starters"]], mnp=[[NK.get(_full(t, n), _full(t, n)), tg] for n, tg in r["mnp"]])
+def _full(t, n):   # RotoWire 이름 → 우리 기록 이름
+    k = _nm(n)
+    for p in PL.get(t, {}).get("players", []):
+        if _nm(p["name"]) == k: return p["name"]
+    ft, p = _find(n); return p["name"] if p else n
+def rw_outs(t):
+    r = RW.get(t) or {}
+    return [_full(t, n) for n, tg in r.get("mnp", []) if (tg or "").lower().startswith("out")]
+def rw_doubt(t):   # RotoWire 출전 불투명 중 평소 12분 이상 뛰는 선수
+    r = RW.get(t) or {}; mins = {p["name"]: p["min"] for p in PL.get(t, {}).get("players", [])}
+    return [x for x in (_full(t, n) for n, tg in r.get("mnp", []) if (tg or "").upper() in ("GTD", "QUES", "Q", "DOUBT", "D")) if mins.get(x, 0) >= 12]
 def players(t):
-    ps = sorted([p for p in PL.get(t, {}).get("players", []) if p["min"] >= 12], key=lambda p: -p["min"])[:8]
+    gone = set(_ros(t).get("gone", []))
+    ps = [p for p in PL.get(t, {}).get("players", []) if p["min"] >= 12 and p["name"] not in gone]
+    for x in _ros(t).get("new", []):   # 이적 합류 선수는 이전 팀 기록으로
+        ft, p = _find(x)
+        if p and ft != t and p["min"] >= 12:
+            st_ = next((i["status"] for i in _ros(t).get("injuries", []) if _nm(i["player"]) == _nm(x) and not i.get("traded")), None)
+            ps.append(dict(p, status=st_, _from=ft))
+    ps = sorted(ps, key=lambda p: -p["min"])[:9]
     r = []
     for p in ps:
         l3 = p.get("last3") or {}
         r.append(dict(n=NK.get(p["name"], p["name"]), pos=p.get("pos", ""), min=p["min"], pts=p["pts"], reb=p["reb"], ast=p["ast"], tpa=p["tpa"],
                       tp=round(100 * (p["tp"] or 0)), ts=round(100 * (p["ts"] or 0)), usg=p.get("usg"), tov=p["tov"], l3=l3.get("pts"), l3m=l3.get("min"),
-                      st=STK.get(p.get("status"), "") if p.get("status") else ""))
+                      st=(STK.get(p.get("status"), "") if p.get("status") else "") + (" · 이적 합류" if p.get("_from") and p.get("status") else "이적 합류" if p.get("_from") else "")))
     return r
 def h2h(a, h):
     return [f"{d['date'][5:].replace('-', '/')} {d['away']} {d['score'][d['away']]} @ {d['home']} {d['score'][d['home']]}" for d in DOCS if set(d["teams"]) == {a, h}]
@@ -120,7 +163,7 @@ def team(t, f):
                 wrk=WRK.get(t), sched="백투백" if f.get("b2b") else f"{f.get('rest', 1)}일 휴식",
                 sea={k: r1(k, SEA[t][k]) for k in KEYS} if t in SEA else None, l10={k: r1(k, L10[t][k]) for k in K10} if t in L10 else None,
                 rk={k: RK[k][t] for k in KEYS} if t in SEA else None, rk10={k: RK10[k][t] for k in K10} if t in L10 else None,
-                ply=players(t), inj=injuries(t), nick=NICK.get(t, ''),
+                ply=players(t), inj=injuries(t), nick=NICK.get(t, ''), moves=moves(t), proj=proj(t),
                 roster={p['name']: [NK.get(p['name'], p['name']), p['min'], p['pts'], p.get('pos', '')] for p in PL.get(t, {}).get('players', []) if p.get('g')})
 
 # ---------- 2b) 라인업이 비슷한 경기 표본 (오늘 결장자가 똑같이 빠진 경기) ----------
@@ -394,7 +437,18 @@ def talk(TA, TH, pa, pk, lines, outs, doubt, dk):
             if dd >= 3: s += f" 수비도 최근 10경기 평균 {l['oppg']:.0f}점을 내줄 만큼 헐거워졌어요."
             elif dd <= -3: s += f" 최근엔 평균 {l['oppg']:.0f}점만 내줄 정도로 수비가 단단해졌어요."
         P1.append(s)
-    # 2) 결장·일정 — 누가 빠지면 뭐가 약해지고 상대에게 뭐가 유리한지
+    # 2) 결장·일정 — 누가 빠지면 뭐가 약해지고 상대에게 뭐가 유리한지 (트레이드·예상 선발 먼저)
+    for k in ("a", "h"):
+        mv = T[k].get("moves") or {}
+        if mv.get("gone") or mv.get("new"):
+            s = f"{N[k]}는 최근 로스터가 바뀌었어요."
+            if mv.get("gone"): s += " " + ", ".join(f"{x['n']}(평균 {x['pts']:.1f}점)" for x in mv["gone"][:3]) + "가 팀을 떠났고"
+            if mv.get("new"): s += (" " if not mv.get("gone") else ", ") + ", ".join(f"{x['n']}({x['frm']}에서 평균 {x['pts']:.1f}점)" for x in mv["new"][:3]) + "가 들어왔어요."
+            else: s = s[:-1] + "요."
+            P2.append(s.replace("떠났고요.", "떠났어요."))
+        pj = T[k].get("proj")
+        if pj and pj.get("st"):
+            P2.append(f"{N[k]} {pj['status']} 선발은 " + ", ".join(f"{n}" for _, n in pj["st"]) + "예요" + (" (로토와이어 기준)." if pj["status"] == "예상" else "."))
     for k in ("a", "h"):
         t = T[k]; ply = t.get("ply") or []
         big = [p for p in ply if p.get("st") == "결장" and (p["min"] >= 24 or p["pts"] >= 15)]
@@ -528,12 +582,12 @@ for g in SL["games"]:
     hist = [{"t": hh["t"], **(hh["nba"].get(gid) or {})} for hh in (ODDS.get("history") or []) if (hh.get("nba") or {}).get(gid)]
     fa, fh = g["factors"]["away"], g["factors"]["home"]
     unc = [NK.get(u["full"], u["full"]) for u in ([g["unc"]] if g.get("unc") else []) + (g.get("unc2") or [])][:5]
-    OUTS = {s2: list(dict.fromkeys([re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] + espn_outs(g[s2]))) for s2 in ("home", "away")}
+    OUTS = {s2: list(dict.fromkeys([re.match(r"(.+?) 결장", w).group(1) for w in ((g.get('adj') or {}).get(g[s2], {}).get('why') or []) if re.match(r"(.+?) 결장", w)] + espn_outs(g[s2]) + rw_outs(g[s2]))) for s2 in ("home", "away")}
     try: d_et = (dt.datetime.strptime(sg.get("start"), "%Y-%m-%dT%H:%MZ") - dt.timedelta(hours=5)).date().isoformat()
     except Exception: d_et = D
     LU = lineupform.game_view(g["home"], g["away"], d_et, OUTS["home"], OUTS["away"]) if m else None
     PA = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"], OUTS["away"]) if m else None
-    DBT = {s2: [p for p in espn_doubt(g[s2]) if p not in OUTS[s2]] for s2 in ("home", "away")}
+    DBT = {s2: list(dict.fromkeys([p for p in espn_doubt(g[s2]) + rw_doubt(g[s2]) if p not in OUTS[s2]])) for s2 in ("home", "away")}
     if PA:   # 출전 불투명(데이 투 데이) 주요 선수가 빠지면 픽이 바뀌는지
         if DBT["home"] or DBT["away"]:
             PA2 = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"] + DBT["home"], OUTS["away"] + DBT["away"])

@@ -94,21 +94,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.3938,
-    "margin_mean": -3.15,
-    "total_mean": 227.86,
-    "home_pts": 112.35,
-    "away_pts": 115.5,
+    "home_win": 0.395,
+    "margin_mean": -3.1,
+    "total_mean": 227.76,
+    "home_pts": 112.33,
+    "away_pts": 115.43,
     "pace": 102.43,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.0642,
     "ppp_away": 1.1317,
     "q_totals": [
-     56.34,
-     57.37,
-     57.25,
-     55.82
+     56.26,
+     57.38,
+     57.23,
+     55.78
     ],
     "fatigue": {
      "home": 1.0,
@@ -152,10 +152,18 @@
    },
    "sit": 0,
    "note": "DAL: 직전 DAL@BKN 12/16(미국) · PHI: 직전 PHI@ORL 12/14(미국)",
-   "unc": null,
+   "unc": {
+    "team": "DAL",
+    "p": 0.5,
+    "d_off": -0.61,
+    "d_de": 0.06,
+    "ko": "어빙",
+    "full": "Kyrie Irving",
+    "src": "dpm"
+   },
    "unc2": [],
    "mkt": [
-    -8.5,
+    -7.5,
     225.5
    ],
    "open": [
@@ -197,21 +205,21 @@
    },
    "sd_f": 0.904,
    "model": {
-    "home_win": 0.7217,
-    "margin_mean": 8.99,
-    "total_mean": 220.11,
-    "home_pts": 114.55,
-    "away_pts": 105.56,
+    "home_win": 0.7162,
+    "margin_mean": 8.28,
+    "total_mean": 219.71,
+    "home_pts": 114.0,
+    "away_pts": 105.71,
     "pace": 100.22,
     "pace_bias": -1.13,
     "sd_f": 0.904,
     "ppp_home": 1.1512,
     "ppp_away": 1.0147,
     "q_totals": [
-     54.33,
-     55.53,
-     55.44,
-     53.83
+     54.28,
+     55.46,
+     55.26,
+     53.77
     ],
     "fatigue": {
      "home": 0.0,
@@ -219,10 +227,11 @@
     },
     "tags": [
      "away_b2b",
+     "unc_player",
      "lineup_adj"
     ],
     "debias": {
-     "dm": 1.81,
+     "dm": 1.56,
      "dt": -1.71
     },
     "no_line": false
@@ -264,8 +273,8 @@
     232.5
    ],
    "ml": {
-    "home": -191.0,
-    "away": 159.0
+    "home": -178.0,
+    "away": 149.0
    },
    "grade": "B",
    "ctx": [],
@@ -296,21 +305,21 @@
    },
    "sd_f": 1.015,
    "model": {
-    "home_win": 0.625,
-    "margin_mean": 4.88,
-    "total_mean": 239.7,
-    "home_pts": 122.29,
-    "away_pts": 117.41,
+    "home_win": 0.6228,
+    "margin_mean": 4.87,
+    "total_mean": 239.74,
+    "home_pts": 122.3,
+    "away_pts": 117.43,
     "pace": 102.58,
     "pace_bias": -1.13,
     "sd_f": 1.015,
     "ppp_home": 1.197,
     "ppp_away": 1.1091,
     "q_totals": [
-     59.28,
-     60.36,
-     60.23,
-     58.67
+     59.22,
+     60.37,
+     60.29,
+     58.73
     ],
     "fatigue": {
      "home": 0.0,

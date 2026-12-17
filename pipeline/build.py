@@ -368,6 +368,7 @@ def _outline(n, p, opp, ORK, rest, first=True):
         eff.append(f"3점(성공률 {p['tp']}%)으로 공간을 벌려 주던 선수라 수비가 안쪽을 좁혀 막기 쉬워져요")
     if R == ["주전 로테이션"]: eff.append("벤치가 얇아져서 주전들이 더 오래 뛰어야 해요")
     return s + ". ".join(eff + gain) + "."
+MANUAL = (load(os.path.join(MODEL, "talk_manual.json"), {}) or {}).get(D, {})
 def talk(TA, TH, pa, pk, lines, outs, doubt, dk):
     if not pa or not pk or not pk.get("ah"): return None
     nA, nH = TA["n"], TH["n"]; N = {"h": nH, "a": nA}; T = {"h": TH, "a": TA}; O = {"h": "a", "a": "h"}
@@ -544,6 +545,7 @@ for g in SL["games"]:
     TA, TH = team(g["away"], fa), team(g["home"], fh)
     try: TLK = talk(TA, TH, PA, PK, lines, OUTS, DBT, (g.get("open"), g.get("mkt")))
     except Exception as e: print("talk 실패", gid, repr(e)); TLK = None
+    if (MANUAL.get("games") or {}).get(gid): TLK = MANUAL["games"][gid]   # 직접 쓴 총평이 있으면 그걸 씀
     nba.append(dict(id=gid, eid=g.get("eid"), time=g["kst"], start=sg.get("start"), status="scheduled",
                     a=TA, h=TH, h2h=h2h(g["away"], g["home"]), h2hp=h2h_prev(g["away"], g["home"]),
                     m=dict(md=m, per=per, qb=qb, lines=lines, pick=PK, story=STY, talk=TLK, pml=PML, pa=PA, lu=LU, dk=dict(open=g.get("open"), now=g.get("mkt")),
@@ -575,7 +577,7 @@ for x in nba:
 nba.sort(key=lambda x: (x["time"], x["id"]))
 d0 = dt.date.fromisoformat(D)
 out = dict(date=D, label=f"{d0.month}월 {d0.day}일 ({WD[d0.weekday()]})", updated=now_kst().strftime("%Y-%m-%d %H:%M"),
-           odds_at=ODDS.get("fetched_at"), nba=nba, brief=brief(nba),
+           odds_at=ODDS.get("fetched_at"), nba=nba, brief=MANUAL.get("brief") or brief(nba), talk_by="analyst" if MANUAL else "auto",
            note="NBA 전력·선수·부상: ESPN 공개 데이터 · 모델: NBA 베팅 보드 포세션 시뮬 5만 회 · 배당: API-Sports(없으면 DraftKings)")
 save(fn, out, compact=True)
 SQ = []

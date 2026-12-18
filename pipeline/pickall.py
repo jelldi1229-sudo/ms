@@ -197,6 +197,7 @@ def predict(home, away, date_et, hv, tv, outs_h=(), outs_a=()):
         dog = bool(rec and pick_dog and 0 < abs(hv) < 3.5 and not (comfy and sd_ == -1))
         R = lambda X: {k: round(v, 3) for k, v in X["sty"].items()}
         return dict(vol=round(float(H["sdM"] + A["sdM"]), 2), comfy=comfy, tired=tired, prevhome=[H["prevhome"], A["prevhome"]], dog=dog, dog_side="home" if dog_home else "away", sty=[R(H), R(A)], last=[H["last"], A["last"]], p_ah=round(pa_, 3), p_ou=round(po_, 3), why=why, sup=sup, nsup=nsup, rec=bool(rec), wp=round(wp, 3), wc=round(wc, 3), con=[k for k, v in sup.items() if v < 0], lu_m=round(mM, 1), lu_t=round(tM + 2 * LG * (H["paceM"] + A["paceM"]) / 200, 1),
+                    ou=dict(gap=round(float(xo[0][1]), 2), pace=round(float(xo[0][3]), 2), h3=round(float(xo[0][12]), 3), b2b=int(xo[0][4]), paint_h=round(float(H["sty"]["paint"]), 2), miss_a=round(float(A["miss"]), 1)),   # 언오버 골라 보기용
                     f=dict(rest=[H["rest"], A["rest"]], b2b=[H["b2b"], A["b2b"]], streak=[H["streak"], A["streak"]], venue=[round(H["venue"], 1), round(A["venue"], 1)],
                            miss=[round(H["miss"]), round(A["miss"])], l5=[H["l5"], A["l5"]]))
     except Exception as e:

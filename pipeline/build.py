@@ -329,6 +329,18 @@ def sel_score(ah, pa):
     if me_ and (me_.get("stc") or 0) >= 2: minus.append([f"우리 선발이 지난 경기와 {me_['stc']}명 다름", "47.5%"])
     tier = "pick" if len(good) >= 2 and not bad else ("avoid" if bad else "mid")   # 12/19: 피할 근거는 하나만 있어도 깎임 → 고를 경기 = 좋은 2+ & 피할 0 (빅맨 결장 추가 후 154경기 71.4%), 피할 경기 = 피할 1+
     return dict(score=len(good) - len(bad), good=good, bad=bad, tier=tier, plus=plus, minus=minus)
+def ou_sel(ou, pa):
+    """언오버 골라 보기 (12/19): 두 시즌 861경기 — 고를(좋은 1+·피할 0) 255경기 62.0% · 보통 51.9% · 피할(피할 1+) 234경기 44.4%."""
+    x = (pa or {}).get("ou")
+    if not ou or not x: return None
+    o = ou["side"] == "o"; good, bad = [], []
+    if o and x["miss_a"] >= 80.36: good.append(["오버 + 원정팀 결장 많음", "60.3%"])
+    if o and x["gap"] >= 3.36: good.append(["오버 + 예상 총점이 라인보다 3.4점 이상 높음", "61.3%"])
+    if x["pace"] >= 103.24: good.append(["빠른 경기(두 팀 예상 속도 상위 20%)", "61.3%"])
+    if not o and x["b2b"] >= 1: bad.append(["언더 + 백투백 팀 있음", "44.3%"])
+    if not o and x["paint_h"] < 44.44: bad.append(["언더 + 홈팀 페인트존 득점 적음", "38.4%"])
+    if not o and x["h3"] >= 0.629: bad.append(["언더 + 3점이 많이 나오는 맞대결", "47.5%"])
+    return dict(good=good, bad=bad, tier="pick" if good and not bad else ("avoid" if bad else "mid"))
 SEL_LIVE = ("우리 쪽 결장 많음", "우리 쪽 센터")   # 결장 소식으로만 바뀌는 근거 — 확정 뒤에도 최신으로
 def sel_keep(sv, nv):
     """확정 픽의 골라 보기: 확정 때 잡힌 좋은 근거·결장 아닌 피할 근거는 그대로 두고(시간마다 흔들리지 않게), 결장 근거와 참고 줄만 최신으로."""
@@ -345,6 +357,7 @@ def make_pick(m, lines, start, gid, pml=None, pa=None, ctx=None):
     new = _fresh_pick(m, lines, start, pml, pa)
     old = PREVPK.get(gid)
     if old and old.get("fixed"):
+        if old.get("ou") and pa and "sel" not in old["ou"] and old["ou"].get("src") == "all": old["ou"]["sel"] = ou_sel(old["ou"], pa)   # 확정 때 한 번만
         if old.get("ah") and pa: old["ah"]["sel"] = sel_keep(old["ah"].get("sel"), sel_score(old["ah"], pa))   # 확정 때 근거는 그대로, 결장 근거만 최신으로
         try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
         except Exception: t0 = None
@@ -372,12 +385,13 @@ def _fresh_pick(m, lines, start, pml=None, pa=None):
         pk["ah"] = dict(flip=flip, why=why, f=(pa or {}).get("why"), side=side, line=lines["hv"] if side == "h" else -lines["hv"], hv=lines["hv"], p=round(p if side == "h" else 1 - p, 3), mm=m["m"], gap=m["gap_m"])
     if m.get("p_ou0") is not None and lines["tv"] is not None:
         gt = round(m["t0"] - lines["tv"], 1)
-        if True:   # 12/11 15시~: 성적 페이지와 같은 방식 — 시뮬 최종 예상 총점(보정 후) > 라인이면 오버
-            tf = m["t"]; side = "o" if tf > lines["tv"] else "u"; p = m.get("p_ou") or 0.5
-            pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=round(tf, 1), gap=round(tf - lines["tv"], 1), src="final")
-        elif pa:   # (12/11 15시 사용 중지) 종합 픽 모델 오버 확률 높은 쪽
+        if pa:   # 12/19~ 종합 픽 모델 오버 확률 높은 쪽 (두 시즌 861경기 52.8% / 이번 시즌 시뮬 기준 225경기에서 시뮬 47.1% vs 종합 50.7%)
             p = pa["p_ou"]; side = "o" if p >= 0.5 else "u"
             pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=m["t0"], gap=gt, src="all")
+            pk["ou"]["sel"] = ou_sel(pk["ou"], pa)
+        elif True:   # (12/11 15시~12/19) 시뮬 최종 예상 총점 > 라인이면 오버 — 이번 시즌 225경기 47.1%, 차이 클수록 더 틀려서 중지
+            tf = m["t"]; side = "o" if tf > lines["tv"] else "u"; p = m.get("p_ou") or 0.5
+            pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=round(tf, 1), gap=round(tf - lines["tv"], 1), src="final")
         elif False and pml:   # (12/10 17시 사용 중지) 픽 모델(경기 결과로 직접 학습)의 오버 확률이 높은 쪽
             p = pml["p"]; side = "o" if p >= 0.5 else "u"
             pk["ou"] = dict(side=side, tv=lines["tv"], p=round(p if side == "o" else 1 - p, 3), mt=m["t0"], gap=gt, src="ml", top=bool(pml["top"]), rgap=pml["gap"], miss=pml["miss"])
@@ -396,7 +410,7 @@ def _fresh_pick(m, lines, start, pml=None, pa=None):
         if pa.get("dog"):   # 역배: 추천 + 플핸 픽 + 핸디 3점 이하 → 언더독 일반승 (검증 29경기 17승, 수익률 +22%)
             ds = "h" if pa.get("dog_side") == "home" else "a"; ml = lines.get("ml")
             pk["dog"] = dict(side=ds, odd=(ml[0] if ds == "h" else ml[1]) if ml else None)
-    if pk.get("ou"): pk["ou"]["warn"] = abs(pk["ou"].get("gap") or 0) >= 3   # 시뮬 총점이 라인과 3점 이상 차이: 이번 시즌 41/94(43.6%)
+    if pk.get("ou"): pk["ou"]["warn"] = pk["ou"].get("src") == "final" and abs(pk["ou"].get("gap") or 0) >= 3   # 시뮬 총점이 라인과 3점 이상 차이: 이번 시즌 41/94(43.6%)
     try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
     except Exception: t0 = None
     if pk.get("ah") and pa: pk["ah"]["comfy"] = bool(pa.get("comfy")); pk["ah"]["tired"] = bool(pa.get("tired")); pk["ah"]["sel"] = sel_score(pk["ah"], pa)

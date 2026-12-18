@@ -120,7 +120,7 @@ def pk_rows(rows):
         if o: res = at - o["tv"]; e["ou"] = dict(side=o["side"], tv=o["tv"], p=o["p"], gap=o["gap"], w=None if res == 0 else (res > 0) == (o["side"] == "o"), warn=o.get("warn"))
         if a and "rec" in a: e["ah"]["rec"] = a["rec"]; e["ah"]["nsup"] = a.get("nsup")
         if a and a.get("comfy"): e["ah"]["comfy"] = True
-        if a and a.get("sel"): e["ah"]["sel"] = a["sel"]["score"]
+        if a and a.get("sel"): e["ah"]["sel"] = a["sel"]["score"]; e["ah"]["tier"] = a["sel"].get("tier")
         if pk.get("risk"): e["risk"] = pk["risk"].get("lv")
         dg = pk.get("dog")
         if dg: e["dog"] = dict(side=dg["side"], odd=dg.get("odd"), w=(am > 0) == (dg["side"] == "h") if am != 0 else None)   # 역배: 언더독 일반승
@@ -159,6 +159,7 @@ def tag_sum(es):   # 추천·주의·민감·패스별 성적
                 comfy=f([e for e in es if e.get("ah") and e["ah"].get("comfy")]),
                 sel={k: f([e for e in es if e.get("ah") and "sel" in e["ah"] and c(e["ah"]["sel"])]) for k, c in
                      (("s2", lambda v: v >= 2), ("s1", lambda v: v == 1), ("s0", lambda v: v == 0), ("sm", lambda v: v <= -1))},
+                tier={k: f([e for e in es if e.get("ah") and e["ah"].get("tier") == k]) for k in ("pick", "mid", "avoid")},
                 dog=dict(w=sum(1 for e in es if e.get("dog") and e["dog"]["w"]), n=sum(1 for e in es if e.get("dog") and e["dog"]["w"] is not None),
                          ret=round(sum(((e["dog"]["odd"] or 0) - 1 if e["dog"]["w"] else -1) for e in es if e.get("dog") and e["dog"]["w"] is not None), 2)),
                 pass_ou=dict(first=f([e for e in es if e.get("pass_ou")], "ou"), now=dict(w=sum(1 for e in es if e.get("pass_ou") and e.get("now_ou_w")), n=sum(1 for e in es if e.get("pass_ou")))))

@@ -303,7 +303,8 @@ def sel_score(ah, pa):
     if dog and 5.5 <= a < 7.5: bad.append(["플핸 6~7점", "45.7%"])
     if miss[i] >= 71.6: bad.append(["우리 쪽 결장 많음", "48.0%"])
     if top == "흐름": bad.append(["최근 흐름이 가장 큰 받침", "47.5%"])
-    return dict(score=len(good) - len(bad), good=good, bad=bad)
+    tier = "pick" if len(good) >= 2 and not bad else ("avoid" if bad else "mid")   # 12/19: 피할 근거는 하나만 있어도 깎임 → 고를 경기 = 좋은 2+ & 피할 0 (174경기 66.7%), 피할 경기 = 피할 1+
+    return dict(score=len(good) - len(bad), good=good, bad=bad, tier=tier)
 def make_pick(m, lines, start, gid, pml=None, pa=None, ctx=None):
     """확정 전엔 매번 새로 계산. 확정 뒤엔 확정 픽을 그대로 두고, 경기 시작 전까지 다시 계산해
     라인 변동·결장/불투명 변동이 있을 때만 반대쪽이면 '바뀜'(새 픽, 추천 여부 포함)으로 표시. 근거 없는 흔들림은 무시."""
@@ -311,7 +312,8 @@ def make_pick(m, lines, start, gid, pml=None, pa=None, ctx=None):
     new = _fresh_pick(m, lines, start, pml, pa)
     old = PREVPK.get(gid)
     if old and old.get("fixed"):
-        if old.get("ah") and "sel" not in old["ah"] and pa: old["ah"]["sel"] = sel_score(old["ah"], pa)   # 확정 픽에 점수가 없으면 한 번 붙임
+        if old.get("ah") and pa and ("sel" not in old["ah"] or "tier" not in (old["ah"].get("sel") or {})):
+            sv = old["ah"].get("sel"); old["ah"]["sel"] = sel_score(old["ah"], pa) if not sv else dict(sv, tier="pick" if len(sv["good"]) >= 2 and not sv["bad"] else ("avoid" if sv["bad"] else "mid"))   # 확정 픽에 점수가 없으면 한 번 붙임
         try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
         except Exception: t0 = None
         if new and t0 and dt.datetime.now(dt.timezone.utc) < t0:

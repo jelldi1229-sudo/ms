@@ -363,6 +363,9 @@ def make_pick(m, lines, start, gid, pml=None, pa=None, ctx=None):
         except Exception: t0 = None
         if new and t0 and dt.datetime.now(dt.timezone.utc) < t0:
             sn = old.get("snap") or dict(hv=(old.get("ah") or {}).get("hv"), tv=(old.get("ou") or {}).get("tv"))   # 예전 확정 픽은 라인만 비교
+            if (old.get("ou") or {}).get("src") == "final" and new.get("ou") and m.get("t") is not None and lines.get("tv") is not None:   # 예전 방식(시뮬 총점)으로 확정된 픽은 같은 방식으로 다시 봄 — 방식 차이로 생기는 가짜 바뀜 방지
+                po = m.get("p_ou") or 0.5; sd_ = "o" if m["t"] > lines["tv"] else "u"
+                new["ou"] = dict(new["ou"], side=sd_, p=round(po if sd_ == "o" else 1 - po, 3))
             nw = dict(at=now_kst().strftime("%m-%d %H:%M"))
             for k in ("ah", "ou"):
                 if new.get(k) and old.get(k):

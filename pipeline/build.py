@@ -284,6 +284,26 @@ def _reasons(sn, lines, ctx, key):
                 ch = [f"+{NK.get(x, x)}" for x in sorted(b - a)] + [f"−{NK.get(x, x)}" for x in sorted(a - b)]
                 R.append(f"{lab} 변동 ({', '.join(ch)})")
     return R
+def sel_score(ah, pa):
+    """골라 보기 점수 (12/19): 좋은 근거 수 − 피할 근거 수. 근거마다 두 시즌(861경기) 모두 같은 방향인 것만.
+    점수 3 이상 78.4%(37) · 2 이상 67.2%(186) · 1 54.9% · 0 50.4% · −1 이하 41.9%(155). 같은 경기들로 찾은 근거라 실제 기록으로 확인 중."""
+    if not ah or not pa: return None
+    sd = ah["side"]; i = 0 if sd == "h" else 1; f = pa.get("f") or {}
+    line = ah["line"]; dog = line > 0; a = abs(line)
+    msd = "h" if pa.get("p_ah", 0.5) >= 0.5 else "a"; sup = pa.get("sup") or {}
+    top = max(sup, key=sup.get) if sup and msd == sd else None
+    stk = f.get("streak") or [0, 0]; miss = f.get("miss") or [0, 0]
+    good, bad = [], []
+    if ah.get("rec"): good.append(["추천", "60.7%"])
+    if stk[1 - i] <= -2: good.append([f"상대 {-stk[1 - i]}연패 중", "59.7%"])
+    if pa.get("vol") is not None and pa["vol"] < 24.69: good.append(["기복 적은 경기", "58.1%"])
+    if not dog and 3.5 <= a < 5.5: good.append(["마핸 4~5점", "62.2%"])
+    if top == "홈원정": good.append(["홈·원정 성적이 가장 큰 받침", "58.1%"])
+    if not dog and a < 2.5: bad.append(["마핸 2점 이하", "31.8%"])
+    if dog and 5.5 <= a < 7.5: bad.append(["플핸 6~7점", "45.7%"])
+    if miss[i] >= 71.6: bad.append(["우리 쪽 결장 많음", "48.0%"])
+    if top == "흐름": bad.append(["최근 흐름이 가장 큰 받침", "47.5%"])
+    return dict(score=len(good) - len(bad), good=good, bad=bad)
 def make_pick(m, lines, start, gid, pml=None, pa=None, ctx=None):
     """확정 전엔 매번 새로 계산. 확정 뒤엔 확정 픽을 그대로 두고, 경기 시작 전까지 다시 계산해
     라인 변동·결장/불투명 변동이 있을 때만 반대쪽이면 '바뀜'(새 픽, 추천 여부 포함)으로 표시. 근거 없는 흔들림은 무시."""
@@ -291,6 +311,7 @@ def make_pick(m, lines, start, gid, pml=None, pa=None, ctx=None):
     new = _fresh_pick(m, lines, start, pml, pa)
     old = PREVPK.get(gid)
     if old and old.get("fixed"):
+        if old.get("ah") and "sel" not in old["ah"] and pa: old["ah"]["sel"] = sel_score(old["ah"], pa)   # 확정 픽에 점수가 없으면 한 번 붙임
         try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
         except Exception: t0 = None
         if new and t0 and dt.datetime.now(dt.timezone.utc) < t0:
@@ -344,7 +365,7 @@ def _fresh_pick(m, lines, start, pml=None, pa=None):
     if pk.get("ou"): pk["ou"]["warn"] = abs(pk["ou"].get("gap") or 0) >= 3   # 시뮬 총점이 라인과 3점 이상 차이: 이번 시즌 41/94(43.6%)
     try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
     except Exception: t0 = None
-    if pk.get("ah") and pa: pk["ah"]["comfy"] = bool(pa.get("comfy")); pk["ah"]["tired"] = bool(pa.get("tired"))
+    if pk.get("ah") and pa: pk["ah"]["comfy"] = bool(pa.get("comfy")); pk["ah"]["tired"] = bool(pa.get("tired")); pk["ah"]["sel"] = sel_score(pk["ah"], pa)
     pk.update(rule="all2" if pa else "base2", src=lines.get("src"), fixed=bool(t0 and dt.datetime.now(dt.timezone.utc) >= t0 - dt.timedelta(hours=PICK_FIX_H)), at=now_kst().strftime("%m-%d %H:%M"))
     return pk
 def why(lines):

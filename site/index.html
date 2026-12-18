@@ -58,7 +58,7 @@ h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em}
 .chip.on{background:var(--dk);color:#fff;border-color:var(--dk)}
 .chip:disabled{border-style:dashed;color:#9aa6ba}
 .lgh{display:flex;align-items:center;gap:10px;padding:6px 2px}
-.tag.pass{background:#ef233c;color:#fff}.tag.dog{background:#7c3aed;color:#fff}
+.tag.pass{background:#ef233c;color:#fff}.tag.dog{background:#7c3aed;color:#fff}.tag.sel2{background:#0f9d58;color:#fff}.tag.selm{background:#6b7280;color:#fff}
 .sty{margin:0;padding:0;list-style:none;display:grid;gap:6px}.sty li{display:grid;grid-template-columns:74px 1fr;gap:8px;font-size:13px;line-height:1.6}.sty b{color:var(--sub);font-size:12px}
 .tag{font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px;white-space:nowrap;background:var(--soft);color:var(--sub)}
 .tag.dark{background:var(--dk);color:#fff}.tag.red{background:#fde8ec;color:#b3122f}.tag.org{background:#fff1e6;color:#b45309}
@@ -404,6 +404,10 @@ function renderList(D) {
   const tg = (D.nba || []).filter(g => g.m && g.m.talk).sort(byT);
   const RV = D.review, rg = RV && RV.games ? (D.nba || []).filter(g => RV.games[g.id]).sort(byT) : [];
   if (RV && (RV.brief || rg.length)) h += `<section class="card pad col" style="gap:8px"><div style="display:flex;align-items:center;gap:8px"><span class="tag grn">복기</span><strong style="font-size:16px">경기 끝나고 복기</strong></div>${RV.brief ? `<p style="margin:0;font-size:14px;line-height:1.75">${esc(RV.brief)}</p>` : ''}${rg.length ? `<details${S.rvOpen ? ' open' : ''} id="rvAll"><summary style="cursor:pointer;font-weight:600;font-size:14px">경기별 복기 펼치기 (${rg.length}경기)</summary><div class="col" style="gap:12px;margin-top:10px">${rg.map(g => { const lv = liveOf(g); return `<div><div style="font-weight:700;font-size:14px;margin-bottom:4px;cursor:pointer" data-open="${esc(g.id)}">${esc(g.a.n)} ${lv.a ?? ''} @ ${esc(g.h.n)} ${lv.h ?? ''} ›</div>${talkP(RV.games[g.id])}</div>`; }).join('')}</div></details>` : ''}<span class="small">경기가 다 끝난 뒤 실제 기록을 보고 경기 전 판단을 돌아본 글이에요.</span></section>`;
+  const selG = (D.nba || []).filter(g => g.m && g.m.pick && g.m.pick.ah && g.m.pick.ah.sel).map(g => [g, g.m.pick.ah.sel]);
+  const pickNm = g => { const a = g.m.pick.ah; return `${a.side === 'h' ? g.h.n : g.a.n} ${a.line > 0 ? '플핸' : '마핸'} ${a.line > 0 ? '+' : ''}${a.line}`; };
+  const selTop = selG.filter(([, s_]) => s_.score >= 2).sort((x, y) => y[1].score - x[1].score), selBad = selG.filter(([, s_]) => s_.score <= -1);
+  if (selG.length) h += `<section class="card pad col" style="gap:6px"><div style="display:flex;align-items:center;gap:8px"><span class="tag sel2">골라 보기</span><strong style="font-size:15px">오늘 고를 경기</strong></div><div style="font-size:14px;line-height:1.7">${selTop.length ? selTop.map(([g, s_]) => `<b>${esc(pickNm(g))}</b> (+${s_.score}: ${s_.good.map(x => esc(x[0])).join(', ')})`).join('<br>') : '오늘은 점수 2 이상인 경기가 없어요.'}</div>${selBad.length ? `<div class="small" style="line-height:1.6">피할 경기: ${selBad.map(([g, s_]) => `${esc(pickNm(g))} (${s_.score}: ${s_.bad.map(x => esc(x[0])).join(', ')})`).join(' · ')}</div>` : ''}<span class="small">점수 = 좋은 근거 수 − 피할 근거 수. 지난 시즌부터 861경기에서 2 이상 67.2%, −1 이하 41.9%였어요. 실제 기록을 쌓아 확인 중이에요.</span></section>`;
   if (D.brief || tg.length) h += `<section class="card pad col" style="gap:8px"><div style="display:flex;align-items:center;gap:8px"><span class="tag dark">총평</span><strong style="font-size:16px">오늘 경기 총평</strong></div>${D.brief ? `<p style="margin:0;font-size:14px;line-height:1.75">${esc(D.brief)}</p>` : ''}${tg.length ? `<details${S.talkOpen ? ' open' : ''} id="talkAll"><summary style="cursor:pointer;font-weight:600;font-size:14px">경기별 분석 글 펼치기 (${tg.length}경기)</summary><div class="col" style="gap:12px;margin-top:10px">${tg.map(g => `<div><div style="font-weight:700;font-size:14px;margin-bottom:4px;cursor:pointer" data-open="${esc(g.id)}">${esc(g.time)} ${esc(g.a.n)} @ ${esc(g.h.n)} ›</div>${talkP(g.m.talk)}</div>`).join('')}</div></details>` : ''}<span class="small">${D.talk_by === 'analyst' ? '경기 데이터를 보고 직접 쓴 총평이에요.' : '경기 데이터로 자동으로 쓰는 글이에요.'} 경기 3시간 전에 픽이 확정돼요.</span></section>`;
   const nbaRest = (D.nba || []).filter(g => !isFav(g));
   if (nbaRest.length) { any = true; h += sec('NBA', 'NBA', nbaRest.length + '경기 · 시간순', nbaRest.sort(byT).map(nbaCard)); }
@@ -592,6 +596,9 @@ function pkTags(pk, big) {
   if (cA && nw.ah && nw.ah.rec) t.push('<span class="tag grn">바뀐 픽 추천</span>');
   if (pk.ah && pk.ah.rec) t.push('<span class="tag grn">추천</span>');
   if (pk.dog) t.push('<span class="tag dog">역배</span>');
+  const sl = pk.ah && pk.ah.sel;
+  if (sl && sl.score >= 2) t.push(`<span class="tag sel2">골라 보기 +${sl.score}</span>`);
+  else if (sl && sl.score <= -1) t.push(`<span class="tag selm">피할 경기 ${sl.score}</span>`);
   if (pk.ah && pk.ah.comfy) t.push('<span class="tag blu">편한 일정</span>');
   const rk = (pk.risk || {}).lv; if (rk === '민감') t.push('<span class="tag org">민감</span>'); else if (rk === '주의') t.push('<span class="tag yel">주의</span>');
   if (pk.ou && pk.ou.warn) t.push('<span class="tag yel">언오버 주의</span>');
@@ -607,6 +614,10 @@ function pkTagBox(g, pk) {
   if (pk.ah && pk.ah.rec) L.push(`<b class="up">추천</b> 핸디 픽을 받쳐주는 그림 ${pk.ah.nsup}개(${esc(nm(pk.ah.sup))}), 반대 그림 ${esc(cn(pk.ah.sup))}${wr}. 받침 그림 5개 이상이거나, 4개 이상에 받침 무게가 반대의 2배 이상이면 추천이에요. 검증(처음 보는 858경기)에서 추천 199경기 59.8%, 추천 아님 50.5%였어요.`);
   else if (pk.ah && pk.ah.sup) L.push(`<span style="color:var(--sub)">추천 아님 — 받침 그림 ${pk.ah.nsup}개(${esc(nm(pk.ah.sup))}), 반대 그림 ${esc(cn(pk.ah.sup))}${wr}. 받침 5개 이상, 또는 4개 이상에 무게 2배 이상이면 추천이에요.</span>`);
   if (pk.ah && pk.ah.comfy) { const C = T && T.comfy, W = (MR.pk_all || {}).comfy; L.push(`<b style="color:var(--blue)">편한 일정</b> ${esc(g.h.n)}가 직전에 홈 경기를 하고 2일 이상 쉰 뒤 다시 홈이에요. 이런 홈팀은 지난 시즌부터 156경기에서 핸디 92승(59%)이라, 모델 확률과 상관없이 <b>${esc(g.h.n)}</b> 쪽 핸디로 골라요${pk.ah.why === 'comfy' && pk.ah.flip ? ' (모델만 보면 반대쪽이었어요)' : ''}. 이 규칙을 넣으니 검증 적중이 52.7% → 54.0%로 올랐어요.${C && C.n ? ` 실제 기록 ${q(C)}` : ''}`); }
+  { const sl = pk.ah && pk.ah.sel, R = T && T.sel;
+    if (sl) { const g_ = sl.good.map(([k, v]) => `${esc(k)}(${v})`).join(', ') || '없음', b_ = sl.bad.map(([k, v]) => `${esc(k)}(${v})`).join(', ') || '없음';
+      const bucket = sl.score >= 2 ? 's2' : sl.score === 1 ? 's1' : sl.score === 0 ? 's0' : 'sm';
+      L.push(`<b style="color:${sl.score >= 2 ? '#0f9d58' : sl.score <= -1 ? '#6b7280' : 'var(--ink)'}">골라 보기 점수 ${sl.score >= 0 ? '+' : ''}${sl.score}</b> — 좋은 근거: ${g_} / 피할 근거: ${b_}. 괄호는 근거마다 지난 시즌부터 861경기에서 그 조건일 때 핸디 적중률이에요. 점수 2 이상은 67.2%(186경기), 3 이상 78.4%(37경기), −1 이하는 41.9%(155경기)였어요. 같은 경기들로 찾은 근거라 실제 기록으로 확인 중이에요.${R && R[bucket] && R[bucket].n ? ` 실제 기록(이 점수대): ${q(R[bucket])}` : ''}`); } }
   if (pk.dog) { const D = T && T.dog; L.push(`<b style="color:#7c3aed">역배</b> <b>${tm(pk.dog.side)} 일반승${pk.dog.odd ? ' ' + pk.dog.odd.toFixed(2) : ''}</b> — 추천 픽이 점수를 받는 쪽(플핸)이고 핸디가 3점 이하라, 그냥 이기는 것까지 노려볼 만해요. 검증(지난 시즌+이번 시즌, 처음 보는 경기)에서 29경기 17승(58.6%), 평균 배당 2.12, 수익률 +22%였어요. 경기 수가 적어 참고용이에요.${D && D.n ? ` 실제 기록 ${D.w}/${D.n} · 수익 ${D.ret >= 0 ? '+' : ''}${D.ret.toFixed(2)}배` : ''}`); }
   const rk = pk.risk || {};
   if (rk.lv === '민감') L.push(`<b style="color:#b45309">민감</b> 출전 불투명: ${esc((rk.who || []).join(', '))}. 이 선수가 빠지면 핸디 픽이 <b>${tm(rk.alt)}</b> 쪽(${(rk.alt_p * 100).toFixed(1)}%)으로 바뀌어요. 최종 결장 발표를 보고 판단하세요.`);

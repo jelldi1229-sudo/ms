@@ -86,21 +86,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.4162,
-    "margin_mean": -3.19,
-    "total_mean": 215.33,
-    "home_pts": 106.07,
-    "away_pts": 109.26,
+    "home_win": 0.4111,
+    "margin_mean": -3.44,
+    "total_mean": 215.06,
+    "home_pts": 105.81,
+    "away_pts": 109.25,
     "pace": 98.07,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0586,
     "ppp_away": 1.0929,
     "q_totals": [
-     53.14,
-     54.21,
-     54.08,
-     52.89
+     53.07,
+     54.15,
+     54.1,
+     52.75
     ],
     "fatigue": {
      "home": 0.0,
@@ -140,15 +140,25 @@
    "sit": 0,
    "note": "ORL: 직전 CLE@ORL 12/16(미국) · ATL: 직전 ATL@DEN 12/17(미국)",
    "unc": {
-    "team": "ATL",
+    "team": "ORL",
     "p": 0.5,
-    "d_off": -0.26,
-    "d_de": 0.18,
-    "ko": "위긴스",
-    "full": "Aaron Wiggins",
+    "d_off": -0.54,
+    "d_de": 0.52,
+    "ko": "웬델 카터",
+    "full": "Wendell Carter Jr.",
     "src": "dpm"
    },
-   "unc2": [],
+   "unc2": [
+    {
+     "team": "ATL",
+     "p": 0.5,
+     "d_off": -0.26,
+     "d_de": 0.18,
+     "ko": "위긴스",
+     "full": "Aaron Wiggins",
+     "src": "dpm"
+    }
+   ],
    "mkt": [
     null,
     null
@@ -191,21 +201,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.6034,
-    "margin_mean": 4.24,
-    "total_mean": 219.45,
-    "home_pts": 111.85,
-    "away_pts": 107.61,
+    "home_win": 0.6162,
+    "margin_mean": 4.76,
+    "total_mean": 219.44,
+    "home_pts": 112.1,
+    "away_pts": 107.34,
     "pace": 100.2,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0934,
     "ppp_away": 1.0373,
     "q_totals": [
-     54.19,
-     55.26,
-     55.18,
-     53.78
+     54.17,
+     55.36,
+     55.16,
+     53.75
     ],
     "fatigue": {
      "home": 0.0,
@@ -214,7 +224,8 @@
     "tags": [
      "pace_gap",
      "unc_player",
-     "lineup_adj"
+     "lineup_adj",
+     "unc_multi"
     ],
     "debias": null,
     "no_line": true
@@ -295,21 +306,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.5455,
-    "margin_mean": 1.73,
-    "total_mean": 227.76,
-    "home_pts": 114.75,
-    "away_pts": 113.02,
+    "home_win": 0.5487,
+    "margin_mean": 1.9,
+    "total_mean": 227.81,
+    "home_pts": 114.86,
+    "away_pts": 112.95,
     "pace": 102.13,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1238,
     "ppp_away": 1.084,
     "q_totals": [
-     56.19,
-     57.37,
-     57.24,
-     55.9
+     56.16,
+     57.31,
+     57.28,
+     55.94
     ],
     "fatigue": {
      "home": 1.0,
@@ -399,21 +410,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.5566,
-    "margin_mean": 2.16,
-    "total_mean": 238.57,
+    "home_win": 0.5539,
+    "margin_mean": 2.19,
+    "total_mean": 238.54,
     "home_pts": 120.37,
-    "away_pts": 118.2,
+    "away_pts": 118.17,
     "pace": 100.84,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.1942,
     "ppp_away": 1.1873,
     "q_totals": [
-     58.88,
-     60.06,
-     59.95,
-     58.49
+     58.9,
+     60.03,
+     59.98,
+     58.42
     ],
     "fatigue": {
      "home": 0.5,

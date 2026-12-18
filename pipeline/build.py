@@ -284,6 +284,23 @@ def _reasons(sn, lines, ctx, key):
                 ch = [f"+{NK.get(x, x)}" for x in sorted(b - a)] + [f"−{NK.get(x, x)}" for x in sorted(a - b)]
                 R.append(f"{lab} 변동 ({', '.join(ch)})")
     return R
+def _regs(t):   # 평소 22분 이상 뛰는 선수 (트레이드로 나간 선수 제외)
+    gone = set(_ros(t).get("gone", []))
+    return [p for p in PL.get(t, {}).get("players", []) if p["min"] >= 22 and p["name"] not in gone]
+def narr(t, outs):   # 12/19 총평 그림에서 가져온 근거 — 두 시즌 861경기 검증
+    R = _regs(t); on = {_nm(x) for x in outs}; nm = lambda p: NK.get(p["name"], p["name"])
+    tr = max(R, key=lambda p: p["reb"]) if R else None
+    big = [nm(p) for p in R if _nm(p["name"]) in on and (p.get("pos") == "C" or (p is tr and p["reb"] >= 7))]
+    out = [nm(p) for p in R if _nm(p["name"]) in on]
+    top = max(R, key=lambda p: p["pts"]) if R else None
+    G = [d for d in DOCS if t in d["teams"] and d.get("status") == "closed"][-15:]
+    o3m = sum(d["ts"][d["away"] if d["home"] == t else d["home"]]["tpm"] for d in G); o3a = sum(d["ts"][d["away"] if d["home"] == t else d["home"]]["tpa"] for d in G)
+    stc = None
+    r = RW.get(t)
+    if r and G:
+        last = {_nm(x["n"]) for x in G[-1]["ps"].get(t, []) if x.get("starter")}
+        stc = sum(1 for _, n, _ in r["starters"] if _nm(_full(t, n)) not in last)
+    return dict(big=big, out=out, top=[nm(top), round(top["pts"], 1)] if top else None, o3=round(o3m / o3a, 3) if o3a else None, stc=stc)
 def sel_score(ah, pa):
     """골라 보기 점수 (12/19): 좋은 근거 수 − 피할 근거 수. 근거마다 두 시즌(861경기) 모두 같은 방향인 것만.
     점수 3 이상 78.4%(37) · 2 이상 67.2%(186) · 1 54.9% · 0 50.4% · −1 이하 41.9%(155). 같은 경기들로 찾은 근거라 실제 기록으로 확인 중."""
@@ -303,8 +320,15 @@ def sel_score(ah, pa):
     if dog and 5.5 <= a < 7.5: bad.append(["플핸 6~7점", "45.7%"])
     if miss[i] >= 71.6: bad.append(["우리 쪽 결장 많음", "48.0%"])
     if top == "흐름": bad.append(["최근 흐름이 가장 큰 받침", "47.5%"])
-    tier = "pick" if len(good) >= 2 and not bad else ("avoid" if bad else "mid")   # 12/19: 피할 근거는 하나만 있어도 깎임 → 고를 경기 = 좋은 2+ & 피할 0 (174경기 66.7%), 피할 경기 = 피할 1+
-    return dict(score=len(good) - len(bad), good=good, bad=bad, tier=tier)
+    nx = pa.get("nx") or {}; me_, op_ = (nx.get("h"), nx.get("a")) if sd == "h" else (nx.get("a"), nx.get("h"))
+    if me_ and me_.get("big"): bad.append([f"우리 쪽 센터·리바운드 1위 결장({', '.join(me_['big'])})", "46.5%"])   # 12/19 추가: 고를 경기 67.0→71.4% (두 시즌 모두 오름)
+    plus, minus = [], []   # 등급엔 안 넣고 보여만 주는 근거 (넣으면 고를 경기 적중이 오히려 내려감)
+    if me_ and me_.get("o3") is not None and me_["o3"] < 0.337: plus.append([f"3점 수비가 좋음(상대 3점 {me_['o3'] * 100:.1f}% 허용)", "61.6%"])
+    if op_ and op_.get("top") and op_["top"][1] < 20.78: plus.append([f"상대에 20점대 득점원이 없음(최다 {op_['top'][0]} {op_['top'][1]}점)", "62.0%"])
+    if op_ and me_ and len(op_.get("out") or []) >= 2 and not me_.get("out"): minus.append([f"상대 주전급 {len(op_['out'])}명 결장 — 라인에 이미 과하게 반영되는 경우가 많음", "46.9%"])
+    if me_ and (me_.get("stc") or 0) >= 2: minus.append([f"우리 선발이 지난 경기와 {me_['stc']}명 다름", "47.5%"])
+    tier = "pick" if len(good) >= 2 and not bad else ("avoid" if bad else "mid")   # 12/19: 피할 근거는 하나만 있어도 깎임 → 고를 경기 = 좋은 2+ & 피할 0 (빅맨 결장 추가 후 154경기 71.4%), 피할 경기 = 피할 1+
+    return dict(score=len(good) - len(bad), good=good, bad=bad, tier=tier, plus=plus, minus=minus)
 def make_pick(m, lines, start, gid, pml=None, pa=None, ctx=None):
     """확정 전엔 매번 새로 계산. 확정 뒤엔 확정 픽을 그대로 두고, 경기 시작 전까지 다시 계산해
     라인 변동·결장/불투명 변동이 있을 때만 반대쪽이면 '바뀜'(새 픽, 추천 여부 포함)으로 표시. 근거 없는 흔들림은 무시."""
@@ -312,8 +336,7 @@ def make_pick(m, lines, start, gid, pml=None, pa=None, ctx=None):
     new = _fresh_pick(m, lines, start, pml, pa)
     old = PREVPK.get(gid)
     if old and old.get("fixed"):
-        if old.get("ah") and pa and ("sel" not in old["ah"] or "tier" not in (old["ah"].get("sel") or {})):
-            sv = old["ah"].get("sel"); old["ah"]["sel"] = sel_score(old["ah"], pa) if not sv else dict(sv, tier="pick" if len(sv["good"]) >= 2 and not sv["bad"] else ("avoid" if sv["bad"] else "mid"))   # 확정 픽에 점수가 없으면 한 번 붙임
+        if old.get("ah") and pa: old["ah"]["sel"] = sel_score(old["ah"], pa)   # 픽(방향·라인)은 그대로, 골라 보기 표시는 경기 전까지 최신 결장으로 갱신
         try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
         except Exception: t0 = None
         if new and t0 and dt.datetime.now(dt.timezone.utc) < t0:
@@ -655,6 +678,9 @@ for g in SL["games"]:
     LU = lineupform.game_view(g["home"], g["away"], d_et, OUTS["home"], OUTS["away"]) if m else None
     PA = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"], OUTS["away"]) if m else None
     DBT = {s2: list(dict.fromkeys([p for p in espn_doubt(g[s2]) + rw_doubt(g[s2]) if p not in OUTS[s2]])) for s2 in ("home", "away")}
+    if PA:
+        try: PA["nx"] = dict(h=narr(g["home"], OUTS["home"]), a=narr(g["away"], OUTS["away"]))
+        except Exception as e: print("narr 실패", gid, repr(e))
     if PA:   # 출전 불투명(데이 투 데이) 주요 선수가 빠지면 픽이 바뀌는지
         if DBT["home"] or DBT["away"]:
             PA2 = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"] + DBT["home"], OUTS["away"] + DBT["away"])

@@ -329,6 +329,15 @@ def sel_score(ah, pa):
     if me_ and (me_.get("stc") or 0) >= 2: minus.append([f"우리 선발이 지난 경기와 {me_['stc']}명 다름", "47.5%"])
     tier = "pick" if len(good) >= 2 and not bad else ("avoid" if bad else "mid")   # 12/19: 피할 근거는 하나만 있어도 깎임 → 고를 경기 = 좋은 2+ & 피할 0 (빅맨 결장 추가 후 154경기 71.4%), 피할 경기 = 피할 1+
     return dict(score=len(good) - len(bad), good=good, bad=bad, tier=tier, plus=plus, minus=minus)
+SEL_LIVE = ("우리 쪽 결장 많음", "우리 쪽 센터")   # 결장 소식으로만 바뀌는 근거 — 확정 뒤에도 최신으로
+def sel_keep(sv, nv):
+    """확정 픽의 골라 보기: 확정 때 잡힌 좋은 근거·결장 아닌 피할 근거는 그대로 두고(시간마다 흔들리지 않게), 결장 근거와 참고 줄만 최신으로."""
+    if not nv: return sv
+    if not sv: sv = nv
+    g0 = sv.get("good0", sv.get("good", [])); b0 = sv.get("bad0", [b for b in sv.get("bad", []) if not b[0].startswith(SEL_LIVE)])
+    bad = b0 + [b for b in nv["bad"] if b[0].startswith(SEL_LIVE)]
+    tier = "pick" if len(g0) >= 2 and not bad else ("avoid" if bad else "mid")
+    return dict(nv, good=g0, bad=bad, good0=g0, bad0=b0, score=len(g0) - len(bad), tier=tier)
 def make_pick(m, lines, start, gid, pml=None, pa=None, ctx=None):
     """확정 전엔 매번 새로 계산. 확정 뒤엔 확정 픽을 그대로 두고, 경기 시작 전까지 다시 계산해
     라인 변동·결장/불투명 변동이 있을 때만 반대쪽이면 '바뀜'(새 픽, 추천 여부 포함)으로 표시. 근거 없는 흔들림은 무시."""
@@ -336,7 +345,7 @@ def make_pick(m, lines, start, gid, pml=None, pa=None, ctx=None):
     new = _fresh_pick(m, lines, start, pml, pa)
     old = PREVPK.get(gid)
     if old and old.get("fixed"):
-        if old.get("ah") and pa: old["ah"]["sel"] = sel_score(old["ah"], pa)   # 픽(방향·라인)은 그대로, 골라 보기 표시는 경기 전까지 최신 결장으로 갱신
+        if old.get("ah") and pa: old["ah"]["sel"] = sel_keep(old["ah"].get("sel"), sel_score(old["ah"], pa))   # 확정 때 근거는 그대로, 결장 근거만 최신으로
         try: t0 = dt.datetime.strptime(start, "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
         except Exception: t0 = None
         if new and t0 and dt.datetime.now(dt.timezone.utc) < t0:

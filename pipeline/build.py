@@ -142,6 +142,37 @@ def rw_outs(t):
 def rw_doubt(t):   # RotoWire 출전 불투명 중 평소 12분 이상 뛰는 선수
     r = RW.get(t) or {}; mins = {p["name"]: p["min"] for p in PL.get(t, {}).get("players", [])}
     return [x for x in (_full(t, n) for n, tg in r.get("mnp", []) if (tg or "").upper() in ("GTD", "QUES", "Q", "DOUBT", "D")) if mins.get(x, 0) >= 12]
+_DOCS = None
+def _docs():
+    global _DOCS
+    if _DOCS is None:
+        import glob
+        _DOCS = []
+        for f in glob.glob(os.path.join(BACK, "docs", "*.json")):
+            try:
+                x = json.load(open(f))
+                if isinstance(x.get("ps"), dict) and x.get("score"): _DOCS.append(x)
+            except Exception: pass
+        _DOCS.sort(key=lambda x: x["date"])
+    return _DOCS
+def joined(t):
+    """이번 시즌 다른 팀에서 뛰다가 최근 45일 안에 이 팀으로 와서 이미 뛴 선수 — 합류 후 경기 수와 그 경기 팀 성적(같이 뛴 기록 확인용)"""
+    by = {}
+    for x in _docs():
+        for tm in (x["home"], x["away"]):
+            for p in x["ps"].get(tm) or []:
+                if p.get("played") and p.get("min", 0) > 0: by.setdefault(p["n"], []).append((x["date"], tm, x))
+    last = max([x["date"] for x in _docs()] or ["2000-01-01"])
+    cut = (dt.date.fromisoformat(last) - dt.timedelta(days=45)).isoformat()
+    out = []
+    for n, L in by.items():
+        mine = [r for r in L if r[1] == t]; other = [r for r in L if r[1] != t]
+        if not mine or not other or mine[0][0] < cut or other[-1][0] > mine[0][0]: continue
+        w = sum(1 for d_, tm, x in mine if x["score"][tm] > x["score"][x["away"] if x["home"] == tm else x["home"]])
+        g = [dict(d=d_[5:].replace("-", "/"), opp=KO.get(x["away"] if x["home"] == tm else x["home"], ""), sc=f'{x["score"][tm]}-{x["score"][x["away"] if x["home"] == tm else x["home"]]}',
+                  pts=next(p["pts"] for p in x["ps"][tm] if p["n"] == n), st=next(p.get("starter") for p in x["ps"][tm] if p["n"] == n)) for d_, tm, x in mine[-5:]]
+        out.append(dict(n=NK.get(n, n), frm=KO.get(other[-1][1], other[-1][1]), since=mine[0][0][5:].replace("-", "/"), gp=len(mine), w=w, l=len(mine) - w, games=g))
+    return out or None
 def players(t):
     gone = set(_ros(t).get("gone", []))
     ps = [p for p in PL.get(t, {}).get("players", []) if p["min"] >= 12 and p["name"] not in gone]
@@ -173,7 +204,7 @@ def team(t, f):
                 wrk=WRK.get(t), sched="백투백" if f.get("b2b") else f"{f.get('rest', 1)}일 휴식",
                 sea={k: r1(k, SEA[t][k]) for k in KEYS} if t in SEA else None, l10={k: r1(k, L10[t][k]) for k in K10} if t in L10 else None,
                 rk={k: RK[k][t] for k in KEYS} if t in SEA else None, rk10={k: RK10[k][t] for k in K10} if t in L10 else None,
-                ply=players(t), inj=injuries(t), nick=NICK.get(t, ''), moves=moves(t), proj=proj(t),
+                ply=players(t), inj=injuries(t), nick=NICK.get(t, ''), moves=moves(t), proj=proj(t), joined=joined(t),
                 roster={p['name']: [NK.get(p['name'], p['name']), p['min'], p['pts'], p.get('pos', '')] for p in PL.get(t, {}).get('players', []) if p.get('g')})
 
 # ---------- 2b) 라인업이 비슷한 경기 표본 (오늘 결장자가 똑같이 빠진 경기) ----------
@@ -456,6 +487,8 @@ def talk(TA, TH, pa, pk, lines, outs, doubt, dk):
             if mv.get("new"): s += (" " if not mv.get("gone") else ", ") + ", ".join(f"{x['n']}({x['frm']}에서 평균 {x['pts']:.1f}점)" for x in mv["new"][:3]) + "가 들어왔어요."
             else: s = s[:-1] + "요."
             P2.append(s.replace("떠났고요.", "떠났어요."))
+        for x in (T[k].get("joined") or [])[:2]:
+            P2.append(f"{x['n']}는 {x['frm']}에서 와서 {x['since']}부터 {N[k]} 유니폼으로 {x['gp']}경기를 뛰었고, 그 사이 팀은 {x['w']}승 {x['l']}패예요.")
         pj = T[k].get("proj")
         if pj and pj.get("st"):
             P2.append(f"{N[k]} {pj['status']} 선발은 " + ", ".join(f"{n}" for _, n in pj["st"]) + "예요" + (" (로토와이어 기준)." if pj["status"] == "예상" else "."))

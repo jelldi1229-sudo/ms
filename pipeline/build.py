@@ -643,6 +643,7 @@ nba.sort(key=lambda x: (x["time"], x["id"]))
 d0 = dt.date.fromisoformat(D)
 out = dict(date=D, label=f"{d0.month}월 {d0.day}일 ({WD[d0.weekday()]})", updated=now_kst().strftime("%Y-%m-%d %H:%M"),
            odds_at=ODDS.get("fetched_at"), nba=nba, brief=MANUAL.get("brief") or brief(nba), talk_by="analyst" if MANUAL else "auto",
+           review=MANUAL.get("review"),   # 경기 뒤 복기 총평 (직접 쓴 글)
            note="NBA 전력·선수·부상: ESPN 공개 데이터 · 모델: NBA 베팅 보드 포세션 시뮬 5만 회 · 배당: API-Sports(없으면 DraftKings)")
 save(fn, out, compact=True)
 SQ = []

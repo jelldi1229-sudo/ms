@@ -8008,6 +8008,176 @@
  },
  {
   "date": "2026-12-18",
+  "id": "atlden",
+  "home": "DEN",
+  "away": "ATL",
+  "m": 4.0,
+  "t": 235.8,
+  "hw": 0.617,
+  "p_ah": 0.532,
+  "p_ou": 0.52,
+  "hv": -3.5,
+  "tv": 234.5,
+  "src": "DraftKings",
+  "qt": [
+   58.2,
+   59.4,
+   59.3,
+   57.8
+  ],
+  "qm": [
+   2.2,
+   0.3,
+   1.0,
+   0.5
+  ],
+  "fh": 115,
+  "fa": 122,
+  "qa": [
+   [
+    36,
+    22
+   ],
+   [
+    30,
+    34
+   ],
+   [
+    25,
+    35
+   ],
+   [
+    24,
+    31
+   ]
+  ],
+  "calib": {
+   "kM": 0.7,
+   "dM": 1.38,
+   "dT": 1.89
+  },
+  "pick": {
+   "ah": {
+    "flip": false,
+    "why": "all",
+    "f": [
+     [
+      "라인업 기준 예상−라인",
+      -0.229
+     ],
+     [
+      "홈/원정 성적 차",
+      0.167
+     ],
+     [
+      "휴식일 차",
+      -0.141
+     ],
+     [
+      "시즌 기준 예상−라인",
+      0.086
+     ],
+     [
+      "홈 연승연패",
+      -0.066
+     ]
+    ],
+    "side": "a",
+    "line": 4.5,
+    "hv": -4.5,
+    "p": 0.529,
+    "mm": 4.6,
+    "gap": 0.1,
+    "rec": false,
+    "sup": {
+     "라인업": 0.168,
+     "상성": -0.039,
+     "흐름": 0.037,
+     "일정": 0.14,
+     "홈원정": -0.167,
+     "기복": -0.021
+    },
+    "nsup": 3,
+    "wp": 0.61,
+    "wc": 0.484,
+    "comfy": false,
+    "tired": false
+   },
+   "ou": {
+    "side": "o",
+    "tv": 234.5,
+    "p": 0.52,
+    "mt": 235.8,
+    "gap": 1.3,
+    "src": "final",
+    "warn": false
+   },
+   "risk": {
+    "lv": "무관",
+    "who": []
+   },
+   "rule": "all2",
+   "src": "DraftKings",
+   "fixed": true,
+   "at": "12-18 08:19",
+   "snap": {
+    "hv": -4.5,
+    "tv": 234.5,
+    "src": "DraftKings",
+    "outs": {
+     "home": [
+      "Aaron Gordon",
+      "Derrick Jones Jr.",
+      "Kris Dunn",
+      "Rui Hachimura",
+      "Spencer Jones"
+     ],
+     "away": [
+      "Asa Newell",
+      "CJ McCollum",
+      "Henri Veesaar",
+      "Jalen Johnson",
+      "Mouhamed Gueye"
+     ]
+    },
+    "doubt": {
+     "home": [],
+     "away": []
+    }
+   },
+   "now": {
+    "at": "12-18 10:54",
+    "ah": {
+     "side": "a",
+     "p": 0.522,
+     "line": 3.5,
+     "rec": false,
+     "nsup": 3
+    },
+    "chg_ah": false,
+    "why_ah": [
+     "핸디 라인 변동 (홈 -4.5 → -3.5)"
+    ],
+    "ou": {
+     "side": "o",
+     "p": 0.52,
+     "line": 234.5,
+     "rec": null,
+     "nsup": null
+    },
+    "chg_ou": false,
+    "why_ou": [],
+    "risk": {
+     "lv": "무관",
+     "who": []
+    }
+   }
+  },
+  "p_ou0": 0.616,
+  "t0": 240.9
+ },
+ {
+  "date": "2026-12-18",
   "id": "dalphi",
   "home": "PHI",
   "away": "DAL",

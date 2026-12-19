@@ -86,11 +86,11 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.4139,
-    "margin_mean": -3.39,
-    "total_mean": 215.29,
-    "home_pts": 105.95,
-    "away_pts": 109.34,
+    "home_win": 0.4153,
+    "margin_mean": -3.21,
+    "total_mean": 215.24,
+    "home_pts": 106.02,
+    "away_pts": 109.22,
     "pace": 98.07,
     "pace_bias": -1.13,
     "sd_f": 1.11,
@@ -98,9 +98,9 @@
     "ppp_away": 1.0929,
     "q_totals": [
      53.1,
-     54.25,
-     54.08,
-     52.83
+     54.14,
+     54.09,
+     52.91
     ],
     "fatigue": {
      "home": 0.0,
@@ -185,21 +185,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.6216,
-    "margin_mean": 4.99,
-    "total_mean": 219.31,
-    "home_pts": 112.15,
-    "away_pts": 107.16,
+    "home_win": 0.6219,
+    "margin_mean": 5.05,
+    "total_mean": 219.26,
+    "home_pts": 112.16,
+    "away_pts": 107.1,
     "pace": 100.2,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0979,
     "ppp_away": 1.0314,
     "q_totals": [
-     54.14,
-     55.28,
-     55.15,
-     53.76
+     54.13,
+     55.25,
+     55.13,
+     53.77
     ],
     "fatigue": {
      "home": 0.0,
@@ -259,11 +259,12 @@
    "against": [],
    "adj": {
     "CHI": {
-     "off": -0.1,
-     "de": 0.03,
+     "off": -0.09,
+     "de": 0.09,
      "tov": 0.0,
      "why": [
-      "Caleb Wilson 결장(출전시간 비중 13%, 반영 4%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.2 · 수비 +0.1 (마진 -0.2·토탈 -0.1/100포세션)"
+      "Caleb Wilson 결장(출전시간 비중 13%, 반영 4%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.2 · 수비 +0.1 (마진 -0.2·토탈 -0.1/100포세션)",
+      "Noa Essengue 결장(출전시간 비중 6%, 반영 5%, DPM -1.8 · 공격 -1.4) → 공격 +0.0 · 수비 +0.1 (마진 -0.1·토탈 +0.1/100포세션)"
      ],
      "src": "dpm"
     },
@@ -282,21 +283,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.5428,
-    "margin_mean": 1.66,
-    "total_mean": 227.62,
-    "home_pts": 114.64,
-    "away_pts": 112.98,
+    "home_win": 0.5458,
+    "margin_mean": 1.77,
+    "total_mean": 227.67,
+    "home_pts": 114.72,
+    "away_pts": 112.95,
     "pace": 102.13,
     "pace_bias": -1.13,
     "sd_f": 1.075,
-    "ppp_home": 1.1142,
-    "ppp_away": 1.085,
+    "ppp_home": 1.1152,
+    "ppp_away": 1.0852,
     "q_totals": [
-     56.18,
-     57.31,
-     57.17,
-     55.83
+     56.09,
+     57.37,
+     57.27,
+     55.82
     ],
     "fatigue": {
      "home": 1.0,
@@ -335,15 +336,7 @@
    },
    "sit": 0,
    "note": "LAL: 직전 LAL@MIN 12/16(미국) · DEN: 직전 ATL@DEN 12/17(미국)",
-   "unc": {
-    "team": "LAL",
-    "p": 0.5,
-    "d_off": -2.36,
-    "d_de": 0.18,
-    "ko": "돈치치",
-    "full": "Luka Doncic",
-    "src": "dpm"
-   },
+   "unc": null,
    "unc2": [],
    "mkt": [
     null,
@@ -373,11 +366,12 @@
      "src": "dpm"
     },
     "DEN": {
-     "off": -1.21,
-     "de": 0.24,
+     "off": -1.36,
+     "de": 0.29,
      "tov": 0.0,
      "why": [
       "Aaron Gordon 결장(출전시간 비중 12%, 반영 11%, DPM +2.1 · 공격 +1.8) → 공격 -1.9 · 수비 +0.4 (마진 -2.2·토탈 -1.5/100포세션)",
+      "Trevon Brazile 결장(출전시간 비중 7%, 반영 7%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.3 · 수비 +0.1 (마진 -0.3·토탈 -0.2/100포세션)",
       "Spencer Jones 결장(출전시간 비중 7%, 반영 4%, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.1 · 수비 +0.0 (마진 -0.2·토탈 -0.1/100포세션)"
      ],
      "src": "dpm"
@@ -385,21 +379,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.5604,
-    "margin_mean": 2.25,
-    "total_mean": 238.53,
-    "home_pts": 120.39,
-    "away_pts": 118.14,
+    "home_win": 0.5213,
+    "margin_mean": 0.86,
+    "total_mean": 239.65,
+    "home_pts": 120.25,
+    "away_pts": 119.4,
     "pace": 100.84,
     "pace_bias": -1.13,
     "sd_f": 1.013,
-    "ppp_home": 1.1942,
-    "ppp_away": 1.1873,
+    "ppp_home": 1.1918,
+    "ppp_away": 1.1881,
     "q_totals": [
-     58.83,
-     60.07,
-     59.94,
-     58.49
+     59.17,
+     60.34,
+     60.25,
+     58.69
     ],
     "fatigue": {
      "home": 0.5,
@@ -407,7 +401,6 @@
     },
     "tags": [
      "home_heavy",
-     "unc_player",
      "lineup_adj"
     ],
     "debias": null,

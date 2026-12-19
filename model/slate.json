@@ -25,11 +25,11 @@
    "time": "12/20(일) 08:00 KST",
    "factors": {
     "home": {
-     "b2b": false,
-     "three_in_four": false,
+     "b2b": true,
+     "three_in_four": true,
      "tz": 0,
      "heavy_min": 0,
-     "rest": 2
+     "rest": 0
     },
     "away": {
      "b2b": false,
@@ -40,8 +40,16 @@
     }
    },
    "sit": 0,
-   "note": "POR: 직전 POR@IND 12/17(미국) · CHA: 직전 LAC@CHA 12/16(미국)",
-   "unc": null,
+   "note": "POR: 직전 POR@IND 12/17(미국) · CHA: 직전 OKC@CHA 12/18(미국)",
+   "unc": {
+    "team": "CHA",
+    "p": 0.5,
+    "d_off": -0.89,
+    "d_de": 0.09,
+    "ko": "브랜든 밀러",
+    "full": "Brandon Miller",
+    "src": "dpm"
+   },
    "unc2": [],
    "mkt": [
     null,
@@ -74,11 +82,11 @@
      "src": "dpm"
     },
     "CHA": {
-     "off": -0.58,
+     "off": -0.56,
      "de": -0.03,
      "tov": 0.0,
      "why": [
-      "Coby White 결장(출전시간 비중 11%, 반영 8%, DPM +0.2 · 공격 +1.4) → 공격 -0.9 · 수비 -0.0 (마진 -0.9·토탈 -1.0/100포세션)",
+      "Coby White 결장(출전시간 비중 11%, 반영 8%, DPM +0.2 · 공격 +1.4) → 공격 -0.9 · 수비 -0.0 (마진 -0.9·토탈 -0.9/100포세션)",
       "Kon Knueppel 결장(출전시간 비중 2%, 반영 0%, DPM +0.0 · 공격 +0.9) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 -0.0/100포세션)"
      ],
      "src": "dpm"
@@ -86,28 +94,30 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.4137,
-    "margin_mean": -3.33,
-    "total_mean": 215.28,
-    "home_pts": 105.97,
-    "away_pts": 109.3,
+    "home_win": 0.3061,
+    "margin_mean": -7.99,
+    "total_mean": 213.05,
+    "home_pts": 102.53,
+    "away_pts": 110.52,
     "pace": 98.07,
     "pace_bias": -1.13,
     "sd_f": 1.11,
-    "ppp_home": 1.0586,
-    "ppp_away": 1.0929,
+    "ppp_home": 1.0113,
+    "ppp_away": 1.1202,
     "q_totals": [
-     53.16,
-     54.12,
-     54.11,
-     52.86
+     52.68,
+     53.7,
+     53.59,
+     52.2
     ],
     "fatigue": {
-     "home": 0.0,
+     "home": 1.5,
      "away": 0.0
     },
     "tags": [
+     "home_b2b",
      "pace_gap",
+     "unc_player",
      "lineup_adj"
     ],
     "debias": null,
@@ -142,16 +152,16 @@
    "unc": null,
    "unc2": [],
    "mkt": [
-    null,
-    null
+    -4.5,
+    219.5
    ],
    "open": [
-    null,
-    null
+    -4.5,
+    219.5
    ],
    "ml": {
-    "home": null,
-    "away": null
+    "home": -166.0,
+    "away": 139.0
    },
    "grade": "B",
    "ctx": [],
@@ -183,23 +193,23 @@
      "src": "dpm"
     }
    },
-   "sd_f": 1.11,
+   "sd_f": 1.048,
    "model": {
-    "home_win": 0.6196,
-    "margin_mean": 4.96,
-    "total_mean": 219.42,
-    "home_pts": 112.19,
-    "away_pts": 107.23,
+    "home_win": 0.628,
+    "margin_mean": 5.82,
+    "total_mean": 215.65,
+    "home_pts": 110.74,
+    "away_pts": 104.91,
     "pace": 100.2,
     "pace_bias": -1.13,
-    "sd_f": 1.11,
+    "sd_f": 1.048,
     "ppp_home": 1.0979,
     "ppp_away": 1.0314,
     "q_totals": [
-     54.19,
-     55.2,
-     55.17,
-     53.85
+     53.25,
+     54.36,
+     54.24,
+     52.83
     ],
     "fatigue": {
      "home": 0.0,
@@ -209,8 +219,11 @@
      "pace_gap",
      "lineup_adj"
     ],
-    "debias": null,
-    "no_line": true
+    "debias": {
+     "dm": 0.83,
+     "dt": -3.73
+    },
+    "no_line": false
    }
   },
   {
@@ -238,15 +251,7 @@
    },
    "sit": 0,
    "note": "CHI: 직전 UTA@CHI 12/16(미국) · DAL: 직전 DAL@PHI 12/17(미국)",
-   "unc": {
-    "team": "CHI",
-    "p": 0.5,
-    "d_off": -0.43,
-    "d_de": 0.02,
-    "ko": "트레 존스",
-    "full": "Tre Jones",
-    "src": "dpm"
-   },
+   "unc": null,
    "unc2": [],
    "mkt": [
     -6.5,
@@ -257,8 +262,8 @@
     228.5
    ],
    "ml": {
-    "home": -240.0,
-    "away": 198.0
+    "home": -246.0,
+    "away": 203.0
    },
    "grade": "B",
    "ctx": [],
@@ -291,21 +296,21 @@
    },
    "sd_f": 1.015,
    "model": {
-    "home_win": 0.5494,
-    "margin_mean": 3.07,
-    "total_mean": 226.36,
-    "home_pts": 114.72,
-    "away_pts": 111.65,
+    "home_win": 0.5451,
+    "margin_mean": 2.86,
+    "total_mean": 226.61,
+    "home_pts": 114.74,
+    "away_pts": 111.87,
     "pace": 102.13,
     "pace_bias": -1.13,
     "sd_f": 1.015,
     "ppp_home": 1.1152,
     "ppp_away": 1.0852,
     "q_totals": [
-     55.86,
-     56.91,
-     56.89,
-     55.57
+     55.85,
+     57.01,
+     56.93,
+     55.71
     ],
     "fatigue": {
      "home": 1.0,
@@ -313,7 +318,6 @@
     },
     "tags": [
      "home_heavy",
-     "unc_player",
      "lineup_adj"
     ],
     "debias": {
@@ -348,7 +352,15 @@
    },
    "sit": 0,
    "note": "LAL: 직전 LAL@MIN 12/16(미국) · DEN: 직전 ATL@DEN 12/17(미국)",
-   "unc": null,
+   "unc": {
+    "team": "LAL",
+    "p": 0.5,
+    "d_off": -0.38,
+    "d_de": 0.39,
+    "ko": "타이불",
+    "full": "Matisse Thybulle",
+    "src": "dpm"
+   },
    "unc2": [],
    "mkt": [
     null,
@@ -391,21 +403,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.5226,
-    "margin_mean": 0.85,
-    "total_mean": 239.64,
-    "home_pts": 120.25,
-    "away_pts": 119.4,
+    "home_win": 0.5307,
+    "margin_mean": 1.23,
+    "total_mean": 239.66,
+    "home_pts": 120.44,
+    "away_pts": 119.22,
     "pace": 100.84,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.1918,
     "ppp_away": 1.1881,
     "q_totals": [
-     59.11,
-     60.32,
-     60.22,
-     58.79
+     59.18,
+     60.35,
+     60.15,
+     58.81
     ],
     "fatigue": {
      "home": 0.5,
@@ -413,6 +425,7 @@
     },
     "tags": [
      "home_heavy",
+     "unc_player",
      "lineup_adj"
     ],
     "debias": null,

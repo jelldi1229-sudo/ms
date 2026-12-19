@@ -94,21 +94,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.3067,
-    "margin_mean": -7.91,
-    "total_mean": 213.08,
-    "home_pts": 102.59,
-    "away_pts": 110.49,
+    "home_win": 0.3026,
+    "margin_mean": -8.08,
+    "total_mean": 212.94,
+    "home_pts": 102.43,
+    "away_pts": 110.51,
     "pace": 98.07,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0113,
     "ppp_away": 1.1202,
     "q_totals": [
-     52.65,
-     53.71,
-     53.67,
-     52.18
+     52.6,
+     53.72,
+     53.61,
+     52.12
     ],
     "fatigue": {
      "home": 1.5,
@@ -195,21 +195,21 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.7232,
-    "margin_mean": 9.94,
-    "total_mean": 213.98,
-    "home_pts": 111.96,
-    "away_pts": 102.02,
+    "home_win": 0.7206,
+    "margin_mean": 10.03,
+    "total_mean": 213.96,
+    "home_pts": 112.0,
+    "away_pts": 101.97,
     "pace": 100.2,
     "pace_bias": -1.13,
     "sd_f": 1.048,
     "ppp_home": 1.1246,
     "ppp_away": 0.9849,
     "q_totals": [
-     52.93,
-     53.97,
-     53.9,
-     52.28
+     52.85,
+     53.98,
+     53.94,
+     52.32
     ],
     "fatigue": {
      "home": 0.0,
@@ -243,15 +243,15 @@
      "rest": 1
     },
     "away": {
-     "b2b": false,
-     "three_in_four": false,
+     "b2b": true,
+     "three_in_four": true,
      "tz": 0,
      "heavy_min": 0,
-     "rest": 2
+     "rest": 0
     }
    },
    "sit": 0,
-   "note": "CHI: 직전 UTA@CHI 12/16(미국) · DAL: 직전 DAL@PHI 12/17(미국)",
+   "note": "CHI: 직전 CHI@SAS 12/18(미국) · DAL: 직전 DAL@PHI 12/17(미국)",
    "unc": null,
    "unc2": [],
    "mkt": [
@@ -263,8 +263,8 @@
     228.5
    ],
    "ml": {
-    "home": -246.0,
-    "away": 203.0
+    "home": -250.0,
+    "away": 206.0
    },
    "grade": "B",
    "ctx": [],
@@ -273,7 +273,7 @@
    "against": [],
    "adj": {
     "CHI": {
-     "off": -0.09,
+     "off": -0.08,
      "de": 0.09,
      "tov": 0.0,
      "why": [
@@ -297,28 +297,29 @@
    },
    "sd_f": 1.015,
    "model": {
-    "home_win": 0.5454,
-    "margin_mean": 2.93,
-    "total_mean": 226.63,
-    "home_pts": 114.78,
-    "away_pts": 111.85,
+    "home_win": 0.6456,
+    "margin_mean": 6.87,
+    "total_mean": 224.77,
+    "home_pts": 115.82,
+    "away_pts": 108.95,
     "pace": 102.13,
     "pace_bias": -1.13,
     "sd_f": 1.015,
-    "ppp_home": 1.1152,
-    "ppp_away": 1.0852,
+    "ppp_home": 1.1396,
+    "ppp_away": 1.0377,
     "q_totals": [
-     55.91,
-     57.04,
-     56.96,
-     55.64
+     55.53,
+     56.63,
+     56.51,
+     55.05
     ],
     "fatigue": {
      "home": 1.0,
-     "away": 0.0
+     "away": 1.5
     },
     "tags": [
      "home_heavy",
+     "away_b2b",
      "lineup_adj"
     ],
     "debias": {
@@ -344,20 +345,20 @@
      "rest": 1
     },
     "away": {
-     "b2b": false,
-     "three_in_four": false,
+     "b2b": true,
+     "three_in_four": true,
      "tz": 0,
      "heavy_min": 1,
-     "rest": 2
+     "rest": 0
     }
    },
    "sit": 0,
-   "note": "LAL: 직전 LAL@MIN 12/16(미국) · DEN: 직전 ATL@DEN 12/17(미국)",
+   "note": "LAL: 직전 LAL@MIN 12/18(미국) · DEN: 직전 ATL@DEN 12/17(미국)",
    "unc": {
     "team": "LAL",
     "p": 0.5,
-    "d_off": -0.38,
-    "d_de": 0.39,
+    "d_off": -0.37,
+    "d_de": 0.38,
     "ko": "타이불",
     "full": "Matisse Thybulle",
     "src": "dpm"
@@ -404,28 +405,29 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.528,
-    "margin_mean": 1.14,
-    "total_mean": 239.74,
-    "home_pts": 120.44,
-    "away_pts": 119.3,
+    "home_win": 0.6307,
+    "margin_mean": 5.12,
+    "total_mean": 237.79,
+    "home_pts": 121.45,
+    "away_pts": 116.33,
     "pace": 100.84,
     "pace_bias": -1.13,
     "sd_f": 1.013,
-    "ppp_home": 1.1918,
-    "ppp_away": 1.1881,
+    "ppp_home": 1.2172,
+    "ppp_away": 1.1405,
     "q_totals": [
-     59.15,
-     60.35,
-     60.23,
-     58.8
+     58.69,
+     59.93,
+     59.84,
+     58.21
     ],
     "fatigue": {
      "home": 0.5,
-     "away": 0.25
+     "away": 1.75
     },
     "tags": [
      "home_heavy",
+     "away_b2b",
      "unc_player",
      "lineup_adj"
     ],

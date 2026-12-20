@@ -11037,6 +11037,212 @@
  },
  {
   "date": "2026-12-20",
+  "id": "orlatl",
+  "home": "ATL",
+  "away": "ORL",
+  "m": 4.7,
+  "t": 218.0,
+  "hw": 0.674,
+  "p_ah": 0.557,
+  "p_ou": 0.479,
+  "hv": -3.5,
+  "tv": 218.5,
+  "src": "DraftKings",
+  "qt": [
+   53.9,
+   55.0,
+   54.9,
+   53.3
+  ],
+  "qm": [
+   0.5,
+   1.9,
+   1.6,
+   0.7
+  ],
+  "fh": 99,
+  "fa": 91,
+  "qa": [
+   [
+    18,
+    22
+   ],
+   [
+    39,
+    28
+   ],
+   [
+    20,
+    21
+   ],
+   [
+    22,
+    20
+   ]
+  ],
+  "calib": {
+   "kM": 0.7,
+   "dM": 1.38,
+   "dT": 1.89
+  },
+  "pick": {
+   "ah": {
+    "flip": false,
+    "why": "all",
+    "f": [
+     [
+      "페이스 차",
+      -0.215
+     ],
+     [
+      "원정 백투백",
+      -0.152
+     ],
+     [
+      "라인업 기준 예상−라인",
+      -0.145
+     ],
+     [
+      "기복 합",
+      0.139
+     ],
+     [
+      "휴식일 차",
+      0.126
+     ]
+    ],
+    "side": "a",
+    "line": 4.5,
+    "hv": -4.5,
+    "p": 0.582,
+    "mm": 5.4,
+    "gap": 0.9,
+    "rec": false,
+    "sup": {
+     "라인업": 0.232,
+     "상성": 0.355,
+     "흐름": -0.016,
+     "일정": -0.017,
+     "홈원정": -0.089,
+     "기복": -0.139
+    },
+    "nsup": 2,
+    "wp": 0.841,
+    "wc": 0.503,
+    "comfy": false,
+    "tired": true,
+    "sel": {
+     "score": 0,
+     "good": [],
+     "bad": [],
+     "tier": "mid",
+     "plus": [
+      [
+       "상대에 20점대 득점원이 없음(최다 알렉산더워커 20.7점)",
+       "62.0%"
+      ]
+     ],
+     "minus": [],
+     "good0": [],
+     "bad0": []
+    }
+   },
+   "ou": {
+    "side": "o",
+    "tv": 216.5,
+    "p": 0.555,
+    "mt": 215.4,
+    "gap": -1.1,
+    "src": "all",
+    "sel": {
+     "good": [
+      [
+       "오버 + 예상 총점이 라인보다 3.4점 이상 높음",
+       "61.3%"
+      ]
+     ],
+     "bad": [],
+     "tier": "pick"
+    },
+    "warn": false
+   },
+   "risk": {
+    "lv": "주의",
+    "who": [
+     "웬델 카터"
+    ],
+    "alt": "a",
+    "alt_p": 0.56
+   },
+   "rule": "all2",
+   "src": "DraftKings",
+   "fixed": true,
+   "at": "12-20 06:32",
+   "snap": {
+    "hv": -4.5,
+    "tv": 216.5,
+    "src": "DraftKings",
+    "outs": {
+     "home": [
+      "Aaron Wiggins",
+      "Asa Newell",
+      "CJ McCollum",
+      "Henri Veesaar",
+      "Jalen Johnson",
+      "Mouhamed Gueye"
+     ],
+     "away": [
+      "Franz Wagner",
+      "Izaiyah Nelson",
+      "Jonathan Isaac",
+      "Noah Penda",
+      "Paolo Banchero"
+     ]
+    },
+    "doubt": {
+     "home": [],
+     "away": [
+      "Wendell Carter Jr."
+     ]
+    }
+   },
+   "now": {
+    "at": "12-20 08:50",
+    "ah": {
+     "side": "a",
+     "p": 0.574,
+     "line": 3.5,
+     "rec": false,
+     "nsup": 2
+    },
+    "chg_ah": false,
+    "why_ah": [
+     "핸디 라인 변동 (홈 -4.5 → -3.5)",
+     "출전 불투명 변동 (−웬델 카터)"
+    ],
+    "ou": {
+     "side": "o",
+     "p": 0.556,
+     "line": 218.5,
+     "rec": null,
+     "nsup": null
+    },
+    "chg_ou": false,
+    "why_ou": [
+     "총점 라인 변동 (216.5 → 218.5)",
+     "출전 불투명 변동 (−웬델 카터)"
+    ],
+    "risk": {
+     "lv": "무관",
+     "who": []
+    }
+   }
+  },
+  "p_ou0": 0.441,
+  "t0": 215.9
+ },
+ {
+  "date": "2026-12-20",
   "id": "porcha",
   "home": "CHA",
   "away": "POR",

@@ -346,8 +346,15 @@ def venue_rank():
     for k in ("home", "away"):
         L = sorted([t for t in ts if V[t] and V[t][k]], key=lambda t: -V[t][k]["m"])
         for i, t in enumerate(L): V[t][k]["rk"] = i + 1
+def _regs_now(t):   # 12/21: 검증 때와 같은 기준 — 최근 10경기 중 4경기 이상 뛴 22분+ 선수만 (오래 빠진 선수는 이미 팀 성적·라인에 반영돼 결장 근거로 안 셈)
+    G = [d for d in DOCS if t in d["teams"] and d.get("status") == "closed" and isinstance(d.get("ps"), dict)][-10:]
+    cnt = {}
+    for d in G:
+        for x in d["ps"].get(t, []):
+            if x.get("played") and (x.get("min") or 0) > 0: cnt[_nm(x["n"])] = cnt.get(_nm(x["n"]), 0) + 1
+    return [p for p in _regs(t) if cnt.get(_nm(p["name"]), 0) >= 4]
 def narr(t, outs):   # 12/19 총평 그림에서 가져온 근거 — 두 시즌 861경기 검증
-    R = _regs(t); on = {_nm(x) for x in outs}; nm = lambda p: NK.get(p["name"], p["name"])
+    R = _regs_now(t); on = {_nm(x) for x in outs}; nm = lambda p: NK.get(p["name"], p["name"])
     tr = max(R, key=lambda p: p["reb"]) if R else None
     big = [nm(p) for p in R if _nm(p["name"]) in on and (p.get("pos") == "C" or (p is tr and p["reb"] >= 7))]
     out = [nm(p) for p in R if _nm(p["name"]) in on]

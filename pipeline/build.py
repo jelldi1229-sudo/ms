@@ -199,12 +199,14 @@ def h2h_prev(a, h):   # 지난 시즌 두 팀 맞대결 [날짜, 원정, 원정�
     return [[r[0], r[2], r[4], r[1], r[3], r[5]] for r in PREV if {r[1], r[2]} == {a, h}]
 r1 = lambda k, v: round(v, 3 if k in ("tpar", "tp", "o_tpar", "o_tp", "ftr") else 1)
 def team(t, f):
+    if not _VEN: venue_rank()
     s = ST.get(t, {"w": 0, "l": 0, "hw": 0, "hl": 0, "aw": 0, "al": 0, "last": "", "streak": "", "diff": 0})
     return dict(k=t, n=KO.get(t, t), rec=f"{s['w']}-{s['l']}", home=f"{s['hw']}-{s['hl']}", away=f"{s['aw']}-{s['al']}", last=s.get("last", ""), diff=s.get("diff", 0),
                 wrk=WRK.get(t), sched="백투백" if f.get("b2b") else f"{f.get('rest', 1)}일 휴식",
                 sea={k: r1(k, SEA[t][k]) for k in KEYS} if t in SEA else None, l10={k: r1(k, L10[t][k]) for k in K10} if t in L10 else None,
                 rk={k: RK[k][t] for k in KEYS} if t in SEA else None, rk10={k: RK10[k][t] for k in K10} if t in L10 else None,
                 ply=players(t), inj=injuries(t), nick=NICK.get(t, ''), moves=moves(t), proj=proj(t), joined=joined(t),
+                vs=venue(t),
                 roster={p['name']: [NK.get(p['name'], p['name']), p['min'], p['pts'], p.get('pos', '')] for p in PL.get(t, {}).get('players', []) if p.get('g')})
 
 # ---------- 2b) 라인업이 비슷한 경기 표본 (오늘 결장자가 똑같이 빠진 경기) ----------
@@ -287,6 +289,63 @@ def _reasons(sn, lines, ctx, key):
 def _regs(t):   # 평소 22분 이상 뛰는 선수 (트레이드로 나간 선수 제외)
     gone = set(_ros(t).get("gone", []))
     return [p for p in PL.get(t, {}).get("players", []) if p["min"] >= 22 and p["name"] not in gone]
+_VEN = {}
+def _ply(d, t): return {_nm(x["n"]) for x in d["ps"].get(t, []) if x.get("played") and (x.get("min") or 0) > 0}
+def _vrec(L, t):
+    if not L: return None
+    o = lambda d: d["away"] if d["home"] == t else d["home"]; mg = [d["score"][t] - d["score"][o(d)] for d in L]
+    return dict(w=sum(1 for x in mg if x > 0), l=sum(1 for x in mg if x < 0), m=round(sum(mg) / len(mg), 1),
+                pf=round(sum(d["score"][t] for d in L) / len(L), 1), pa=round(sum(d["score"][o(d)] for d in L) / len(L), 1))
+def _gtxt(pf, pa, miss, S_):
+    """한 경기를 한 줄로: 누가 없었는데 / 크게·접전 / 득점·실점이 평소보다 어땠는지."""
+    mg = pf - pa; big = abs(mg) >= 10; close = abs(mg) <= 5; who = "·".join(miss)
+    sc = (f", 득점은 평소보다 적었지만({pf}점)" if mg > 0 else f", 득점이 막힘({pf}점)") if pf <= S_["pf"] - 5 else (f", 평소보다 많이 넣음({pf}점)" if pf >= S_["pf"] + 5 else "")
+    dc = (f", 실점이 많았음({pa}점)" if pa >= S_["pa"] + 5 else f", 수비는 잘 버팀({pa}점 실점)" if pa <= S_["pa"] - 5 else "")
+    if mg > 0:
+        head = (f"{who} 없이도 " if miss else "주전 다 뛰고 ") + ("크게 이김" if big else f"{mg}점 차 접전 끝에 이김" if close else f"{mg}점 차로 이김")
+        return head + sc + (dc if not sc else "")
+    head = (f"{who} 빠지고 " if miss else "주전 다 뛰고도 ") + ("크게 짐" if big else f"{-mg}점 차로 크게 지진 않음" if close else f"{-mg}점 차로 짐")
+    return head + (dc or sc)
+def venue_today(V, outs, dbt):
+    """오늘 결장·불투명 선수마다: 이번 시즌 그 선수 없는 경기 기록, 없으면 '빠진 적이 없어 모른다'."""
+    if not V: return []
+    key = lambda x: _nm(x)
+    O = {key(x) for x in outs}; D = {key(x) for x in dbt}; L = []
+    for p in V["on"]:
+        st = "결장" if key(p["en"]) in O or key(p["n"]) in O else "출전 불투명" if key(p["en"]) in D or key(p["n"]) in D else None
+        if not st: continue
+        wo = p.get("wo")
+        if wo and wo["w"] + wo["l"]:
+            L.append(f"{p['n']} {st} — 이번 시즌 {p['n']} 없는 경기 {wo['w']}승 {wo['l']}패(득실 {wo['m']:+}), 뛴 경기 {p['w']['w']}승 {p['w']['l']}패(득실 {p['w']['m']:+})")
+        else:
+            L.append(f"{p['n']} {st} — 이번 시즌 빠진 경기가 없어서 없을 때 어떤지는 기록으로 모름 (뛴 경기 {p['w']['w']}승 {p['w']['l']}패)")
+    return L
+def venue(t):
+    """12/20 이번 시즌만: 홈·원정 득실, 주전 유무별 승패, 최근 10경기(이긴 경기·진 경기 모두 누가 빠졌는지, 다득점·다실점)."""
+    if t in _VEN: return _VEN[t]
+    G = [d for d in DOCS if t in d["teams"] and d.get("status") == "closed" and d.get("score") and isinstance(d.get("ps"), dict)]
+    if len(G) < 5: _VEN[t] = None; return None
+    o = lambda d: d["away"] if d["home"] == t else d["home"]
+    H = _vrec([d for d in G if d["home"] == t], t); A = _vrec([d for d in G if d["away"] == t], t); S_ = _vrec(G, t)
+    R = sorted(_regs(t), key=lambda p: -p["pts"]); nm = lambda p: NK.get(p["name"], p["name"]); on = []; first = {}
+    for p in R:
+        n = _nm(p["name"]); ds = [d for d in G if n in _ply(d, t)]
+        if not ds: continue
+        first[n] = ds[0]["start"]; wo = [d for d in G if d["start"] >= first[n] and n not in _ply(d, t)]
+        on.append(dict(en=p["name"], n=nm(p), pos=p.get("pos", ""), pts=round(p["pts"], 1), reb=round(p["reb"], 1), w=_vrec(ds, t), wo=_vrec(wo, t)))
+    last = []
+    for d in G[-10:]:
+        pf, pa = d["score"][t], d["score"][o(d)]; pl = _ply(d, t)
+        miss = [nm(p) for p in R if _nm(p["name"]) in first and first[_nm(p["name"])] <= d["start"] and _nm(p["name"]) not in pl]
+        typ = ("수비 붕괴" if pa >= S_["pa"] + 5 else "공격 침묵" if pf <= S_["pf"] - 5 else "") if pf < pa else ("공격으로 이김" if pf >= S_["pf"] + 5 else "수비로 이김" if pa <= S_["pa"] - 5 else "")
+        last.append(dict(d=d["date"][5:], opp=KO.get(o(d), o(d)), ha="홈" if d["home"] == t else "원정", sc=f"{pf}-{pa}", w=pf > pa, typ=typ, miss=miss,
+                         txt=_gtxt(pf, pa, miss, S_)))
+    _VEN[t] = dict(all=S_, home=H, away=A, on=on, last=last); return _VEN[t]
+def venue_rank():
+    ts = sorted({t for d in DOCS for t in d["teams"]}); V = {t: venue(t) for t in ts}
+    for k in ("home", "away"):
+        L = sorted([t for t in ts if V[t] and V[t][k]], key=lambda t: -V[t][k]["m"])
+        for i, t in enumerate(L): V[t][k]["rk"] = i + 1
 def narr(t, outs):   # 12/19 총평 그림에서 가져온 근거 — 두 시즌 861경기 검증
     R = _regs(t); on = {_nm(x) for x in outs}; nm = lambda p: NK.get(p["name"], p["name"])
     tr = max(R, key=lambda p: p["reb"]) if R else None
@@ -716,6 +775,8 @@ for g in SL["games"]:
     except Exception as e: print("story 실패", gid, repr(e)); STY = None
     PML = pickml.predict_ou(g["home"], g["away"], d_et, lines["tv"], lines["hv"], OUTS["home"], OUTS["away"]) if m else None
     TA, TH = team(g["away"], fa), team(g["home"], fh)
+    for _sd, _tm in (("away", TA), ("home", TH)):
+        if _tm.get("vs"): _tm["vs"] = dict(_tm["vs"], today=venue_today(_tm["vs"], OUTS.get(_sd, []), DBT.get(_sd, [])))
     try: TLK = talk(TA, TH, PA, PK, lines, OUTS, DBT, (g.get("open"), g.get("mkt")))
     except Exception as e: print("talk 실패", gid, repr(e)); TLK = None
     if (MANUAL.get("games") or {}).get(gid): TLK = MANUAL["games"][gid]   # 직접 쓴 총평이 있으면 그걸 씀

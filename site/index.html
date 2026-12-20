@@ -567,6 +567,22 @@ function liveInj(t) {   // ESPN 실시간 명단 + 우리 선수 기록(출전�
     min: r ? r[1] : 0, pts: r ? r[2] : 0, rot: !!(r && r[1] >= 15), date: i.date, fresh: Date.now() - Date.parse(i.date) < 24 * 3600e3, txt: i.txt }; })
     .sort((x, y) => (y.st === '결장') - (x.st === '결장') || y.min - x.min);
 }
+function vsBox(g) {
+  const H = g.h.vs, A = g.a.vs; if (!H || !A) return '';
+  const r = x => x ? `${x.w}승 ${x.l}패 · 득실 ${x.m > 0 ? '+' : ''}${x.m}${x.rk ? ` (${x.rk}위)` : ''} · ${x.pf}득점 ${x.pa}실점` : '-';
+  const rec = x => x ? `${x.w}승 ${x.l}패 (${x.m > 0 ? '+' : ''}${x.m})` : '-';
+  const team = (t, V) => `<section class="card pad col" style="gap:6px"><strong style="font-size:15px">${esc(t.n)}</strong>
+    <div style="font-size:13px;line-height:1.7">홈: ${r(V.home)}<br>원정: ${r(V.away)}</div>
+    ${(V.today || []).length ? `<div style="font-size:13px;background:var(--warnbg);color:var(--warnfg);border-radius:6px;padding:8px 10px;line-height:1.6"><b>오늘 빠지는 선수 기준</b>${V.today.map(x => '<br>' + esc(x)).join('')}</div>` : ''}
+    ${V.on.length ? `<div style="font-size:13px;line-height:1.6"><b>주전 유무별 성적</b> <span class="small">(이 팀에서 뛴 뒤 기준)</span>${V.on.map(p => `<br>${esc(p.n)} <span class="small">${esc(p.pos)} ${p.pts}점 ${p.reb}리바</span> — 뛴 경기 ${rec(p.w)}${p.wo && (p.wo.w + p.wo.l) ? ` · 빠진 경기 <b>${rec(p.wo)}</b>` : ' · 빠진 경기 없음'}`).join('')}</div>` : ''}
+    <div style="font-size:13px;line-height:1.6"><b>최근 10경기</b>${V.last.slice().reverse().map(x => `<br><span class="tag ${x.w ? 'grn' : 'red'}" style="font-size:11px">${x.w ? '승' : '패'}</span> ${esc(x.d)} ${esc(x.ha)} ${esc(x.opp)} ${esc(x.sc)}<br><span class="small" style="margin-left:26px">${esc(x.txt || '')}</span>`).join('')}</div></section>`;
+  const hh = H.home, aa = A.away;
+  const line = hh && aa ? `${esc(g.h.n)} 홈 득실 ${hh.m > 0 ? '+' : ''}${hh.m}(${hh.rk}위) vs ${esc(g.a.n)} 원정 득실 ${aa.m > 0 ? '+' : ''}${aa.m}(${aa.rk}위)` : '';
+  return `<section class="card pad col" style="gap:6px;margin-top:12px"><div style="display:flex;align-items:center;gap:8px"><span class="tag dark">상성</span><strong style="font-size:15px">홈·원정 득실 · 선수 유무 (이번 시즌)</strong></div>
+    <div style="font-size:14px;line-height:1.7">${line}</div>
+    <span class="small">이번 시즌 검증: 홈·원정 득실 상성이 우리 픽 반대쪽으로 7점 이상 기울어도 우리 픽이 76경기 60.5%로 맞았어요 — 시장이 이 부분을 이미 크게(때로는 과하게) 반영해요. 참고 정보로 보세요.</span></section>
+    <div class="grid2" style="margin-top:12px">${team(g.h, H)}${team(g.a, A)}</div>`;
+}
 function injTab(g) {
   const live = !!S.inj, ago = live ? Math.round((Date.now() - S.injAt) / 60000) : 0;
   const head = live ? `<p class="small" style="margin:12px 0 0"><span class="dot" style="display:inline-block;vertical-align:1px;margin-right:4px"></span>실시간 · ESPN 부상 명단 1분마다 확인 (${ago ? ago + '분 전' : '방금'})</p>` : '';
@@ -589,7 +605,7 @@ function injTab(g) {
       ${t.joined ? `<div style="font-size:13px;background:var(--hint);border-radius:6px;padding:8px 10px;line-height:1.6"><b>최근 이적해 와서 뛴 선수</b>${t.joined.map(x => `<br>${esc(x.n)} (${esc(x.frm)}에서) · ${esc(x.since)}부터 ${x.gp}경기 ${x.w}승 ${x.l}패<br><span class="small">${x.games.map(gm => esc(gm.d) + ' ' + esc(gm.opp) + ' ' + esc(gm.sc) + ' · ' + gm.pts + '점' + (gm.st ? '' : '(벤치)')).join(' / ')}</span>`).join('')}</div>` : ''}
       ${warn}${rows || '<div class="small" style="font-size:14px">결장자 없음</div>'}
       ${im && im.length ? `<div style="font-size:12px;background:var(--hint);border-radius:6px;padding:8px 10px">모델 반영 · ${im.map(x => esc(x[0]) + '(' + x[1] + '%) ' + esc(x[2])).join(', ')}</div>` : ''}</section>`;
-  }).join('')}</div>${g.m.unc && g.m.unc.length ? `<p class="small" style="margin:8px 0 0">출전 불투명(모델은 출전으로 계산): ${g.m.unc.map(esc).join(', ')}</p>` : ''}`;
+  }).join('')}</div>${vsBox(g)}${g.m.unc && g.m.unc.length ? `<p class="small" style="margin:8px 0 0">출전 불투명(모델은 출전으로 계산): ${g.m.unc.map(esc).join(', ')}</p>` : ''}`;
 }
 // 추천·주의·민감·패스 표시 (MSF 방식을 NBA 검증으로 맞춤)
 function pkTags(pk, big) {

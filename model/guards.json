@@ -1,5 +1,6 @@
 {
- "asof": "2026-12-21 20:07",
+ "asof": "2026-12-21 20:08",
+ "trk_asof": "2026-12-21 20:10",
  "pool": 105,
  "teams": {
   "ATL": {
@@ -95,7 +96,40 @@
      "공 관리 안정(어시스트/턴오버 3.93)",
      "손질·가로채기 좋음(36분당 스틸 3.3)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "ATL",
+     "pot_ast": 10.8,
+     "ast_pts": 15.5,
+     "sec_ast": 0.6,
+     "top_min": 1.9,
+     "sec_touch": 2.1,
+     "drib_touch": 1.76,
+     "drives": 7.4,
+     "drive_pass": 0.57,
+     "drive_tov": 0.06,
+     "pnr": null,
+     "iso": null,
+     "spot": [
+      0.31,
+      0.7,
+      6
+     ],
+     "offscreen": null,
+     "handoff": null,
+     "trans": [
+      0.2,
+      0.96,
+      24
+     ],
+     "rk_pot_ast": 23,
+     "rk_top": 83,
+     "rk_sec_touch": 96
+    },
+    "style": [
+     "공을 빨리 돌림(터치당 2.1초인데 잠재 어시스트 10.8개)",
+     "받아서 쏘는 슛 비중 31%(백분위 6)"
+    ]
    },
    "sg": {
     "n": "Nickeil Alexander-Walker",
@@ -186,7 +220,55 @@
     },
     "type": "1옵션 득점원",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "ATL",
+     "pot_ast": 4.7,
+     "ast_pts": 7.1,
+     "sec_ast": 0.7,
+     "top_min": 1.8,
+     "sec_touch": 2.3,
+     "drib_touch": 1.99,
+     "drives": 8.8,
+     "drive_pass": 0.35,
+     "drive_tov": 0.08,
+     "pnr": [
+      0.13,
+      0.75,
+      28
+     ],
+     "iso": [
+      0.03,
+      1,
+      63
+     ],
+     "spot": [
+      0.2,
+      1.16,
+      72
+     ],
+     "offscreen": [
+      0.14,
+      0.96,
+      39
+     ],
+     "handoff": [
+      0.15,
+      0.86,
+      42
+     ],
+     "trans": [
+      0.23,
+      1.02,
+      32
+     ],
+     "rk_pot_ast": 107,
+     "rk_top": 86,
+     "rk_sec_touch": 85
+    },
+    "style": [
+     "핸드오프 받는 공격이 많음(15%)"
+    ]
    }
   },
   "BKN": {
@@ -279,7 +361,55 @@
     },
     "type": "균형형 1번",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "BKN",
+     "pot_ast": 7.4,
+     "ast_pts": 10.5,
+     "sec_ast": 0.5,
+     "top_min": 4.3,
+     "sec_touch": 4.58,
+     "drib_touch": 4.42,
+     "drives": 10.3,
+     "drive_pass": 0.5,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.4,
+      0.86,
+      50
+     ],
+     "iso": [
+      0.07,
+      0.6,
+      6
+     ],
+     "spot": [
+      0.15,
+      1.2,
+      80
+     ],
+     "offscreen": [
+      0.03,
+      1.4,
+      91
+     ],
+     "handoff": [
+      0.14,
+      1.23,
+      91
+     ],
+     "trans": [
+      0.16,
+      1.02,
+      33
+     ],
+     "rk_pot_ast": 64,
+     "rk_top": 26,
+     "rk_sec_touch": 10
+    },
+    "style": [
+     "픽앤롤 주도형(공격의 40%, 득점 효율 상위 50%)"
+    ]
    },
    "sg": {
     "n": "Trey Murphy III",
@@ -370,7 +500,53 @@
     },
     "type": "슈터형",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "BKN",
+     "pot_ast": 5.3,
+     "ast_pts": 7.7,
+     "sec_ast": 0.4,
+     "top_min": 1.7,
+     "sec_touch": 2.19,
+     "drib_touch": 1.96,
+     "drives": 6.7,
+     "drive_pass": 0.46,
+     "drive_tov": 0.04,
+     "pnr": [
+      0.12,
+      0.93,
+      69
+     ],
+     "iso": [
+      0.08,
+      1.16,
+      86
+     ],
+     "spot": [
+      0.26,
+      1.23,
+      83
+     ],
+     "offscreen": [
+      0.05,
+      0.92,
+      33
+     ],
+     "handoff": [
+      0.07,
+      0.67,
+      17
+     ],
+     "trans": [
+      0.23,
+      1.05,
+      38
+     ],
+     "rk_pot_ast": 95,
+     "rk_top": 91,
+     "rk_sec_touch": 91
+    },
+    "style": []
    },
    "today": {
     "src": "로토와이어 예상",
@@ -470,7 +646,55 @@
     "good": [
      "뛸 때 팀 득실 좋음(36분당 +10.1)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "BOS",
+     "pot_ast": 8.2,
+     "ast_pts": 13.1,
+     "sec_ast": 0.5,
+     "top_min": 3.9,
+     "sec_touch": 3.71,
+     "drib_touch": 3.47,
+     "drives": 8,
+     "drive_pass": 0.4,
+     "drive_tov": 0.05,
+     "pnr": [
+      0.24,
+      0.88,
+      57
+     ],
+     "iso": [
+      0.03,
+      0.2,
+      1
+     ],
+     "spot": [
+      0.32,
+      0.94,
+      31
+     ],
+     "offscreen": [
+      0.04,
+      1.27,
+      83
+     ],
+     "handoff": [
+      0.11,
+      1.15,
+      86
+     ],
+     "trans": [
+      0.13,
+      0.84,
+      9
+     ],
+     "rk_pot_ast": 51,
+     "rk_top": 32,
+     "rk_sec_touch": 40
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 32%(백분위 31)"
+    ]
    },
    "sg": {
     "n": "Jordan Walsh",
@@ -561,7 +785,39 @@
     },
     "type": "3점·수비형(3&D)",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "BOS",
+     "pot_ast": 1.1,
+     "ast_pts": 1.2,
+     "sec_ast": 0.1,
+     "top_min": 0.3,
+     "sec_touch": 1.3,
+     "drib_touch": 0.74,
+     "drives": 1.2,
+     "drive_pass": 0.44,
+     "drive_tov": 0.09,
+     "pnr": null,
+     "iso": null,
+     "spot": [
+      0.47,
+      0.95,
+      32
+     ],
+     "offscreen": null,
+     "handoff": null,
+     "trans": [
+      0.21,
+      1.36,
+      86
+     ],
+     "rk_pot_ast": 167,
+     "rk_top": 167,
+     "rk_sec_touch": 151
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 47%(백분위 32)"
+    ]
    }
   },
   "CHA": {
@@ -654,7 +910,49 @@
     },
     "type": "볼을 오래 쥐는 엔진형",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "CHA",
+     "pot_ast": 8.1,
+     "ast_pts": 11.6,
+     "sec_ast": 0.4,
+     "top_min": 4.7,
+     "sec_touch": 4.83,
+     "drib_touch": 4.04,
+     "drives": 13,
+     "drive_pass": 0.45,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.32,
+      0.92,
+      67
+     ],
+     "iso": [
+      0.06,
+      1.23,
+      91
+     ],
+     "spot": [
+      0.23,
+      0.99,
+      39
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.07,
+      0.72,
+      24
+     ],
+     "trans": [
+      0.22,
+      1.07,
+      43
+     ],
+     "rk_pot_ast": 54,
+     "rk_top": 17,
+     "rk_sec_touch": 5
+    },
+    "style": []
    },
    "sg": {
     "n": "Grayson Allen",
@@ -747,7 +1045,47 @@
     "good": [
      "슛 효율 리그 가드 5위(TS 0.646)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "CHA",
+     "pot_ast": 6.7,
+     "ast_pts": 8.5,
+     "sec_ast": 0.5,
+     "top_min": 1.7,
+     "sec_touch": 2.49,
+     "drib_touch": 1.88,
+     "drives": 7.7,
+     "drive_pass": 0.57,
+     "drive_tov": 0.09,
+     "pnr": [
+      0.23,
+      0.84,
+      46
+     ],
+     "iso": null,
+     "spot": [
+      0.35,
+      1.39,
+      96
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.1,
+      0.68,
+      20
+     ],
+     "trans": [
+      0.15,
+      1.2,
+      68
+     ],
+     "rk_pot_ast": 73,
+     "rk_top": 91,
+     "rk_sec_touch": 80
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 35%(백분위 96)"
+    ]
    },
    "today": {
     "src": "로토와이어 예상",
@@ -850,6 +1188,51 @@
     "bad": [
      "슛 효율이 낮음(TS 0.488, 가드 101위/105)",
      "턴오버가 많음(공격 마무리 중 22.4%가 턴오버)"
+    ],
+    "trk": {
+     "team": "CHI",
+     "pot_ast": 15.2,
+     "ast_pts": 23.4,
+     "sec_ast": 0.8,
+     "top_min": 4.5,
+     "sec_touch": 3.64,
+     "drib_touch": 3.4,
+     "drives": 13.6,
+     "drive_pass": 0.58,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.45,
+      0.74,
+      26
+     ],
+     "iso": [
+      0.06,
+      0.55,
+      4
+     ],
+     "spot": [
+      0.15,
+      0.9,
+      26
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.06,
+      0.45,
+      3
+     ],
+     "trans": [
+      0.17,
+      0.89,
+      14
+     ],
+     "rk_pot_ast": 4,
+     "rk_top": 20,
+     "rk_sec_touch": 44
+    },
+    "style": [
+     "찬스 창출 리그 4위(잠재 어시스트 15.2개, 어시스트로 만든 점수 23.4점)",
+     "픽앤롤 주도형(공격의 45%) — 효율은 하위권(백분위 26)"
     ]
    },
    "sg": {
@@ -943,7 +1326,55 @@
     "good": [
      "슛 효율 리그 가드 2위(TS 0.671)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "CHI",
+     "pot_ast": 3.8,
+     "ast_pts": 5.2,
+     "sec_ast": 0.2,
+     "top_min": 0.9,
+     "sec_touch": 1.64,
+     "drib_touch": 1.33,
+     "drives": 3.3,
+     "drive_pass": 0.54,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.15,
+      1.09,
+      89
+     ],
+     "iso": [
+      0.05,
+      1.08,
+      76
+     ],
+     "spot": [
+      0.35,
+      1.49,
+      98
+     ],
+     "offscreen": [
+      0.07,
+      1.35,
+      86
+     ],
+     "handoff": [
+      0.08,
+      0.33,
+      1
+     ],
+     "trans": [
+      0.15,
+      1.17,
+      63
+     ],
+     "rk_pot_ast": 123,
+     "rk_top": 127,
+     "rk_sec_touch": 120
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 35%(백분위 98)"
+    ]
    },
    "today": {
     "src": "로토와이어 예상",
@@ -1040,7 +1471,53 @@
      },
      "type": "1옵션 득점원",
      "good": [],
-     "bad": []
+     "bad": [],
+     "trk": {
+      "team": "CHI",
+      "pot_ast": 4.5,
+      "ast_pts": 5.6,
+      "sec_ast": 0.7,
+      "top_min": 2,
+      "sec_touch": 2.79,
+      "drib_touch": 2.48,
+      "drives": 12.2,
+      "drive_pass": 0.39,
+      "drive_tov": 0.06,
+      "pnr": [
+       0.29,
+       1.11,
+       90
+      ],
+      "iso": [
+       0.1,
+       1.18,
+       87
+      ],
+      "spot": [
+       0.18,
+       1.09,
+       57
+      ],
+      "offscreen": [
+       0.09,
+       0.88,
+       29
+      ],
+      "handoff": [
+       0.09,
+       0.75,
+       27
+      ],
+      "trans": [
+       0.19,
+       1.13,
+       56
+      ],
+      "rk_pot_ast": 110,
+      "rk_top": 79,
+      "rk_sec_touch": 68
+     },
+     "style": []
     }
    }
   },
@@ -1136,7 +1613,56 @@
     "good": [
      "자유투를 많이 얻음(야투 대비 0.45)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "CLE",
+     "pot_ast": 12.2,
+     "ast_pts": 15.9,
+     "sec_ast": 0.7,
+     "top_min": 4.4,
+     "sec_touch": 4.29,
+     "drib_touch": 3.78,
+     "drives": 11.6,
+     "drive_pass": 0.48,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.26,
+      0.82,
+      42
+     ],
+     "iso": [
+      0.32,
+      1.2,
+      90
+     ],
+     "spot": [
+      0.15,
+      1.29,
+      90
+     ],
+     "offscreen": [
+      0.02,
+      0.6,
+      7
+     ],
+     "handoff": [
+      0.04,
+      0.95,
+      57
+     ],
+     "trans": [
+      0.12,
+      1.16,
+      62
+     ],
+     "rk_pot_ast": 12,
+     "rk_top": 22,
+     "rk_sec_touch": 16
+    },
+    "style": [
+     "찬스 창출 리그 12위(잠재 어시스트 12.2개, 어시스트로 만든 점수 15.9점)",
+     "1대1을 많이 함(공격의 32%, 백분위 90)"
+    ]
    },
    "sg": {
     "n": "Donovan Mitchell",
@@ -1229,7 +1755,53 @@
     "good": [
      "종합 생산 리그 가드 상위"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "CLE",
+     "pot_ast": 9.3,
+     "ast_pts": 13.8,
+     "sec_ast": 0.9,
+     "top_min": 3.9,
+     "sec_touch": 4.19,
+     "drib_touch": 4.42,
+     "drives": 13.6,
+     "drive_pass": 0.33,
+     "drive_tov": 0.05,
+     "pnr": [
+      0.33,
+      0.96,
+      75
+     ],
+     "iso": [
+      0.12,
+      0.95,
+      56
+     ],
+     "spot": [
+      0.14,
+      1.36,
+      94
+     ],
+     "offscreen": [
+      0.06,
+      0.98,
+      42
+     ],
+     "handoff": [
+      0.09,
+      1.05,
+      75
+     ],
+     "trans": [
+      0.18,
+      1.1,
+      48
+     ],
+     "rk_pot_ast": 37,
+     "rk_top": 32,
+     "rk_sec_touch": 21
+    },
+    "style": []
    },
    "today": {
     "src": "로토와이어 예상",
@@ -1331,6 +1903,54 @@
     ],
     "bad": [
      "3점을 많이 던지는데 성공률 32.1%"
+    ],
+    "trk": {
+     "team": "DAL",
+     "pot_ast": 9.6,
+     "ast_pts": 12.8,
+     "sec_ast": 0.7,
+     "top_min": 3.2,
+     "sec_touch": 3.51,
+     "drib_touch": 2.99,
+     "drives": 9.8,
+     "drive_pass": 0.45,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.25,
+      0.79,
+      35
+     ],
+     "iso": [
+      0.18,
+      1.05,
+      69
+     ],
+     "spot": [
+      0.16,
+      1.05,
+      50
+     ],
+     "offscreen": [
+      0.05,
+      1.06,
+      53
+     ],
+     "handoff": [
+      0.08,
+      0.9,
+      49
+     ],
+     "trans": [
+      0.17,
+      1.05,
+      37
+     ],
+     "rk_pot_ast": 35,
+     "rk_top": 47,
+     "rk_sec_touch": 46
+    },
+    "style": [
+     "1대1을 많이 함(공격의 18%, 백분위 69)"
     ]
    },
    "sg": {
@@ -1422,7 +2042,47 @@
     },
     "type": "슈터형",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "DAL",
+     "pot_ast": 2.6,
+     "ast_pts": 2.9,
+     "sec_ast": 0.3,
+     "top_min": 1,
+     "sec_touch": 1.47,
+     "drib_touch": 0.86,
+     "drives": 3.3,
+     "drive_pass": 0.3,
+     "drive_tov": 0.08,
+     "pnr": [
+      0.05,
+      0.8,
+      37
+     ],
+     "iso": null,
+     "spot": [
+      0.44,
+      1.09,
+      55
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.04,
+      0.7,
+      21
+     ],
+     "trans": [
+      0.17,
+      1.08,
+      45
+     ],
+     "rk_pot_ast": 156,
+     "rk_top": 120,
+     "rk_sec_touch": 133
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 44%(백분위 55)"
+    ]
    }
   },
   "DEN": {
@@ -1518,7 +2178,55 @@
      "슛 효율 리그 가드 4위(TS 0.647)",
      "종합 생산 리그 가드 상위"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "DEN",
+     "pot_ast": 10.7,
+     "ast_pts": 13.3,
+     "sec_ast": 1.5,
+     "top_min": 4.8,
+     "sec_touch": 4.02,
+     "drib_touch": 3.71,
+     "drives": 13.2,
+     "drive_pass": 0.41,
+     "drive_tov": 0.05,
+     "pnr": [
+      0.32,
+      1.11,
+      90
+     ],
+     "iso": [
+      0.08,
+      1.05,
+      70
+     ],
+     "spot": [
+      0.1,
+      1.72,
+      100
+     ],
+     "offscreen": [
+      0.05,
+      1.07,
+      57
+     ],
+     "handoff": [
+      0.17,
+      1.07,
+      78
+     ],
+     "trans": [
+      0.13,
+      1.03,
+      34
+     ],
+     "rk_pot_ast": 24,
+     "rk_top": 16,
+     "rk_sec_touch": 30
+    },
+    "style": [
+     "핸드오프 받는 공격이 많음(17%)"
+    ]
    },
    "sg": {
     "n": "Christian Braun",
@@ -1609,7 +2317,43 @@
     },
     "type": "3점·수비형(3&D)",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "DEN",
+     "pot_ast": 5,
+     "ast_pts": 7.4,
+     "sec_ast": 0.4,
+     "top_min": 1.7,
+     "sec_touch": 2.27,
+     "drib_touch": 1.85,
+     "drives": 4.2,
+     "drive_pass": 0.53,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.1,
+      0.53,
+      7
+     ],
+     "iso": null,
+     "spot": [
+      0.31,
+      1.18,
+      76
+     ],
+     "offscreen": null,
+     "handoff": null,
+     "trans": [
+      0.26,
+      1.09,
+      47
+     ],
+     "rk_pot_ast": 101,
+     "rk_top": 91,
+     "rk_sec_touch": 87
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 31%(백분위 76)"
+    ]
    },
    "today": {
     "src": "로토와이어 예상",
@@ -1709,6 +2453,46 @@
     "good": [],
     "bad": [
      "턴오버가 많음(공격 마무리 중 18.5%가 턴오버)"
+    ],
+    "trk": {
+     "team": "DET",
+     "pot_ast": 9.5,
+     "ast_pts": 14.3,
+     "sec_ast": 0.7,
+     "top_min": 2.3,
+     "sec_touch": 2.71,
+     "drib_touch": 2.65,
+     "drives": 8.3,
+     "drive_pass": 0.54,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.05,
+      0.53,
+      6
+     ],
+     "iso": [
+      0.09,
+      1.14,
+      84
+     ],
+     "spot": [
+      0.08,
+      0.5,
+      1
+     ],
+     "offscreen": null,
+     "handoff": null,
+     "trans": [
+      0.26,
+      0.94,
+      21
+     ],
+     "rk_pot_ast": 36,
+     "rk_top": 73,
+     "rk_sec_touch": 72
+    },
+    "style": [
+     "공을 빨리 돌림(터치당 2.71초인데 잠재 어시스트 9.5개)"
     ]
    },
    "sg": {
@@ -1800,7 +2584,53 @@
     },
     "type": "균형형 2번",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "DET",
+     "pot_ast": 9.2,
+     "ast_pts": 11.9,
+     "sec_ast": 0.8,
+     "top_min": 4.3,
+     "sec_touch": 4.28,
+     "drib_touch": 4.09,
+     "drives": 10.7,
+     "drive_pass": 0.53,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.24,
+      0.87,
+      54
+     ],
+     "iso": [
+      0.06,
+      0.72,
+      18
+     ],
+     "spot": [
+      0.24,
+      1.1,
+      59
+     ],
+     "offscreen": [
+      0.03,
+      1.17,
+      75
+     ],
+     "handoff": [
+      0.1,
+      0.98,
+      62
+     ],
+     "trans": [
+      0.19,
+      1.19,
+      66
+     ],
+     "rk_pot_ast": 42,
+     "rk_top": 26,
+     "rk_sec_touch": 18
+    },
+    "style": []
    }
   },
   "GSW": {
@@ -1893,7 +2723,55 @@
     },
     "type": "공을 덜 만지는 보조형 1번",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "GSW",
+     "pot_ast": 7.3,
+     "ast_pts": 10,
+     "sec_ast": 1.2,
+     "top_min": 2.7,
+     "sec_touch": 2.65,
+     "drib_touch": 2.27,
+     "drives": 9.1,
+     "drive_pass": 0.5,
+     "drive_tov": 0.03,
+     "pnr": [
+      0.2,
+      0.95,
+      74
+     ],
+     "iso": [
+      0.04,
+      1.14,
+      84
+     ],
+     "spot": [
+      0.31,
+      1.13,
+      67
+     ],
+     "offscreen": [
+      0.08,
+      1.56,
+      94
+     ],
+     "handoff": [
+      0.06,
+      1.04,
+      74
+     ],
+     "trans": [
+      0.18,
+      1.11,
+      51
+     ],
+     "rk_pot_ast": 66,
+     "rk_top": 61,
+     "rk_sec_touch": 76
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 31%(백분위 67)"
+    ]
    },
    "sg": {
     "n": "De'Anthony Melton",
@@ -1986,7 +2864,55 @@
     "good": [
      "손질·가로채기 좋음(36분당 스틸 2.4)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "GSW",
+     "pot_ast": 6,
+     "ast_pts": 8,
+     "sec_ast": 0.7,
+     "top_min": 2.4,
+     "sec_touch": 3.11,
+     "drib_touch": 2.83,
+     "drives": 6.4,
+     "drive_pass": 0.57,
+     "drive_tov": 0.1,
+     "pnr": [
+      0.24,
+      0.71,
+      18
+     ],
+     "iso": [
+      0.05,
+      0.86,
+      36
+     ],
+     "spot": [
+      0.34,
+      1.05,
+      48
+     ],
+     "offscreen": [
+      0.06,
+      0.75,
+      21
+     ],
+     "handoff": [
+      0.04,
+      0.91,
+      51
+     ],
+     "trans": [
+      0.15,
+      1.21,
+      68
+     ],
+     "rk_pot_ast": 84,
+     "rk_top": 72,
+     "rk_sec_touch": 58
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 34%(백분위 48)"
+    ]
    }
   },
   "HOU": {
@@ -2082,7 +3008,53 @@
      "공 관리 안정(어시스트/턴오버 5.79)",
      "뛸 때 팀 득실 좋음(36분당 +9.9)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "HOU",
+     "pot_ast": 9.2,
+     "ast_pts": 14.5,
+     "sec_ast": 0.5,
+     "top_min": 4.1,
+     "sec_touch": 4.07,
+     "drib_touch": 4,
+     "drives": 8.4,
+     "drive_pass": 0.68,
+     "drive_tov": 0.03,
+     "pnr": [
+      0.34,
+      1.15,
+      94
+     ],
+     "iso": [
+      0.06,
+      0.79,
+      27
+     ],
+     "spot": [
+      0.27,
+      1.21,
+      80
+     ],
+     "offscreen": [
+      0.04,
+      1,
+      45
+     ],
+     "handoff": [
+      0.09,
+      0.62,
+      11
+     ],
+     "trans": [
+      0.11,
+      0.47,
+      1
+     ],
+     "rk_pot_ast": 42,
+     "rk_top": 29,
+     "rk_sec_touch": 28
+    },
+    "style": []
    },
    "sg": {
     "n": "Amen Thompson",
@@ -2173,7 +3145,49 @@
     },
     "type": "돌파형",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "HOU",
+     "pot_ast": 6.6,
+     "ast_pts": 8.2,
+     "sec_ast": 1,
+     "top_min": 2.9,
+     "sec_touch": 3.24,
+     "drib_touch": 2.94,
+     "drives": 9.9,
+     "drive_pass": 0.53,
+     "drive_tov": 0.05,
+     "pnr": [
+      0.14,
+      0.95,
+      73
+     ],
+     "iso": [
+      0.09,
+      0.62,
+      7
+     ],
+     "spot": [
+      0.13,
+      1.08,
+      54
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.05,
+      0.95,
+      57
+     ],
+     "trans": [
+      0.21,
+      1.29,
+      81
+     ],
+     "rk_pot_ast": 76,
+     "rk_top": 58,
+     "rk_sec_touch": 51
+    },
+    "style": []
    }
   },
   "IND": {
@@ -2266,7 +3280,52 @@
     },
     "type": "정통 조율형",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "IND",
+     "pot_ast": 11.9,
+     "ast_pts": 18.5,
+     "sec_ast": 1.3,
+     "top_min": 4.9,
+     "sec_touch": 3.81,
+     "drib_touch": 3.62,
+     "drives": 12.9,
+     "drive_pass": 0.54,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.37,
+      0.92,
+      65
+     ],
+     "iso": [
+      0.08,
+      0.74,
+      20
+     ],
+     "spot": [
+      0.19,
+      1.06,
+      51
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.09,
+      0.88,
+      46
+     ],
+     "trans": [
+      0.18,
+      0.89,
+      15
+     ],
+     "rk_pot_ast": 17,
+     "rk_top": 15,
+     "rk_sec_touch": 38
+    },
+    "style": [
+     "공을 오래 쥠 — 볼 소유 시간 리그 15위(경기당 4.9분, 터치당 3.81초)",
+     "픽앤롤 주도형(공격의 37%, 득점 효율 상위 35%)"
+    ]
    },
    "sg": {
     "n": "Aaron Nesmith",
@@ -2357,7 +3416,52 @@
     },
     "type": "균형형 2번",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "IND",
+     "pot_ast": 4.1,
+     "ast_pts": 6.3,
+     "sec_ast": 0.3,
+     "top_min": 1.2,
+     "sec_touch": 1.54,
+     "drib_touch": 0.94,
+     "drives": 6.3,
+     "drive_pass": 0.35,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.1,
+      0.6,
+      11
+     ],
+     "iso": null,
+     "spot": [
+      0.31,
+      0.99,
+      39
+     ],
+     "offscreen": [
+      0.19,
+      1.07,
+      57
+     ],
+     "handoff": [
+      0.08,
+      0.48,
+      4
+     ],
+     "trans": [
+      0.19,
+      1.32,
+      84
+     ],
+     "rk_pot_ast": 116,
+     "rk_top": 114,
+     "rk_sec_touch": 128
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 31%(백분위 39)",
+     "스크린 받고 나와 쏘는 슛형(공격의 19%, 백분위 57)"
+    ]
    },
    "today": {
     "src": "로토와이어 예상",
@@ -2459,7 +3563,29 @@
      "bad": [
       "슛 효율이 낮음(TS 0.490, 가드 101위/105)",
       "턴오버가 많음(공격 마무리 중 19.9%가 턴오버)"
-     ]
+     ],
+     "trk": {
+      "team": "IND",
+      "pot_ast": 6.9,
+      "ast_pts": 8.1,
+      "sec_ast": 0.6,
+      "top_min": 2.3,
+      "sec_touch": 4.27,
+      "drib_touch": 4.29,
+      "drives": 6.7,
+      "drive_pass": 0.61,
+      "drive_tov": 0.06,
+      "pnr": null,
+      "iso": null,
+      "spot": null,
+      "offscreen": null,
+      "handoff": null,
+      "trans": null,
+      "rk_pot_ast": 70,
+      "rk_top": 73,
+      "rk_sec_touch": 19
+     },
+     "style": []
     }
    }
   },
@@ -2558,6 +3684,55 @@
     "bad": [
      "턴오버가 많음(공격 마무리 중 18.6%가 턴오버)",
      "뛸 때 팀 득실 나쁨(36분당 -7.2)"
+    ],
+    "trk": {
+     "team": "LAC",
+     "pot_ast": 11.9,
+     "ast_pts": 17.3,
+     "sec_ast": 1.2,
+     "top_min": 5.6,
+     "sec_touch": 4.99,
+     "drib_touch": 4.49,
+     "drives": 12.4,
+     "drive_pass": 0.39,
+     "drive_tov": 0.09,
+     "pnr": [
+      0.51,
+      0.92,
+      66
+     ],
+     "iso": [
+      0.07,
+      0.88,
+      40
+     ],
+     "spot": [
+      0.11,
+      0.98,
+      38
+     ],
+     "offscreen": [
+      0.03,
+      0.94,
+      35
+     ],
+     "handoff": [
+      0.1,
+      1.09,
+      81
+     ],
+     "trans": [
+      0.1,
+      1.05,
+      38
+     ],
+     "rk_pot_ast": 17,
+     "rk_top": 9,
+     "rk_sec_touch": 4
+    },
+    "style": [
+     "공을 오래 쥠 — 볼 소유 시간 리그 9위(경기당 5.6분, 터치당 4.99초)",
+     "픽앤롤 주도형(공격의 51%, 득점 효율 상위 34%)"
     ]
    },
    "sg": {
@@ -2652,7 +3827,29 @@
     "bad": [
      "종합 생산이 가드 하위권",
      "뛸 때 팀 득실 나쁨(36분당 -8.6)"
-    ]
+    ],
+    "trk": {
+     "team": "LAC",
+     "pot_ast": 4.8,
+     "ast_pts": 7,
+     "sec_ast": 0.3,
+     "top_min": 0.8,
+     "sec_touch": 1.31,
+     "drib_touch": 0.92,
+     "drives": 3,
+     "drive_pass": 0.53,
+     "drive_tov": 0.07,
+     "pnr": null,
+     "iso": null,
+     "spot": null,
+     "offscreen": null,
+     "handoff": null,
+     "trans": null,
+     "rk_pot_ast": 104,
+     "rk_top": 135,
+     "rk_sec_touch": 150
+    },
+    "style": []
    },
    "today": {
     "src": "로토와이어 예상",
@@ -2749,7 +3946,29 @@
      },
      "type": "1옵션 득점원",
      "good": [],
-     "bad": []
+     "bad": [],
+     "trk": {
+      "team": "LAC",
+      "pot_ast": 6.7,
+      "ast_pts": 11.2,
+      "sec_ast": 0.7,
+      "top_min": 2.7,
+      "sec_touch": 3.49,
+      "drib_touch": 2.73,
+      "drives": 11.6,
+      "drive_pass": 0.36,
+      "drive_tov": 0.1,
+      "pnr": null,
+      "iso": null,
+      "spot": null,
+      "offscreen": null,
+      "handoff": null,
+      "trans": null,
+      "rk_pot_ast": 73,
+      "rk_top": 61,
+      "rk_sec_touch": 47
+     },
+     "style": []
     }
    }
   },
@@ -2847,7 +4066,58 @@
      "종합 생산 리그 가드 상위",
      "뛸 때 팀 득실 좋음(36분당 +9.0)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "LAL",
+     "pot_ast": 13.1,
+     "ast_pts": 20.2,
+     "sec_ast": 1.8,
+     "top_min": 6.3,
+     "sec_touch": 4.57,
+     "drib_touch": 4.09,
+     "drives": 17.2,
+     "drive_pass": 0.32,
+     "drive_tov": 0.05,
+     "pnr": [
+      0.29,
+      1.02,
+      83
+     ],
+     "iso": [
+      0.19,
+      1.1,
+      79
+     ],
+     "spot": [
+      0.06,
+      1.33,
+      92
+     ],
+     "offscreen": [
+      0.11,
+      1.06,
+      54
+     ],
+     "handoff": [
+      0.05,
+      1.02,
+      72
+     ],
+     "trans": [
+      0.17,
+      1.06,
+      39
+     ],
+     "rk_pot_ast": 8,
+     "rk_top": 4,
+     "rk_sec_touch": 12
+    },
+    "style": [
+     "찬스 창출 리그 8위(잠재 어시스트 13.1개, 어시스트로 만든 점수 20.2점)",
+     "공을 오래 쥠 — 볼 소유 시간 리그 4위(경기당 6.3분, 터치당 4.57초)",
+     "1대1을 많이 함(공격의 19%, 백분위 79)",
+     "돌파가 많음(경기당 17.2번, 돌파 뒤 패스 32%)"
+    ]
    },
    "sg": {
     "n": "Matisse Thybulle",
@@ -2940,7 +4210,39 @@
     "good": [
      "손질·가로채기 좋음(36분당 스틸 3.5)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "LAL",
+     "pot_ast": 2.2,
+     "ast_pts": 2.7,
+     "sec_ast": 0.2,
+     "top_min": 0.5,
+     "sec_touch": 1.22,
+     "drib_touch": 0.67,
+     "drives": 1.3,
+     "drive_pass": 0.31,
+     "drive_tov": 0.11,
+     "pnr": null,
+     "iso": null,
+     "spot": [
+      0.54,
+      1.17,
+      74
+     ],
+     "offscreen": null,
+     "handoff": null,
+     "trans": [
+      0.21,
+      1.19,
+      65
+     ],
+     "rk_pot_ast": 163,
+     "rk_top": 165,
+     "rk_sec_touch": 154
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 54%(백분위 74)"
+    ]
    },
    "today": {
     "src": "로토와이어 예상",
@@ -3039,7 +4341,56 @@
      "good": [
       "종합 생산 리그 가드 상위"
      ],
-     "bad": []
+     "bad": [],
+     "trk": {
+      "team": "LAL",
+      "pot_ast": 10.5,
+      "ast_pts": 13.3,
+      "sec_ast": 0.7,
+      "top_min": 5.1,
+      "sec_touch": 4.19,
+      "drib_touch": 3.9,
+      "drives": 14.8,
+      "drive_pass": 0.3,
+      "drive_tov": 0.07,
+      "pnr": [
+       0.27,
+       0.9,
+       61
+      ],
+      "iso": [
+       0.17,
+       1.07,
+       74
+      ],
+      "spot": [
+       0.14,
+       1.58,
+       99
+      ],
+      "offscreen": [
+       0.08,
+       1.02,
+       51
+      ],
+      "handoff": [
+       0.09,
+       0.67,
+       17
+      ],
+      "trans": [
+       0.16,
+       1.18,
+       63
+      ],
+      "rk_pot_ast": 27,
+      "rk_top": 12,
+      "rk_sec_touch": 21
+     },
+     "style": [
+      "공을 오래 쥠 — 볼 소유 시간 리그 12위(경기당 5.1분, 터치당 4.19초)",
+      "1대1을 많이 함(공격의 17%, 백분위 74)"
+     ]
     }
    }
   },
@@ -3136,7 +4487,55 @@
      "슛 효율 리그 가드 3위(TS 0.662)",
      "동료 득점을 많이 만듦(AST% 34.1)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "MEM",
+     "pot_ast": 10.6,
+     "ast_pts": 14.8,
+     "sec_ast": 1.1,
+     "top_min": 4,
+     "sec_touch": 4.09,
+     "drib_touch": 4.32,
+     "drives": 10.9,
+     "drive_pass": 0.59,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.42,
+      1.09,
+      89
+     ],
+     "iso": [
+      0.04,
+      1.46,
+      99
+     ],
+     "spot": [
+      0.16,
+      1.12,
+      63
+     ],
+     "offscreen": [
+      0.07,
+      1.59,
+      95
+     ],
+     "handoff": [
+      0.06,
+      1.06,
+      76
+     ],
+     "trans": [
+      0.15,
+      1.08,
+      45
+     ],
+     "rk_pot_ast": 25,
+     "rk_top": 31,
+     "rk_sec_touch": 26
+    },
+    "style": [
+     "픽앤롤 주도형(공격의 42%, 득점 효율 상위 11%)"
+    ]
    },
    "sg": {
     "n": "Ty Jerome",
@@ -3229,7 +4628,52 @@
     "good": [
      "종합 생산 리그 가드 상위"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "MEM",
+     "pot_ast": 9.9,
+     "ast_pts": 12.8,
+     "sec_ast": 1.3,
+     "top_min": 5.8,
+     "sec_touch": 5.37,
+     "drib_touch": 5.03,
+     "drives": 11.8,
+     "drive_pass": 0.33,
+     "drive_tov": 0.05,
+     "pnr": [
+      0.58,
+      1.02,
+      83
+     ],
+     "iso": [
+      0.11,
+      0.95,
+      57
+     ],
+     "spot": [
+      0.1,
+      1.05,
+      49
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.03,
+      0.92,
+      54
+     ],
+     "trans": [
+      0.1,
+      1,
+      29
+     ],
+     "rk_pot_ast": 32,
+     "rk_top": 6,
+     "rk_sec_touch": 1
+    },
+    "style": [
+     "공을 오래 쥠 — 볼 소유 시간 리그 6위(경기당 5.8분, 터치당 5.37초)",
+     "픽앤롤 주도형(공격의 58%, 득점 효율 상위 17%)"
+    ]
    },
    "today": {
     "src": "로토와이어 예상",
@@ -3326,7 +4770,53 @@
      },
      "type": "균형형 2번",
      "good": [],
-     "bad": []
+     "bad": [],
+     "trk": {
+      "team": "MEM",
+      "pot_ast": 6.5,
+      "ast_pts": 9.3,
+      "sec_ast": 0.5,
+      "top_min": 1.9,
+      "sec_touch": 2.1,
+      "drib_touch": 2,
+      "drives": 7.4,
+      "drive_pass": 0.4,
+      "drive_tov": 0.04,
+      "pnr": [
+       0.22,
+       0.94,
+       71
+      ],
+      "iso": [
+       0.06,
+       1.04,
+       68
+      ],
+      "spot": [
+       0.23,
+       1.12,
+       65
+      ],
+      "offscreen": [
+       0.09,
+       1.12,
+       69
+      ],
+      "handoff": [
+       0.03,
+       1.31,
+       97
+      ],
+      "trans": [
+       0.18,
+       0.98,
+       26
+      ],
+      "rk_pot_ast": 79,
+      "rk_top": 83,
+      "rk_sec_touch": 96
+     },
+     "style": []
     }
    }
   },
@@ -3422,7 +4912,54 @@
     "good": [
      "동료 득점을 많이 만듦(AST% 36.1)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "MIA",
+     "pot_ast": 15.3,
+     "ast_pts": 23.6,
+     "sec_ast": 1.3,
+     "top_min": 5.2,
+     "sec_touch": 4.15,
+     "drib_touch": 4.48,
+     "drives": 15.1,
+     "drive_pass": 0.63,
+     "drive_tov": 0.05,
+     "pnr": [
+      0.19,
+      0.95,
+      74
+     ],
+     "iso": [
+      0.17,
+      1.01,
+      64
+     ],
+     "spot": [
+      0.25,
+      1.22,
+      82
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.03,
+      0.85,
+      38
+     ],
+     "trans": [
+      0.29,
+      0.88,
+      13
+     ],
+     "rk_pot_ast": 3,
+     "rk_top": 10,
+     "rk_sec_touch": 25
+    },
+    "style": [
+     "찬스 창출 리그 3위(잠재 어시스트 15.3개, 어시스트로 만든 점수 23.6점)",
+     "공을 오래 쥠 — 볼 소유 시간 리그 10위(경기당 5.2분, 터치당 4.15초)",
+     "1대1을 많이 함(공격의 17%, 백분위 64)",
+     "돌파가 많음(경기당 15.1번, 돌파 뒤 패스 63%)"
+    ]
    },
    "sg": {
     "n": "Klay Thompson",
@@ -3513,7 +5050,53 @@
     },
     "type": "슈터형",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "MIA",
+     "pot_ast": 3.5,
+     "ast_pts": 5.1,
+     "sec_ast": 0.2,
+     "top_min": 0.6,
+     "sec_touch": 1.37,
+     "drib_touch": 0.84,
+     "drives": 2.2,
+     "drive_pass": 0.47,
+     "drive_tov": 0.03,
+     "pnr": [
+      0.05,
+      1,
+      81
+     ],
+     "iso": null,
+     "spot": [
+      0.28,
+      1.15,
+      71
+     ],
+     "offscreen": [
+      0.17,
+      0.95,
+      36
+     ],
+     "handoff": [
+      0.22,
+      0.93,
+      55
+     ],
+     "trans": [
+      0.19,
+      1.25,
+      75
+     ],
+     "rk_pot_ast": 131,
+     "rk_top": 157,
+     "rk_sec_touch": 144
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 28%(백분위 71)",
+     "스크린 받고 나와 쏘는 슛형(공격의 17%, 백분위 36)",
+     "핸드오프 받는 공격이 많음(22%)"
+    ]
    },
    "today": {
     "src": "로토와이어 예상",
@@ -3613,6 +5196,54 @@
     "good": [],
     "bad": [
      "뛸 때 팀 득실 나쁨(36분당 -8.6)"
+    ],
+    "trk": {
+     "team": "MIL",
+     "pot_ast": 10.1,
+     "ast_pts": 11.9,
+     "sec_ast": 0.8,
+     "top_min": 3.8,
+     "sec_touch": 3.93,
+     "drib_touch": 3.48,
+     "drives": 15.1,
+     "drive_pass": 0.48,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.29,
+      0.89,
+      60
+     ],
+     "iso": [
+      0.08,
+      0.71,
+      15
+     ],
+     "spot": [
+      0.2,
+      1.11,
+      61
+     ],
+     "offscreen": [
+      0.05,
+      1,
+      45
+     ],
+     "handoff": [
+      0.08,
+      1.27,
+      95
+     ],
+     "trans": [
+      0.18,
+      0.86,
+      11
+     ],
+     "rk_pot_ast": 30,
+     "rk_top": 36,
+     "rk_sec_touch": 32
+    },
+    "style": [
+     "돌파가 많음(경기당 15.1번, 돌파 뒤 패스 48%)"
     ]
    },
    "sg": {
@@ -3704,7 +5335,51 @@
     },
     "type": "보조 조율하는 콤보 2번",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "MIL",
+     "pot_ast": 9,
+     "ast_pts": 11.3,
+     "sec_ast": 0.5,
+     "top_min": 3.5,
+     "sec_touch": 4.29,
+     "drib_touch": 3.97,
+     "drives": 11.1,
+     "drive_pass": 0.53,
+     "drive_tov": 0.09,
+     "pnr": [
+      0.39,
+      0.74,
+      26
+     ],
+     "iso": [
+      0.06,
+      0.92,
+      45
+     ],
+     "spot": [
+      0.21,
+      1.05,
+      48
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.06,
+      0.91,
+      53
+     ],
+     "trans": [
+      0.15,
+      1.09,
+      46
+     ],
+     "rk_pot_ast": 46,
+     "rk_top": 40,
+     "rk_sec_touch": 16
+    },
+    "style": [
+     "픽앤롤 주도형(공격의 39%) — 효율은 하위권(백분위 26)"
+    ]
    },
    "today": {
     "src": "로토와이어 예상",
@@ -3804,7 +5479,56 @@
     "good": [
      "뛸 때 팀 득실 좋음(36분당 +9.0)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "MIN",
+     "pot_ast": 9.3,
+     "ast_pts": 16.3,
+     "sec_ast": 1,
+     "top_min": 4.5,
+     "sec_touch": 3.9,
+     "drib_touch": 3.78,
+     "drives": 11.7,
+     "drive_pass": 0.45,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.4,
+      0.85,
+      48
+     ],
+     "iso": [
+      0.15,
+      1,
+      63
+     ],
+     "spot": [
+      0.16,
+      1.06,
+      51
+     ],
+     "offscreen": [
+      0.06,
+      1.4,
+      91
+     ],
+     "handoff": [
+      0.05,
+      0.67,
+      17
+     ],
+     "trans": [
+      0.12,
+      0.93,
+      20
+     ],
+     "rk_pot_ast": 37,
+     "rk_top": 20,
+     "rk_sec_touch": 34
+    },
+    "style": [
+     "픽앤롤 주도형(공격의 40%) — 효율은 하위권(백분위 48)",
+     "1대1을 많이 함(공격의 15%, 백분위 63)"
+    ]
    },
    "sg": {
     "n": "Ayo Dosunmu",
@@ -3895,7 +5619,53 @@
     },
     "type": "균형형 2번",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "MIN",
+     "pot_ast": 7.4,
+     "ast_pts": 9.6,
+     "sec_ast": 0.6,
+     "top_min": 2.7,
+     "sec_touch": 2.91,
+     "drib_touch": 2.72,
+     "drives": 11.4,
+     "drive_pass": 0.42,
+     "drive_tov": 0.05,
+     "pnr": [
+      0.22,
+      0.82,
+      42
+     ],
+     "iso": [
+      0.05,
+      0.61,
+      7
+     ],
+     "spot": [
+      0.25,
+      1.13,
+      68
+     ],
+     "offscreen": [
+      0.06,
+      0.97,
+      41
+     ],
+     "handoff": [
+      0.04,
+      1.2,
+      89
+     ],
+     "trans": [
+      0.28,
+      1.27,
+      78
+     ],
+     "rk_pot_ast": 64,
+     "rk_top": 61,
+     "rk_sec_touch": 66
+    },
+    "style": []
    },
    "today": {
     "src": "로토와이어 예상",
@@ -3995,7 +5765,49 @@
     "good": [],
     "bad": [
      "슛 효율이 낮음(TS 0.488, 가드 101위/105)"
-    ]
+    ],
+    "trk": {
+     "team": "NOP",
+     "pot_ast": 9.3,
+     "ast_pts": 13.6,
+     "sec_ast": 0.6,
+     "top_min": 4.7,
+     "sec_touch": 4.17,
+     "drib_touch": 4.63,
+     "drives": 14.9,
+     "drive_pass": 0.43,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.34,
+      0.68,
+      16
+     ],
+     "iso": [
+      0.09,
+      0.67,
+      13
+     ],
+     "spot": [
+      0.17,
+      0.76,
+      10
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.03,
+      0.53,
+      6
+     ],
+     "trans": [
+      0.23,
+      1.22,
+      71
+     ],
+     "rk_pot_ast": 37,
+     "rk_top": 17,
+     "rk_sec_touch": 24
+    },
+    "style": []
    },
    "sg": {
     "n": "Jalen Green",
@@ -4088,7 +5900,49 @@
     "good": [],
     "bad": [
      "슛 효율이 낮음(TS 0.506, 가드 96위/105)"
-    ]
+    ],
+    "trk": {
+     "team": "NOP",
+     "pot_ast": 5.5,
+     "ast_pts": 7.6,
+     "sec_ast": 0.8,
+     "top_min": 3.2,
+     "sec_touch": 3.91,
+     "drib_touch": 3.99,
+     "drives": 11.6,
+     "drive_pass": 0.44,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.3,
+      0.82,
+      42
+     ],
+     "iso": [
+      0.09,
+      0.63,
+      8
+     ],
+     "spot": [
+      0.23,
+      0.9,
+      25
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.1,
+      0.63,
+      15
+     ],
+     "trans": [
+      0.19,
+      1.12,
+      54
+     ],
+     "rk_pot_ast": 93,
+     "rk_top": 47,
+     "rk_sec_touch": 33
+    },
+    "style": []
    },
    "today": {
     "src": "로토와이어 예상",
@@ -4186,7 +6040,58 @@
     },
     "type": "볼을 오래 쥐는 엔진형",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "NYK",
+     "pot_ast": 12.1,
+     "ast_pts": 16,
+     "sec_ast": 1.4,
+     "top_min": 6.8,
+     "sec_touch": 4.64,
+     "drib_touch": 4.34,
+     "drives": 18.8,
+     "drive_pass": 0.36,
+     "drive_tov": 0.03,
+     "pnr": [
+      0.29,
+      0.89,
+      59
+     ],
+     "iso": [
+      0.17,
+      0.74,
+      19
+     ],
+     "spot": [
+      0.12,
+      1.23,
+      84
+     ],
+     "offscreen": [
+      0.08,
+      1.12,
+      67
+     ],
+     "handoff": [
+      0.11,
+      1.04,
+      73
+     ],
+     "trans": [
+      0.12,
+      1.03,
+      35
+     ],
+     "rk_pot_ast": 15,
+     "rk_top": 2,
+     "rk_sec_touch": 8
+    },
+    "style": [
+     "찬스 창출 리그 15위(잠재 어시스트 12.1개, 어시스트로 만든 점수 16점)",
+     "공을 오래 쥠 — 볼 소유 시간 리그 2위(경기당 6.8분, 터치당 4.64초)",
+     "1대1을 많이 함(공격의 17%, 백분위 19)",
+     "돌파가 많음(경기당 18.8번, 돌파 뒤 패스 36%)"
+    ]
    },
    "sg": {
     "n": "Mikal Bridges",
@@ -4277,7 +6182,51 @@
     },
     "type": "3점·수비형(3&D)",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "NYK",
+     "pot_ast": 5.3,
+     "ast_pts": 7.2,
+     "sec_ast": 0.4,
+     "top_min": 1.5,
+     "sec_touch": 1.94,
+     "drib_touch": 1.46,
+     "drives": 5.7,
+     "drive_pass": 0.47,
+     "drive_tov": 0.03,
+     "pnr": [
+      0.08,
+      0.74,
+      27
+     ],
+     "iso": null,
+     "spot": [
+      0.38,
+      1.02,
+      44
+     ],
+     "offscreen": [
+      0.03,
+      1.36,
+      88
+     ],
+     "handoff": [
+      0.07,
+      1,
+      68
+     ],
+     "trans": [
+      0.21,
+      0.9,
+      16
+     ],
+     "rk_pot_ast": 95,
+     "rk_top": 103,
+     "rk_sec_touch": 101
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 38%(백분위 44)"
+    ]
    },
    "today": {
     "src": "로토와이어 예상",
@@ -4374,7 +6323,9 @@
      },
      "type": "공을 덜 만지는 보조형 1번",
      "good": [],
-     "bad": []
+     "bad": [],
+     "trk": null,
+     "style": []
     },
     "sg": {
      "n": "Josh Hart",
@@ -4467,6 +6418,42 @@
      "good": [],
      "bad": [
       "슛 효율이 낮음(TS 0.497, 가드 98위/105)"
+     ],
+     "trk": {
+      "team": "NYK",
+      "pot_ast": 8.2,
+      "ast_pts": 12.4,
+      "sec_ast": 0.6,
+      "top_min": 1.4,
+      "sec_touch": 1.69,
+      "drib_touch": 1.56,
+      "drives": 5.2,
+      "drive_pass": 0.64,
+      "drive_tov": 0.04,
+      "pnr": [
+       0.05,
+       0,
+       0
+      ],
+      "iso": null,
+      "spot": [
+       0.48,
+       1.03,
+       45
+      ],
+      "offscreen": null,
+      "handoff": null,
+      "trans": [
+       0.24,
+       0.91,
+       17
+      ],
+      "rk_pot_ast": 51,
+      "rk_top": 105,
+      "rk_sec_touch": 116
+     },
+     "style": [
+      "받아서 쏘는 슛 비중 48%(백분위 45)"
      ]
     }
    }
@@ -4563,7 +6550,58 @@
     "good": [
      "종합 생산 리그 가드 상위"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "OKC",
+     "pot_ast": 9.9,
+     "ast_pts": 13.7,
+     "sec_ast": 1.1,
+     "top_min": 5,
+     "sec_touch": 4.58,
+     "drib_touch": 4.26,
+     "drives": 18.7,
+     "drive_pass": 0.37,
+     "drive_tov": 0.04,
+     "pnr": [
+      0.35,
+      0.99,
+      78
+     ],
+     "iso": [
+      0.25,
+      0.93,
+      51
+     ],
+     "spot": [
+      0.07,
+      0.97,
+      36
+     ],
+     "offscreen": [
+      0.03,
+      0.72,
+      20
+     ],
+     "handoff": [
+      0.02,
+      1.05,
+      75
+     ],
+     "trans": [
+      0.15,
+      1.31,
+      82
+     ],
+     "rk_pot_ast": 32,
+     "rk_top": 14,
+     "rk_sec_touch": 10
+    },
+    "style": [
+     "공을 오래 쥠 — 볼 소유 시간 리그 14위(경기당 5분, 터치당 4.58초)",
+     "픽앤롤 주도형(공격의 35%, 득점 효율 상위 22%)",
+     "1대1을 많이 함(공격의 25%, 백분위 51)",
+     "돌파가 많음(경기당 18.7번, 돌파 뒤 패스 37%)"
+    ]
    },
    "sg": {
     "n": "Ajay Mitchell",
@@ -4654,7 +6692,55 @@
     },
     "type": "균형형 2번",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "OKC",
+     "pot_ast": 7.6,
+     "ast_pts": 10.4,
+     "sec_ast": 0.7,
+     "top_min": 3.4,
+     "sec_touch": 4.24,
+     "drib_touch": 4.4,
+     "drives": 13.6,
+     "drive_pass": 0.42,
+     "drive_tov": 0.04,
+     "pnr": [
+      0.38,
+      1.08,
+      87
+     ],
+     "iso": [
+      0.11,
+      0.96,
+      59
+     ],
+     "spot": [
+      0.17,
+      1.14,
+      70
+     ],
+     "offscreen": [
+      0.04,
+      1.13,
+      72
+     ],
+     "handoff": [
+      0.07,
+      0.62,
+      13
+     ],
+     "trans": [
+      0.14,
+      0.97,
+      24
+     ],
+     "rk_pot_ast": 62,
+     "rk_top": 42,
+     "rk_sec_touch": 19
+    },
+    "style": [
+     "픽앤롤 주도형(공격의 38%, 득점 효율 상위 13%)"
+    ]
    }
   },
   "ORL": {
@@ -4750,6 +6836,50 @@
     "bad": [
      "턴오버가 많음(공격 마무리 중 20.5%가 턴오버)",
      "3점을 많이 던지는데 성공률 32.7%"
+    ],
+    "trk": {
+     "team": "ORL",
+     "pot_ast": 7.7,
+     "ast_pts": 12,
+     "sec_ast": 0.7,
+     "top_min": 3.3,
+     "sec_touch": 3.23,
+     "drib_touch": 3.21,
+     "drives": 10.4,
+     "drive_pass": 0.49,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.32,
+      0.72,
+      20
+     ],
+     "iso": [
+      0.06,
+      0.77,
+      24
+     ],
+     "spot": [
+      0.28,
+      0.86,
+      19
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.03,
+      1.3,
+      96
+     ],
+     "trans": [
+      0.18,
+      0.91,
+      17
+     ],
+     "rk_pot_ast": 60,
+     "rk_top": 46,
+     "rk_sec_touch": 52
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 28%(백분위 19)"
     ]
    },
    "sg": {
@@ -4841,7 +6971,55 @@
     },
     "type": "슈터형",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "ORL",
+     "pot_ast": 6.7,
+     "ast_pts": 7.8,
+     "sec_ast": 0.5,
+     "top_min": 2,
+     "sec_touch": 2.21,
+     "drib_touch": 1.59,
+     "drives": 8.7,
+     "drive_pass": 0.51,
+     "drive_tov": 0.08,
+     "pnr": [
+      0.21,
+      0.9,
+      60
+     ],
+     "iso": [
+      0.03,
+      0.93,
+      48
+     ],
+     "spot": [
+      0.29,
+      1.4,
+      96
+     ],
+     "offscreen": [
+      0.07,
+      1.06,
+      55
+     ],
+     "handoff": [
+      0.09,
+      0.77,
+      28
+     ],
+     "trans": [
+      0.16,
+      1.06,
+      38
+     ],
+     "rk_pot_ast": 73,
+     "rk_top": 79,
+     "rk_sec_touch": 90
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 29%(백분위 96)"
+    ]
    },
    "today": {
     "src": "로토와이어 예상",
@@ -4940,7 +7118,51 @@
      "good": [
       "손질·가로채기 좋음(36분당 스틸 1.9)"
      ],
-     "bad": []
+     "bad": [],
+     "trk": {
+      "team": "ORL",
+      "pot_ast": 9.1,
+      "ast_pts": 13.4,
+      "sec_ast": 0.6,
+      "top_min": 3.2,
+      "sec_touch": 3.15,
+      "drib_touch": 3.14,
+      "drives": 13,
+      "drive_pass": 0.57,
+      "drive_tov": 0.05,
+      "pnr": [
+       0.23,
+       0.85,
+       47
+      ],
+      "iso": [
+       0.05,
+       0.59,
+       5
+      ],
+      "spot": [
+       0.33,
+       0.92,
+       28
+      ],
+      "offscreen": null,
+      "handoff": [
+       0.05,
+       0.82,
+       35
+      ],
+      "trans": [
+       0.2,
+       0.97,
+       25
+      ],
+      "rk_pot_ast": 45,
+      "rk_top": 47,
+      "rk_sec_touch": 55
+     },
+     "style": [
+      "받아서 쏘는 슛 비중 33%(백분위 28)"
+     ]
     }
    }
   },
@@ -5036,7 +7258,55 @@
     "good": [
      "종합 생산 리그 가드 상위"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "PHI",
+     "pot_ast": 9.8,
+     "ast_pts": 13.3,
+     "sec_ast": 1.3,
+     "top_min": 5.2,
+     "sec_touch": 4.2,
+     "drib_touch": 3.92,
+     "drives": 13.2,
+     "drive_pass": 0.32,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.24,
+      0.81,
+      40
+     ],
+     "iso": [
+      0.12,
+      1.06,
+      73
+     ],
+     "spot": [
+      0.17,
+      1.29,
+      90
+     ],
+     "offscreen": [
+      0.04,
+      1.16,
+      73
+     ],
+     "handoff": [
+      0.09,
+      1.16,
+      87
+     ],
+     "trans": [
+      0.24,
+      1.25,
+      74
+     ],
+     "rk_pot_ast": 34,
+     "rk_top": 10,
+     "rk_sec_touch": 20
+    },
+    "style": [
+     "공을 오래 쥠 — 볼 소유 시간 리그 10위(경기당 5.2분, 터치당 4.2초)"
+    ]
    },
    "sg": {
     "n": "VJ Edgecombe",
@@ -5129,7 +7399,49 @@
     "good": [
      "공 관리 안정(어시스트/턴오버 3.51)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "PHI",
+     "pot_ast": 7,
+     "ast_pts": 11.7,
+     "sec_ast": 1.1,
+     "top_min": 3,
+     "sec_touch": 2.99,
+     "drib_touch": 2.46,
+     "drives": 8.4,
+     "drive_pass": 0.51,
+     "drive_tov": 0.04,
+     "pnr": [
+      0.18,
+      0.69,
+      17
+     ],
+     "iso": [
+      0.09,
+      0.81,
+      32
+     ],
+     "spot": [
+      0.25,
+      0.79,
+      13
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.04,
+      0.54,
+      8
+     ],
+     "trans": [
+      0.25,
+      1.33,
+      85
+     ],
+     "rk_pot_ast": 69,
+     "rk_top": 56,
+     "rk_sec_touch": 61
+    },
+    "style": []
    },
    "today": {
     "src": "로토와이어 예상",
@@ -5227,7 +7539,55 @@
     },
     "type": "득점형 1번",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "PHX",
+     "pot_ast": 9.2,
+     "ast_pts": 12.6,
+     "sec_ast": 1.4,
+     "top_min": 3.6,
+     "sec_touch": 3.7,
+     "drib_touch": 3.15,
+     "drives": 16.1,
+     "drive_pass": 0.42,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.28,
+      1,
+      81
+     ],
+     "iso": [
+      0.14,
+      1.05,
+      70
+     ],
+     "spot": [
+      0.1,
+      1.14,
+      68
+     ],
+     "offscreen": [
+      0.1,
+      1.12,
+      70
+     ],
+     "handoff": [
+      0.09,
+      0.88,
+      48
+     ],
+     "trans": [
+      0.16,
+      1.04,
+      36
+     ],
+     "rk_pot_ast": 42,
+     "rk_top": 39,
+     "rk_sec_touch": 41
+    },
+    "style": [
+     "돌파가 많음(경기당 16.1번, 돌파 뒤 패스 42%)"
+    ]
    },
    "sg": {
     "n": "Collin Gillespie",
@@ -5320,7 +7680,49 @@
     "good": [
      "손질·가로채기 좋음(36분당 스틸 2.0)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "PHX",
+     "pot_ast": 7.2,
+     "ast_pts": 9.8,
+     "sec_ast": 0.9,
+     "top_min": 3.1,
+     "sec_touch": 3.39,
+     "drib_touch": 3.38,
+     "drives": 5.2,
+     "drive_pass": 0.54,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.29,
+      0.66,
+      14
+     ],
+     "iso": null,
+     "spot": [
+      0.25,
+      1.21,
+      81
+     ],
+     "offscreen": [
+      0.05,
+      1.69,
+      96
+     ],
+     "handoff": [
+      0.12,
+      0.94,
+      56
+     ],
+     "trans": [
+      0.15,
+      1.13,
+      55
+     ],
+     "rk_pot_ast": 67,
+     "rk_top": 53,
+     "rk_sec_touch": 49
+    },
+    "style": []
    },
    "today": {
     "src": "로토와이어 예상",
@@ -5419,7 +7821,41 @@
      "good": [],
      "bad": [
       "뛸 때 팀 득실 나쁨(36분당 -7.4)"
-     ]
+     ],
+     "trk": {
+      "team": "PHX",
+      "pot_ast": 6.6,
+      "ast_pts": 9.4,
+      "sec_ast": 0.4,
+      "top_min": 3.4,
+      "sec_touch": 3.64,
+      "drib_touch": 3.6,
+      "drives": 9.4,
+      "drive_pass": 0.42,
+      "drive_tov": 0.08,
+      "pnr": [
+       0.28,
+       0.65,
+       13
+      ],
+      "iso": null,
+      "spot": [
+       0.22,
+       0.86,
+       20
+      ],
+      "offscreen": null,
+      "handoff": null,
+      "trans": [
+       0.27,
+       1.22,
+       71
+      ],
+      "rk_pot_ast": 76,
+      "rk_top": 42,
+      "rk_sec_touch": 44
+     },
+     "style": []
     }
    }
   },
@@ -5513,7 +7949,52 @@
     },
     "type": "조율형(실책 많음)",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "POR",
+     "pot_ast": 11.7,
+     "ast_pts": 13.8,
+     "sec_ast": 0.8,
+     "top_min": 4.4,
+     "sec_touch": 4.08,
+     "drib_touch": 3.56,
+     "drives": 16.5,
+     "drive_pass": 0.45,
+     "drive_tov": 0.08,
+     "pnr": [
+      0.44,
+      0.97,
+      76
+     ],
+     "iso": [
+      0.11,
+      0.56,
+      4
+     ],
+     "spot": [
+      0.2,
+      0.96,
+      33
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.08,
+      1.21,
+      90
+     ],
+     "trans": [
+      0.11,
+      1.23,
+      73
+     ],
+     "rk_pot_ast": 21,
+     "rk_top": 22,
+     "rk_sec_touch": 27
+    },
+    "style": [
+     "픽앤롤 주도형(공격의 44%, 득점 효율 상위 24%)",
+     "돌파가 많음(경기당 16.5번, 돌파 뒤 패스 45%)"
+    ]
    },
    "sg": {
     "n": "Sidy Cissoko",
@@ -5607,6 +8088,38 @@
     "bad": [
      "종합 생산이 가드 하위권",
      "뛸 때 팀 득실 나쁨(36분당 -6.3)"
+    ],
+    "trk": {
+     "team": "POR",
+     "pot_ast": 4,
+     "ast_pts": 4.9,
+     "sec_ast": 0.1,
+     "top_min": 0.6,
+     "sec_touch": 1.44,
+     "drib_touch": 1.01,
+     "drives": 3.2,
+     "drive_pass": 0.55,
+     "drive_tov": 0.07,
+     "pnr": null,
+     "iso": null,
+     "spot": [
+      0.56,
+      1.06,
+      52
+     ],
+     "offscreen": null,
+     "handoff": null,
+     "trans": [
+      0.2,
+      1.38,
+      88
+     ],
+     "rk_pot_ast": 117,
+     "rk_top": 157,
+     "rk_sec_touch": 138
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 56%(백분위 52)"
     ]
    },
    "today": {
@@ -5706,6 +8219,38 @@
      "good": [],
      "bad": [
       "종합 생산이 가드 하위권"
+     ],
+     "trk": {
+      "team": "POR",
+      "pot_ast": 1,
+      "ast_pts": 0.9,
+      "sec_ast": 0.1,
+      "top_min": 0.2,
+      "sec_touch": 1.06,
+      "drib_touch": 0.44,
+      "drives": 0.8,
+      "drive_pass": 0.57,
+      "drive_tov": 0.07,
+      "pnr": null,
+      "iso": null,
+      "spot": [
+       0.54,
+       0.94,
+       31
+      ],
+      "offscreen": null,
+      "handoff": null,
+      "trans": [
+       0.22,
+       1.4,
+       88
+      ],
+      "rk_pot_ast": 167,
+      "rk_top": 167,
+      "rk_sec_touch": 160
+     },
+     "style": [
+      "받아서 쏘는 슛 비중 54%(백분위 31)"
      ]
     }
    }
@@ -5805,6 +8350,57 @@
     "bad": [
      "슛 효율이 낮음(TS 0.501, 가드 97위/105)",
      "뛸 때 팀 득실 나쁨(36분당 -7.9)"
+    ],
+    "trk": {
+     "team": "SAC",
+     "pot_ast": 12.7,
+     "ast_pts": 18,
+     "sec_ast": 1.6,
+     "top_min": 7.2,
+     "sec_touch": 5.11,
+     "drib_touch": 5.33,
+     "drives": 18.1,
+     "drive_pass": 0.41,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.45,
+      0.88,
+      55
+     ],
+     "iso": [
+      0.11,
+      0.72,
+      17
+     ],
+     "spot": [
+      0.09,
+      0.97,
+      37
+     ],
+     "offscreen": [
+      0.02,
+      0.36,
+      3
+     ],
+     "handoff": [
+      0.12,
+      0.91,
+      52
+     ],
+     "trans": [
+      0.15,
+      1.08,
+      44
+     ],
+     "rk_pot_ast": 9,
+     "rk_top": 1,
+     "rk_sec_touch": 3
+    },
+    "style": [
+     "찬스 창출 리그 9위(잠재 어시스트 12.7개, 어시스트로 만든 점수 18점)",
+     "공을 오래 쥠 — 볼 소유 시간 리그 1위(경기당 7.2분, 터치당 5.11초)",
+     "픽앤롤 주도형(공격의 45%, 득점 효율 상위 45%)",
+     "돌파가 많음(경기당 18.1번, 돌파 뒤 패스 41%)"
     ]
    },
    "sg": {
@@ -5900,7 +8496,53 @@
     ],
     "bad": [
      "뛸 때 팀 득실 나쁨(36분당 -9.3)"
-    ]
+    ],
+    "trk": {
+     "team": "SAC",
+     "pot_ast": 5,
+     "ast_pts": 5.9,
+     "sec_ast": 0.2,
+     "top_min": 2.4,
+     "sec_touch": 2.98,
+     "drib_touch": 2.8,
+     "drives": 7.2,
+     "drive_pass": 0.46,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.16,
+      1.12,
+      93
+     ],
+     "iso": [
+      0.1,
+      1.11,
+      81
+     ],
+     "spot": [
+      0.22,
+      1.12,
+      64
+     ],
+     "offscreen": [
+      0.05,
+      0.77,
+      22
+     ],
+     "handoff": [
+      0.1,
+      1,
+      68
+     ],
+     "trans": [
+      0.24,
+      1.21,
+      70
+     ],
+     "rk_pot_ast": 101,
+     "rk_top": 72,
+     "rk_sec_touch": 63
+    },
+    "style": []
    },
    "today": {
     "src": "로토와이어 예상",
@@ -6000,7 +8642,49 @@
     "good": [
      "뛸 때 팀 득실 좋음(36분당 +9.0)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "SAS",
+     "pot_ast": 11.9,
+     "ast_pts": 17.6,
+     "sec_ast": 0.9,
+     "top_min": 4.4,
+     "sec_touch": 3.87,
+     "drib_touch": 3.36,
+     "drives": 13.2,
+     "drive_pass": 0.47,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.25,
+      0.78,
+      33
+     ],
+     "iso": [
+      0.09,
+      0.93,
+      50
+     ],
+     "spot": [
+      0.26,
+      1.12,
+      66
+     ],
+     "offscreen": null,
+     "handoff": [
+      0.03,
+      0.82,
+      35
+     ],
+     "trans": [
+      0.24,
+      1.09,
+      47
+     ],
+     "rk_pot_ast": 17,
+     "rk_top": 22,
+     "rk_sec_touch": 36
+    },
+    "style": []
    },
    "sg": {
     "n": "Devin Vassell",
@@ -6095,7 +8779,52 @@
      "손질·가로채기 좋음(36분당 스틸 1.9)",
      "뛸 때 팀 득실 좋음(36분당 +9.2)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "SAS",
+     "pot_ast": 5.9,
+     "ast_pts": 8.1,
+     "sec_ast": 0.4,
+     "top_min": 0.9,
+     "sec_touch": 1.43,
+     "drib_touch": 1.01,
+     "drives": 5.3,
+     "drive_pass": 0.46,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.06,
+      0.78,
+      32
+     ],
+     "iso": null,
+     "spot": [
+      0.32,
+      1.22,
+      81
+     ],
+     "offscreen": [
+      0.18,
+      0.96,
+      40
+     ],
+     "handoff": [
+      0.09,
+      0.62,
+      11
+     ],
+     "trans": [
+      0.23,
+      1.15,
+      59
+     ],
+     "rk_pot_ast": 85,
+     "rk_top": 127,
+     "rk_sec_touch": 139
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 32%(백분위 81)",
+     "스크린 받고 나와 쏘는 슛형(공격의 18%, 백분위 40)"
+    ]
    },
    "today": {
     "src": "로토와이어 예상",
@@ -6194,7 +8923,49 @@
      "good": [
       "뛸 때 팀 득실 좋음(36분당 +12.4)"
      ],
-     "bad": []
+     "bad": [],
+     "trk": {
+      "team": "SAS",
+      "pot_ast": 8.4,
+      "ast_pts": 11.5,
+      "sec_ast": 0.5,
+      "top_min": 3.4,
+      "sec_touch": 3.67,
+      "drib_touch": 3.23,
+      "drives": 13,
+      "drive_pass": 0.45,
+      "drive_tov": 0.03,
+      "pnr": [
+       0.28,
+       0.93,
+       68
+      ],
+      "iso": [
+       0.08,
+       0.52,
+       2
+      ],
+      "spot": [
+       0.18,
+       0.99,
+       38
+      ],
+      "offscreen": null,
+      "handoff": [
+       0.03,
+       1.4,
+       99
+      ],
+      "trans": [
+       0.27,
+       1.25,
+       75
+      ],
+      "rk_pot_ast": 48,
+      "rk_top": 42,
+      "rk_sec_touch": 43
+     },
+     "style": []
     }
    }
   },
@@ -6290,7 +9061,56 @@
     "good": [
      "공 관리 안정(어시스트/턴오버 4.62)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "TOR",
+     "pot_ast": 12.2,
+     "ast_pts": 18.4,
+     "sec_ast": 0.9,
+     "top_min": 5.1,
+     "sec_touch": 4.5,
+     "drib_touch": 4.15,
+     "drives": 14.4,
+     "drive_pass": 0.56,
+     "drive_tov": 0.04,
+     "pnr": [
+      0.3,
+      0.9,
+      61
+     ],
+     "iso": [
+      0.06,
+      1.08,
+      76
+     ],
+     "spot": [
+      0.22,
+      1.12,
+      64
+     ],
+     "offscreen": [
+      0.04,
+      0.82,
+      27
+     ],
+     "handoff": [
+      0.1,
+      1,
+      68
+     ],
+     "trans": [
+      0.19,
+      1.07,
+      42
+     ],
+     "rk_pot_ast": 12,
+     "rk_top": 12,
+     "rk_sec_touch": 13
+    },
+    "style": [
+     "찬스 창출 리그 12위(잠재 어시스트 12.2개, 어시스트로 만든 점수 18.4점)",
+     "공을 오래 쥠 — 볼 소유 시간 리그 12위(경기당 5.1분, 터치당 4.5초)"
+    ]
    },
    "sg": {
     "n": "Ja'Kobe Walter",
@@ -6381,7 +9201,51 @@
     },
     "type": "3점·수비형(3&D)",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "TOR",
+     "pot_ast": 3.3,
+     "ast_pts": 5.1,
+     "sec_ast": 0.4,
+     "top_min": 0.9,
+     "sec_touch": 1.46,
+     "drib_touch": 1.03,
+     "drives": 2.9,
+     "drive_pass": 0.42,
+     "drive_tov": 0.01,
+     "pnr": [
+      0.08,
+      0.71,
+      18
+     ],
+     "iso": null,
+     "spot": [
+      0.36,
+      0.97,
+      36
+     ],
+     "offscreen": [
+      0.07,
+      1.22,
+      81
+     ],
+     "handoff": [
+      0.04,
+      0.85,
+      38
+     ],
+     "trans": [
+      0.22,
+      0.99,
+      28
+     ],
+     "rk_pot_ast": 137,
+     "rk_top": 127,
+     "rk_sec_touch": 134
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 36%(백분위 36)"
+    ]
    }
   },
   "UTA": {
@@ -6474,7 +9338,56 @@
     },
     "type": "조율형(실책 많음)",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "UTA",
+     "pot_ast": 11.4,
+     "ast_pts": 17,
+     "sec_ast": 1,
+     "top_min": 5.8,
+     "sec_touch": 4.64,
+     "drib_touch": 4.36,
+     "drives": 12.5,
+     "drive_pass": 0.39,
+     "drive_tov": 0.06,
+     "pnr": [
+      0.37,
+      0.88,
+      56
+     ],
+     "iso": [
+      0.09,
+      0.89,
+      42
+     ],
+     "spot": [
+      0.17,
+      1.23,
+      84
+     ],
+     "offscreen": [
+      0.04,
+      0.96,
+      38
+     ],
+     "handoff": [
+      0.12,
+      0.87,
+      44
+     ],
+     "trans": [
+      0.12,
+      1.12,
+      54
+     ],
+     "rk_pot_ast": 22,
+     "rk_top": 6,
+     "rk_sec_touch": 8
+    },
+    "style": [
+     "공을 오래 쥠 — 볼 소유 시간 리그 6위(경기당 5.8분, 터치당 4.64초)",
+     "픽앤롤 주도형(공격의 37%, 득점 효율 상위 44%)"
+    ]
    },
    "sg": {
     "n": "Ace Bailey",
@@ -6567,6 +9480,54 @@
     "good": [],
     "bad": [
      "3점을 많이 던지는데 성공률 32.3%"
+    ],
+    "trk": {
+     "team": "UTA",
+     "pot_ast": 3.2,
+     "ast_pts": 5,
+     "sec_ast": 0.4,
+     "top_min": 0.8,
+     "sec_touch": 1.45,
+     "drib_touch": 0.97,
+     "drives": 5.3,
+     "drive_pass": 0.43,
+     "drive_tov": 0.07,
+     "pnr": [
+      0.06,
+      1.16,
+      95
+     ],
+     "iso": [
+      0.02,
+      0.9,
+      43
+     ],
+     "spot": [
+      0.31,
+      0.79,
+      14
+     ],
+     "offscreen": [
+      0.06,
+      0.79,
+      23
+     ],
+     "handoff": [
+      0.13,
+      0.79,
+      31
+     ],
+     "trans": [
+      0.17,
+      1.46,
+      93
+     ],
+     "rk_pot_ast": 140,
+     "rk_top": 135,
+     "rk_sec_touch": 136
+    },
+    "style": [
+     "받아서 쏘는 슛 비중 31%(백분위 14)"
     ]
    }
   },
@@ -6663,7 +9624,57 @@
      "동료 득점을 많이 만듦(AST% 39.5)",
      "자유투를 많이 얻음(야투 대비 0.5)"
     ],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "WAS",
+     "pot_ast": 16.8,
+     "ast_pts": 22,
+     "sec_ast": 0.9,
+     "top_min": 5.9,
+     "sec_touch": 5.23,
+     "drib_touch": 4.69,
+     "drives": 12.4,
+     "drive_pass": 0.58,
+     "drive_tov": 0.05,
+     "pnr": [
+      0.53,
+      1.02,
+      85
+     ],
+     "iso": [
+      0.05,
+      0.8,
+      29
+     ],
+     "spot": [
+      0.1,
+      0.98,
+      38
+     ],
+     "offscreen": [
+      0.04,
+      0.96,
+      38
+     ],
+     "handoff": [
+      0.05,
+      1.54,
+      100
+     ],
+     "trans": [
+      0.12,
+      0.75,
+      6
+     ],
+     "rk_pot_ast": 1,
+     "rk_top": 5,
+     "rk_sec_touch": 2
+    },
+    "style": [
+     "찬스 창출 리그 1위(잠재 어시스트 16.8개, 어시스트로 만든 점수 22점)",
+     "공을 오래 쥠 — 볼 소유 시간 리그 5위(경기당 5.9분, 터치당 5.23초)",
+     "픽앤롤 주도형(공격의 53%, 득점 효율 상위 15%)"
+    ]
    },
    "sg": {
     "n": "Kyshawn George",
@@ -6754,8 +9765,1166 @@
     },
     "type": "균형형 2번",
     "good": [],
-    "bad": []
+    "bad": [],
+    "trk": {
+     "team": "WAS",
+     "pot_ast": 8.2,
+     "ast_pts": 11,
+     "sec_ast": 0.5,
+     "top_min": 2.6,
+     "sec_touch": 2.99,
+     "drib_touch": 2.73,
+     "drives": 9.1,
+     "drive_pass": 0.39,
+     "drive_tov": 0.08,
+     "pnr": [
+      0.2,
+      0.81,
+      38
+     ],
+     "iso": [
+      0.05,
+      1.12,
+      82
+     ],
+     "spot": [
+      0.21,
+      1.37,
+      95
+     ],
+     "offscreen": [
+      0.04,
+      0.63,
+      12
+     ],
+     "handoff": [
+      0.07,
+      0.85,
+      40
+     ],
+     "trans": [
+      0.24,
+      0.89,
+      14
+     ],
+     "rk_pot_ast": 51,
+     "rk_top": 65,
+     "rk_sec_touch": 61
+    },
+    "style": []
    }
+  }
+ },
+ "tdef": {
+  "IND": {
+   "pnr": [
+    0.14,
+    0.78,
+    97
+   ],
+   "iso": [
+    0.07,
+    1.03,
+    10
+   ],
+   "spot": [
+    0.26,
+    1.03,
+    62
+   ],
+   "offscreen": [
+    0.04,
+    0.93,
+    76
+   ],
+   "handoff": [
+    0.05,
+    0.94,
+    38
+   ],
+   "trans": [
+    0.16,
+    1.13,
+    35
+   ],
+   "roll": [
+    0.06,
+    1.01,
+    86
+   ]
+  },
+  "BKN": {
+   "pnr": [
+    0.13,
+    0.85,
+    69
+   ],
+   "iso": [
+    0.09,
+    1,
+    28
+   ],
+   "spot": [
+    0.26,
+    1.08,
+    28
+   ],
+   "offscreen": [
+    0.03,
+    1.05,
+    38
+   ],
+   "handoff": [
+    0.04,
+    0.93,
+    48
+   ],
+   "trans": [
+    0.18,
+    1.17,
+    3
+   ],
+   "roll": [
+    0.06,
+    1.2,
+    7
+   ]
+  },
+  "GSW": {
+   "pnr": [
+    0.14,
+    0.83,
+    86
+   ],
+   "iso": [
+    0.06,
+    1,
+    31
+   ],
+   "spot": [
+    0.26,
+    1,
+    83
+   ],
+   "offscreen": [
+    0.03,
+    1.09,
+    28
+   ],
+   "handoff": [
+    0.04,
+    0.99,
+    10
+   ],
+   "trans": [
+    0.19,
+    1.18,
+    0
+   ],
+   "roll": [
+    0.06,
+    1.1,
+    48
+   ]
+  },
+  "DET": {
+   "pnr": [
+    0.15,
+    0.78,
+    100
+   ],
+   "iso": [
+    0.08,
+    0.82,
+    83
+   ],
+   "spot": [
+    0.24,
+    0.97,
+    90
+   ],
+   "offscreen": [
+    0.03,
+    1.25,
+    3
+   ],
+   "handoff": [
+    0.05,
+    0.96,
+    24
+   ],
+   "trans": [
+    0.17,
+    0.96,
+    100
+   ],
+   "roll": [
+    0.05,
+    1.07,
+    55
+   ]
+  },
+  "NYK": {
+   "pnr": [
+    0.15,
+    0.81,
+    93
+   ],
+   "iso": [
+    0.05,
+    0.99,
+    35
+   ],
+   "spot": [
+    0.28,
+    0.99,
+    86
+   ],
+   "offscreen": [
+    0.04,
+    0.95,
+    66
+   ],
+   "handoff": [
+    0.05,
+    0.83,
+    79
+   ],
+   "trans": [
+    0.15,
+    1.13,
+    45
+   ],
+   "roll": [
+    0.07,
+    1.03,
+    76
+   ]
+  },
+  "DAL": {
+   "pnr": [
+    0.14,
+    0.85,
+    66
+   ],
+   "iso": [
+    0.07,
+    1.01,
+    24
+   ],
+   "spot": [
+    0.26,
+    1.06,
+    41
+   ],
+   "offscreen": [
+    0.03,
+    0.7,
+    97
+   ],
+   "handoff": [
+    0.05,
+    0.81,
+    86
+   ],
+   "trans": [
+    0.18,
+    1.09,
+    64
+   ],
+   "roll": [
+    0.05,
+    1.08,
+    52
+   ]
+  },
+  "DEN": {
+   "pnr": [
+    0.14,
+    0.89,
+    41
+   ],
+   "iso": [
+    0.06,
+    0.82,
+    86
+   ],
+   "spot": [
+    0.26,
+    1.08,
+    21
+   ],
+   "offscreen": [
+    0.04,
+    0.94,
+    72
+   ],
+   "handoff": [
+    0.05,
+    0.8,
+    90
+   ],
+   "trans": [
+    0.18,
+    1.17,
+    10
+   ],
+   "roll": [
+    0.05,
+    1.04,
+    69
+   ]
+  },
+  "ATL": {
+   "pnr": [
+    0.15,
+    0.84,
+    79
+   ],
+   "iso": [
+    0.07,
+    0.93,
+    55
+   ],
+   "spot": [
+    0.24,
+    1.02,
+    72
+   ],
+   "offscreen": [
+    0.03,
+    0.92,
+    86
+   ],
+   "handoff": [
+    0.05,
+    0.78,
+    97
+   ],
+   "trans": [
+    0.16,
+    1.04,
+    86
+   ],
+   "roll": [
+    0.06,
+    1.19,
+    10
+   ]
+  },
+  "BOS": {
+   "pnr": [
+    0.15,
+    0.85,
+    72
+   ],
+   "iso": [
+    0.04,
+    0.93,
+    59
+   ],
+   "spot": [
+    0.29,
+    0.97,
+    97
+   ],
+   "offscreen": [
+    0.04,
+    1,
+    55
+   ],
+   "handoff": [
+    0.06,
+    0.99,
+    7
+   ],
+   "trans": [
+    0.17,
+    1.02,
+    97
+   ],
+   "roll": [
+    0.05,
+    1.02,
+    83
+   ]
+  },
+  "LAL": {
+   "pnr": [
+    0.13,
+    0.88,
+    48
+   ],
+   "iso": [
+    0.06,
+    0.78,
+    97
+   ],
+   "spot": [
+    0.27,
+    1.01,
+    76
+   ],
+   "offscreen": [
+    0.02,
+    1.38,
+    0
+   ],
+   "handoff": [
+    0.04,
+    0.74,
+    100
+   ],
+   "trans": [
+    0.18,
+    1.1,
+    55
+   ],
+   "roll": [
+    0.04,
+    1.12,
+    38
+   ]
+  },
+  "MIA": {
+   "pnr": [
+    0.13,
+    0.92,
+    24
+   ],
+   "iso": [
+    0.08,
+    1.02,
+    21
+   ],
+   "spot": [
+    0.26,
+    1.05,
+    52
+   ],
+   "offscreen": [
+    0.04,
+    1.01,
+    52
+   ],
+   "handoff": [
+    0.05,
+    0.94,
+    41
+   ],
+   "trans": [
+    0.17,
+    1.06,
+    79
+   ],
+   "roll": [
+    0.06,
+    1.18,
+    14
+   ]
+  },
+  "CLE": {
+   "pnr": [
+    0.14,
+    0.85,
+    62
+   ],
+   "iso": [
+    0.07,
+    0.98,
+    38
+   ],
+   "spot": [
+    0.25,
+    1.08,
+    24
+   ],
+   "offscreen": [
+    0.03,
+    1.11,
+    21
+   ],
+   "handoff": [
+    0.05,
+    0.96,
+    17
+   ],
+   "trans": [
+    0.19,
+    1.14,
+    24
+   ],
+   "roll": [
+    0.05,
+    1.11,
+    41
+   ]
+  },
+  "CHI": {
+   "pnr": [
+    0.14,
+    0.87,
+    55
+   ],
+   "iso": [
+    0.08,
+    1.07,
+    3
+   ],
+   "spot": [
+    0.21,
+    1.07,
+    31
+   ],
+   "offscreen": [
+    0.04,
+    1.05,
+    35
+   ],
+   "handoff": [
+    0.04,
+    0.89,
+    59
+   ],
+   "trans": [
+    0.19,
+    1.07,
+    76
+   ],
+   "roll": [
+    0.06,
+    1.13,
+    31
+   ]
+  },
+  "ORL": {
+   "pnr": [
+    0.16,
+    0.9,
+    35
+   ],
+   "iso": [
+    0.06,
+    0.88,
+    66
+   ],
+   "spot": [
+    0.23,
+    1.1,
+    7
+   ],
+   "offscreen": [
+    0.05,
+    1.15,
+    7
+   ],
+   "handoff": [
+    0.06,
+    0.94,
+    35
+   ],
+   "trans": [
+    0.17,
+    1.1,
+    59
+   ],
+   "roll": [
+    0.06,
+    1.14,
+    28
+   ]
+  },
+  "LAC": {
+   "pnr": [
+    0.16,
+    0.91,
+    28
+   ],
+   "iso": [
+    0.07,
+    0.95,
+    45
+   ],
+   "spot": [
+    0.24,
+    1.06,
+    38
+   ],
+   "offscreen": [
+    0.04,
+    0.99,
+    59
+   ],
+   "handoff": [
+    0.05,
+    0.79,
+    93
+   ],
+   "trans": [
+    0.16,
+    1.17,
+    7
+   ],
+   "roll": [
+    0.05,
+    1.28,
+    0
+   ]
+  },
+  "PHX": {
+   "pnr": [
+    0.15,
+    0.96,
+    14
+   ],
+   "iso": [
+    0.07,
+    0.8,
+    90
+   ],
+   "spot": [
+    0.23,
+    1.05,
+    48
+   ],
+   "offscreen": [
+    0.03,
+    1.1,
+    24
+   ],
+   "handoff": [
+    0.05,
+    0.91,
+    52
+   ],
+   "trans": [
+    0.17,
+    1.1,
+    48
+   ],
+   "roll": [
+    0.05,
+    1.12,
+    35
+   ]
+  },
+  "NOP": {
+   "pnr": [
+    0.14,
+    0.93,
+    21
+   ],
+   "iso": [
+    0.06,
+    0.94,
+    52
+   ],
+   "spot": [
+    0.24,
+    1.03,
+    66
+   ],
+   "offscreen": [
+    0.04,
+    1.02,
+    48
+   ],
+   "handoff": [
+    0.06,
+    0.97,
+    14
+   ],
+   "trans": [
+    0.19,
+    1.15,
+    21
+   ],
+   "roll": [
+    0.05,
+    1.23,
+    3
+   ]
+  },
+  "TOR": {
+   "pnr": [
+    0.17,
+    0.88,
+    45
+   ],
+   "iso": [
+    0.07,
+    0.94,
+    48
+   ],
+   "spot": [
+    0.24,
+    1.15,
+    0
+   ],
+   "offscreen": [
+    0.04,
+    1.12,
+    14
+   ],
+   "handoff": [
+    0.04,
+    0.83,
+    83
+   ],
+   "trans": [
+    0.15,
+    1.05,
+    83
+   ],
+   "roll": [
+    0.07,
+    1.05,
+    59
+   ]
+  },
+  "OKC": {
+   "pnr": [
+    0.17,
+    0.89,
+    38
+   ],
+   "iso": [
+    0.05,
+    0.83,
+    79
+   ],
+   "spot": [
+    0.27,
+    1.09,
+    17
+   ],
+   "offscreen": [
+    0.04,
+    0.93,
+    83
+   ],
+   "handoff": [
+    0.05,
+    0.84,
+    76
+   ],
+   "trans": [
+    0.16,
+    1.03,
+    93
+   ],
+   "roll": [
+    0.05,
+    0.99,
+    90
+   ]
+  },
+  "WAS": {
+   "pnr": [
+    0.18,
+    0.83,
+    83
+   ],
+   "iso": [
+    0.05,
+    0.74,
+    100
+   ],
+   "spot": [
+    0.23,
+    1.13,
+    3
+   ],
+   "offscreen": [
+    0.04,
+    0.93,
+    79
+   ],
+   "handoff": [
+    0.06,
+    1.05,
+    0
+   ],
+   "trans": [
+    0.17,
+    1.13,
+    38
+   ],
+   "roll": [
+    0.07,
+    0.91,
+    93
+   ]
+  },
+  "SAC": {
+   "pnr": [
+    0.16,
+    0.99,
+    3
+   ],
+   "iso": [
+    0.06,
+    1.03,
+    14
+   ],
+   "spot": [
+    0.24,
+    1.09,
+    10
+   ],
+   "offscreen": [
+    0.04,
+    0.97,
+    62
+   ],
+   "handoff": [
+    0.04,
+    0.96,
+    21
+   ],
+   "trans": [
+    0.19,
+    1.09,
+    69
+   ],
+   "roll": [
+    0.07,
+    1.16,
+    21
+   ]
+  },
+  "PHI": {
+   "pnr": [
+    0.17,
+    0.95,
+    17
+   ],
+   "iso": [
+    0.05,
+    0.84,
+    72
+   ],
+   "spot": [
+    0.23,
+    1,
+    79
+   ],
+   "offscreen": [
+    0.03,
+    0.91,
+    93
+   ],
+   "handoff": [
+    0.05,
+    0.95,
+    31
+   ],
+   "trans": [
+    0.19,
+    1.16,
+    17
+   ],
+   "roll": [
+    0.06,
+    1.02,
+    79
+   ]
+  },
+  "MIL": {
+   "pnr": [
+    0.15,
+    0.97,
+    10
+   ],
+   "iso": [
+    0.05,
+    1.08,
+    0
+   ],
+   "spot": [
+    0.24,
+    1.07,
+    35
+   ],
+   "offscreen": [
+    0.04,
+    1.12,
+    17
+   ],
+   "handoff": [
+    0.06,
+    0.93,
+    45
+   ],
+   "trans": [
+    0.19,
+    1.14,
+    31
+   ],
+   "roll": [
+    0.05,
+    1.18,
+    17
+   ]
+  },
+  "POR": {
+   "pnr": [
+    0.18,
+    0.91,
+    31
+   ],
+   "iso": [
+    0.06,
+    0.86,
+    69
+   ],
+   "spot": [
+    0.2,
+    1.04,
+    55
+   ],
+   "offscreen": [
+    0.03,
+    1.07,
+    31
+   ],
+   "handoff": [
+    0.07,
+    0.85,
+    69
+   ],
+   "trans": [
+    0.17,
+    1.09,
+    64
+   ],
+   "roll": [
+    0.06,
+    1.04,
+    72
+   ]
+  },
+  "MEM": {
+   "pnr": [
+    0.19,
+    0.88,
+    52
+   ],
+   "iso": [
+    0.06,
+    1.02,
+    17
+   ],
+   "spot": [
+    0.23,
+    1.05,
+    45
+   ],
+   "offscreen": [
+    0.04,
+    0.69,
+    100
+   ],
+   "handoff": [
+    0.06,
+    1.02,
+    3
+   ],
+   "trans": [
+    0.15,
+    1.13,
+    41
+   ],
+   "roll": [
+    0.06,
+    0.91,
+    97
+   ]
+  },
+  "HOU": {
+   "pnr": [
+    0.19,
+    0.87,
+    59
+   ],
+   "iso": [
+    0.06,
+    1.06,
+    7
+   ],
+   "spot": [
+    0.23,
+    0.97,
+    93
+   ],
+   "offscreen": [
+    0.03,
+    0.92,
+    90
+   ],
+   "handoff": [
+    0.05,
+    0.95,
+    28
+   ],
+   "trans": [
+    0.19,
+    1.03,
+    90
+   ],
+   "roll": [
+    0.05,
+    1.1,
+    45
+   ]
+  },
+  "SAS": {
+   "pnr": [
+    0.2,
+    0.82,
+    90
+   ],
+   "iso": [
+    0.06,
+    0.89,
+    62
+   ],
+   "spot": [
+    0.22,
+    1.02,
+    69
+   ],
+   "offscreen": [
+    0.03,
+    1.15,
+    10
+   ],
+   "handoff": [
+    0.08,
+    0.86,
+    66
+   ],
+   "trans": [
+    0.14,
+    1.08,
+    72
+   ],
+   "roll": [
+    0.06,
+    1.15,
+    24
+   ]
+  },
+  "CHA": {
+   "pnr": [
+    0.18,
+    1.01,
+    0
+   ],
+   "iso": [
+    0.07,
+    0.96,
+    41
+   ],
+   "spot": [
+    0.21,
+    1.09,
+    14
+   ],
+   "offscreen": [
+    0.04,
+    1.02,
+    45
+   ],
+   "handoff": [
+    0.06,
+    0.88,
+    62
+   ],
+   "trans": [
+    0.16,
+    1.16,
+    14
+   ],
+   "roll": [
+    0.05,
+    1.04,
+    66
+   ]
+  },
+  "MIN": {
+   "pnr": [
+    0.21,
+    0.84,
+    76
+   ],
+   "iso": [
+    0.05,
+    0.83,
+    76
+   ],
+   "spot": [
+    0.19,
+    0.93,
+    100
+   ],
+   "offscreen": [
+    0.04,
+    0.94,
+    69
+   ],
+   "handoff": [
+    0.06,
+    0.84,
+    72
+   ],
+   "trans": [
+    0.19,
+    1.1,
+    52
+   ],
+   "roll": [
+    0.07,
+    1.04,
+    62
+   ]
+  },
+  "UTA": {
+   "pnr": [
+    0.2,
+    0.98,
+    7
+   ],
+   "iso": [
+    0.05,
+    0.78,
+    93
+   ],
+   "spot": [
+    0.2,
+    1.04,
+    59
+   ],
+   "offscreen": [
+    0.05,
+    1.04,
+    41
+   ],
+   "handoff": [
+    0.05,
+    0.89,
+    55
+   ],
+   "trans": [
+    0.2,
+    1.14,
+    28
+   ],
+   "roll": [
+    0.06,
+    0.91,
+    100
+   ]
   }
  }
 }

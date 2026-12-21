@@ -481,7 +481,7 @@ def lineup_struct(t, outs):
     pg = max(gs, key=lambda n: av[n][2]); bc = sorted(gs, key=lambda n: -(av[n][1] + 1.5 * av[n][2]))[:2]
     ko = lambda n: NK.get(av[n][0], av[n][0])
     return dict(pg=[ko(pg), round(av[pg][2], 1)], bc=round(sum(av[n][1] + 1.5 * av[n][2] for n in bc), 1), bcn=[ko(n) for n in bc])
-GUARDS = (load(os.path.join(MODEL, "guards.json"), {}) or {}).get("teams", {})
+_GJ = load(os.path.join(MODEL, "guards.json"), {}) or {}; GUARDS = _GJ.get("teams", {}); GTDEF = _GJ.get("tdef", {})
 def guard_view(t, on):   # 오늘 1번·2번(로토와이어 예상 순서, 없으면 주전) 유형·지표 — model/guards.json
     e = GUARDS.get(t)
     if not e: return None
@@ -491,8 +491,9 @@ def guard_view(t, on):   # 오늘 1번·2번(로토와이어 예상 순서, 없�
         tn = (e.get("today") or {}).get(sl)
         if tn and m and _nm(m["n"]) != _nm(tn) and e.get(sl) and _nm(e[sl]["n"]) == _nm(tn): m = e[sl]
         if not m: continue
-        out[sl] = {k: m.get(k) for k in ("n", "type", "gp", "mpg", "pts", "ast", "tov", "ato", "astp", "usg", "tovp", "ts", "efg", "tpar", "tp", "ftr", "stl36", "tov36", "pts36", "ast36", "pm36", "good", "bad", "l10")}
+        out[sl] = {k: m.get(k) for k in ("n", "type", "gp", "mpg", "pts", "ast", "tov", "ato", "astp", "usg", "tovp", "ts", "efg", "tpar", "tp", "ftr", "stl36", "tov36", "pts36", "ast36", "pm36", "good", "bad", "l10", "style")}
         out[sl]["ko"] = NK.get(m["n"], m.get("ko") or m["n"]); out[sl]["out"] = _nm(m["n"]) in on
+    out["tdef"] = GTDEF.get(t)
     return out
 def narr(t, outs):   # 12/19 총평 그림에서 가져온 근거 — 두 시즌 861경기 검증
     R = _regs_now(t); on = {_nm(x) for x in outs}; nm = lambda p: NK.get(p["name"], p["name"])

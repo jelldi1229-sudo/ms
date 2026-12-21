@@ -119,6 +119,24 @@ def pick_regular(t):
     gds.sort(key=lambda k: -(P[k]["ast"] / max(P[k]["gp"], 1)))
     return gds
 
+TRK = load(os.path.join(MODEL, "nbatrack_raw.json"), {}) or {}
+TRKP = {nm(k): v for k, v in (TRK.get("P") or {}).items()}
+def trk(k, slot):   # NBA.com 추적·플레이 유형 (사용자 브라우저로 받은 스냅샷)
+    v = TRKP.get(k)
+    if not v: return None, []
+    keys = TRK["pk"]; d = dict(zip(keys, v)); t = []
+    pnr, iso, spot, offs, ho = d.get("pnr"), d.get("iso"), d.get("spot"), d.get("offscreen"), d.get("handoff")
+    if slot == "pg" or (d.get("top_min") or 0) >= 3:
+        if d.get("rk_pot_ast") and d["rk_pot_ast"] <= 15: t.append(f"찬스 창출 리그 {d['rk_pot_ast']}위(잠재 어시스트 {d['pot_ast']}개, 어시스트로 만든 점수 {d['ast_pts']}점)")
+        if d.get("rk_top") and d["rk_top"] <= 15: t.append(f"공을 오래 쥠 — 볼 소유 시간 리그 {d['rk_top']}위(경기당 {d['top_min']}분, 터치당 {d['sec_touch']}초)")
+        elif (d.get("sec_touch") or 9) < 3 and (d.get("pot_ast") or 0) >= 8: t.append(f"공을 빨리 돌림(터치당 {d['sec_touch']}초인데 잠재 어시스트 {d['pot_ast']}개)")
+        if pnr and pnr[0] >= 0.35: t.append(f"픽앤롤 주도형(공격의 {round(pnr[0]*100)}%, 득점 효율 상위 {100-pnr[2]}%)" if pnr[2] >= 50 else f"픽앤롤 주도형(공격의 {round(pnr[0]*100)}%) — 효율은 하위권(백분위 {pnr[2]})")
+        if iso and iso[0] >= 0.15: t.append(f"1대1을 많이 함(공격의 {round(iso[0]*100)}%, 백분위 {iso[2]})")
+        if (d.get("drives") or 0) >= 15: t.append(f"돌파가 많음(경기당 {d['drives']}번, 돌파 뒤 패스 {round((d.get('drive_pass') or 0)*100)}%)")
+    if spot and spot[0] >= 0.28: t.append(f"받아서 쏘는 슛 비중 {round(spot[0]*100)}%(백분위 {spot[2]})")
+    if offs and offs[0] >= 0.15: t.append(f"스크린 받고 나와 쏘는 슛형(공격의 {round(offs[0]*100)}%, 백분위 {offs[2]})")
+    if ho and ho[0] >= 0.15: t.append(f"핸드오프 받는 공격이 많음({round(ho[0]*100)}%)")
+    return d, t
 RW = (load(os.path.join(BACK, "dbdocs/rw_lineups.json"), {}) or {}).get("teams", {})
 out = {}
 for t in sorted(TG):
@@ -128,7 +146,7 @@ for t in sorted(TG):
     for slot, k in zip(("pg", "sg"), reg):
         m = met(k); m["rk"] = {key: rank(m.get(key), key, hi) for key, hi in RK}
         m["type"] = kind1(m) if slot == "pg" else kind2(m)
-        m["good"], m["bad"] = tags(m); e[slot] = m
+        m["good"], m["bad"] = tags(m); m["trk"], m["style"] = trk(k, slot); e[slot] = m
     rw = RW.get(t) or {}
     if rw.get("starters"):
         tod = [nm(x[1]) for x in rw["starters"][:2]]
@@ -136,8 +154,9 @@ for t in sorted(TG):
         for slot, k in zip(("pg", "sg"), tod):
             if k in P and k not in reg:   # 오늘 다른 선수가 그 자리에 나오면 그 선수도 정리
                 m = met(k); m["rk"] = {key: rank(m.get(key), key, hi) for key, hi in RK}
-                m["type"] = kind1(m) if slot == "pg" else kind2(m); m["good"], m["bad"] = tags(m)
+                m["type"] = kind1(m) if slot == "pg" else kind2(m); m["good"], m["bad"] = tags(m); m["trk"], m["style"] = trk(k, slot)
                 e.setdefault("today_p", {})[slot] = m
     out[t] = e
-save(os.path.join(MODEL, "guards.json"), dict(asof=now_kst().strftime("%Y-%m-%d %H:%M"), pool=len(POOL), teams=out))
+TD = {t: dict(zip(TRK.get("tk", []), v)) for t, v in (TRK.get("T") or {}).items()}   # 팀 수비: 플레이 유형별 [상대 빈도, 허용 득점/공격, 백분위]
+save(os.path.join(MODEL, "guards.json"), dict(asof=now_kst().strftime("%Y-%m-%d %H:%M"), trk_asof=TRK.get("asof"), pool=len(POOL), teams=out, tdef=TD))
 print("guards:", len(out), "팀, 가드 비교군", len(POOL))

@@ -388,12 +388,12 @@ function eyeRes(g, E) {   // 끝난 경기면 적중 여부
 }
 function eyeLine(g) {   // 총평 목록에 한 줄
   const E = g.m && g.m.eye; if (!E) return ''; const N = eyeLab(g, E), R = eyeRes(g, E);
-  return `<div class="small" style="margin-top:4px"><b style="color:var(--ink)">총평 픽</b> 핸디 ${esc(N.ah)}${R.ah ? ' (' + R.ah + ')' : ''} · 언오버 ${esc(N.ou)}${R.ou ? ' (' + R.ou + ')' : ''}${E.kind === '뒤집기' ? ' · 결정적 이유로 뒤집은 픽' : ''}</div>`;
+  return `<div class="small" style="margin-top:4px"><b style="color:var(--ink)">총평 픽${E.fixed === true ? '' : ' (초안)'}</b> 핸디 ${esc(N.ah)}${R.ah ? ' (' + R.ah + ')' : ''} · 언오버 ${esc(N.ou)}${R.ou ? ' (' + R.ou + ')' : ''}${E.kind === '뒤집기' ? ' · 결정적 이유로 뒤집은 픽' : ''}</div>`;
 }
 function eyeBox(g) {   // 경기 화면: 항목별 그림 → 총평 픽 → 모델 픽과 비교
   const E = g.m && g.m.eye; if (!E) return ''; const N = eyeLab(g, E), R = eyeRes(g, E);
   const li = L => (L || []).map(i => `<li><b>${esc(i.k)}</b><span>${esc(i.t)}</span></li>`).join('');
-  return `<div class="box" style="display:block;text-align:left"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px"><span class="tag dark">총평 픽</span><b style="font-size:13px">분석으로 낸 픽</b><span class="small">모델 픽을 보기 전에 항목별로 따져서 정했어요 · 성적은 따로 채점해 모델과 비교해요</span></div>
+  return `<div class="box" style="display:block;text-align:left"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px"><span class="tag dark">총평 픽</span><b style="font-size:13px">분석으로 낸 픽</b><span class="small">${E.fixed === true ? `확정${E.fixed_at ? ' · ' + esc(E.fixed_at) : ''} · 이후 바뀌지 않아요` : E.hold ? '라인업 불투명 — 확정 보류 · ' + esc(E.hold) : '초안 · 라인업이 확실해지면 경기 3시간~직전 사이에 확정돼요'} · 확정된 픽만 채점해 모델과 비교해요</span></div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"><span class="big" style="font-size:16px">핸디 ${esc(N.ah)}${R.ah ? ` <span class="small">${R.ah}</span>` : ''}</span><span class="big ou" style="font-size:16px">${esc(N.ou)}${R.ou ? ` <span class="small">${R.ou}</span>` : ''}</span></div>
     ${E.items && E.items.length ? `<div style="font-weight:700;font-size:13px;margin:4px 0">핸디 그림</div><ul class="sty">${li(E.items)}</ul>` : ''}
     <div style="font-size:13px;line-height:1.65;margin-top:6px">${E.kind === '뒤집기' ? `<b>결정적 이유로 뒤집은 픽이에요.</b> ${esc(E.flip || '')}` : `<b>그림이 받쳐주는 쪽으로 낸 픽이에요.</b>`}</div>

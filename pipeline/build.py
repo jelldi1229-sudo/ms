@@ -549,7 +549,6 @@ def story(g, pa, pk, lines, outs, lu):
     out.append(["반대 근거", c2])
     cl = f"{me} {'플핸' if ah['line'] > 0 else '마핸'} {ah['line']:+g} ({ah['p'] * 100:.0f}%)" + (" · 편한 일정 규칙" if ah.get("why") == "comfy" else "")
     tags = []
-    if ah.get("rec"): tags.append("추천")
     if pk.get("dog"): tags.append(f"역배 {N[pk['dog']['side']]} 일반승" + (f" {pk['dog']['odd']:.2f}" if pk['dog'].get('odd') else ""))
     ou = pk.get("ou")
     if ou: cl += f" · {'오버' if ou['side'] == 'o' else '언더'} {ou['tv']:g} (예상 총점 {ou['mt']:.1f})"

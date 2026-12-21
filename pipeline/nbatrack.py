@@ -3,7 +3,7 @@
 - Possessions: 터치 수, 볼 소유 시간, 터치당 평균 시간·드리블
 GitHub Actions 에서 돈다. NBA.com 이 막으면 그냥 건너뛰고 기존 파일을 둔다."""
 import json, os, sys, time
-import requests
+import urllib.request, urllib.parse
 from common import MODEL, save, now_kst
 
 SEASON = os.environ.get("NBA_SEASON", "2026-27")
@@ -18,8 +18,8 @@ P = dict(College="", Conference="", Country="", DateFrom="", DateTo="", Division
 def get(kind):
     for i in range(2):
         try:
-            r = requests.get(BASE, params=dict(P, PtMeasureType=kind), headers=H, timeout=30)
-            r.raise_for_status(); rs = r.json()["resultSets"][0]
+            url = BASE + "?" + urllib.parse.urlencode(dict(P, PtMeasureType=kind))
+            with urllib.request.urlopen(urllib.request.Request(url, headers=H), timeout=30) as r: rs = json.loads(r.read())["resultSets"][0]
             return [dict(zip(rs["headers"], row)) for row in rs["rowSet"]]
         except Exception as e:
             print("nbatrack", kind, "실패", i + 1, repr(e)[:200]); time.sleep(3)

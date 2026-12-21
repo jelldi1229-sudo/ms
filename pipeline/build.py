@@ -106,6 +106,11 @@ def _nm(n):
     n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower()
     n = re.sub(r"\b(jr|sr|ii|iii|iv)\b\.?", "", n); return re.sub(r"[^a-z]", "", n)
 def _ros(t): return load(os.path.join(BACK, f"dbdocs/rosters_{t}.json"), {}) or {}
+def _left(t):   # 화면용: 이번 시즌 이 팀에서 뛰었지만 지금 ESPN 로스터에 없는 선수 전부 (gone 은 최근 30일 기준이라 오래 빠져 있다 트레이드된 선수가 빠짐 — 예: 저운테 머레이)
+    d = _ros(t); now = d.get("now") or []
+    if len(now) < 8: return set(d.get("gone", []))
+    nn = {_nm(x) for x in now}
+    return {p["name"] for p in PL.get(t, {}).get("players", []) if _nm(p["name"]) not in nn} | set(d.get("gone", []))
 def _find(name):   # 다른 팀 기록에서 선수 찾기 (이적 합류 선수)
     k = _nm(name)
     for tt, v in PL.items():
@@ -114,7 +119,7 @@ def _find(name):   # 다른 팀 기록에서 선수 찾기 (이적 합류 선수
     return None, None
 def moves(t):
     d = _ros(t); pl = {p["name"]: p for p in PL.get(t, {}).get("players", [])}
-    gone = [dict(n=NK.get(x, x), pts=pl[x]["pts"], min=pl[x]["min"]) for x in d.get("gone", []) if x in pl]
+    gone = [dict(n=NK.get(x, x), pts=pl[x]["pts"], min=pl[x]["min"]) for x in sorted(set(d.get("gone", [])) | {y for y in _left(t) if pl.get(y, {}).get("min", 0) >= 20}, key=lambda x: -pl.get(x, {}).get("min", 0)) if x in pl]
     new = []
     for x in d.get("new", []):
         ft, p = _find(x)
@@ -174,7 +179,7 @@ def joined(t):
         out.append(dict(n=NK.get(n, n), frm=KO.get(other[-1][1], other[-1][1]), since=mine[0][0][5:].replace("-", "/"), gp=len(mine), w=w, l=len(mine) - w, games=g))
     return out or None
 def players(t):
-    gone = set(_ros(t).get("gone", []))
+    gone = _left(t)
     ps = [p for p in PL.get(t, {}).get("players", []) if p["min"] >= 12 and p["name"] not in gone]
     for x in _ros(t).get("new", []):   # 이적 합류 선수는 이전 팀 기록으로
         ft, p = _find(x)
@@ -207,7 +212,7 @@ def team(t, f):
                 rk={k: RK[k][t] for k in KEYS} if t in SEA else None, rk10={k: RK10[k][t] for k in K10} if t in L10 else None,
                 ply=players(t), inj=injuries(t), nick=NICK.get(t, ''), moves=moves(t), proj=proj(t), joined=joined(t),
                 vs=venue(t), load=load_info(t),
-                roster={p['name']: [NK.get(p['name'], p['name']), p['min'], p['pts'], p.get('pos', '')] for p in PL.get(t, {}).get('players', []) if p.get('g')})
+                roster={p['name']: [NK.get(p['name'], p['name']), p['min'], p['pts'], p.get('pos', '')] for p in PL.get(t, {}).get('players', []) if p.get('g') and p['name'] not in _left(t)})
 
 # ---------- 2b) 라인업이 비슷한 경기 표본 (오늘 결장자가 똑같이 빠진 경기) ----------
 def played(d, t, name):
@@ -287,7 +292,7 @@ def _reasons(sn, lines, ctx, key):
                 R.append(f"{lab} 변동 ({', '.join(ch)})")
     return R
 def _regs(t):   # 평소 22분 이상 뛰는 선수 (트레이드로 나간 선수 제외)
-    gone = set(_ros(t).get("gone", []))
+    gone = _left(t)
     return [p for p in PL.get(t, {}).get("players", []) if p["min"] >= 22 and p["name"] not in gone]
 _VEN = {}
 def _ply(d, t): return {_nm(x["n"]) for x in d["ps"].get(t, []) if x.get("played") and (x.get("min") or 0) > 0}

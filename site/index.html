@@ -596,6 +596,15 @@ function gdBox(g) {   // 1번·2번 유형 (이번 시즌 박스스코어로 계
   const mu = ['a', 'h'].map(s => { const o2 = s === 'a' ? 'h' : 'a', od = nx[o2] && nx[o2].gd && nx[o2].gd.tdef; return nx[s] && nx[s].gd ? vs(g[s].n, nx[s].gd.pg, od, g[o2].n) + vs(g[s].n, nx[s].gd.sg, od, g[o2].n) : ''; }).join('');
   return `<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px"><b style="font-size:14px">1번·2번 유형</b> <span class="small">이번 시즌 전체(이적 전 팀 포함) · 순위는 15경기·평균 20분 이상 가드 중</span>${['a', 'h'].map(s => nx[s] && nx[s].gd ? one(g[s].n, '1번', nx[s].gd.pg) + one(g[s].n, '2번', nx[s].gd.sg) : '').join('')}${mu ? `<div style="margin-top:6px"><b style="font-size:13px">플레이 유형 상성</b> <span class="small">검증 전 · 참고만</span>${mu}</div>` : ''}${dfl(g.a.n, nx.a && nx.a.gd && nx.a.gd.tdef)}${dfl(g.h.n, nx.h && nx.h.gd && nx.h.gd.tdef)}</div>`;
 }
+function tsBox(g) {   // 팀 성향(공격·수비 스타일)과 상성 — ESPN 경기 기록으로 계산
+  const pa = g.m && g.m.pa; if (!pa || !pa.ts) return '';
+  const T = pa.ts, one = (s) => { const x = T[s]; if (!x) return ''; const n = g[s].n;
+    return `<div style="font-size:13px;line-height:1.6;margin-top:6px"><b>${esc(n)}</b>${(x.off || []).length ? `<br><span class="small"><b>공격</b> ${x.off.map(esc).join(' · ')}</span>` : ''}${(x.de || []).length ? `<br><span class="small"><b>수비</b> ${x.de.map(esc).join(' · ')}</span>` : ''}${x.q ? `<br><span class="small">${esc(x.q)}</span>` : ''}</div>`; };
+  const mu = (pa.mu || []).map(m => `<div class="small" style="margin-top:2px">· <b style="color:var(--blue)">${esc(m.adv === 'h' ? g.h.n : g.a.n)} 쪽</b> ${esc(m.t)}</div>`).join('');
+  return `<section class="card pad col" style="gap:6px;margin-top:12px"><div style="display:flex;align-items:center;gap:8px"><span class="tag dark">성향</span><strong style="font-size:15px">팀 성향과 상성</strong></div>
+    <span class="small">이번 시즌 경기 기록(플레이 하나하나)으로 계산 · 순위는 30팀 중 · 속공 = 공을 뺏거나 수비 리바운드 뒤 8초 안 슛 · 골밑 = 1.2m 안</span>
+    ${one('a')}${one('h')}${mu ? `<div style="margin-top:6px"><b style="font-size:13px">공격 vs 수비 상성</b> <span class="small">검증 전 · 참고만</span>${mu}</div>` : ''}</section>`;
+}
 function posBox(g) {
   const nx = g.m && g.m.pa && g.m.pa.nx; if (!nx || !nx.h || !nx.a || !nx.h.sc || !nx.a.sc) return '';
   const A = nx.a.sc.slots, H = nx.h.sc.slots, val = x => x && !x.na ? x.pts + 1.2 * x.reb + 1.5 * x.ast : 0;
@@ -654,7 +663,7 @@ function injTab(g) {
       ${t.joined ? `<div style="font-size:13px;background:var(--hint);border-radius:6px;padding:8px 10px;line-height:1.6"><b>최근 이적해 와서 뛴 선수</b>${t.joined.map(x => `<br>${esc(x.n)} (${esc(x.frm)}에서) · ${esc(x.since)}부터 ${x.gp}경기 ${x.w}승 ${x.l}패<br><span class="small">${x.games.map(gm => esc(gm.d) + ' ' + esc(gm.opp) + ' ' + esc(gm.sc) + ' · ' + gm.pts + '점' + (gm.st ? '' : '(벤치)')).join(' / ')}</span>`).join('')}</div>` : ''}
       ${warn}${rows || '<div class="small" style="font-size:14px">결장자 없음</div>'}
       ${im && im.length ? `<div style="font-size:12px;background:var(--hint);border-radius:6px;padding:8px 10px">모델 반영 · ${im.map(x => esc(x[0]) + '(' + x[1] + '%) ' + esc(x[2])).join(', ')}</div>` : ''}</section>`;
-  }).join('')}</div>${posBox(g)}${vsBox(g)}${g.m.unc && g.m.unc.length ? `<p class="small" style="margin:8px 0 0">출전 불투명(모델은 출전으로 계산): ${g.m.unc.map(esc).join(', ')}</p>` : ''}`;
+  }).join('')}</div>${posBox(g)}${tsBox(g)}${vsBox(g)}${g.m.unc && g.m.unc.length ? `<p class="small" style="margin:8px 0 0">출전 불투명(모델은 출전으로 계산): ${g.m.unc.map(esc).join(', ')}</p>` : ''}`;
 }
 // 주의·민감·바뀜 표시
 function pkTags(pk, big) {

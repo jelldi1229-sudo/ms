@@ -19,7 +19,9 @@ sh([PY, os.path.join(HERE, "daily_update.py")], HERE)
 sh([PY, "teamstats.py"], MODEL)
 try: subprocess.run([PY, os.path.join(HERE, "nbatrack.py")], cwd=HERE, timeout=150)   # NBA.com 추적 지표 — 막히면 건너뜀
 except Exception as e: print("nbatrack 건너뜀", repr(e))
-subprocess.run([PY, os.path.join(HERE, "guards.py")], cwd=HERE)   # 팀별 1번·2번 유형 (model/guards.json) — 실패해도 계속
+subprocess.run([PY, os.path.join(HERE, "guards.py")], cwd=HERE)
+subprocess.run([PY, os.path.join(HERE, "pbp.py")], cwd=HERE)   # ESPN 경기 기록 집계(새 경기만) — 실패해도 계속
+subprocess.run([PY, os.path.join(HERE, "teamstyle.py")], cwd=HERE)   # 팀 성향 (model/teamstyle.json)   # 팀별 1번·2번 유형 (model/guards.json) — 실패해도 계속
 dates = [kst_date(0), kst_date(1)]
 for i, d in enumerate(dates):
     try: odds.run(d, hours=None if i == 0 else 12)

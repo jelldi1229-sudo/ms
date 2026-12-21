@@ -495,6 +495,27 @@ def guard_view(t, on):   # 오늘 1번·2번(로토와이어 예상 순서, 없�
         out[sl]["ko"] = NK.get(m["n"], m.get("ko") or m["n"]); out[sl]["out"] = _nm(m["n"]) in on
     out["tdef"] = GTDEF.get(t)
     return out
+_TSJ = load(os.path.join(MODEL, "teamstyle.json"), {}) or {}; TSTY = _TSJ.get("teams", {})
+def style_mu(h, a, NH, NA):   # 팀 성향 상성 (검증 전 · 참고) — 한쪽 공격 vs 다른 쪽 수비
+    out = []
+    for at, dt, an, dn, side in ((h, a, NH, NA, "h"), (a, h, NA, NH, "a")):
+        A, D = TSTY.get(at), TSTY.get(dt)
+        if not A or not D: continue
+        ar, dr, am, dm = A["rk"], D["rk"], A["m"], D["m"]; o = "a" if side == "h" else "h"
+        if ar["ast3"] <= 10 and (dr["o_three_fg"] <= 10 or dr["o_ast3"] <= 10): out.append(dict(adv=side, t=f"{an}의 패스로 만드는 3점(어시스트 3점 비중 {am['ast3']*100:.0f}%, {ar['ast3']}위)이 {dn}의 헐렁한 외곽(상대 3점 {dm['o_three_fg']*100:.0f}%)과 맞물림"))
+        elif ar["ast3"] <= 10 and dr["o_three_fg"] >= 21: out.append(dict(adv=o, t=f"{an}의 패스로 만드는 3점을 {dn} 외곽 수비(상대 3점 {dm['o_three_fg']*100:.0f}%)가 잘 막는 편"))
+        if ar["three"] <= 10 and dr["o_three_fg"] >= 21 and ar["ast3"] > 10: out.append(dict(adv=o, t=f"{J(an, '은', '는')} 3점 위주인데 {dn} 외곽 수비가 좋음(상대 3점 {dm['o_three_fg']*100:.0f}%)"))
+        if (ar["rim"] <= 10 or ar["drive"] <= 10) and dr["o_rim_fg"] >= 21: out.append(dict(adv=o, t=f"{an}의 골밑·돌파 공략이 {dn} 골밑 수비(상대 골밑 성공률 {dm['o_rim_fg']*100:.0f}%)에 막힐 수 있음"))
+        elif (ar["rim"] <= 10 or ar["drive"] <= 10) and dr["o_rim_fg"] <= 10: out.append(dict(adv=side, t=f"{an}의 골밑·돌파 공략이 {dn}의 약한 골밑 수비(상대 골밑 성공률 {dm['o_rim_fg']*100:.0f}%)에 먹힘"))
+        if ar["tr"] <= 10 and (dr["o_tr"] <= 10 or dr["tov100"] <= 10): out.append(dict(adv=side, t=f"{an} 속공 기회가 많을 것 — {dn}의 " + " · ".join(x for x in (("전환 수비가 약함" if dr["o_tr"] <= 10 else ""), ("턴오버가 많음" if dr["tov100"] <= 10 else "")) if x)))
+        if ar["pb"] <= 10 and dr["o_orebp"] <= 10: out.append(dict(adv=side, t=f"{an}의 공격 리바운드·풋백(경기당 {am['pb']}번)이 {dn}의 약한 박스아웃(상대 공격 리바운드 {dm['o_orebp']*100:.0f}% 허용)과 맞물림"))
+        if dr["stl100"] <= 8 and ar["tov100"] <= 10: out.append(dict(adv=o, t=f"{dn}의 압박 수비(스틸 {dm['stl100']}개, {dr['stl100']}위)가 {an}의 많은 턴오버와 맞물림 — 경기 흐름은 {dn} 쪽, 다만 시장도 이걸 크게 반영하는 편"))
+    hq, aq = (TSTY.get(h) or {}).get("m", {}).get("q"), (TSTY.get(a) or {}).get("m", {}).get("q")
+    if hq and aq:
+        for i, lab in ((0, "1쿼터"), (2, "3쿼터"), (3, "4쿼터")):
+            if hq[i] >= 2 and aq[i] <= -1: out.append(dict(adv="h", t=f"{lab} 흐름: {J(NH, '은', '는')} {lab} 평균 {hq[i]:+.1f}, {J(NA, '은', '는')} {aq[i]:+.1f}"))
+            elif aq[i] >= 2 and hq[i] <= -1: out.append(dict(adv="a", t=f"{lab} 흐름: {J(NA, '은', '는')} {lab} 평균 {aq[i]:+.1f}, {J(NH, '은', '는')} {hq[i]:+.1f}"))
+    return out
 def narr(t, outs):   # 12/19 총평 그림에서 가져온 근거 — 두 시즌 861경기 검증
     R = _regs_now(t); on = {_nm(x) for x in outs}; nm = lambda p: NK.get(p["name"], p["name"])
     tr = max(R, key=lambda p: p["reb"]) if R else None
@@ -933,6 +954,10 @@ for g in SL["games"]:
     if PA:
         try: PA["nx"] = dict(h=narr(g["home"], OUTS["home"]), a=narr(g["away"], OUTS["away"]))
         except Exception as e: print("narr 실패", gid, repr(e))
+        try:
+            PA["mu"] = style_mu(g["home"], g["away"], KO.get(g["home"], g["home"]), KO.get(g["away"], g["away"]))
+            PA["ts"] = {sd: {k: (TSTY.get(g[k2]) or {}).get(k) for k in ("off", "de", "q")} for sd, k2 in (("h", "home"), ("a", "away"))}
+        except Exception as e: print("팀 성향 실패", gid, repr(e))
     if PA:   # 출전 불투명(데이 투 데이) 주요 선수가 빠지면 픽이 바뀌는지
         if DBT["home"] or DBT["away"]:
             PA2 = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"] + DBT["home"], OUTS["away"] + DBT["away"], _stp(g["home"]), _stp(g["away"]))

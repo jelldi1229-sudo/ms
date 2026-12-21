@@ -870,14 +870,15 @@ for g in SL["games"]:
     try: d_et = (dt.datetime.strptime(sg.get("start"), "%Y-%m-%dT%H:%MZ") - dt.timedelta(hours=5)).date().isoformat()
     except Exception: d_et = D
     LU = lineupform.game_view(g["home"], g["away"], d_et, OUTS["home"], OUTS["away"]) if m else None
-    PA = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"], OUTS["away"]) if m else None
+    _stp = lambda t: [(_full(t, n), "") for _, n, _ in RW[t]["starters"]] if RW.get(t) else None   # 12/21 구조 특징용 오늘 선발 (없으면 모델이 직전 경기 선발 사용)
+    PA = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"], OUTS["away"], _stp(g["home"]), _stp(g["away"])) if m else None
     DBT = {s2: list(dict.fromkeys([p for p in espn_doubt(g[s2]) + rw_doubt(g[s2]) if p not in OUTS[s2]])) for s2 in ("home", "away")}
     if PA:
         try: PA["nx"] = dict(h=narr(g["home"], OUTS["home"]), a=narr(g["away"], OUTS["away"]))
         except Exception as e: print("narr 실패", gid, repr(e))
     if PA:   # 출전 불투명(데이 투 데이) 주요 선수가 빠지면 픽이 바뀌는지
         if DBT["home"] or DBT["away"]:
-            PA2 = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"] + DBT["home"], OUTS["away"] + DBT["away"])
+            PA2 = pickall.predict(g["home"], g["away"], d_et, lines["hv"], lines["tv"], OUTS["home"] + DBT["home"], OUTS["away"] + DBT["away"], _stp(g["home"]), _stp(g["away"]))
             if PA2: PA["doubt"] = dict(who=[NK.get(x, x) for x in DBT["home"] + DBT["away"]], p_ah=PA2["p_ah"])
     PK = make_pick(m, lines, sg.get('start'), gid, None, PA, dict(outs=OUTS, doubt=DBT))
     try: STY = story(g, PA, PK, lines, dict(outs=OUTS, doubt=DBT), LU)

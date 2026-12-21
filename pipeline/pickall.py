@@ -105,8 +105,44 @@ def _mt(H, A, LG, k):
     ph = (H["off" + k] + A["def" + k] - LG + 1) * pc / 100; pa = (A["off" + k] + H["def" + k] - LG - 1) * pc / 100
     return ph - pa, ph + pa, pc
 
+# 12/21 구조 특징(아르마다식 포지션 분석): 오늘 선발 기준 1번 조율(가드 선발 최다 어시스트) · 앞선(가드 상위 2명 득점+1.5×어시) · 골밑(포워드·센터 상위 3명 득점+1.2×리바)
+#   · 최고 선수 · 선발 득점 합 — 선수 기록은 이번 시즌 리그 전체(이적 전 팀 포함) 최근 15경기. 홈−원정.
+#   검증(월별 재학습 860경기, 편한 일정 규칙 후): 53.8% → 54.3% (지난 53.7 → 53.7, 이번 54.2 → 55.6).
+_SF = {}
+def _struct_all():
+    """경기 키(ET 날짜|홈|원정) → 구조 특징 5개. 지난 시즌은 미리 계산한 파일, 이번 시즌은 docs로 계산. 선수 기록 기록(_SF['pl'])도 같이 만든다."""
+    if _SF: return _SF
+    try: F = json.load(open(os.path.join(BACK, "struct_prev.json"), encoding="utf-8"))
+    except Exception: F = {}
+    docs = []
+    for f in glob.glob(os.path.join(BACK, "docs", "*.json")):
+        try: x = json.load(open(f, encoding="utf-8"))
+        except Exception: continue
+        if x.get("status") == "closed" and isinstance(x.get("ps"), dict): docs.append(x)
+    docs.sort(key=lambda x: x["start"]); pl = collections.defaultdict(list)
+    for x in docs:
+        try: d = (dt.datetime.strptime(x["start"], "%Y-%m-%dT%H:%MZ") - dt.timedelta(hours=5)).date().isoformat()
+        except Exception: continue
+        st = {t: [(p["n"], (p.get("pos") or "")[:1]) for p in x["ps"].get(t, []) if p.get("starter") and p.get("played")] for t in (x["home"], x["away"])}
+        v = _struct_diff(st[x["home"]], st[x["away"]], pl)
+        if v: F[f'{d}|{x["home"]}|{x["away"]}'] = v
+        for t in (x["home"], x["away"]):
+            for p in x["ps"].get(t, []):
+                if p.get("played") and p.get("min"): pl[p["n"]].append((p.get("pts") or 0, p.get("ast") or 0, p.get("reb") or 0, (p.get("pos") or "")[:1]))
+    _SF.update(F=F, pl=pl); return _SF
+def _struct_side(st, pl):
+    av = lambda L, k: sum(x[k] for x in L[-15:]) / len(L[-15:])
+    q = [(pos or (pl[n][-1][3] if pl.get(n) else ""), pl[n]) for n, pos in st if len(pl.get(n, [])) >= 3]
+    if len(q) < 4: return None
+    gs = [L for pos, L in q if pos == "G"]; fs = [L for pos, L in q if pos in ("F", "C")]
+    return [max([av(L, 1) for L in gs], default=0), sum(sorted([av(L, 0) + 1.5 * av(L, 1) for L in gs], reverse=True)[:2]),
+            sum(sorted([av(L, 0) + 1.2 * av(L, 2) for L in fs], reverse=True)[:3]), max(av(L, 0) + 1.5 * av(L, 1) + 1.2 * av(L, 2) for _, L in q), sum(av(L, 0) for _, L in q)]
+def _struct_diff(sth, sta, pl):
+    h, a = _struct_side(sth, pl), _struct_side(sta, pl)
+    return [round(h[i] - a[i], 3) for i in range(5)] if h and a else None
 AH_NAMES = ["핸디", "라인업 기준 예상−라인", "시즌 기준 예상−라인", "홈/원정 성적 차", "휴식일 차", "홈 백투백", "원정 백투백", "홈 4일3경기", "원정 4일3경기", "홈 연승연패", "원정 연승연패",
-            "최근5 승률 차", "홈 최근 커버", "원정 최근 커버", "홈 결장", "원정 결장", "기복 합", "홈 공격 상성", "원정 공격 상성", "페이스 차", "페인트존 상성"]
+            "최근5 승률 차", "홈 최근 커버", "원정 최근 커버", "홈 결장", "원정 결장", "기복 합", "홈 공격 상성", "원정 공격 상성", "페이스 차", "페인트존 상성",
+            "1번 조율 차", "앞선 차", "골밑 차", "최고 선수 차", "선발 득점 차"]
 # 근거 그림 (추천 판단용). 그림 안 근거를 합쳐서 픽 쪽(+)이면 받침, 반대(−)면 반대 그림.
 # 추천 (12/17 업그레이드): 받침 그림 5개 이상, 또는 받침 4개 이상 + 받침 무게가 반대 무게의 2배 이상.
 # 검증(처음 보는 2시즌 845경기): 추천 196경기 58.7%(지난 57.6%, 이번 62.2%) · 추천 아님 649경기 50.1%.
@@ -129,6 +165,16 @@ def _fo(H, A, LG, sp, tot):
     return [tot, tM - tot, tS - tot, pM, H["b2b"] + A["b2b"], H["rest"] + A["rest"], H["ou10"], A["ou10"], H["miss"] + A["miss"], H["sdM"] + A["sdM"], H["streak"] + A["streak"], abs(sp or 0),
             h3(H, A) + h3(A, H), H["vo"] + A["vd"] - 2 * LG]
 
+_LS = {}
+def _last_starters(T):
+    if not _LS:
+        for f in glob.glob(os.path.join(BACK, "docs", "*.json")):
+            try: x = json.load(open(f, encoding="utf-8"))
+            except Exception: continue
+            if x.get("status") != "closed" or not isinstance(x.get("ps"), dict): continue
+            for t in (x["home"], x["away"]):
+                if t not in _LS or x["start"] > _LS[t][0]: _LS[t] = (x["start"], [(p["n"], (p.get("pos") or "")[:1]) for p in x["ps"].get(t, []) if p.get("starter") and p.get("played")])
+    return (_LS.get(T) or ("", []))[1]
 def _comfy(H):   # 편한 일정: 직전 경기가 홈이고 2일 이상 쉬고 다시 홈 (검증 156경기 홈 핸디 92승 59%)
     return int(H["rest"] >= 2 and H["prevhome"] == 1)
 
@@ -145,7 +191,7 @@ def _train():
         H = E.team(g["s"], g["h"], g["d"], set(g["ph"]), True); A = E.team(g["s"], g["a"], g["d"], set(g["pa"]), False)
         if H and A and g["sp"] is not None and g["tot"] is not None and len(E.SR[g["s"]]) >= 25:
             LG = E.LG(g["s"])
-            XA.append(_fa(H, A, LG, g["sp"])); XO.append(_fo(H, A, LG, g["sp"], g["tot"]))
+            XA.append(_fa(H, A, LG, g["sp"]) + (_struct_all()["F"].get(f'{g["d"]}|{g["h"]}|{g["a"]}') or [0.0] * 5)); XO.append(_fo(H, A, LG, g["sp"], g["tot"]))
             ya.append(g["hp"] - g["ap"] + g["sp"]); yo.append(g["hp"] + g["ap"] - g["tot"]); D.append(g["d"]); S.append(g["s"]); CF.append(_comfy(H))
         E.add(g)
     XA, XO, ya, yo, D, S, CF = map(np.array, (XA, XO, ya, yo, D, S, CF)); mon = np.array([d[:7] for d in D])
@@ -167,7 +213,7 @@ def _train():
     _C.update(E=E, wf=rec, n=int(len(ya)))
     return _C
 
-def predict(home, away, date_et, hv, tv, outs_h=(), outs_a=()):
+def predict(home, away, date_et, hv, tv, outs_h=(), outs_a=(), st_h=None, st_a=None):
     """홈 커버 확률·오버 확률과 근거. 계산 못 하면 None."""
     try:
         c = _train(); E = c["E"]; s = "cur"
@@ -179,7 +225,11 @@ def predict(home, away, date_et, hv, tv, outs_h=(), outs_a=()):
             return {n for n, k in pl.items() if (k >= 2 or n in last) and n not in set(outs)}
         H = E.team(s, home, date_et, avail(home, outs_h), True); A = E.team(s, away, date_et, avail(away, outs_a), False)
         if not H or not A or hv is None or tv is None: return None
-        LG = E.LG(s); xa = np.array([_fa(H, A, LG, hv)]); xo = np.array([_fo(H, A, LG, hv, tv)])
+        SF = _struct_all(); pl = SF["pl"]
+        sth = st_h or _last_starters(home); sta = st_a or _last_starters(away)
+        sth = [(n, p) for n, p in sth if n not in set(outs_h)]; sta = [(n, p) for n, p in sta if n not in set(outs_a)]
+        xs = _struct_diff(sth, sta, pl) or [0.0] * 5
+        LG = E.LG(s); xa = np.array([_fa(H, A, LG, hv) + xs]); xo = np.array([_fo(H, A, LG, hv, tv)])
         pa_ = float(c["m_ah"].predict_proba(xa)[0, 1]); po_ = float(c["m_ou"].predict_proba(xo)[0, 1])
         # 근거: 표준화 값 × 계수 → 홈 커버 쪽(+)/원정 쪽(−) 기여 큰 순
         mdl = c["m_ah"]; z = mdl[0].transform(xa)[0] * mdl[-1].coef_[0]

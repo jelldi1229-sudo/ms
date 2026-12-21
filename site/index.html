@@ -603,7 +603,7 @@ function tsBox(g) {   // 팀 성향(공격·수비 스타일)과 상성 — ESPN
   const mu = (pa.mu || []).map(m => `<div class="small" style="margin-top:2px">· <b style="color:var(--blue)">${esc(m.adv === 'h' ? g.h.n : g.a.n)} 쪽</b> ${esc(m.t)}</div>`).join('');
   return `<section class="card pad col" style="gap:6px;margin-top:12px"><div style="display:flex;align-items:center;gap:8px"><span class="tag dark">성향</span><strong style="font-size:15px">팀 성향과 상성</strong></div>
     <span class="small">이번 시즌 경기 기록(플레이 하나하나)으로 계산 · 순위는 30팀 중 · 속공 = 공을 뺏거나 수비 리바운드 뒤 8초 안 슛 · 골밑 = 1.2m 안</span>
-    ${one('a')}${one('h')}${mu ? `<div style="margin-top:6px"><b style="font-size:13px">공격 vs 수비 상성</b> <span class="small">검증 전 · 참고만</span>${mu}</div>` : ''}</section>`;
+    ${one('a')}${one('h')}${mu ? `<div style="margin-top:6px"><b style="font-size:13px">공격 vs 수비 상성</b> <span class="small">두 시즌 검증: 유리한 쪽이 이긴 비율은 58~62%로 높지만 핸디는 48~52%로 반반 — 시장이 이미 라인에 넣음. 경기 흐름 설명용</span>${mu}</div>` : ''}</section>`;
 }
 function posBox(g) {
   const nx = g.m && g.m.pa && g.m.pa.nx; if (!nx || !nx.h || !nx.a || !nx.h.sc || !nx.a.sc) return '';

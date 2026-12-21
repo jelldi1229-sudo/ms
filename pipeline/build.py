@@ -568,6 +568,12 @@ def sel_score(ah, pa):
     _ml2, _ol2 = (me_ or {}).get("ls"), (op_ or {}).get("ls")
     if _ml2 and _ol2 and _ol2["bc"] - _ml2["bc"] >= 16.1: plus.append([f"상대 앞선({'·'.join(_ol2['bcn'])})이 이름값으로 크게 앞섬 — 시장이 이런 이름값을 과하게 반영하는 편", "59.3%"])
     if me_ and (me_.get("stc") or 0) >= 2: minus.append([f"우리 선발이 지난 경기와 {me_['stc']}명 다름", "47.5%"])
+    _mt, _ot = (pa.get("ts") or {}).get(sd), (pa.get("ts") or {}).get("a" if sd == "h" else "h")   # 12/21 팀 성향 검증(두 시즌 1404경기): 3쿼터 강한 팀 vs 약한 팀 → 강한 쪽 핸디 39.3%(39.5·38.7)
+    _mq = ((TSTY.get(pa.get("_tm", {}).get(sd)) or {}).get("m") or {}).get("q") if pa.get("_tm") else None
+    _oq = ((TSTY.get(pa.get("_tm", {}).get("a" if sd == "h" else "h")) or {}).get("m") or {}).get("q") if pa.get("_tm") else None
+    if _mq and _oq:
+        if _mq[2] >= 2 and _oq[2] <= -1: minus.append([f"우리가 3쿼터에 강한 팀(평균 {_mq[2]:+.1f}), 상대는 약한 팀({_oq[2]:+.1f}) — 이긴 적은 많아도 핸디는 자주 못 넘음", "39.3%"])
+        elif _oq[2] >= 2 and _mq[2] <= -1: plus.append([f"상대가 3쿼터에 강한 팀(평균 {_oq[2]:+.1f}), 우리는 약한 팀({_mq[2]:+.1f}) — 시장이 상대를 비싸게 침", "60.7%"])
     _mg, _og = (me_ or {}).get("gd") or {}, (op_ or {}).get("gd") or {}   # 12/21 1·2번 유형 검증(두 시즌, 우리 픽 기준) — 보여만 줌
     _mp, _ms, _os = _mg.get("pg"), _mg.get("sg"), _og.get("sg")
     _odf = (op_ or {}).get("df") or {}
@@ -957,6 +963,7 @@ for g in SL["games"]:
         try:
             PA["mu"] = style_mu(g["home"], g["away"], KO.get(g["home"], g["home"]), KO.get(g["away"], g["away"]))
             PA["ts"] = {sd: {k: (TSTY.get(g[k2]) or {}).get(k) for k in ("off", "de", "q")} for sd, k2 in (("h", "home"), ("a", "away"))}
+            PA["_tm"] = {"h": g["home"], "a": g["away"]}
         except Exception as e: print("팀 성향 실패", gid, repr(e))
     if PA:   # 출전 불투명(데이 투 데이) 주요 선수가 빠지면 픽이 바뀌는지
         if DBT["home"] or DBT["away"]:

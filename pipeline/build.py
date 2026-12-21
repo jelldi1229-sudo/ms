@@ -353,6 +353,28 @@ def _regs_now(t):   # 12/21: 검증 때와 같은 기준 — 최근 10경기 중
         for x in d["ps"].get(t, []):
             if x.get("played") and (x.get("min") or 0) > 0: cnt[_nm(x["n"])] = cnt.get(_nm(x["n"]), 0) + 1
     return [p for p in _regs(t) if cnt.get(_nm(p["name"]), 0) >= 4]
+def lineup_struct(t, outs):
+    """12/21 구조 분석(두 시즌 검증): 오늘 선발 기준 1번 조율(가드 선발 중 최근 10경기 어시스트 최다)과 앞선 이름값(가드 선발 상위 2명 득점+1.5×어시스트)."""
+    G = [d for d in DOCS if t in d["teams"] and d.get("status") == "closed" and isinstance(d.get("ps"), dict)][-10:]
+    if len(G) < 5: return None
+    P = {}
+    for d in G:
+        for x in d["ps"].get(t, []):
+            if x.get("played") and (x.get("min") or 0) > 0:
+                q = P.setdefault(_nm(x["n"]), [x["n"], 0, 0., 0., ""]); q[1] += 1; q[2] += x.get("pts", 0); q[3] += x.get("ast", 0); q[4] = (x.get("pos") or q[4] or "")[:1]
+    av = {k: (v[0], v[2] / v[1], v[3] / v[1]) for k, v in P.items() if v[1] >= 2}
+    pos = {k: v[4] for k, v in P.items() if v[4]}   # 박스스코어 포지션(트레이드로 온 선수도 있음)
+    pos.update({_nm(p["name"]): (p.get("pos") or "")[:1] for p in PL.get(t, {}).get("players", []) if p.get("pos") and _nm(p["name"]) not in pos})
+    r = RW.get(t); on = {_nm(x) for x in outs}
+    if r: st = [_nm(_full(t, n)) for _, n, _ in r["starters"]]
+    else:
+        last = [x for x in G[-1]["ps"].get(t, []) if x.get("starter")]; st = [_nm(x["n"]) for x in last]
+    st = [n for n in st if n in av and n not in on]
+    gs = [n for n in st if pos.get(n) == "G"]
+    if not gs: return None
+    pg = max(gs, key=lambda n: av[n][2]); bc = sorted(gs, key=lambda n: -(av[n][1] + 1.5 * av[n][2]))[:2]
+    ko = lambda n: NK.get(av[n][0], av[n][0])
+    return dict(pg=[ko(pg), round(av[pg][2], 1)], bc=round(sum(av[n][1] + 1.5 * av[n][2] for n in bc), 1), bcn=[ko(n) for n in bc])
 def narr(t, outs):   # 12/19 총평 그림에서 가져온 근거 — 두 시즌 861경기 검증
     R = _regs_now(t); on = {_nm(x) for x in outs}; nm = lambda p: NK.get(p["name"], p["name"])
     tr = max(R, key=lambda p: p["reb"]) if R else None
@@ -366,7 +388,9 @@ def narr(t, outs):   # 12/19 총평 그림에서 가져온 근거 — 두 시즌
     if r and G:
         last = {_nm(x["n"]) for x in G[-1]["ps"].get(t, []) if x.get("starter")}
         stc = sum(1 for _, n, _ in r["starters"] if _nm(_full(t, n)) not in last)
-    return dict(big=big, out=out, top=[nm(top), round(top["pts"], 1)] if top else None, o3=round(o3m / o3a, 3) if o3a else None, stc=stc)
+    try: ls = lineup_struct(t, outs)
+    except Exception as e: print("구조 계산 실패", t, repr(e)); ls = None
+    return dict(big=big, out=out, top=[nm(top), round(top["pts"], 1)] if top else None, o3=round(o3m / o3a, 3) if o3a else None, stc=stc, ls=ls)
 def sel_score(ah, pa):
     """골라 보기 점수 (12/19): 좋은 근거 수 − 피할 근거 수. 근거마다 두 시즌(861경기) 모두 같은 방향인 것만.
     점수 3 이상 78.4%(37) · 2 이상 67.2%(186) · 1 54.9% · 0 50.4% · −1 이하 41.9%(155). 같은 경기들로 찾은 근거라 실제 기록으로 확인 중."""
@@ -386,12 +410,18 @@ def sel_score(ah, pa):
     if dog and 5.5 <= a < 7.5: bad.append(["플핸 6~7점", "45.7%"])
     if miss[i] >= 71.6: bad.append(["우리 쪽 결장 많음", "48.0%"])
     if top == "흐름": bad.append(["최근 흐름이 가장 큰 받침", "47.5%"])
+    _nx = pa.get("nx") or {}; _me, _op = (_nx.get("h"), _nx.get("a")) if sd == "h" else (_nx.get("a"), _nx.get("h"))
+    _ml, _ol = (_me or {}).get("ls"), (_op or {}).get("ls")
+    if _ml and _ol and _ml["pg"][1] - _ol["pg"][1] >= 2.2:   # 12/21 추가: 고를 경기 154→196경기, 적중 71.4% 그대로
+        good.append([f"1번 경기 조율 우위({_ml['pg'][0]} 어시스트 {_ml['pg'][1]} vs {_ol['pg'][0]} {_ol['pg'][1]})", "60.7%"])
     nx = pa.get("nx") or {}; me_, op_ = (nx.get("h"), nx.get("a")) if sd == "h" else (nx.get("a"), nx.get("h"))
     if me_ and me_.get("big"): bad.append([f"우리 쪽 센터·리바운드 1위 결장({', '.join(me_['big'])})", "46.5%"])   # 12/19 추가: 고를 경기 67.0→71.4% (두 시즌 모두 오름)
     plus, minus = [], []   # 등급엔 안 넣고 보여만 주는 근거 (넣으면 고를 경기 적중이 오히려 내려감)
     if me_ and me_.get("o3") is not None and me_["o3"] < 0.337: plus.append([f"3점 수비가 좋음(상대 3점 {me_['o3'] * 100:.1f}% 허용)", "61.6%"])
     if op_ and op_.get("top") and op_["top"][1] < 20.78: plus.append([f"상대에 20점대 득점원이 없음(최다 {op_['top'][0]} {op_['top'][1]}점)", "62.0%"])
     if op_ and me_ and len(op_.get("out") or []) >= 2 and not me_.get("out"): minus.append([f"상대 주전급 {len(op_['out'])}명 결장 — 라인에 이미 과하게 반영되는 경우가 많음", "46.9%"])
+    _ml2, _ol2 = (me_ or {}).get("ls"), (op_ or {}).get("ls")
+    if _ml2 and _ol2 and _ol2["bc"] - _ml2["bc"] >= 16.1: plus.append([f"상대 앞선({'·'.join(_ol2['bcn'])})이 이름값으로 크게 앞섬 — 시장이 이런 이름값을 과하게 반영하는 편", "59.3%"])
     if me_ and (me_.get("stc") or 0) >= 2: minus.append([f"우리 선발이 지난 경기와 {me_['stc']}명 다름", "47.5%"])
     tier = "pick" if len(good) >= 2 and not bad else ("avoid" if bad else "mid")   # 12/19: 피할 근거는 하나만 있어도 깎임 → 고를 경기 = 좋은 2+ & 피할 0 (빅맨 결장 추가 후 154경기 71.4%), 피할 경기 = 피할 1+
     return dict(score=len(good) - len(bad), good=good, bad=bad, tier=tier, plus=plus, minus=minus)

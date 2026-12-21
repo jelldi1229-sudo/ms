@@ -187,7 +187,7 @@ html[data-theme=dark] input,html[data-theme=dark] select{background:#0f1830;colo
 html[data-theme=dark] .form span{background:#34456a}
 @media(max-width:640px){.hd .pill{display:none}#themeBtn .tl{display:none}.hd{gap:8px 12px}}
 #themeBtn{border:1px solid var(--bd);background:var(--card);color:var(--sub);border-radius:999px;height:32px;min-width:32px;padding:0 10px;font-size:13px;display:inline-flex;align-items:center;gap:5px}
-</style>
+.tbl{border-collapse:collapse}.tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}</style>
 </head>
 <body>
 <header><div class="wrap hd">
@@ -560,6 +560,19 @@ function liveInj(t) {   // ESPN 실시간 명단 + 우리 선수 기록(출전�
     min: r ? r[1] : 0, pts: r ? r[2] : 0, rot: !!(r && r[1] >= 15), date: i.date, fresh: Date.now() - Date.parse(i.date) < 24 * 3600e3, txt: i.txt }; })
     .sort((x, y) => (y.st === '결장') - (x.st === '결장') || y.min - x.min);
 }
+function posBox(g) {
+  const nx = g.m && g.m.pa && g.m.pa.nx; if (!nx || !nx.h || !nx.a || !nx.h.sc || !nx.a.sc) return '';
+  const A = nx.a.sc.slots, H = nx.h.sc.slots, val = x => x && !x.na ? x.pts + 1.2 * x.reb + 1.5 * x.ast : 0;
+  const rk = x => { if (!x || !x.rk) return ''; const r = x.rk, b = []; if (r.pts && r.pts[0] <= 15) b.push(`${x.grp} 득점 ${r.pts[0]}위`); if (r.ast && r.ast[0] <= 15) b.push(`${x.grp} 어시 ${r.ast[0]}위`); if (r.reb && r.reb[0] <= 10) b.push(`${x.grp} 리바 ${r.reb[0]}위`); return b.join(' · '); };
+  const cell = x => !x ? '-' : x.na ? esc(x.n) : `<b>${esc(x.n)}</b>${x.out ? ' <span class="tag red" style="font-size:10px">결장</span>' : ''}<br><span class="small">${x.pts}점 ${x.reb}리바 ${x.ast}어시${x.frm && x.frm.length ? ` · ${x.frm.map(esc).join('·')}에서 이적` : ''}</span>${rk(x) ? `<br><span class="small" style="color:#0f9d58">${rk(x)}</span>` : ''}`;
+  const rows = [1, 2, 3, 4, 5].map(i => { const a = A.find(x => x.s === i), h = H.find(x => x.s === i), d = val(a) - val(h);
+    return `<tr><td style="text-align:center;font-weight:700">${i}번</td><td style="${d > 8 ? 'background:var(--okbg)' : ''}">${cell(a)}</td><td style="text-align:center">${d > 8 ? '◀' : d < -8 ? '▶' : '='}</td><td style="${d < -8 ? 'background:var(--okbg)' : ''}">${cell(h)}</td></tr>`; }).join('');
+  const df = (t, x) => x ? `${esc(t)} 수비: 상대 3점 시도 비중 ${x.o3r}%(${x.o3r_rk}위) · 3점 허용률 ${x.o3p}%(${x.o3p_rk}위) · 페인트존 실점 ${x.opaint}(${x.opaint_rk}위) · 턴오버 유도 ${x.ftov}(${x.ftov_rk}위) · 공격 리바운드 허용 ${x.ooreb}(${x.ooreb_rk}위)` : '';
+  return `<section class="card pad col" style="gap:6px;margin-top:12px"><div style="display:flex;align-items:center;gap:8px"><span class="tag dark">구조</span><strong style="font-size:15px">포지션별 맞대결 (이번 시즌 전체 기록, 이적 전 팀 포함)</strong></div>
+    <span class="small">${esc(g.a.n)}: ${esc(nx.a.sc.src)} · ${esc(g.h.n)}: ${esc(nx.h.sc.src)} · 초록 칸 = 득점·리바·어시를 합쳐 크게 앞서는 쪽 · 순위는 같은 포지션(가드·포워드·센터) 10경기·20분 이상 선수 중</span>
+    <div style="overflow-x:auto"><table class="tbl" style="width:100%;font-size:13px"><thead><tr><th></th><th>${esc(g.a.n)}</th><th></th><th>${esc(g.h.n)}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="small" style="line-height:1.6">${df(g.a.n, nx.a.df)}<br>${df(g.h.n, nx.h.df)}<br>수비 순위: 1위 = 가장 적게 허용 / 턴오버는 1위 = 가장 많이 뺏음</div></section>`;
+}
 function vsBox(g) {
   const H = g.h.vs, A = g.a.vs; if (!H || !A) return '';
   const r = x => x ? `${x.w}승 ${x.l}패 · 득실 ${x.m > 0 ? '+' : ''}${x.m}${x.rk ? ` (${x.rk}위)` : ''} · ${x.pf}득점 ${x.pa}실점` : '-';
@@ -598,7 +611,7 @@ function injTab(g) {
       ${t.joined ? `<div style="font-size:13px;background:var(--hint);border-radius:6px;padding:8px 10px;line-height:1.6"><b>최근 이적해 와서 뛴 선수</b>${t.joined.map(x => `<br>${esc(x.n)} (${esc(x.frm)}에서) · ${esc(x.since)}부터 ${x.gp}경기 ${x.w}승 ${x.l}패<br><span class="small">${x.games.map(gm => esc(gm.d) + ' ' + esc(gm.opp) + ' ' + esc(gm.sc) + ' · ' + gm.pts + '점' + (gm.st ? '' : '(벤치)')).join(' / ')}</span>`).join('')}</div>` : ''}
       ${warn}${rows || '<div class="small" style="font-size:14px">결장자 없음</div>'}
       ${im && im.length ? `<div style="font-size:12px;background:var(--hint);border-radius:6px;padding:8px 10px">모델 반영 · ${im.map(x => esc(x[0]) + '(' + x[1] + '%) ' + esc(x[2])).join(', ')}</div>` : ''}</section>`;
-  }).join('')}</div>${vsBox(g)}${g.m.unc && g.m.unc.length ? `<p class="small" style="margin:8px 0 0">출전 불투명(모델은 출전으로 계산): ${g.m.unc.map(esc).join(', ')}</p>` : ''}`;
+  }).join('')}</div>${posBox(g)}${vsBox(g)}${g.m.unc && g.m.unc.length ? `<p class="small" style="margin:8px 0 0">출전 불투명(모델은 출전으로 계산): ${g.m.unc.map(esc).join(', ')}</p>` : ''}`;
 }
 // 주의·민감·바뀜 표시
 function pkTags(pk, big) {

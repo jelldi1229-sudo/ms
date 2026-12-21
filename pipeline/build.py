@@ -353,6 +353,77 @@ def _regs_now(t):   # 12/21: 검증 때와 같은 기준 — 최근 10경기 중
         for x in d["ps"].get(t, []):
             if x.get("played") and (x.get("min") or 0) > 0: cnt[_nm(x["n"])] = cnt.get(_nm(x["n"]), 0) + 1
     return [p for p in _regs(t) if cnt.get(_nm(p["name"]), 0) >= 4]
+_PS = {}
+def _pseason():
+    """이번 시즌 선수 전체 기록(이적 전 팀 포함) + 포지션별 리그 순위 (10경기·20분 이상)."""
+    if _PS: return _PS
+    A = {}
+    for d in DOCS:
+        if d.get("status") != "closed" or not isinstance(d.get("ps"), dict): continue
+        for tm, L in d["ps"].items():
+            for x in L:
+                if not (x.get("played") and (x.get("min") or 0) > 0): continue
+                q = A.setdefault(_nm(x["n"]), dict(n=x["n"], pos=(x.get("pos") or "")[:1], gp=0, min=0., pts=0., reb=0., ast=0., stl=0., blk=0., tpm=0., tpa=0., fgm=0., fga=0., tov=0., teams=[]))
+                q["gp"] += 1
+                for k in ("min", "pts", "ast", "stl", "blk", "tpm", "tpa", "fgm", "fga", "tov"): q[k] += x.get(k) or 0
+                q["reb"] += (x.get("reb") or 0); q["pos"] = (x.get("pos") or q["pos"])[:1]
+                if not q["teams"] or q["teams"][-1] != tm: q["teams"].append(tm)
+    for q in A.values():
+        g = q["gp"]
+        for k in ("min", "pts", "reb", "ast", "stl", "blk", "tpm", "tov"): q[k] = round(q[k] / g, 1)
+        q["tp"] = round(q["tpm"] * g / q["tpa"] * 100, 1) if q["tpa"] else None; q["fg"] = round(q["fgm"] / q["fga"] * 100, 1) if q["fga"] else None
+    Q = [q for q in A.values() if q["gp"] >= 10 and q["min"] >= 20]
+    grp = lambda p: "가드" if p == "G" else "센터" if p == "C" else "포워드"
+    for gname in ("가드", "포워드", "센터"):
+        L = [q for q in Q if grp(q["pos"]) == gname]
+        for k in ("pts", "ast", "reb", "stl", "blk"):
+            for i, q in enumerate(sorted(L, key=lambda q: -q[k])): q.setdefault("rk", {})[k] = [i + 1, len(L)]
+    for i, q in enumerate(sorted(Q, key=lambda q: -q["pts"])): q.setdefault("rk", {})["lg_pts"] = [i + 1, len(Q)]
+    for q in A.values(): q["grp"] = grp(q["pos"])
+    _PS.update(A); return _PS
+_TD = {}
+def team_def():
+    """팀 수비 스타일: 상대 3점 시도 비중·성공률, 페인트존 실점, 턴오버 유도, 공격 리바운드 허용 — 30팀 순위(1=가장 적게 허용/가장 많이 뺏음)."""
+    if _TD: return _TD
+    S = {}
+    for d in DOCS:
+        if d.get("status") != "closed" or not isinstance(d.get("ts"), dict) or len(d["ts"]) != 2: continue
+        a, b = list(d["ts"])
+        for me, op in ((a, b), (b, a)):
+            o = d["ts"][op]; q = S.setdefault(me, dict(g=0, tpa=0, fga=0, tpm=0, paint=0, tov=0, oreb=0, pts=0))
+            q["g"] += 1; q["tpa"] += o.get("tpa", 0); q["fga"] += o.get("fga", 0); q["tpm"] += o.get("tpm", 0); q["paint"] += o.get("paint", 0) or 0
+            q["tov"] += o.get("tov", 0); q["oreb"] += o.get("oreb", 0); q["pts"] += o.get("pts", 0)
+    V = {t: dict(o3r=q["tpa"] / q["fga"], o3p=q["tpm"] / q["tpa"] if q["tpa"] else 0, opaint=q["paint"] / q["g"], ftov=q["tov"] / q["g"], ooreb=q["oreb"] / q["g"]) for t, q in S.items() if q["g"] >= 5}
+    for k, rev in (("o3r", False), ("o3p", False), ("opaint", False), ("ftov", True), ("ooreb", False)):
+        for i, t in enumerate(sorted(V, key=lambda t: -V[t][k] if rev else V[t][k])): V[t][k + "_rk"] = i + 1
+    for t in V:
+        v = V[t]; V[t] = dict(o3r=round(v["o3r"] * 100, 1), o3r_rk=v["o3r_rk"], o3p=round(v["o3p"] * 100, 1), o3p_rk=v["o3p_rk"], opaint=round(v["opaint"], 1), opaint_rk=v["opaint_rk"],
+                              ftov=round(v["ftov"], 1), ftov_rk=v["ftov_rk"], ooreb=round(v["ooreb"], 1), ooreb_rk=v["ooreb_rk"])
+    _TD.update(V); return _TD
+def scout(t, outs):
+    """포지션별(1~5번) 오늘 선발 평가 — 이적 선수도 시즌 전체(이전 팀 포함) 기록과 포지션 리그 순위."""
+    PS = _pseason(); on = {_nm(x) for x in outs}; r = RW.get(t); slots = []
+    if r:
+        mp = {"PG": 1, "SG": 2, "SF": 3, "PF": 4, "C": 5, "G": 2, "F": 3}
+        for i, (ps_, n, _) in enumerate(r["starters"]): slots.append((mp.get(ps_, i + 1), _nm(_full(t, n)), n))
+    else:
+        G = [d for d in DOCS if t in d["teams"] and d.get("status") == "closed" and isinstance(d.get("ps"), dict)]
+        if not G: return None
+        st = [x for x in G[-1]["ps"].get(t, []) if x.get("starter")]
+        gs = sorted([x for x in st if (x.get("pos") or "")[:1] == "G"], key=lambda x: -(PS.get(_nm(x["n"]), {}).get("ast") or 0))
+        fs = sorted([x for x in st if (x.get("pos") or "")[:1] == "F"], key=lambda x: (PS.get(_nm(x["n"]), {}).get("reb") or 0))
+        cs = [x for x in st if (x.get("pos") or "")[:1] == "C"]
+        order = gs + fs + cs
+        slots = [(i + 1, _nm(x["n"]), x["n"]) for i, x in enumerate(order[:5])]
+    out = []
+    for sl, key, raw in slots:
+        q = PS.get(key)
+        if not q: out.append(dict(s=sl, n=NK.get(raw, raw), na=True)); continue
+        frm = [KO.get(x, x) for x in q["teams"][:-1]] if len(q["teams"]) > 1 else []
+        out.append(dict(s=sl, n=NK.get(q["n"], q["n"]), out=key in on, gp=q["gp"], min=q["min"], pts=q["pts"], reb=q["reb"], ast=q["ast"], stl=q["stl"], blk=q["blk"], tp=q["tp"], fg=q["fg"],
+                        grp=q["grp"], rk=q.get("rk"), frm=frm))
+    stt = str((r or {}).get("status", ""))
+    return dict(src=("로토와이어 " + ("확정" if ("onfirm" in stt or "확정" in stt) else "예상") + " 선발") if r else "직전 경기 선발", slots=out)
 def lineup_struct(t, outs):
     """12/21 구조 분석(두 시즌 검증): 오늘 선발 기준 1번 조율(가드 선발 중 최근 10경기 어시스트 최다)과 앞선 이름값(가드 선발 상위 2명 득점+1.5×어시스트)."""
     G = [d for d in DOCS if t in d["teams"] and d.get("status") == "closed" and isinstance(d.get("ps"), dict)][-10:]
@@ -388,9 +459,11 @@ def narr(t, outs):   # 12/19 총평 그림에서 가져온 근거 — 두 시즌
     if r and G:
         last = {_nm(x["n"]) for x in G[-1]["ps"].get(t, []) if x.get("starter")}
         stc = sum(1 for _, n, _ in r["starters"] if _nm(_full(t, n)) not in last)
+    try: sc = scout(t, outs)
+    except Exception as e: print("포지션 평가 실패", t, repr(e)); sc = None
     try: ls = lineup_struct(t, outs)
     except Exception as e: print("구조 계산 실패", t, repr(e)); ls = None
-    return dict(big=big, out=out, top=[nm(top), round(top["pts"], 1)] if top else None, o3=round(o3m / o3a, 3) if o3a else None, stc=stc, ls=ls)
+    return dict(big=big, out=out, top=[nm(top), round(top["pts"], 1)] if top else None, o3=round(o3m / o3a, 3) if o3a else None, stc=stc, ls=ls, sc=sc, df=team_def().get(t))
 def sel_score(ah, pa):
     """골라 보기 점수 (12/19): 좋은 근거 수 − 피할 근거 수. 근거마다 두 시즌(861경기) 모두 같은 방향인 것만.
     점수 3 이상 78.4%(37) · 2 이상 67.2%(186) · 1 54.9% · 0 50.4% · −1 이하 41.9%(155). 같은 경기들로 찾은 근거라 실제 기록으로 확인 중."""

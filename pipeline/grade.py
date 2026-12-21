@@ -182,6 +182,47 @@ if BT:
             e["ou"] = dict(gap=r["t"] - r["tv"], w=None if res == 0 else (res > 0) == (side == "o"))
         be.append(e)
     report["pk_bt"] = dict(n=len(be), ah=pk_sum(be, "ah"), ou=pk_sum(be, "ou"), b_ah=pk_buckets(be, "ah"), b_ou=pk_buckets(be, "ou"))
+# ---- 총평 픽(분석가 눈) vs 모델 픽: 같은 경기끼리 비교 ----
+EYEF = os.path.join(MODEL, "eye_log.json"); EL = load(EYEF, {}) or {}
+TM = load(os.path.join(MODEL, "talk_manual.json"), {}) or {}
+for r in log:
+    k = f"{r['date']}|{r['id']}"
+    ey = ((TM.get(r["date"]) or {}).get("eye") or {}).get(r["id"])
+    if not ey or k in EL: continue
+    am, at = r["fh"] - r["fa"], r["fh"] + r["fa"]; pk = r.get("pick") or {}; x = dict(date=r["date"], id=r["id"], g=f"{r['away']}@{r['home']}", f=f"{r['fa']}-{r['fh']}", kind=ey.get("kind"))
+    a = ey.get("ah")
+    if a and a.get("hv") is not None:
+        res = am + a["hv"]; x["ah"] = dict(side=a["side"], hv=a["hv"], w=None if res == 0 else (res > 0) == (a["side"] == "h"), cov=None if res == 0 else ("h" if res > 0 else "a"))
+    o = ey.get("ou")
+    if o and o.get("tv") is not None:
+        res = at - o["tv"]; x["ou"] = dict(side=o["side"], tv=o["tv"], w=None if res == 0 else (res > 0) == (o["side"] == "o"), cov=None if res == 0 else ("o" if res > 0 else "u"))
+    x["items"] = [[i.get("k"), i.get("fav")] for i in ey.get("items") or []]
+    x["ou_items"] = [[i.get("k"), i.get("fav")] for i in ey.get("ou_items") or []]
+    ma, mo = pk.get("ah"), pk.get("ou")
+    if ma: res = am + ma["hv"]; x["m_ah"] = dict(side=ma["side"], hv=ma["hv"], w=None if res == 0 else (res > 0) == (ma["side"] == "h"))
+    if mo: res = at - mo["tv"]; x["m_ou"] = dict(side=mo["side"], tv=mo["tv"], w=None if res == 0 else (res > 0) == (mo["side"] == "o"))
+    EL[k] = x
+save(EYEF, EL)
+def eye_sum(L):
+    def s(es, k):
+        es = [e for e in es if e.get(k) and e[k]["w"] is not None]; return dict(w=sum(bool(e[k]["w"]) for e in es), n=len(es))
+    out = dict(n=len(L))
+    for k, mk in (("ah", "m_ah"), ("ou", "m_ou")):
+        both = [e for e in L if e.get(k) and e.get(mk)]
+        same = [e for e in both if e[k]["side"] == e[mk]["side"]]; diff = [e for e in both if e[k]["side"] != e[mk]["side"]]
+        out[k] = dict(eye=s(both, k), model=s(both, mk), same=s(same, k), diff_eye=s(diff, k), diff_model=s(diff, mk), n_diff=len(diff))
+    out["kind"] = {kd: s([e for e in L if e.get("kind") == kd], "ah") for kd in ("그림", "뒤집기")}
+    it = {}
+    for e, key, ik in [(e, "ah", "items") for e in L] + [(e, "ou", "ou_items") for e in L]:
+        cov = (e.get(key) or {}).get("cov")
+        if not cov: continue
+        for kk, fav in e.get(ik) or []:
+            if fav not in ("h", "a", "o", "u"): continue
+            d = it.setdefault(f"{'핸디' if key == 'ah' else '언오버'} · {kk}", dict(w=0, n=0)); d["n"] += 1; d["w"] += fav == cov
+    out["items"] = it
+    return out
+EV = sorted(EL.values(), key=lambda e: (e["date"], e["id"]))
+report["eye"] = dict(since=EV[0]["date"] if EV else None, **eye_sum(EV), games=EV[-30:][::-1])
 try:
     import pickml; report["pk_ml"] = pickml.report()
     import pickall; report["pk_all"] = pickall.report()

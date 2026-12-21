@@ -376,6 +376,30 @@ function pickChips(g, lv) {
   const nw = pk.now || {}, na = (nw.chg_ah || nw.pass_ah) && nw.ah ? `<span class="pkc ah" style="box-shadow:0 0 0 2px #ef233c"><small>바뀐 핸디</small>${tm(nw.ah.side)} ${lnum(nw.ah.line)}<span class="ptg">${hTag(nw.ah.line)}</span></span>` : '', no = (nw.chg_ou || nw.pass_ou) && nw.ou ? `<span class="pkc ou" style="box-shadow:0 0 0 2px #ef233c"><small>바뀐 언오버</small>${nw.ou.side === 'o' ? '오버' : '언더'} ${nw.ou.line}</span>` : '';
   return `<div class="pkrow">${a}${o}${na}${no}${pkTags(pk)}${pk.fixed ? '' : '<span class="small" style="align-self:center">잠정</span>'}</div>`;
 }
+function eyeLab(g, E) {   // 총평 픽 이름: 팀 마핸/플핸, 오버/언더
+  const tm = x => x === 'h' ? g.h.n : g.a.n, hl = (sd, hv) => { const v = sd === 'h' ? hv : -hv; return v < 0 ? `마핸 ${-v}` : v > 0 ? `플핸 ${v}` : '0'; };
+  return { ah: E.ah ? `${tm(E.ah.side)} ${hl(E.ah.side, E.ah.hv)}` : '', ou: E.ou ? `${E.ou.side === 'o' ? '오버' : '언더'} ${E.ou.tv}` : '' };
+}
+function eyeRes(g, E) {   // 끝난 경기면 적중 여부
+  if (g.status !== 'final' || !g.score) return {}; const am = g.score.h - g.score.a, at = g.score.h + g.score.a, R = {};
+  if (E.ah) { const r = am + E.ah.hv; R.ah = r === 0 ? '적특' : ((r > 0) === (E.ah.side === 'h') ? '적중' : '미적중'); }
+  if (E.ou) { const r = at - E.ou.tv; R.ou = r === 0 ? '적특' : ((r > 0) === (E.ou.side === 'o') ? '적중' : '미적중'); }
+  return R;
+}
+function eyeLine(g) {   // 총평 목록에 한 줄
+  const E = g.m && g.m.eye; if (!E) return ''; const N = eyeLab(g, E), R = eyeRes(g, E);
+  return `<div class="small" style="margin-top:4px"><b style="color:var(--ink)">총평 픽</b> 핸디 ${esc(N.ah)}${R.ah ? ' (' + R.ah + ')' : ''} · 언오버 ${esc(N.ou)}${R.ou ? ' (' + R.ou + ')' : ''}${E.kind === '뒤집기' ? ' · 결정적 이유로 뒤집은 픽' : ''}</div>`;
+}
+function eyeBox(g) {   // 경기 화면: 항목별 그림 → 총평 픽 → 모델 픽과 비교
+  const E = g.m && g.m.eye; if (!E) return ''; const N = eyeLab(g, E), R = eyeRes(g, E);
+  const li = L => (L || []).map(i => `<li><b>${esc(i.k)}</b><span>${esc(i.t)}</span></li>`).join('');
+  return `<div class="box" style="display:block;text-align:left"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px"><span class="tag dark">총평 픽</span><b style="font-size:13px">분석으로 낸 픽</b><span class="small">모델 픽을 보기 전에 항목별로 따져서 정했어요 · 성적은 따로 채점해 모델과 비교해요</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"><span class="big" style="font-size:16px">핸디 ${esc(N.ah)}${R.ah ? ` <span class="small">${R.ah}</span>` : ''}</span><span class="big ou" style="font-size:16px">${esc(N.ou)}${R.ou ? ` <span class="small">${R.ou}</span>` : ''}</span></div>
+    ${E.items && E.items.length ? `<div style="font-weight:700;font-size:13px;margin:4px 0">핸디 그림</div><ul class="sty">${li(E.items)}</ul>` : ''}
+    <div style="font-size:13px;line-height:1.65;margin-top:6px">${E.kind === '뒤집기' ? `<b>결정적 이유로 뒤집은 픽이에요.</b> ${esc(E.flip || '')}` : `<b>그림이 받쳐주는 쪽으로 낸 픽이에요.</b>`}</div>
+    ${E.ou_items && E.ou_items.length ? `<div style="font-weight:700;font-size:13px;margin:8px 0 4px">언오버 그림</div><ul class="sty">${li(E.ou_items)}</ul>` : ''}
+    ${E.model ? `<div style="font-size:13px;line-height:1.65;margin-top:8px"><b>모델 픽과 비교</b> ${esc(E.model)}</div>` : ''}</div>`;
+}
 function talkP(t) {   // 총평 문단: 마지막(결론)은 굵게
   const L = Array.isArray(t) ? t : [t];
   return `<div class="col" style="gap:6px">${L.map((x, i) => `<p style="margin:0;font-size:14px;line-height:1.75;${i === L.length - 1 && L.length > 1 ? 'font-weight:600;color:var(--ink)' : 'color:var(--sub)'}">${esc(x)}</p>`).join('')}</div>`;
@@ -404,7 +428,7 @@ function renderList(D) {
   const tg = (D.nba || []).filter(g => g.m && g.m.talk).sort(byT);
   const RV = D.review, rg = RV && RV.games ? (D.nba || []).filter(g => RV.games[g.id]).sort(byT) : [];
   if (RV && (RV.brief || rg.length)) h += `<section class="card pad col" style="gap:8px"><div style="display:flex;align-items:center;gap:8px"><span class="tag grn">복기</span><strong style="font-size:16px">경기 끝나고 복기</strong></div>${RV.brief ? `<p style="margin:0;font-size:14px;line-height:1.75">${esc(RV.brief)}</p>` : ''}${rg.length ? `<details${S.rvOpen ? ' open' : ''} id="rvAll"><summary style="cursor:pointer;font-weight:600;font-size:14px">경기별 복기 펼치기 (${rg.length}경기)</summary><div class="col" style="gap:12px;margin-top:10px">${rg.map(g => { const lv = liveOf(g); return `<div><div style="font-weight:700;font-size:14px;margin-bottom:4px;cursor:pointer" data-open="${esc(g.id)}">${esc(g.a.n)} ${lv.a ?? ''} @ ${esc(g.h.n)} ${lv.h ?? ''} ›</div>${talkP(RV.games[g.id])}</div>`; }).join('')}</div></details>` : ''}<span class="small">경기가 다 끝난 뒤 실제 기록을 보고 경기 전 판단을 돌아본 글이에요.</span></section>`;
-  if (D.brief || tg.length) h += `<section class="card pad col" style="gap:8px"><div style="display:flex;align-items:center;gap:8px"><span class="tag dark">총평</span><strong style="font-size:16px">오늘 경기 총평</strong></div>${D.brief ? `<p style="margin:0;font-size:14px;line-height:1.75">${esc(D.brief)}</p>` : ''}${tg.length ? `<details${S.talkOpen ? ' open' : ''} id="talkAll"><summary style="cursor:pointer;font-weight:600;font-size:14px">경기별 분석 글 펼치기 (${tg.length}경기)</summary><div class="col" style="gap:12px;margin-top:10px">${tg.map(g => `<div><div style="font-weight:700;font-size:14px;margin-bottom:4px;cursor:pointer" data-open="${esc(g.id)}">${esc(g.time)} ${esc(g.a.n)} @ ${esc(g.h.n)} ›</div>${talkP(g.m.talk)}</div>`).join('')}</div></details>` : ''}<span class="small">${D.talk_by === 'analyst' ? '경기 데이터를 보고 직접 쓴 총평이에요.' : '경기 데이터로 자동으로 쓰는 글이에요.'} 경기 3시간 전에 픽이 확정돼요.</span></section>`;
+  if (D.brief || tg.length) h += `<section class="card pad col" style="gap:8px"><div style="display:flex;align-items:center;gap:8px"><span class="tag dark">총평</span><strong style="font-size:16px">오늘 경기 총평</strong></div>${D.brief ? `<p style="margin:0;font-size:14px;line-height:1.75">${esc(D.brief)}</p>` : ''}${tg.length ? `<details${S.talkOpen ? ' open' : ''} id="talkAll"><summary style="cursor:pointer;font-weight:600;font-size:14px">경기별 분석 글 펼치기 (${tg.length}경기)</summary><div class="col" style="gap:12px;margin-top:10px">${tg.map(g => `<div><div style="font-weight:700;font-size:14px;margin-bottom:4px;cursor:pointer" data-open="${esc(g.id)}">${esc(g.time)} ${esc(g.a.n)} @ ${esc(g.h.n)} ›</div>${talkP(g.m.talk)}${eyeLine(g)}</div>`).join('')}</div></details>` : ''}<span class="small">${D.talk_by === 'analyst' ? '경기 데이터를 보고 직접 쓴 총평이에요.' : '경기 데이터로 자동으로 쓰는 글이에요.'} 경기 3시간 전에 픽이 확정돼요.</span></section>`;
   const nbaRest = (D.nba || []).filter(g => !isFav(g));
   if (nbaRest.length) { any = true; h += sec('NBA', 'NBA', nbaRest.length + '경기 · 시간순', nbaRest.sort(byT).map(nbaCard)); }
   if (!any) h += '<div class="card empty">이 날짜에는 경기가 없어요.</div>';
@@ -673,6 +697,7 @@ function pickCard(g) {
   }
   return `<section class="card pad col" style="gap:10px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">모델 픽 <span class="small" style="font-weight:400">${pk.fixed ? '확정 · 경기 중에도 바뀌지 않아요' : '잠정 · 경기 3시간 전에 확정돼요'} · ${esc(pk.at || '')} 기준</span></div>${pkTags(pk)}</div>
     ${g.m.talk ? talkP(g.m.talk) : ''}
+    ${eyeBox(g)}
     ${S.rv && S.rv.games && S.rv.games[g.id] ? `<div class="box" style="display:block;text-align:left"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span class="tag grn">복기</span><b style="font-size:13px">경기 끝나고 돌아보기</b></div>${talkP(S.rv.games[g.id])}</div>` : ''}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px">${ah}${ou}</div>${pkTagBox(g, pk)}${g.m.story ? `<div class="box" style="display:block;text-align:left"><div style="font-weight:700;font-size:13px;margin-bottom:6px">픽 설명</div><ul class="sty">${g.m.story.map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ul></div>` : ''}
     <div class="small" style="line-height:1.6">마핸 = 마이너스 핸디(점수를 주는 쪽), 플핸 = 플러스 핸디(점수를 받는 쪽). 핸디는 종합 모델(라인업·홈원정·연승연패·휴식·상성·결장·기복) 확률이 높은 쪽, 언오버는 모델 최종 예상 총점(보정 후)과 라인 비교예요(12/11부터). 역배는 받침 그림이 많은 핸디 픽(받침 5개 이상, 또는 4개 이상에 받침 무게가 반대의 2배 이상)이 플핸이고 핸디가 3점 이하일 때 그 팀 일반승, 편한 일정은 홈팀이 직전 홈 경기 뒤 2일 이상 쉬고 다시 홈일 때(이때는 홈 핸디로 골라요), 주의·민감은 출전 불투명 선수가 있을 때(민감 = 그 선수가 빠지면 픽이 바뀜), 바뀜은 확정 뒤 라인 변동이나 결장·출전 불투명 변동이 생겨 다시 보니 반대쪽일 때예요(근거 없는 흔들림은 표시 안 해요). 핸디 백테스트는 지난 경기를 같은 규칙으로 다시 돌린 값이에요. 이미 확정된 픽은 바뀌지 않아요. 표본이 작아서 우연일 수 있어요.</div></section>`;
@@ -1153,6 +1178,14 @@ async function renderReport() {
     <div class="grid2"><div class="col"><div class="ttl" style="font-size:14px">핸디 · 차이 구간별</div>${bk(R.bt.b_ah)}</div><div class="col"><div class="ttl" style="font-size:14px">언오버 · 차이 구간별</div>${bk(R.bt.b_ou)}</div></div></section>` : ''}
   ${R.upgrades && R.upgrades.length ? `<section class="card pad col"><div class="ttl">주간 자동 업그레이드 기록 <span class="small" style="font-weight:400">매주 월요일 05:17 · 파라미터 후보를 백테스트로 시험, 학습·검증 구간 둘 다 나아질 때만 채택</span></div>
     ${R.upgrades.slice().reverse().map(u => `<div style="font-size:13px;line-height:1.7;border-top:1px solid var(--soft);padding-top:8px"><b>${esc(u.date)}</b> · ${u.adopted ? '<span class="tag grn">채택</span> ' + Object.entries(u.proposal).map(([k, v]) => esc(k) + ' ' + (u.before ? u.before[k] : '') + '→' + v).join(', ') : Object.keys(u.proposal || {}).length ? '<span class="tag yel">보류</span> 후보 ' + Object.entries(u.proposal).map(([k, v]) => esc(k) + '=' + v).join(', ') + ' — 5만 회 검증에서 나아지지 않음' : '<span class="tag">변경 없음</span> 의미 있게 나아지는 후보 없음'}${u.test_old ? `<br><span class="small">검증 구간 오차 마진 ${u.test_old.mae_m}→${u.test_new.mae_m}, 총점 ${u.test_old.mae_t}→${u.test_new.mae_t} · 핸디 ${u.test_old.ah}/${u.test_old.ahn}→${u.test_new.ah}/${u.test_new.ahn} · 언오버 ${u.test_old.ou}/${u.test_old.oun}→${u.test_new.ou}/${u.test_new.oun}</span>` : ''}</div>`).join('')}</section>` : ''}
+  ${(() => { const E = R.eye; if (!E || !E.n) return `<section class="card pad col"><div class="ttl">총평 픽 vs 모델 픽</div><div class="small">총평이 모델 픽을 보기 전에 항목별 그림으로 먼저 낸 픽이에요. 12/22 경기부터 쌓여요. 아직 채점된 경기가 없어요.</div></section>`;
+    const row = (t, x) => `<tr><td class="l">${t}</td><td class="n">${pr(x.eye)}</td><td class="n">${pr(x.model)}</td></tr>`;
+    const it = Object.entries(E.items || {}).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td class="l">${esc(k)}</td><td class="n">${pr(v)}</td></tr>`).join('');
+    return `<section class="card pad col"><div class="ttl">총평 픽 vs 모델 픽 <span class="small" style="font-weight:400">${esc(E.since)}부터 · ${E.n}경기 · 같은 경기끼리 비교</span></div>
+    <table style="font-size:13px"><tr><th class="l"></th><th>총평 픽</th><th>모델 픽</th></tr>${row('핸디', E.ah)}${row('언오버', E.ou)}</table>
+    <table style="font-size:13px"><tr><th class="l">둘이 갈린 경기</th><th>총평 픽</th><th>모델 픽</th></tr><tr><td class="l">핸디 (${E.ah.n_diff}경기)</td><td class="n">${pr(E.ah.diff_eye)}</td><td class="n">${pr(E.ah.diff_model)}</td></tr><tr><td class="l">언오버 (${E.ou.n_diff}경기)</td><td class="n">${pr(E.ou.diff_eye)}</td><td class="n">${pr(E.ou.diff_model)}</td></tr></table>
+    <div class="small">둘이 같은 쪽: 핸디 ${pr(E.ah.same)} · 언오버 ${pr(E.ou.same)} · 총평 핸디 중 그림이 받쳐준 픽 ${pr(E.kind['그림'])} · 결정적 이유로 뒤집은 픽 ${pr(E.kind['뒤집기'])}</div>
+    ${it ? `<table style="font-size:13px"><tr><th class="l">항목이 가리킨 쪽이 실제로 맞은 비율</th><th>적중</th></tr>${it}</table>` : ''}</section>`; })()}
   <section class="card pad col"><div class="ttl">자동 업그레이드</div><div style="font-size:13px;line-height:1.7">매일 채점 결과로 보정값(총점 오프셋 ${sg(C.dT || 0)}, 마진 배율 ×${(C.kM || 1).toFixed(3)}, 마진 오프셋 ${sg(C.dM || 0)})을 다시 맞추고, 최근 30% 경기에서 오차·적중률이 둘 다 나빠지지 않을 때만 바꿔요.<br>${calTxt}</div></section>
   <section class="card pad col"><div class="ttl">최근 채점</div><div class="scroll"><table style="font-size:13px;min-width:560px"><tr><th>날짜</th><th>경기</th><th>최종</th><th>모델 마진/총점</th><th>라인</th><th>핸디</th><th>언오버</th></tr>
     ${R.games.map(x => `<tr><td class="n">${esc(x.date.slice(5))}</td><td>${esc(x.g)}</td><td class="n">${esc(x.f)}</td><td class="n">${sg(x.m)} / ${x.t}</td><td class="n">${x.hv != null ? '홈 ' + sg(x.hv) : '—'} · ${x.tv ?? '—'}</td><td>${x.ah == null ? '—' : x.ah ? '<span class="tag grn">적중</span>' : '<span class="tag red">실패</span>'}</td><td>${x.ou == null ? '—' : x.ou ? '<span class="tag grn">적중</span>' : '<span class="tag red">실패</span>'}</td></tr>`).join('')}</table></div></section>`;

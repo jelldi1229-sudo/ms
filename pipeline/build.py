@@ -949,6 +949,9 @@ for x in nba:
     elif s_ and s_.get("status") == "inprogress":
         x["status"] = "live"
 nba.sort(key=lambda x: (x["time"], x["id"]))
+EYE = MANUAL.get("eye") or {}   # 총평 픽: 모델 픽을 보기 전에 항목별 그림으로 먼저 정한 분석가 픽 (비교·채점용)
+for x in nba:
+    if isinstance(x.get("m"), dict): x["m"]["eye"] = EYE.get(x["id"])
 d0 = dt.date.fromisoformat(D)
 out = dict(date=D, label=f"{d0.month}월 {d0.day}일 ({WD[d0.weekday()]})", updated=now_kst().strftime("%Y-%m-%d %H:%M"),
            odds_at=ODDS.get("fetched_at"), nba=nba, brief=MANUAL.get("brief") or brief(nba), talk_by="analyst" if MANUAL else "auto",

@@ -195,7 +195,7 @@ def lines(X, home, o):   # 화면·글에 쓰는 쉬운 문장
         if q.get("up"): t += ". 없을 때 " + ", ".join(f"{u[0]} {u[3]}→{u[4]}점" for u in q["up"][:2] if u[4] > u[3])
         T_.append(["나오면/안 나오면" if "결장" not in q["st"] else "결장", t.rstrip(". 없을 때 ") if t.endswith("없을 때 ") else t])
     s = X.get("sim")
-    if s and s["miss"]: T_.append(["비슷한 라인업", f"{'·'.join(s['miss'])} 없이 {s['n']}경기 {rr(s['rec'])}" + (f", 그중 {hw} {rr(s['ha'])}" if s["ha"] else "") + (f". {'·'.join(s['unk'])}까지 같이 빠진 경기는 거의 없음" if s["unk"] else "")])
+    if s and s["miss"]: T_.append(["비슷한 라인업", f"{'·'.join(s['miss'])} 없이 {s['n']}경기 {rr(s['rec'])}" + (f", 합계 평균 {s['pf'] + s['pa']:.0f}점" if s.get("pf") and s.get("pa") else "") + (f", 그중 {hw} {rr(s['ha'])}" if s["ha"] else "") + (f". {'·'.join(s['unk'])}까지 같이 빠진 경기는 거의 없음" if s["unk"] else "")])
     b = X["bench"]; T_.append(["벤치", f"경기당 {b['pts']}점({b['rk']}위), 벤치가 뛸 때 48분당 득실 {sg(b['net'])}({b['net_rk']}위) · 주전 {sg(b['snet'])}({b['snet_rk']}위). 오늘 쓸 벤치 " + ", ".join(f"{x[0]} {x[2]}점{'(불투명)' if x[3] else ''}" for x in b["today"][:4]) + f" · 합 {b['today_pts']}점"])
     f = X["ft"]; T_.append(["파울·자유투", f"파울 {f['pf']}개(많은 순 {f['pf_rk']}위), 자유투 얻음 {f['fta']}개({f['fta_rk']}위) · 내줌 {f['ofta']}개({f['ofta_rk']}위), 성공률 {f['ftp']}%({f['ftp_rk']}위)" + (". 파울 많은 선수 " + ", ".join(f"{x[0]}(5파울 이상 {x[2]}번)" for x in f["big"] if x[2] >= 3) if any(x[2] >= 3 for x in f["big"]) else "")])
     m = X["form"]; T_.append(["이길 경기 이겼나", " · ".join(f"{nm} {rr(m[k])}" for k, nm in (("fav", "정배일 때"), ("dog", "역배일 때"), ("strong", "승률 6할 이상 상대"), ("weak", "4할 이하 상대")) if m[k]) + f". 최근 10경기 상대 수준까지 보면 득실 {sg(m['adj10'])}"])

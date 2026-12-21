@@ -593,7 +593,13 @@ def ou_sel(ou, pa):
     if not o and x["b2b"] >= 1: bad.append(["언더 + 백투백 팀 있음", "44.3%"])
     if not o and x["paint_h"] < 44.44: bad.append(["언더 + 홈팀 페인트존 득점 적음", "38.4%"])
     if not o and x["h3"] >= 0.629: bad.append(["언더 + 3점이 많이 나오는 맞대결", "47.5%"])
-    return dict(good=good, bad=bad, tier="pick" if good and not bad else ("avoid" if bad else "mid"))
+    plus, minus = [], []   # 12/21 팀 성향 검증(두 시즌, 우리 언오버 픽 기준) — 보여만 줌
+    tm = (pa or {}).get("_tm") or {}; H, A = TSTY.get(tm.get("h")), TSTY.get(tm.get("a"))
+    if H and A:
+        rim = any((X["rk"]["rim"] <= 10 or X["rk"]["drive"] <= 10) and Y["rk"]["o_rim_fg"] <= 10 for X, Y in ((H, A), (A, H)))
+        if rim: (plus if o else minus).append(["골밑·돌파 팀 vs 약한 골밑 수비 맞대결", "오버 57.5%" if o else "언더 47.5%"])
+        if H["rk"]["tov100"] <= 10 and A["rk"]["tov100"] <= 10 and not o: minus.append(["두 팀 다 턴오버 많음 — 실점이 쉽게 나는 경기", "언더 45.8%"])
+    return dict(good=good, bad=bad, tier="pick" if good and not bad else ("avoid" if bad else "mid"), plus=plus, minus=minus)
 SEL_LIVE = ("우리 쪽 결장 많음", "우리 쪽 센터")   # 결장 소식으로만 바뀌는 근거 — 확정 뒤에도 최신으로
 def sel_keep(sv, nv):
     """확정 픽의 골라 보기: 확정 때 잡힌 좋은 근거·결장 아닌 피할 근거는 그대로 두고(시간마다 흔들리지 않게), 결장 근거와 참고 줄만 최신으로."""

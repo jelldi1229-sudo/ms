@@ -404,7 +404,7 @@ function eyeBox(g) {   // 경기 화면: 항목별 그림 → 총평 픽 → 모
 }
 function talkP(t) {   // 총평 문단: 마지막(결론)은 굵게
   const L = Array.isArray(t) ? t : [t];
-  return `<div class="col" style="gap:6px">${L.map((x, i) => `<p style="margin:0;font-size:14px;line-height:1.75;${i === L.length - 1 && L.length > 1 ? 'font-weight:600;color:var(--ink)' : 'color:var(--sub)'}">${esc(x)}</p>`).join('')}</div>`;
+  return `<div class="col" style="gap:6px">${L.map((x, i) => `<p style="margin:0;font-size:14px;line-height:1.75;${i === L.length - 1 && L.length > 1 ? 'font-weight:600;color:var(--ink)' : 'color:var(--sub)'}">${esc(x).replace(/databallr\.com/g, '<a href="https://databallr.com" target="_blank" rel="noopener">databallr.com</a>')}</p>`).join('')}</div>`;
 }
 function nbaCard(g) {
   const lv = liveOf(g), R = lineResult(g, lv);

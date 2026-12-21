@@ -607,6 +607,12 @@ function tsBox(g) {   // 팀 성향(공격·수비 스타일)과 상성 — ESPN
     <span class="small">이번 시즌 경기 기록(플레이 하나하나)으로 계산 · 순위는 30팀 중 · 속공 = 공을 뺏거나 수비 리바운드 뒤 8초 안 슛 · 골밑 = 1.2m 안</span>
     ${one('a')}${one('h')}${mu ? `<div style="margin-top:6px"><b style="font-size:13px">공격 vs 수비 상성</b> <span class="small">두 시즌 검증: 유리한 쪽이 이긴 비율은 58~62%로 높지만 핸디는 48~52%로 반반 — 시장이 이미 라인에 넣음. 경기 흐름 설명용</span>${mu}</div>` : ''}</section>`;
 }
+function deepBox(g) {   // 세부 점검: 나오면/안 나오면, 벤치, 파울·자유투, 최근 경기 내용, 조합, 백투백 …
+  const D_ = g.deep; if (!D_ || !D_.a || !D_.h || !D_.a.txt) return '';
+  const one = s => `<details style="margin-top:6px"${s === 'a' ? ' open' : ''}><summary style="cursor:pointer;font-weight:700;font-size:14px;padding:6px 0">${esc(g[s].n)}</summary>${D_[s].txt.map(x => `<div style="font-size:13px;line-height:1.6;margin-top:4px"><b>${esc(x[0])}</b> <span style="color:var(--sub)">${esc(x[1])}</span></div>`).join('')}</details>`;
+  return `<section class="card pad col" style="gap:4px;margin-top:12px"><div style="display:flex;align-items:center;gap:8px"><span class="tag dark">점검</span><strong style="font-size:15px">세부 점검</strong></div>
+    <span class="small">이번 시즌 경기 전까지 기록 · 득실은 경기당 평균 점수 차 · 경기 수가 적은 항목은 참고만</span>${one('a')}${one('h')}</section>`;
+}
 function posBox(g) {
   const nx = g.m && g.m.pa && g.m.pa.nx; if (!nx || !nx.h || !nx.a || !nx.h.sc || !nx.a.sc) return '';
   const A = nx.a.sc.slots, H = nx.h.sc.slots, val = x => x && !x.na ? x.pts + 1.2 * x.reb + 1.5 * x.ast : 0;
@@ -665,7 +671,7 @@ function injTab(g) {
       ${t.joined ? `<div style="font-size:13px;background:var(--hint);border-radius:6px;padding:8px 10px;line-height:1.6"><b>최근 이적해 와서 뛴 선수</b>${t.joined.map(x => `<br>${esc(x.n)} (${esc(x.frm)}에서) · ${esc(x.since)}부터 ${x.gp}경기 ${x.w}승 ${x.l}패<br><span class="small">${x.games.map(gm => esc(gm.d) + ' ' + esc(gm.opp) + ' ' + esc(gm.sc) + ' · ' + gm.pts + '점' + (gm.st ? '' : '(벤치)')).join(' / ')}</span>`).join('')}</div>` : ''}
       ${warn}${rows || '<div class="small" style="font-size:14px">결장자 없음</div>'}
       ${im && im.length ? `<div style="font-size:12px;background:var(--hint);border-radius:6px;padding:8px 10px">모델 반영 · ${im.map(x => esc(x[0]) + '(' + x[1] + '%) ' + esc(x[2])).join(', ')}</div>` : ''}</section>`;
-  }).join('')}</div>${posBox(g)}${tsBox(g)}${vsBox(g)}${g.m.unc && g.m.unc.length ? `<p class="small" style="margin:8px 0 0">출전 불투명(모델은 출전으로 계산): ${g.m.unc.map(esc).join(', ')}</p>` : ''}`;
+  }).join('')}</div>${deepBox(g)}${posBox(g)}${tsBox(g)}${vsBox(g)}${g.m.unc && g.m.unc.length ? `<p class="small" style="margin:8px 0 0">출전 불투명(모델은 출전으로 계산): ${g.m.unc.map(esc).join(', ')}</p>` : ''}`;
 }
 // 주의·민감·바뀜 표시
 function pkTags(pk, big) {

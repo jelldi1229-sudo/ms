@@ -27,6 +27,7 @@ for i, d in enumerate(dates):
     try: odds.run(d, hours=None if i == 0 else 12)
     except Exception as e: print('odds 실패(분석은 계속):', e)   # 무료 플랜 100회/일: 오늘 4~6시간, 내일 12시간 간격
     sh([PY, os.path.join(HERE, "build.py"), d], HERE)
+    subprocess.run([PY, os.path.join(HERE, "deepcheck.py"), d], cwd=HERE)   # 세부 점검(나오면/안 나오면·벤치·파울·흐름·조합·백투백) — 실패해도 계속
 # 지난 며칠 날짜 파일: 늦게 끝나 '진행 중'으로 남은 경기를 결과로 채움 (안 그러면 픽 채점에서 빠짐)
 try:
     _docs = {}

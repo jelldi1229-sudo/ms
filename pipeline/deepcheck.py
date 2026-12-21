@@ -152,6 +152,10 @@ def side(t, o, ply, proj, mnp, gone, before, T, RK, oL):
     # 7) 일정: 백투백 전적, 어제 쉰 선수, 4일 3경기
     b2 = [g for g in L if g["rest"] == 0]; rest = (today - L[-1]["day"]).days - 1; Y = L[-1]
     s = dict(rest=rest, b2b=rest == 0, rec=rec(b2), ats=ats(b2), ou=ovr(b2), in4=sum((today - g["day"]).days <= 3 for g in L[-4:]) + 1)
+    # 백투백 종류: 어제→오늘 장소(홈홈·홈원정·원정홈·원정원정)별 전적. 종류가 다르면 이동 부담이 다르다
+    pl = lambda q: "홈" if q else "원정"; bk = [(pl(L[i - 1]["home"]) + "→" + pl(g["home"]), g) for i, g in enumerate(L) if i and g["rest"] == 0]
+    s["kinds"] = {k: dict(rec=rec([g for q, g in bk if q == k]), ats=ats([g for q, g in bk if q == k])) for k in ("홈→홈", "홈→원정", "원정→홈", "원정→원정") if any(q == k for q, g in bk)}
+    if rest == 0: s["kind"] = pl(Y["home"]) + "→" + pl(oL["home_t"])
     if rest <= 1:
         main = {nm for nm in {p for g in L10 for p in g["P"]} if (pavg(L10, nm, "min") or 0) >= 22 and nm not in out | left}
         s["sat"] = [ko(nm) for nm in main if nm not in Y["P"]]; s["low"] = [[ko(nm), Y["P"][nm]["min"], r1(pavg(L[:-1], nm, "min"))] for nm in main if nm in Y["P"] and pavg(L[:-1], nm, "min") and Y["P"][nm]["min"] <= pavg(L[:-1], nm, "min") - 5]
@@ -208,7 +212,9 @@ def lines(X, home, o):   # 화면·글에 쓰는 쉬운 문장
         T_.append(["조합 변화", t])
     if X["hot"]: T_.append(["최근 5경기 변화", ", ".join(f"{h[0]} {h[1]}→{h[2]}점({h[3]}→{h[4]}분)" for h in X["hot"][:3])])
     c = X["sch"]; t = f"휴식 {c['rest']}일" if not c["b2b"] else "오늘 백투백"
-    if c["rec"]: t += f" · 이번 시즌 백투백 {rr(c['rec'])}" + (f" {aa(c['ats'])}" if c["ats"] else "")
+    if c.get("kind"):
+        q = (c.get("kinds") or {}).get(c["kind"]); t += f"({c['kind']})" + (f" · 같은 {c['kind']} 백투백 {rr(q['rec'])}" + (f" {aa(q['ats'])}" if q["ats"] else "") if q else f" · {c['kind']} 백투백은 이번 시즌 처음")
+    if c["rec"]: t += f" · 이번 시즌 백투백 전체 {rr(c['rec'])}" + (f" {aa(c['ats'])}" if c["ats"] else "")
     if c.get("sat"): t += f" · 직전 경기 쉰 주전 {', '.join(c['sat'])}"
     if c.get("low"): t += " · 직전 출전시간 줄여 준 선수 " + ", ".join(f"{x[0]} {x[1]}분" for x in c["low"][:3])
     if c.get("high"): t += " · 직전에 많이 뛴 선수 " + ", ".join(f"{x[0]} {x[1]}분(평소 {x[2]})" for x in sorted(c["high"], key=lambda x: -x[1])[:3])

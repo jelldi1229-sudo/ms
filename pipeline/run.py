@@ -17,6 +17,7 @@ sh([PY, "players.py"], BACK)
 subprocess.run([PY, os.path.join(HERE, "prevseason.py")], cwd=HERE)   # 지난 시즌 결과(한 번만 받고 이후엔 건너뜀) — 실패해도 계속
 sh([PY, os.path.join(HERE, "daily_update.py")], HERE)
 sh([PY, "teamstats.py"], MODEL)
+subprocess.run([PY, os.path.join(HERE, "guards.py")], cwd=HERE)   # 팀별 1번·2번 유형 (model/guards.json) — 실패해도 계속
 dates = [kst_date(0), kst_date(1)]
 for i, d in enumerate(dates):
     try: odds.run(d, hours=None if i == 0 else 12)

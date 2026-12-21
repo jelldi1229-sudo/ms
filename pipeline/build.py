@@ -481,6 +481,19 @@ def lineup_struct(t, outs):
     pg = max(gs, key=lambda n: av[n][2]); bc = sorted(gs, key=lambda n: -(av[n][1] + 1.5 * av[n][2]))[:2]
     ko = lambda n: NK.get(av[n][0], av[n][0])
     return dict(pg=[ko(pg), round(av[pg][2], 1)], bc=round(sum(av[n][1] + 1.5 * av[n][2] for n in bc), 1), bcn=[ko(n) for n in bc])
+GUARDS = (load(os.path.join(MODEL, "guards.json"), {}) or {}).get("teams", {})
+def guard_view(t, on):   # 오늘 1번·2번(로토와이어 예상 순서, 없으면 주전) 유형·지표 — model/guards.json
+    e = GUARDS.get(t)
+    if not e: return None
+    out = {}
+    for sl in ("pg", "sg"):
+        m = ((e.get("today_p") or {}).get(sl)) or e.get(sl)
+        tn = (e.get("today") or {}).get(sl)
+        if tn and m and _nm(m["n"]) != _nm(tn) and e.get(sl) and _nm(e[sl]["n"]) == _nm(tn): m = e[sl]
+        if not m: continue
+        out[sl] = {k: m.get(k) for k in ("n", "type", "gp", "mpg", "pts", "ast", "tov", "ato", "astp", "usg", "tovp", "ts", "efg", "tpar", "tp", "ftr", "stl36", "tov36", "pts36", "ast36", "pm36", "good", "bad", "l10")}
+        out[sl]["ko"] = NK.get(m["n"], m.get("ko") or m["n"]); out[sl]["out"] = _nm(m["n"]) in on
+    return out
 def narr(t, outs):   # 12/19 총평 그림에서 가져온 근거 — 두 시즌 861경기 검증
     R = _regs_now(t); on = {_nm(x) for x in outs}; nm = lambda p: NK.get(p["name"], p["name"])
     tr = max(R, key=lambda p: p["reb"]) if R else None
@@ -498,7 +511,9 @@ def narr(t, outs):   # 12/19 총평 그림에서 가져온 근거 — 두 시즌
     except Exception as e: print("포지션 평가 실패", t, repr(e)); sc = None
     try: ls = lineup_struct(t, outs)
     except Exception as e: print("구조 계산 실패", t, repr(e)); ls = None
-    return dict(big=big, out=out, top=[nm(top), round(top["pts"], 1)] if top else None, o3=round(o3m / o3a, 3) if o3a else None, stc=stc, ls=ls, sc=sc, df=team_def().get(t))
+    try: gd = guard_view(t, on)
+    except Exception as e: print("1·2번 유형 실패", t, repr(e)); gd = None
+    return dict(big=big, out=out, top=[nm(top), round(top["pts"], 1)] if top else None, o3=round(o3m / o3a, 3) if o3a else None, stc=stc, ls=ls, sc=sc, df=team_def().get(t), gd=gd)
 def sel_score(ah, pa):
     """골라 보기 점수 (12/19): 좋은 근거 수 − 피할 근거 수. 근거마다 두 시즌(861경기) 모두 같은 방향인 것만.
     점수 3 이상 78.4%(37) · 2 이상 67.2%(186) · 1 54.9% · 0 50.4% · −1 이하 41.9%(155). 같은 경기들로 찾은 근거라 실제 기록으로 확인 중."""
@@ -531,6 +546,12 @@ def sel_score(ah, pa):
     _ml2, _ol2 = (me_ or {}).get("ls"), (op_ or {}).get("ls")
     if _ml2 and _ol2 and _ol2["bc"] - _ml2["bc"] >= 16.1: plus.append([f"상대 앞선({'·'.join(_ol2['bcn'])})이 이름값으로 크게 앞섬 — 시장이 이런 이름값을 과하게 반영하는 편", "59.3%"])
     if me_ and (me_.get("stc") or 0) >= 2: minus.append([f"우리 선발이 지난 경기와 {me_['stc']}명 다름", "47.5%"])
+    _mg, _og = (me_ or {}).get("gd") or {}, (op_ or {}).get("gd") or {}   # 12/21 1·2번 유형 검증(두 시즌, 우리 픽 기준) — 보여만 줌
+    _mp, _ms, _os = _mg.get("pg"), _mg.get("sg"), _og.get("sg")
+    _odf = (op_ or {}).get("df") or {}
+    if _mp and (_mp.get("tov36") or 0) >= 3.19 and 0 < (_odf.get("ftov_rk") or 99) <= 10: plus.append([f"우리 1번({_mp['ko']}) 턴오버가 많은데 상대가 뺏는 수비 {_odf['ftov_rk']}위 — 시장이 이 상성을 과하게 반영하는 편", "61.9%"])
+    if _ms and _os and (_os.get("pts36") or 0) - (_ms.get("pts36") or 0) >= 6: plus.append([f"상대 2번({_os['ko']})이 득점에서 크게 앞섬(36분당 {_os['pts36']} vs {_ms['pts36']}) — 득점원 이름값이 라인에 들어간 편", "56.4%"])
+    if _mp and _ms and (_mp.get("pts") or 0) + (_ms.get("pts") or 0) >= 38.6: minus.append([f"우리 앞선 득점 합 {(_mp['pts'] + _ms['pts']):.1f}점(리그 상위) — 이름값이 이미 라인에 비싸게 들어간 편", "46.4%"])
     tier = "pick" if len(good) >= 2 and not bad else ("avoid" if bad else "mid")   # 12/19: 피할 근거는 하나만 있어도 깎임 → 고를 경기 = 좋은 2+ & 피할 0 (빅맨 결장 추가 후 154경기 71.4%), 피할 경기 = 피할 1+
     return dict(score=len(good) - len(bad), good=good, bad=bad, tier=tier, plus=plus, minus=minus)
 def ou_sel(ou, pa):

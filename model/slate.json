@@ -102,21 +102,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.4822,
-    "margin_mean": -0.51,
-    "total_mean": 223.39,
-    "home_pts": 111.44,
-    "away_pts": 111.95,
+    "home_win": 0.4824,
+    "margin_mean": -0.58,
+    "total_mean": 223.48,
+    "home_pts": 111.45,
+    "away_pts": 112.03,
     "pace": 100.32,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0862,
     "ppp_away": 1.1022,
     "q_totals": [
-     55.11,
-     56.19,
-     56.1,
-     54.85
+     55.1,
+     56.15,
+     56.13,
+     54.95
     ],
     "fatigue": {
      "home": 0.0,
@@ -156,26 +156,8 @@
    },
    "sit": 0,
    "note": "DET: 직전 DET@BOS 12/20(미국) · OKC: 직전 OKC@ATL 12/20(미국)",
-   "unc": {
-    "team": "OKC",
-    "p": 0.5,
-    "d_off": -0.5,
-    "d_de": 0.3,
-    "ko": "카루소",
-    "full": "Alex Caruso",
-    "src": "dpm"
-   },
-   "unc2": [
-    {
-     "team": "DET",
-     "p": 0.5,
-     "d_off": -0.12,
-     "d_de": 0.03,
-     "ko": "듀런",
-     "full": "Jalen Duren",
-     "src": "dpm"
-    }
-   ],
+   "unc": null,
+   "unc2": [],
    "mkt": [
     null,
     null
@@ -195,23 +177,25 @@
    "against": [],
    "adj": {
     "DET": {
-     "off": -1.24,
-     "de": 0.18,
+     "off": -1.36,
+     "de": 0.21,
      "tov": 0.0,
      "why": [
       "Cade Cunningham 결장(출전시간 비중 14%, 반영 8%, DPM +3.6 · 공격 +3.3) → 공격 -2.0 · 수비 +0.3 (마진 -2.3·토탈 -1.8/100포세션)",
+      "Jalen Duren 결장(출전시간 비중 8%, 반영 1%, DPM +1.8 · 공격 +1.1) → 공격 -0.2 · 수비 +0.1 (마진 -0.3·토탈 -0.1/100포세션)",
       "Taurean Prince 결장(출전시간 비중 3%, 반영 0%, 이적생, DPM -1.2 · 공격 -1.1) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 +0.0/100포세션)"
      ],
      "src": "dpm"
     },
     "OKC": {
-     "off": -1.35,
-     "de": 0.33,
+     "off": -1.86,
+     "de": 0.63,
      "tov": 0.0,
      "why": [
       "Jalen Williams 결장(출전시간 비중 13%, 반영 2%, DPM +1.3 · 공격 +1.5) → 공격 -0.3 · 수비 +0.0 (마진 -0.4·토탈 -0.3/100포세션)",
       "Chet Holmgren 결장(출전시간 비중 12%, 반영 2%, DPM +3.3 · 공격 +1.0) → 공격 -0.4 · 수비 +0.2 (마진 -0.6·토탈 -0.2/100포세션)",
       "Ajay Mitchell 결장(출전시간 비중 12%, 반영 11%, DPM +0.9 · 공격 +1.0) → 공격 -1.3 · 수비 +0.2 (마진 -1.6·토탈 -1.1/100포세션)",
+      "Alex Caruso 결장(출전시간 비중 9%, 반영 7%, DPM +2.0 · 공격 +0.0) → 공격 -0.8 · 수비 +0.5 (마진 -1.3·토탈 -0.3/100포세션)",
       "Cason Wallace 결장(출전시간 비중 7%, 반영 1%, DPM +1.6 · 공격 +0.2) → 공격 -0.1 · 수비 +0.1 (마진 -0.2·토탈 -0.1/100포세션)"
      ],
      "src": "dpm"
@@ -219,30 +203,28 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.5607,
-    "margin_mean": 2.4,
-    "total_mean": 216.59,
-    "home_pts": 109.49,
-    "away_pts": 107.1,
+    "home_win": 0.5497,
+    "margin_mean": 1.93,
+    "total_mean": 216.54,
+    "home_pts": 109.24,
+    "away_pts": 107.3,
     "pace": 97.89,
     "pace_bias": -1.13,
     "sd_f": 1.013,
-    "ppp_home": 1.091,
-    "ppp_away": 1.0537,
+    "ppp_home": 1.083,
+    "ppp_away": 1.0566,
     "q_totals": [
-     53.4,
-     54.49,
-     54.42,
-     53.22
+     53.38,
+     54.48,
+     54.35,
+     53.3
     ],
     "fatigue": {
      "home": 0.25,
      "away": 0.0
     },
     "tags": [
-     "unc_player",
-     "lineup_adj",
-     "unc_multi"
+     "lineup_adj"
     ],
     "debias": null,
     "no_line": true
@@ -324,21 +306,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.5596,
-    "margin_mean": 2.44,
-    "total_mean": 222.98,
-    "home_pts": 112.71,
-    "away_pts": 110.27,
+    "home_win": 0.5588,
+    "margin_mean": 2.39,
+    "total_mean": 222.8,
+    "home_pts": 112.6,
+    "away_pts": 110.2,
     "pace": 100.26,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1134,
     "ppp_away": 1.0758,
     "q_totals": [
-     55.06,
-     56.15,
+     55.03,
+     56.1,
      56.01,
-     54.72
+     54.65
     ],
     "fatigue": {
      "home": 0.0,

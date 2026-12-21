@@ -175,6 +175,9 @@ def _last_starters(T):
             for t in (x["home"], x["away"]):
                 if t not in _LS or x["start"] > _LS[t][0]: _LS[t] = (x["start"], [(p["n"], (p.get("pos") or "")[:1]) for p in x["ps"].get(t, []) if p.get("starter") and p.get("played")])
     return (_LS.get(T) or ("", []))[1]
+# 12/21 언오버: 연승합(10)·엔진 총점 차(1)를 모델 입력에서 뺌 — 월별 재학습 887경기 53.1% → 54.2% (지난 53.2 → 54.3, 이번 52.8 → 54.2).
+#   선발 득점·어시 합, 공격 리바운드, 턴오버, 자유투, 최근 5경기 총점 흐름은 넣어 봤지만 안 올라서 안 넣음. 엔진 총점 차는 언오버 골라 보기 근거로는 그대로 씀.
+OU_IDX = [i for i in range(14) if i not in (1, 10)]
 def _comfy(H):   # 편한 일정: 직전 경기가 홈이고 2일 이상 쉬고 다시 홈 (검증 156경기 홈 핸디 92승 59%)
     return int(H["rest"] >= 2 and H["prevhome"] == 1)
 
@@ -196,7 +199,7 @@ def _train():
         E.add(g)
     XA, XO, ya, yo, D, S, CF = map(np.array, (XA, XO, ya, yo, D, S, CF)); mon = np.array([d[:7] for d in D])
     rec = {}
-    for nm, X, y in (("ah", XA, ya), ("ou", XO, yo)):
+    for nm, X, y in (("ah", XA, ya), ("ou", XO[:, OU_IDX], yo)):
         P = np.full(len(y), np.nan)
         for m in sorted(set(mon)):
             tr = (mon < m) & (y != 0); te = mon == m
@@ -230,7 +233,7 @@ def predict(home, away, date_et, hv, tv, outs_h=(), outs_a=(), st_h=None, st_a=N
         sth = [(n, p) for n, p in sth if n not in set(outs_h)]; sta = [(n, p) for n, p in sta if n not in set(outs_a)]
         xs = _struct_diff(sth, sta, pl) or [0.0] * 5
         LG = E.LG(s); xa = np.array([_fa(H, A, LG, hv) + xs]); xo = np.array([_fo(H, A, LG, hv, tv)])
-        pa_ = float(c["m_ah"].predict_proba(xa)[0, 1]); po_ = float(c["m_ou"].predict_proba(xo)[0, 1])
+        pa_ = float(c["m_ah"].predict_proba(xa)[0, 1]); po_ = float(c["m_ou"].predict_proba(xo[:, OU_IDX])[0, 1])
         # 근거: 표준화 값 × 계수 → 홈 커버 쪽(+)/원정 쪽(−) 기여 큰 순
         mdl = c["m_ah"]; z = mdl[0].transform(xa)[0] * mdl[-1].coef_[0]
         why = sorted([(AH_NAMES[i], round(float(z[i]), 3)) for i in range(len(z))], key=lambda t: -abs(t[1]))[:5]

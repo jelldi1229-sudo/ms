@@ -1,5 +1,5 @@
 {
- "asof": "2026-12-22 05:57",
+ "asof": "2026-12-22 06:14",
  "trk_asof": "2026-12-21 20:10",
  "pool": 105,
  "teams": {
@@ -3655,128 +3655,8 @@
    },
    "today": {
     "src": "로토와이어 예상",
-    "pg": "Braden Smith",
-    "sg": "Andrew Nembhard"
-   },
-   "today_p": {
-    "pg": {
-     "n": "Braden Smith",
-     "ko": "브레이든 스미스",
-     "team": "IND",
-     "pos": "G",
-     "gp": 16,
-     "gs": 8,
-     "mpg": 15.2,
-     "pts": 4.2,
-     "ast": 3.2,
-     "tov": 1.1,
-     "ato": 3.0,
-     "astp": 28.4,
-     "usg": 15.1,
-     "tovp": 19.9,
-     "ts": 0.49,
-     "efg": 0.469,
-     "tpar": 0.33,
-     "tp": 0.381,
-     "ftr": 0.16,
-     "stl36": 1.9,
-     "tov36": 2.52,
-     "pts36": 9.9,
-     "ast36": 7.6,
-     "pm36": -3.1,
-     "gmsc36": 10.0,
-     "create": 11.5,
-     "l10": {
-      "gp": 10,
-      "pts": 3.7,
-      "ast": 3.2,
-      "tov": 0.9
-     },
-     "rk": {
-      "astp": [
-       19,
-       105
-      ],
-      "usg": [
-       94,
-       105
-      ],
-      "ato": [
-       18,
-       105
-      ],
-      "tovp": [
-       101,
-       105
-      ],
-      "ts": [
-       101,
-       105
-      ],
-      "efg": [
-       93,
-       105
-      ],
-      "tpar": [
-       92,
-       105
-      ],
-      "ftr": [
-       81,
-       105
-      ],
-      "stl36": [
-       9,
-       105
-      ],
-      "pm36": [
-       79,
-       105
-      ],
-      "gmsc36": [
-       92,
-       105
-      ],
-      "pts": [
-       106,
-       105
-      ],
-      "ast": [
-       56,
-       105
-      ]
-     },
-     "type": "조율형",
-     "good": [
-      "손질·가로채기 좋음(36분당 스틸 1.9)"
-     ],
-     "bad": [
-      "슛 효율이 낮음(TS 0.490, 가드 101위/105)",
-      "턴오버가 많음(공격 마무리 중 19.9%가 턴오버)"
-     ],
-     "trk": {
-      "team": "IND",
-      "pot_ast": 6.9,
-      "ast_pts": 8.1,
-      "sec_ast": 0.6,
-      "top_min": 2.3,
-      "sec_touch": 4.27,
-      "drib_touch": 4.29,
-      "drives": 6.7,
-      "drive_pass": 0.61,
-      "drive_tov": 0.06,
-      "pnr": null,
-      "iso": null,
-      "spot": null,
-      "offscreen": null,
-      "handoff": null,
-      "trans": null,
-      "rk_pot_ast": 70,
-      "rk_top": 73,
-      "rk_sec_touch": 19
-     },
-     "style": []
-    }
+    "pg": "Andrew Nembhard",
+    "sg": "Aaron Nesmith"
    }
   },
   "LAC": {

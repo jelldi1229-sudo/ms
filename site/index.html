@@ -378,25 +378,27 @@ function pickChips(g, lv) {
 }
 function eyeLab(g, E) {   // 총평 픽 이름: 팀 마핸/플핸, 오버/언더
   const tm = x => x === 'h' ? g.h.n : g.a.n, hl = (sd, hv) => { const v = sd === 'h' ? hv : -hv; return v < 0 ? `마핸 ${-v}` : v > 0 ? `플핸 ${v}` : '0'; };
-  return { ah: E.ah ? `${tm(E.ah.side)} ${hl(E.ah.side, E.ah.hv)}` : '', ou: E.ou ? `${E.ou.side === 'o' ? '오버' : '언더'} ${E.ou.tv}` : '' };
+  return { ah: E.ah ? `${tm(E.ah.side)} ${hl(E.ah.side, E.ah.hv)}` : '', ou: E.ou ? `${E.ou.side === 'o' ? '오버' : '언더'} ${E.ou.tv}` : '', ml: E.ml ? `${tm(E.ml.side)} 승${E.ml.odd ? ' ' + E.ml.odd.toFixed(2) : ''}${E.ml.odd >= 2 ? ' (역배)' : ''}` : '' };
 }
 function eyeRes(g, E) {   // 끝난 경기면 적중 여부
   if (g.status !== 'final' || !g.score) return {}; const am = g.score.h - g.score.a, at = g.score.h + g.score.a, R = {};
   if (E.ah) { const r = am + E.ah.hv; R.ah = r === 0 ? '적특' : ((r > 0) === (E.ah.side === 'h') ? '적중' : '미적중'); }
   if (E.ou) { const r = at - E.ou.tv; R.ou = r === 0 ? '적특' : ((r > 0) === (E.ou.side === 'o') ? '적중' : '미적중'); }
+  if (E.ml && am !== 0) R.ml = (am > 0) === (E.ml.side === 'h') ? '적중' : '미적중';
   return R;
 }
 function eyeLine(g) {   // 총평 목록에 한 줄
   const E = g.m && g.m.eye; if (!E) return ''; const N = eyeLab(g, E), R = eyeRes(g, E);
-  return `<div class="small" style="margin-top:4px"><b style="color:var(--ink)">총평 픽${E.fixed === true ? '' : ' (초안)'}</b> 핸디 ${esc(N.ah)}${R.ah ? ' (' + R.ah + ')' : ''} · 언오버 ${esc(N.ou)}${R.ou ? ' (' + R.ou + ')' : ''}${E.kind === '뒤집기' ? ' · 결정적 이유로 뒤집은 픽' : ''}</div>`;
+  return `<div class="small" style="margin-top:4px"><b style="color:var(--ink)">총평 픽${E.fixed === true ? '' : ' (초안)'}</b> ${N.ml ? '일반승 ' + esc(N.ml) + (R.ml ? ' (' + R.ml + ')' : '') + ' · ' : ''}핸디 ${esc(N.ah)}${R.ah ? ' (' + R.ah + ')' : ''} · 언오버 ${esc(N.ou)}${R.ou ? ' (' + R.ou + ')' : ''}${E.kind === '뒤집기' ? ' · 결정적 이유로 뒤집은 픽' : ''}</div>`;
 }
 function eyeBox(g) {   // 경기 화면: 항목별 그림 → 총평 픽 → 모델 픽과 비교
   const E = g.m && g.m.eye; if (!E) return ''; const N = eyeLab(g, E), R = eyeRes(g, E);
   const li = L => (L || []).map(i => `<li><b>${esc(i.k)}</b><span>${esc(i.t)}</span></li>`).join('');
   return `<div class="box" style="display:block;text-align:left"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px"><span class="tag dark">총평 픽</span><b style="font-size:13px">분석으로 낸 픽</b><span class="small">${E.fixed === true ? `확정${E.fixed_at ? ' · ' + esc(E.fixed_at) : ''} · 이후 바뀌지 않아요` : E.hold ? '라인업 불투명 — 확정 보류 · ' + esc(E.hold) : '초안 · 라인업이 확실해지면 경기 3시간~직전 사이에 확정돼요'} · 확정된 픽만 채점해 모델과 비교해요</span></div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"><span class="big" style="font-size:16px">핸디 ${esc(N.ah)}${R.ah ? ` <span class="small">${R.ah}</span>` : ''}</span><span class="big ou" style="font-size:16px">${esc(N.ou)}${R.ou ? ` <span class="small">${R.ou}</span>` : ''}</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">${N.ml ? `<span class="big" style="font-size:16px">일반승 ${esc(N.ml)}${R.ml ? ` <span class="small">${R.ml}</span>` : ''}</span>` : ''}<span class="big" style="font-size:16px">핸디 ${esc(N.ah)}${R.ah ? ` <span class="small">${R.ah}</span>` : ''}</span><span class="big ou" style="font-size:16px">${esc(N.ou)}${R.ou ? ` <span class="small">${R.ou}</span>` : ''}</span></div>
     ${E.items && E.items.length ? `<div style="font-weight:700;font-size:13px;margin:4px 0">핸디 그림</div><ul class="sty">${li(E.items)}</ul>` : ''}
     <div style="font-size:13px;line-height:1.65;margin-top:6px">${E.kind === '뒤집기' ? `<b>결정적 이유로 뒤집은 픽이에요.</b> ${esc(E.flip || '')}` : `<b>그림이 받쳐주는 쪽으로 낸 픽이에요.</b>`}</div>
+    ${E.ml && E.ml.why ? `<div style="font-size:13px;line-height:1.65;margin-top:6px"><b>일반승</b> ${esc(E.ml.why)}</div>` : ''}
     ${E.ou_items && E.ou_items.length ? `<div style="font-weight:700;font-size:13px;margin:8px 0 4px">언오버 그림</div><ul class="sty">${li(E.ou_items)}</ul>` : ''}
     ${E.model ? `<div style="font-size:13px;line-height:1.65;margin-top:8px"><b>모델 픽과 비교</b> ${esc(E.model)}</div>` : ''}</div>`;
 }
@@ -1205,6 +1207,7 @@ async function renderReport() {
     return `<section class="card pad col"><div class="ttl">총평 픽 vs 모델 픽 <span class="small" style="font-weight:400">${esc(E.since)}부터 · ${E.n}경기 · 같은 경기끼리 비교</span></div>
     <table style="font-size:13px"><tr><th class="l"></th><th>총평 픽</th><th>모델 픽</th></tr>${row('핸디', E.ah)}${row('언오버', E.ou)}</table>
     <table style="font-size:13px"><tr><th class="l">둘이 갈린 경기</th><th>총평 픽</th><th>모델 픽</th></tr><tr><td class="l">핸디 (${E.ah.n_diff}경기)</td><td class="n">${pr(E.ah.diff_eye)}</td><td class="n">${pr(E.ah.diff_model)}</td></tr><tr><td class="l">언오버 (${E.ou.n_diff}경기)</td><td class="n">${pr(E.ou.diff_eye)}</td><td class="n">${pr(E.ou.diff_model)}</td></tr></table>
+    ${E.ml && E.ml.all && E.ml.all.n ? `<div class="small">총평 일반승: ${pr(E.ml.all)} · 수익 ${E.ml.all.pl > 0 ? '+' : ''}${E.ml.all.pl}배(1배씩 걸었을 때) · 역배(배당 2.0 이상) ${pr(E.ml.dog)} 수익 ${E.ml.dog.pl > 0 ? '+' : ''}${E.ml.dog.pl}배 · 정배 ${pr(E.ml.fav)}</div>` : ''}
     <div class="small">둘이 같은 쪽: 핸디 ${pr(E.ah.same)} · 언오버 ${pr(E.ou.same)} · 총평 핸디 중 그림이 받쳐준 픽 ${pr(E.kind['그림'])} · 결정적 이유로 뒤집은 픽 ${pr(E.kind['뒤집기'])}</div>
     ${it ? `<table style="font-size:13px"><tr><th class="l">항목이 가리킨 쪽이 실제로 맞은 비율</th><th>적중</th></tr>${it}</table>` : ''}</section>`; })()}
   <section class="card pad col"><div class="ttl">자동 업그레이드</div><div style="font-size:13px;line-height:1.7">매일 채점 결과로 보정값(총점 오프셋 ${sg(C.dT || 0)}, 마진 배율 ×${(C.kM || 1).toFixed(3)}, 마진 오프셋 ${sg(C.dM || 0)})을 다시 맞추고, 최근 30% 경기에서 오차·적중률이 둘 다 나빠지지 않을 때만 바꿔요.<br>${calTxt}</div></section>

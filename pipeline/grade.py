@@ -196,6 +196,9 @@ for r in log:
     o = ey.get("ou")
     if o and o.get("tv") is not None:
         res = at - o["tv"]; x["ou"] = dict(side=o["side"], tv=o["tv"], w=None if res == 0 else (res > 0) == (o["side"] == "o"), cov=None if res == 0 else ("o" if res > 0 else "u"))
+    m = ey.get("ml")   # 일반승(분석이 메리트 보고 고른 쪽, 확정 때 배당)
+    if m and m.get("side") and m.get("odd") and am != 0:
+        w = (am > 0) == (m["side"] == "h"); x["ml"] = dict(side=m["side"], odd=m["odd"], w=w, pl=round(m["odd"] - 1, 2) if w else -1.0, dog=m["odd"] >= 2.0)
     x["items"] = [[i.get("k"), i.get("fav")] for i in ey.get("items") or []]
     x["ou_items"] = [[i.get("k"), i.get("fav")] for i in ey.get("ou_items") or []]
     ma, mo = pk.get("ah"), pk.get("ou")
@@ -212,6 +215,9 @@ def eye_sum(L):
         same = [e for e in both if e[k]["side"] == e[mk]["side"]]; diff = [e for e in both if e[k]["side"] != e[mk]["side"]]
         out[k] = dict(eye=s(both, k), model=s(both, mk), same=s(same, k), diff_eye=s(diff, k), diff_model=s(diff, mk), n_diff=len(diff))
     out["kind"] = {kd: s([e for e in L if e.get("kind") == kd], "ah") for kd in ("그림", "뒤집기")}
+    def mls(es):
+        es = [e for e in es if e.get("ml")]; return dict(w=sum(e["ml"]["w"] for e in es), n=len(es), pl=round(sum(e["ml"]["pl"] for e in es), 2))
+    out["ml"] = dict(all=mls(L), dog=mls([e for e in L if (e.get("ml") or {}).get("dog")]), fav=mls([e for e in L if e.get("ml") and not e["ml"]["dog"]]))
     it = {}
     for e, key, ik in [(e, "ah", "items") for e in L] + [(e, "ou", "ou_items") for e in L]:
         cov = (e.get(key) or {}).get("cov")

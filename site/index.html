@@ -573,6 +573,13 @@ function posBox(g) {
     <div style="overflow-x:auto"><table class="tbl" style="width:100%;font-size:13px"><thead><tr><th></th><th>${esc(g.a.n)}</th><th></th><th>${esc(g.h.n)}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="small" style="line-height:1.6">${df(g.a.n, nx.a.df)}<br>${df(g.h.n, nx.h.df)}<br>수비 순위: 1위 = 가장 적게 허용 / 턴오버는 1위 = 가장 많이 뺏음</div></section>`;
 }
+function loadBox(t) {
+  const L = t.load; if (!L || !L.pl || !L.pl.length) return '';
+  const tired = /백투백/.test(t.sched || '');
+  const rows = L.pl.map(r => `${esc(r[0])} ${r[1]}분${r[2] ? `(평균 ${r[2]})` : ''}`).join(' · ');
+  const judge = L.ot ? '직전 경기 연장까지 감' : L.over >= 15 ? `주전이 평소보다 합계 ${L.over}분 더 뜀` : L.over <= -10 ? `주전 출전시간을 평소보다 ${-L.over}분 아낌(관리)` : '주전 출전시간 평소 수준';
+  return `<div style="font-size:12px;line-height:1.6;${tired ? 'background:var(--warnbg);color:var(--warnfg);' : 'background:var(--soft);'}border-radius:6px;padding:8px 10px;margin-top:6px"><b>${tired ? '백투백 · ' : ''}직전 경기(${esc(L.d)} ${esc(L.opp || '')}) 출전시간</b> — ${judge}${L.mx >= 40 ? ` · 40분 넘게 뛴 선수 있음` : ''}<br>${rows}<br><span style="opacity:.8">두 시즌 검증: 피로만으로는 적중이 갈리지 않았어요(시장이 이미 반영). 참고로만 보세요.</span></div>`;
+}
 function vsBox(g) {
   const H = g.h.vs, A = g.a.vs; if (!H || !A) return '';
   const r = x => x ? `${x.w}승 ${x.l}패 · 득실 ${x.m > 0 ? '+' : ''}${x.m}${x.rk ? ` (${x.rk}위)` : ''} · ${x.pf}득점 ${x.pa}실점` : '-';
@@ -581,7 +588,7 @@ function vsBox(g) {
     <div style="font-size:13px;line-height:1.7">홈: ${r(V.home)}<br>원정: ${r(V.away)}</div>
     ${(V.today || []).length ? `<div style="font-size:13px;background:var(--warnbg);color:var(--warnfg);border-radius:6px;padding:8px 10px;line-height:1.6"><b>오늘 빠지는 선수 기준</b>${V.today.map(x => '<br>' + esc(x)).join('')}</div>` : ''}
     ${V.on.length ? `<div style="font-size:13px;line-height:1.6"><b>주전 유무별 성적</b> <span class="small">(이 팀에서 뛴 뒤 기준)</span>${V.on.map(p => `<br>${esc(p.n)} <span class="small">${esc(p.pos)} ${p.pts}점 ${p.reb}리바</span> — 뛴 경기 ${rec(p.w)}${p.wo && (p.wo.w + p.wo.l) ? ` · 빠진 경기 <b>${rec(p.wo)}</b>` : ' · 빠진 경기 없음'}`).join('')}</div>` : ''}
-    <div style="font-size:13px;line-height:1.6"><b>최근 10경기</b>${V.last.slice().reverse().map(x => `<br><span class="tag ${x.w ? 'grn' : 'red'}" style="font-size:11px">${x.w ? '승' : '패'}</span> ${esc(x.d)} ${esc(x.ha)} ${esc(x.opp)} ${esc(x.sc)}<br><span class="small" style="margin-left:26px">${esc(x.txt || '')}</span>`).join('')}</div></section>`;
+    <div style="font-size:13px;line-height:1.6"><b>최근 10경기</b>${V.last.slice().reverse().map(x => `<br><span class="tag ${x.w ? 'grn' : 'red'}" style="font-size:11px">${x.w ? '승' : '패'}</span> ${esc(x.d)} ${esc(x.ha)} ${esc(x.opp)} ${esc(x.sc)}<br><span class="small" style="margin-left:26px">${esc(x.txt || '')}${x.why && x.why.length ? ` · 가른 기록: ${x.why.map(esc).join(', ')}` : ''}${x.opp_info ? ` · 상대 ${esc(x.opp_info.rec)}${x.opp_info.net_rk ? `(득실 효율 ${x.opp_info.net_rk}위)` : ''}` : ''}</span>`).join('')}</div>${loadBox(t)}</section>`;
   const hh = H.home, aa = A.away;
   const line = hh && aa ? `${esc(g.h.n)} 홈 득실 ${hh.m > 0 ? '+' : ''}${hh.m}(${hh.rk}위) vs ${esc(g.a.n)} 원정 득실 ${aa.m > 0 ? '+' : ''}${aa.m}(${aa.rk}위)` : '';
   return `<section class="card pad col" style="gap:6px;margin-top:12px"><div style="display:flex;align-items:center;gap:8px"><span class="tag dark">상성</span><strong style="font-size:15px">홈·원정 득실 · 선수 유무 (이번 시즌)</strong></div>

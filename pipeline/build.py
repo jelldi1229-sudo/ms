@@ -206,7 +206,7 @@ def team(t, f):
                 sea={k: r1(k, SEA[t][k]) for k in KEYS} if t in SEA else None, l10={k: r1(k, L10[t][k]) for k in K10} if t in L10 else None,
                 rk={k: RK[k][t] for k in KEYS} if t in SEA else None, rk10={k: RK10[k][t] for k in K10} if t in L10 else None,
                 ply=players(t), inj=injuries(t), nick=NICK.get(t, ''), moves=moves(t), proj=proj(t), joined=joined(t),
-                vs=venue(t),
+                vs=venue(t), load=load_info(t),
                 roster={p['name']: [NK.get(p['name'], p['name']), p['min'], p['pts'], p.get('pos', '')] for p in PL.get(t, {}).get('players', []) if p.get('g')})
 
 # ---------- 2b) 라인업이 비슷한 경기 표본 (오늘 결장자가 똑같이 빠진 경기) ----------
@@ -306,6 +306,36 @@ def _gtxt(pf, pa, miss, S_):
         return head + sc + (dc if not sc else "")
     head = (f"{who} 빠지고 " if miss else "주전 다 뛰고도 ") + ("크게 짐" if big else f"{-mg}점 차로 크게 지진 않음" if close else f"{-mg}점 차로 짐")
     return head + (dc or sc)
+def _gwhy(d, t, o):
+    """그 경기를 가른 기록: 3점·리바운드·턴오버·페인트존·자유투 차이 중 점수로 환산해 큰 것 두 개."""
+    ts = d.get("ts") or {}
+    if t not in ts or o not in ts: return []
+    a, b = ts[t], ts[o]; g = lambda x, k: x.get(k) or 0
+    F = [("3점", (g(a, "tpm") - g(b, "tpm")) * 3, f"3점 {g(a, 'tpm')}-{g(b, 'tpm')}개"),
+         ("리바운드", ((g(a, "oreb") + g(a, "dreb")) - (g(b, "oreb") + g(b, "dreb"))) * 1.1, f"리바운드 {g(a, 'oreb') + g(a, 'dreb')}-{g(b, 'oreb') + g(b, 'dreb')}"),
+         ("턴오버", (g(b, "tov") - g(a, "tov")) * 1.2, f"턴오버 {g(a, 'tov')}-{g(b, 'tov')}"),
+         ("페인트존", g(a, "paint") - g(b, "paint"), f"페인트존 {int(g(a, 'paint'))}-{int(g(b, 'paint'))}"),
+         ("자유투", g(a, "ftm") - g(b, "ftm"), f"자유투 {g(a, 'ftm')}-{g(b, 'ftm')}")]
+    win = (d["score"][t] > d["score"][o]); F = sorted(F, key=lambda x: -x[1] if win else x[1])
+    return [x[2] + (" 우위" if (x[1] > 0) else " 열세") for x in F[:2] if abs(x[1]) >= 3]
+def _oinfo(o):
+    """그 상대가 어떤 팀인지: 지금 성적, 공격·수비 순위."""
+    st = ST.get(o) or {}; rk = {k: RK[k][o] for k in ("ortg", "drtg", "net") if k in RK and o in RK[k]} if o in SEA else {}
+    return dict(rec=f"{st.get('w', 0)}-{st.get('l', 0)}", net_rk=rk.get("net"), o_rk=rk.get("ortg"), d_rk=rk.get("drtg"))
+def load_info(t):
+    """직전 경기 주전 출전시간 vs 시즌 평균 (백투백·짧은 휴식 때 출전시간 관리 확인용)."""
+    G = [d for d in DOCS if t in d["teams"] and d.get("status") == "closed" and isinstance(d.get("ps"), dict)]
+    if not G: return None
+    d = G[-1]; PS = _pseason(); L = []
+    for x in d["ps"].get(t, []):
+        if not x.get("played") or not x.get("min"): continue
+        q = PS.get(_nm(x["n"]))
+        if x.get("starter") or (x.get("min") or 0) >= 30:
+            L.append([NK.get(x["n"], x["n"]), int(x["min"]), q["min"] if q else None])
+    L.sort(key=lambda r: -r[1])
+    tot = sum(r[1] for r in L if r[2]) - sum(r[2] for r in L if r[2])
+    ot = sum((x.get("min") or 0) for x in d["ps"].get(t, [])) > 250
+    return dict(d=d["date"][5:], opp=KO.get(d["away"] if d["home"] == t else d["home"]), pl=L[:6], over=round(tot), ot=ot, mx=max((r[1] for r in L), default=0))
 def venue_today(V, outs, dbt):
     """오늘 결장·불투명 선수마다: 이번 시즌 그 선수 없는 경기 기록, 없으면 '빠진 적이 없어 모른다'."""
     if not V: return []
@@ -339,7 +369,7 @@ def venue(t):
         miss = [nm(p) for p in R if _nm(p["name"]) in first and first[_nm(p["name"])] <= d["start"] and _nm(p["name"]) not in pl]
         typ = ("수비 붕괴" if pa >= S_["pa"] + 5 else "공격 침묵" if pf <= S_["pf"] - 5 else "") if pf < pa else ("공격으로 이김" if pf >= S_["pf"] + 5 else "수비로 이김" if pa <= S_["pa"] - 5 else "")
         last.append(dict(d=d["date"][5:], opp=KO.get(o(d), o(d)), ha="홈" if d["home"] == t else "원정", sc=f"{pf}-{pa}", w=pf > pa, typ=typ, miss=miss,
-                         txt=_gtxt(pf, pa, miss, S_)))
+                         txt=_gtxt(pf, pa, miss, S_), why=_gwhy(d, t, o(d)), opp_info=_oinfo(o(d))))
     _VEN[t] = dict(all=S_, home=H, away=A, on=on, last=last); return _VEN[t]
 def venue_rank():
     ts = sorted({t for d in DOCS for t in d["teams"]}); V = {t: venue(t) for t in ts}

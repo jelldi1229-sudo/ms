@@ -102,21 +102,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.4941,
-    "margin_mean": 0.94,
-    "total_mean": 220.37,
-    "home_pts": 110.66,
-    "away_pts": 109.71,
+    "home_win": 0.4929,
+    "margin_mean": 1.08,
+    "total_mean": 220.18,
+    "home_pts": 110.63,
+    "away_pts": 109.55,
     "pace": 100.32,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0862,
     "ppp_away": 1.1022,
     "q_totals": [
-     54.39,
-     55.46,
-     55.35,
-     54.05
+     54.28,
+     55.36,
+     55.33,
+     54.11
     ],
     "fatigue": {
      "home": 0.0,
@@ -162,7 +162,7 @@
    "unc": null,
    "unc2": [],
    "mkt": [
-    -2.5,
+    -1.5,
     218.5
    ],
    "open": [
@@ -170,8 +170,8 @@
     217.5
    ],
    "ml": {
-    "home": -131.0,
-    "away": 111.0
+    "home": -122.0,
+    "away": 103.0
    },
    "grade": "B",
    "ctx": [],
@@ -206,21 +206,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.5496,
-    "margin_mean": 2.43,
-    "total_mean": 212.38,
-    "home_pts": 107.41,
-    "away_pts": 104.98,
+    "home_win": 0.5433,
+    "margin_mean": 1.63,
+    "total_mean": 212.41,
+    "home_pts": 107.02,
+    "away_pts": 105.39,
     "pace": 97.89,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0832,
     "ppp_away": 1.0565,
     "q_totals": [
-     52.39,
+     52.4,
      53.44,
-     53.35,
-     52.15
+     53.33,
+     52.19
     ],
     "fatigue": {
      "home": 0.25,
@@ -230,7 +230,7 @@
      "lineup_adj"
     ],
     "debias": {
-     "dm": 0.33,
+     "dm": 0.09,
      "dt": -4.07
     },
     "no_line": false
@@ -331,21 +331,21 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.5573,
-    "margin_mean": 3.43,
-    "total_mean": 221.91,
+    "home_win": 0.5602,
+    "margin_mean": 3.32,
+    "total_mean": 222.03,
     "home_pts": 112.67,
-    "away_pts": 109.24,
+    "away_pts": 109.35,
     "pace": 100.26,
     "pace_bias": -1.13,
     "sd_f": 1.048,
     "ppp_home": 1.1136,
     "ppp_away": 1.0756,
     "q_totals": [
-     54.77,
-     55.84,
-     55.73,
-     54.5
+     54.75,
+     55.9,
+     55.79,
+     54.49
     ],
     "fatigue": {
      "home": 0.0,

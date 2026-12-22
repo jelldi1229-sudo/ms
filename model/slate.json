@@ -70,8 +70,8 @@
     218.5
    ],
    "ml": {
-    "home": -103.0,
-    "away": -115.0
+    "home": -102.0,
+    "away": -116.0
    },
    "grade": "B",
    "ctx": [],
@@ -102,21 +102,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.4629,
-    "margin_mean": -1.47,
-    "total_mean": 220.16,
-    "home_pts": 109.34,
-    "away_pts": 110.82,
+    "home_win": 0.4632,
+    "margin_mean": -1.39,
+    "total_mean": 219.98,
+    "home_pts": 109.3,
+    "away_pts": 110.69,
     "pace": 100.32,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0862,
     "ppp_away": 1.1022,
     "q_totals": [
-     54.23,
-     55.38,
-     55.28,
-     54.11
+     54.27,
+     55.33,
+     55.25,
+     54.04
     ],
     "fatigue": {
      "home": 0.0,
@@ -206,21 +206,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.5525,
-    "margin_mean": 2.45,
-    "total_mean": 212.14,
-    "home_pts": 107.3,
-    "away_pts": 104.85,
+    "home_win": 0.5478,
+    "margin_mean": 2.43,
+    "total_mean": 212.1,
+    "home_pts": 107.26,
+    "away_pts": 104.83,
     "pace": 97.89,
     "pace_bias": -1.13,
     "sd_f": 1.021,
-    "ppp_home": 1.083,
-    "ppp_away": 1.0566,
+    "ppp_home": 1.0832,
+    "ppp_away": 1.0565,
     "q_totals": [
-     52.25,
-     53.34,
-     53.31,
-     52.18
+     52.26,
+     53.36,
+     53.3,
+     52.13
     ],
     "fatigue": {
      "home": 0.25,
@@ -331,21 +331,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.5561,
-    "margin_mean": 2.3,
-    "total_mean": 223.1,
-    "home_pts": 112.7,
-    "away_pts": 110.4,
+    "home_win": 0.5579,
+    "margin_mean": 2.31,
+    "total_mean": 222.96,
+    "home_pts": 112.63,
+    "away_pts": 110.32,
     "pace": 100.26,
     "pace_bias": -1.13,
     "sd_f": 1.11,
-    "ppp_home": 1.1134,
-    "ppp_away": 1.0758,
+    "ppp_home": 1.1136,
+    "ppp_away": 1.0756,
     "q_totals": [
-     55.05,
-     56.19,
-     56.04,
-     54.73
+     55.03,
+     56.17,
+     56.02,
+     54.68
     ],
     "fatigue": {
      "home": 0.0,

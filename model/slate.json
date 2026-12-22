@@ -102,21 +102,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.4844,
-    "margin_mean": -0.46,
-    "total_mean": 223.43,
-    "home_pts": 111.49,
-    "away_pts": 111.95,
+    "home_win": 0.4827,
+    "margin_mean": -0.56,
+    "total_mean": 223.56,
+    "home_pts": 111.5,
+    "away_pts": 112.06,
     "pace": 100.32,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0862,
     "ppp_away": 1.1022,
     "q_totals": [
-     55.06,
-     56.18,
-     56.1,
-     54.92
+     55.14,
+     56.2,
+     56.13,
+     54.93
     ],
     "fatigue": {
      "home": 0.0,
@@ -203,21 +203,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.5488,
-    "margin_mean": 1.9,
-    "total_mean": 216.42,
-    "home_pts": 109.16,
-    "away_pts": 107.26,
+    "home_win": 0.5521,
+    "margin_mean": 2.03,
+    "total_mean": 216.41,
+    "home_pts": 109.22,
+    "away_pts": 107.19,
     "pace": 97.89,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.083,
     "ppp_away": 1.0566,
     "q_totals": [
-     53.35,
-     54.45,
-     54.36,
-     53.2
+     53.34,
+     54.4,
+     54.35,
+     53.29
     ],
     "fatigue": {
      "home": 0.25,
@@ -263,7 +263,17 @@
     "ko": "드레이먼드 그린",
     "full": "Draymond Green"
    },
-   "unc2": [],
+   "unc2": [
+    {
+     "team": "DAL",
+     "p": 0.5,
+     "d_off": -0.13,
+     "d_de": 0.02,
+     "ko": "마샬",
+     "full": "Naji Marshall",
+     "src": "dpm"
+    }
+   ],
    "mkt": [
     null,
     null
@@ -306,21 +316,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.5584,
-    "margin_mean": 2.34,
-    "total_mean": 223.1,
-    "home_pts": 112.72,
-    "away_pts": 110.38,
+    "home_win": 0.5586,
+    "margin_mean": 2.32,
+    "total_mean": 222.82,
+    "home_pts": 112.57,
+    "away_pts": 110.25,
     "pace": 100.26,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1134,
     "ppp_away": 1.0758,
     "q_totals": [
-     55.08,
-     56.12,
-     56.03,
-     54.79
+     54.93,
+     56.05,
+     56.07,
+     54.7
     ],
     "fatigue": {
      "home": 0.0,
@@ -329,7 +339,8 @@
     "tags": [
      "3pt_gap",
      "unc_player",
-     "lineup_adj"
+     "lineup_adj",
+     "unc_multi"
     ],
     "debias": null,
     "no_line": true

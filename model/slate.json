@@ -102,21 +102,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.4827,
-    "margin_mean": -0.5,
-    "total_mean": 223.29,
-    "home_pts": 111.4,
-    "away_pts": 111.89,
+    "home_win": 0.4812,
+    "margin_mean": -0.61,
+    "total_mean": 223.33,
+    "home_pts": 111.36,
+    "away_pts": 111.97,
     "pace": 100.32,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0862,
     "ppp_away": 1.1022,
     "q_totals": [
-     55.08,
-     56.16,
-     56.05,
-     54.89
+     55.03,
+     56.15,
+     56.1,
+     54.95
     ],
     "fatigue": {
      "home": 0.0,
@@ -203,21 +203,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.5526,
-    "margin_mean": 1.95,
-    "total_mean": 216.65,
-    "home_pts": 109.3,
-    "away_pts": 107.35,
+    "home_win": 0.5447,
+    "margin_mean": 1.79,
+    "total_mean": 216.55,
+    "home_pts": 109.17,
+    "away_pts": 107.38,
     "pace": 97.89,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.083,
     "ppp_away": 1.0566,
     "q_totals": [
-     53.37,
-     54.52,
-     54.35,
-     53.32
+     53.34,
+     54.44,
+     54.36,
+     53.36
     ],
     "fatigue": {
      "home": 0.25,
@@ -272,6 +272,15 @@
      "ko": "마샬",
      "full": "Naji Marshall",
      "src": "dpm"
+    },
+    {
+     "team": "GSW",
+     "p": 0.5,
+     "d_off": -0.03,
+     "d_de": 0.13,
+     "ko": "호포드",
+     "full": "Al Horford",
+     "src": "dpm"
     }
    ],
    "mkt": [
@@ -316,21 +325,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.5593,
-    "margin_mean": 2.39,
-    "total_mean": 222.83,
-    "home_pts": 112.61,
-    "away_pts": 110.22,
+    "home_win": 0.5567,
+    "margin_mean": 2.28,
+    "total_mean": 222.92,
+    "home_pts": 112.6,
+    "away_pts": 110.32,
     "pace": 100.26,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1134,
     "ppp_away": 1.0758,
     "q_totals": [
-     54.96,
-     56.07,
-     56.03,
-     54.7
+     55.0,
+     56.15,
+     55.98,
+     54.74
     ],
     "fatigue": {
      "home": 0.0,

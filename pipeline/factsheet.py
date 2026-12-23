@@ -33,7 +33,7 @@ def line(x, outs, kor):
     return f"{x['d'][5:]} {'홈' if x['h'] else '원정'} {x['o']}({record(x['o'], x['d'])}) {x['m']:+} 합{x['tot']}{c} 휴식{x['rest']}/상대{x['orest']}" + (f" 결장[{','.join(miss)}]" if miss else "")
 for g in S["nba"]:
     if only and g["id"] not in only: continue
-    L = g["m"]["lines"]; print(f"\n######## {g['id']} {g['a']['k']} @ {g['h']['k']} 라인(홈){L['hv']} 기준점{L['tv']} 배당 홈/원정 {L['ml']}")
+    L = g["m"]["lines"]; print(f"\n######## {g['id']} {g['a']['k']} @ {g['h']['k']} 라인(홈){L.get('hv')} 기준점{L.get('tv')} 배당 홈/원정 {L.get('ml')}")
     for s in "ah":
         t = g[s]["k"]; R = g[s].get("roster") or {}; kor = {n: v[0] for n, v in R.items()}; ko2 = {v: k for k, v in kor.items()}
         inj = [(x["n"], x["st"], x.get("flag"), x["pts"]) for x in g[s]["inj"] if x.get("rot")]
@@ -73,4 +73,4 @@ for g in S["nba"]:
         now = [x for x in AL[t] if not (set(outs) & x["on"])]
         out.append((R[t], adj(t, AL[t][-10:]), adj(t, now), len(now)))
     h, a = out; f = lambda i: "없음" if h[i] is None or a[i] is None else f"{h[i]-a[i]+HC:+.1f}"
-    print(f"{g['id']:8s} 시즌 {f(0)} | 최근10 {f(1)} | 지금 라인업 {f(2)} (홈 {h[3]}경기 {h[2] if h[2] is None else round(h[2],1)}, 원정 {a[3]}경기 {a[2] if a[2] is None else round(a[2],1)}) → 라인 {-g['m']['lines']['hv']:+}  배당 {g['m']['lines']['ml']}")
+    print(f"{g['id']:8s} 시즌 {f(0)} | 최근10 {f(1)} | 지금 라인업 {f(2)} (홈 {h[3]}경기 {h[2] if h[2] is None else round(h[2],1)}, 원정 {a[3]}경기 {a[2] if a[2] is None else round(a[2],1)}) → 라인 {'미정' if g['m']['lines'].get('hv') is None else format(-g['m']['lines']['hv'], '+')}  배당 {g['m']['lines'].get('ml')}")

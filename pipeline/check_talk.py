@@ -19,6 +19,7 @@ for g in S["nba"]:
     ml, ah, ou = P[-3:]; full = " ".join(P); nm = {s: g[s].get("n") or g[s]["k"] for s in "ha"}
     for w in BAN:
         if w in full: E(f"금지 표현 '{w}'")
+    if L.get("hv") is None or L.get("tv") is None or not L.get("ml"): Q("라인·배당이 아직 없음 — 나온 뒤 다시 점검"); continue
     s, hv = e["ah"]["side"], e["ah"]["hv"]; fav = "h" if L["hv"] < 0 else "a"; give = hv < 0 if s == "h" else hv > 0
     if not re.search(rf"{'마핸' if give else '플핸'} {abs(hv):g}", ah): E(f"핸디 문단에 픽({'마핸' if give else '플핸'} {abs(hv):g})이 없음")
     if not re.search(rf"{'오버' if e['ou']['side']=='o' else '언더'} {e['ou']['tv']:g}", ou): E("언오버 문단과 픽이 다름")

@@ -1,0 +1,56 @@
+"""총평 올리기 전 자체 점검: python3 pipeline/check_talk.py YYYY-MM-DD
+[오류]가 하나라도 있으면 올리지 않는다. [확인]은 하나씩 사실표(factsheet.py)와 대조해 문장에 이유가 있는지 본 뒤에만 넘긴다."""
+import json, os, re, subprocess, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = sys.argv[1]
+S = json.load(open(f"{ROOT}/site/data/{D}.json")); M = json.load(open(f"{ROOT}/model/talk_manual.json")).get(D) or {}
+GM, EY = M.get("games") or {}, M.get("eye") or {}; bad, ask = [], []
+BAN = ["모델", "추천", "등급", "강추", "확실", "예상 점수", "교훈", "확률"]; TAG = ["[일반승]", "[핸디]", "[언오버]"]
+sheet = subprocess.run([sys.executable, f"{ROOT}/pipeline/factsheet.py", D], capture_output=True, text=True).stdout
+ADJ = {m[0]: m[1:] for m in re.findall(r"^(\w+)\s+시즌 (\S+) \| 최근10 (\S+) \| 지금 라인업 (\S+)", sheet, re.M)}
+REST = {}; cur = None
+for l in sheet.splitlines():
+    if l.startswith("######## ") and "@" in l: cur = l.split()[1]
+    m = re.match(r"== (\w+) (홈|원정) \| 휴식 (\d+)일 (\S+) ", l)
+    if m: REST[cur, "h" if m[2] == "홈" else "a"] = (int(m[3]), m[4])
+for g in S["nba"]:
+    i = g["id"]; P, e, L = GM.get(i), EY.get(i), g["m"]["lines"]; E = lambda t: bad.append(f"{i}: {t}"); Q = lambda t: ask.append(f"{i}: {t}")
+    if not P or not e: E("글이나 픽이 없음"); continue
+    if [p[:len(t)] for p, t in zip(P[-3:], TAG)] != TAG: E("끝 세 문단 형식"); continue
+    ml, ah, ou = P[-3:]; full = " ".join(P); nm = {s: g[s].get("n") or g[s]["k"] for s in "ha"}
+    for w in BAN:
+        if w in full: E(f"금지 표현 '{w}'")
+    s, hv = e["ah"]["side"], e["ah"]["hv"]; fav = "h" if L["hv"] < 0 else "a"; give = hv < 0 if s == "h" else hv > 0
+    if not re.search(rf"{'마핸' if give else '플핸'} {abs(hv):g}", ah): E(f"핸디 문단에 픽({'마핸' if give else '플핸'} {abs(hv):g})이 없음")
+    if not re.search(rf"{'오버' if e['ou']['side']=='o' else '언더'} {e['ou']['tv']:g}", ou): E("언오버 문단과 픽이 다름")
+    odd = L["ml"][0 if e["ml"]["side"] == "h" else 1]
+    if not e.get("fixed"):
+        if hv != L["hv"]: E(f"초안 핸디 라인이 옛 숫자({hv} → 지금 {L['hv']})")
+        if e["ou"]["tv"] != L["tv"]: E(f"초안 기준점이 옛 숫자({e['ou']['tv']} → 지금 {L['tv']})")
+        if abs(e["ml"]["odd"] - odd) > .12: E(f"일반승 배당이 옛 숫자({e['ml']['odd']} → {odd})")
+    if give and e["ml"]["side"] != s: E("마핸 팀과 일반승 팀이 다름")
+    if e["ml"]["side"] != fav: Q("일반승이 역배 — 이길 그림이 있는가, 배당 때문은 아닌가")
+    pk = (g["m"].get("pa") or {}).get("pick") or g["m"].get("pick") or {}
+    for mk, para in (("ah", ah), ("ou", ou)):
+        v = (pk.get(mk) or {}).get("side")
+        if v and ("모두" in para.split("사이트 픽")[-1]) != (v == e[mk]["side"]) and "사이트 픽" in para: E(f"{TAG[1] if mk=='ah' else TAG[2]} '사이트 픽·분석 픽' 문장이 실제와 다름")
+        if v and re.search(r"둘 다|모두 모델과 같은", e.get("model", "")) and v != e[mk]["side"]: E("eye.model 설명이 실제와 다름")
+    for k, key in (("items", s), ("ou_items", e["ou"]["side"])):
+        f = [x["fav"] for x in e[k]]; mine, opp = f.count(key), len([x for x in f if x not in (key, "=")])
+        if opp > mine and not e.get("flip"): Q(f"{k}: 반대 항목({opp})이 내 픽 항목({mine})보다 많은데 뒤집은 이유가 없음")
+    a = ADJ.get(i)
+    if a:
+        need = -L["hv"]; vals = [float(x) for x in a if x != "없음"]; against = [v for v in vals if (v < need) == (s == "h")]
+        if len(against) == len(vals): Q(f"상대 보정 검산 {a} 이 모두 픽과 반대(홈 라인 {need:+}) — 덮는 이유가 글에 있는가")
+    for t in "ha":
+        o = "a" if t == "h" else "h"; r = REST.get((i, t))
+        if r and r[0] == 0:
+            if "백투백" not in full: E("백투백 팀이 있는데 글에 없음")
+            if t == s or t == e["ml"]["side"]: Q(f"백투백 팀({r[1]}, 상대 휴식 {REST[i, o][0]}일)을 골랐음 — 일정을 덮는 이유가 결론 문단에 있는가")
+        for x in g[t]["inj"]:
+            if x.get("rot") and (x["pts"] or 0) >= 8 and x["n"].split()[-1] not in full: E(f"주축 {x['n']}({x['st']}) 이야기가 없음")
+            if x.get("rot") and "불투명" in x["st"] and e.get("fixed"): Q(f"확정 픽인데 {x['n']} 출전 불투명")
+    for para in (ml, ah, ou):
+        for m in re.findall(r"[^.]*?(?:\d+승 (?:무패|\d+패)|\d+전 전[승패]|\d+번 중 \d+번|\d+경기 중 \d+)[^.]*\.", para): Q(f"{para[:5]} 기록 근거 — 상대·일정·멤버가 오늘과 닮았나: {m.strip()[:90]}")
+        if "조심할 점" not in para: Q(f"{para[:5]} 조심할 점이 없음")
+print(f"[오류] {len(bad)}개"); [print(" -", x) for x in bad]; print(f"[확인] {len(ask)}개"); [print(" -", x) for x in ask]
+sys.exit(1 if bad else 0)

@@ -86,21 +86,21 @@
    },
    "sd_f": 1.015,
    "model": {
-    "home_win": 0.3782,
-    "margin_mean": -4.71,
-    "total_mean": 210.2,
-    "home_pts": 102.74,
-    "away_pts": 107.45,
+    "home_win": 0.3792,
+    "margin_mean": -4.75,
+    "total_mean": 210.19,
+    "home_pts": 102.72,
+    "away_pts": 107.47,
     "pace": 96.83,
     "pace_bias": -1.13,
     "sd_f": 1.015,
     "ppp_home": 1.0416,
     "ppp_away": 1.1174,
     "q_totals": [
-     51.81,
-     52.84,
-     52.83,
-     51.69
+     51.79,
+     52.92,
+     52.82,
+     51.63
     ],
     "fatigue": {
      "home": 1.0,
@@ -153,8 +153,8 @@
     229.5
    ],
    "ml": {
-    "home": -237.0,
-    "away": 196.0
+    "home": -229.0,
+    "away": 190.0
    },
    "grade": "B",
    "ctx": [],
@@ -174,11 +174,11 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.6248,
-    "margin_mean": 6.22,
-    "total_mean": 231.89,
-    "home_pts": 119.06,
-    "away_pts": 112.83,
+    "home_win": 0.6258,
+    "margin_mean": 6.24,
+    "total_mean": 231.87,
+    "home_pts": 119.05,
+    "away_pts": 112.82,
     "pace": 101.99,
     "pace_bias": -1.13,
     "sd_f": 1.048,
@@ -187,8 +187,8 @@
     "q_totals": [
      57.28,
      58.4,
-     58.3,
-     56.8
+     58.31,
+     56.77
     ],
     "fatigue": {
      "home": 0.75,
@@ -240,10 +240,20 @@
     "full": "Luka Doncic",
     "src": "dpm"
    },
-   "unc2": [],
+   "unc2": [
+    {
+     "team": "PHI",
+     "p": 0.5,
+     "d_off": -0.87,
+     "d_de": 0.11,
+     "ko": "르브론",
+     "full": "LeBron James",
+     "src": "dpm"
+    }
+   ],
    "mkt": [
     -3.5,
-    222.5
+    223.5
    ],
    "open": [
     -1.5,
@@ -251,7 +261,7 @@
    ],
    "ml": {
     "home": -149.0,
-    "away": 125.0
+    "away": 126.0
    },
    "grade": "B",
    "ctx": [],
@@ -260,11 +270,10 @@
    "against": [],
    "adj": {
     "PHI": {
-     "off": -1.98,
-     "de": 0.33,
+     "off": -1.11,
+     "de": 0.22,
      "tov": 0.0,
      "why": [
-      "LeBron James 결장(출전시간 비중 14%, 반영 10%, 이적생, DPM +1.3 · 공격 +1.6) → 공격 -1.4 · 수비 +0.2 (마진 -1.6·토탈 -1.3/100포세션)",
       "Joel Embiid 결장(출전시간 비중 13%, 반영 10%, DPM +2.6 · 공격 +2.1) → 공격 -1.8 · 수비 +0.4 (마진 -2.2·토탈 -1.5/100포세션)"
      ],
      "src": "dpm"
@@ -272,21 +281,21 @@
    },
    "sd_f": 0.956,
    "model": {
-    "home_win": 0.5917,
-    "margin_mean": 3.8,
-    "total_mean": 224.92,
-    "home_pts": 114.36,
-    "away_pts": 110.56,
+    "home_win": 0.5856,
+    "margin_mean": 3.63,
+    "total_mean": 225.76,
+    "home_pts": 114.69,
+    "away_pts": 111.06,
     "pace": 99.04,
     "pace_bias": -1.13,
     "sd_f": 0.956,
-    "ppp_home": 1.1934,
-    "ppp_away": 1.0952,
+    "ppp_home": 1.1916,
+    "ppp_away": 1.1096,
     "q_totals": [
-     55.48,
-     56.62,
-     56.52,
-     55.18
+     55.68,
+     56.79,
+     56.75,
+     55.37
     ],
     "fatigue": {
      "home": 0.0,
@@ -294,11 +303,12 @@
     },
     "tags": [
      "unc_player",
-     "lineup_adj"
+     "lineup_adj",
+     "unc_multi"
     ],
     "debias": {
      "dm": 0.58,
-     "dt": -2.72
+     "dt": -2.38
     },
     "no_line": false
    }
@@ -328,7 +338,15 @@
    },
    "sit": 0,
    "note": "OKC: 직전 OKC@NOP 12/23(미국) · MIN: 직전 MIN@MIL 12/23(미국)",
-   "unc": null,
+   "unc": {
+    "team": "MIN",
+    "p": 0.5,
+    "d_off": -0.09,
+    "d_de": -0.05,
+    "ko": "섀넌",
+    "full": "Terrence Shannon Jr.",
+    "src": "dpm"
+   },
    "unc2": [],
    "mkt": [
     -5.5,
@@ -339,8 +357,8 @@
     231.5
    ],
    "ml": {
-    "home": -213.0,
-    "away": 177.0
+    "home": -215.0,
+    "away": 179.0
    },
    "grade": "B",
    "ctx": [],
@@ -363,12 +381,11 @@
      "src": "dpm"
     },
     "MIN": {
-     "off": -0.79,
-     "de": 0.1,
+     "off": -0.7,
+     "de": 0.15,
      "tov": 0.0,
      "why": [
       "Anthony Edwards 결장(출전시간 비중 14%, 반영 3%, DPM +3.6 · 공격 +4.1) → 공격 -0.7 · 수비 +0.0 (마진 -0.7·토탈 -0.7/100포세션)",
-      "Terrence Shannon Jr. 결장(출전시간 비중 10%, 반영 8%, DPM -1.8 · 공격 -0.4) → 공격 -0.2 · 수비 -0.1 (마진 -0.1·토탈 -0.2/100포세션)",
       "Joan Beringer 결장(출전시간 비중 7%, 반영 6%, DPM +0.3 · 공격 -0.2) → 공격 -0.5 · 수비 +0.2 (마진 -0.7·토탈 -0.2/100포세션)"
      ],
      "src": "dpm"
@@ -376,21 +393,21 @@
    },
    "sd_f": 0.964,
    "model": {
-    "home_win": 0.5958,
-    "margin_mean": 4.93,
-    "total_mean": 223.07,
-    "home_pts": 114.0,
-    "away_pts": 109.07,
+    "home_win": 0.5934,
+    "margin_mean": 4.91,
+    "total_mean": 223.02,
+    "home_pts": 113.96,
+    "away_pts": 109.06,
     "pace": 100.25,
     "pace_bias": -1.13,
     "sd_f": 0.964,
-    "ppp_home": 1.1045,
-    "ppp_away": 1.0682,
+    "ppp_home": 1.106,
+    "ppp_away": 1.069,
     "q_totals": [
-     55.0,
-     56.11,
-     56.09,
-     54.72
+     54.99,
+     56.14,
+     55.99,
+     54.78
     ],
     "fatigue": {
      "home": 0.25,
@@ -398,6 +415,7 @@
     },
     "tags": [
      "pace_gap",
+     "unc_player",
      "lineup_adj"
     ],
     "debias": {
@@ -474,21 +492,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4014,
-    "margin_mean": -3.08,
-    "total_mean": 234.21,
-    "home_pts": 115.57,
-    "away_pts": 118.64,
+    "home_win": 0.4055,
+    "margin_mean": -3.05,
+    "total_mean": 234.16,
+    "home_pts": 115.55,
+    "away_pts": 118.6,
     "pace": 100.88,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1165,
     "ppp_away": 1.1655,
     "q_totals": [
-     57.84,
-     59.0,
-     58.88,
-     57.42
+     57.81,
+     58.95,
+     58.9,
+     57.38
     ],
     "fatigue": {
      "home": 0.5,

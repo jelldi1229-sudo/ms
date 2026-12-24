@@ -23,7 +23,7 @@ def build():
         if not G: continue
         o = dict(d=d, g=G); C = m.get("combo")
         if C and C.get("tiers"):
-            o["c"] = dict(tiers={k: {f: v.get(f) for f in ("t", "for", "lose", "over", "ask")} for k, v in C["tiers"].items()}, boxes=C.get("boxes") or [], small=C.get("small"), odds=C.get("odds") or {}, fixed=C.get("fixed") is True, at=C.get("fixed_at"))
+            o["c"] = dict(tiers={k: {f: v.get(f) for f in ("t", "for", "lose", "over", "ask", "wait", "waited") if v.get(f)} for k, v in C["tiers"].items()}, boxes=C.get("boxes") or [], small=C.get("small"), odds=C.get("odds") or {}, fixed=C.get("fixed") is True, at=C.get("fixed_at"))
         out.append(o)
     save(os.path.join(DATA, "record.json"), dict(updated=now_kst().strftime("%Y-%m-%d %H:%M"), days=out)); return out
 

@@ -171,6 +171,30 @@ footer{font-size:12px;color:var(--mute);line-height:1.7}
 .hx-time{font-size:32px}.hx-pill{font-size:12px;padding:5px 10px}.hx-tbl{padding:2px 10px 8px}.hx-tbl td{font-size:13px;padding:5px 3px}.hx-tbl th{padding:8px 3px;font-size:12px}
  .bar3{grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr)}.pt{grid-template-columns:1fr;gap:2px}.track{display:none}.tab{padding:10px 12px}.mvrow{grid-template-columns:1fr}.dates{margin-left:0}
 }
+/* ===== 기록 ===== */
+.rec{border-collapse:separate;border-spacing:0;width:100%;--ok:#16914a;--no:#d92036}
+.rec th,.rec td{padding:9px 14px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;font-size:14px;font-weight:500;white-space:nowrap;color:var(--ink)}
+.rec th:last-child,.rec td:last-child{border-right:0}
+.rec thead th{background:var(--soft);color:var(--sub);font-size:13px;font-weight:700}
+.rec tbody tr:nth-child(even) td{background:var(--box)}
+.rec tfoot td{background:var(--dk);color:#fff;font-weight:700;border-bottom:0;border-right-color:rgba(255,255,255,.16)}
+.rec b{font-weight:700}.rec .n{font-size:17px;font-weight:600}.rec .od{color:var(--mute)}
+.rec .p{display:flex;align-items:center;justify-content:space-between;gap:8px}.rec .g{display:flex;justify-content:space-between;gap:4px}
+.rec .ro,.rec .rx,.rec .rv{flex:none;box-sizing:border-box;width:20px;height:20px}
+.rec .ro{border:3.5px solid var(--ok);border-radius:50%}
+.rec .rx{background:linear-gradient(45deg,transparent 43%,var(--no) 43%,var(--no) 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,var(--no) 43%,var(--no) 57%,transparent 57%)}
+.rec .rv{border-radius:3px;background:linear-gradient(var(--mute),var(--mute)) center/14px 3px no-repeat}
+.rec .mo{display:none}.rec button{background:none;border:0;padding:0;font:inherit;color:var(--blue);text-decoration:underline;text-underline-offset:3px;min-height:28px}
+.recbox{background:var(--card);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.recsum{display:flex;gap:28px}.recsum .n{font-size:28px;font-weight:700;line-height:1.15}
+.recd{display:flex;flex-wrap:wrap;gap:8px}.recd button{min-height:44px;padding:0 16px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--sub);font-size:14px}
+.recd button.on{background:var(--dk);border-color:var(--dk);color:#fff;font-weight:700}
+.hd a.btn.on{background:var(--dk);color:#fff;border-color:var(--dk)}
+html[data-theme=dark] .rec{--ok:#3ccf7c;--no:#ff5d6e}
+@media(max-width:720px){.rec{table-layout:fixed}.rec th,.rec td{padding:7px 6px;font-size:12.5px;line-height:1.35}.rec thead th{font-size:12px}.rec .n{font-size:15px}.rec .p{gap:3px}
+ .rec .pc{display:none}.rec th.mo,.rec td.mo{display:table-cell}.rec span.mo,.rec br.mo{display:inline}.rec .ro,.rec .rx,.rec .rv{width:17px;height:17px}.rec .ro{border-width:3px}.rec tfoot td{padding:11px 6px}
+ .recsum{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.recsum>div{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px}.recsum .n{font-size:24px}
+ .recd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.recd button{padding:0;font-size:13px}}
 /* ===== 다크 모드 ===== */
 html[data-theme=dark]{color-scheme:dark;--ink:#e8edf7;--sub:#b3bfd4;--mute:#8f9db8;--line:#25324d;--soft:#1b2640;--bg:#0b1220;--card:#121b2e;--pg:#0b1220;--bd:#2c3a58;--box:#17223a;--dk:#2a3a5e;--bb:#2f5fe0;--blue:#7aa7ff;--fillc:#3d5078;--yel1:#3a3115;--yel2:#5c4d1d;--warnbg:#3a2a16;--warnfg:#ffb869;--okbg:#14301f;--okfg:#7fe0a0;--hint:#16233d;--curbg:#3a1a24}
 html[data-theme=dark] .hero{background:#1a2744}
@@ -192,7 +216,7 @@ html[data-theme=dark] .form span{background:#34456a}
 <body>
 <header><div class="wrap hd">
   <a class="brand" href="#/"><img src="favicon.svg?v=3" alt="" width="30" height="30" style="display:block;border-radius:7px"><div style="font-weight:900;font-size:20px;letter-spacing:-.02em">MS</div><span class="pill">경기 분석</span></a>
-  <a href="#/report" class="btn" style="display:inline-flex;align-items:center;text-decoration:none;min-height:36px;font-size:13px">모델 성적</a><span id="livebadge" class="small"></span><button id="themeBtn" type="button" aria-label="다크 모드 전환"></button><div class="dates" id="dates"></div>
+  <a href="#/record" class="btn" id="navrec" style="display:inline-flex;align-items:center;text-decoration:none;min-height:36px;font-size:13px">기록</a><a href="#/report" class="btn" style="display:inline-flex;align-items:center;text-decoration:none;min-height:36px;font-size:13px">모델 성적</a><span id="livebadge" class="small"></span><button id="themeBtn" type="button" aria-label="다크 모드 전환"></button><div class="dates" id="dates"></div>
 </div></header>
 <div class="wrap"><main id="app"><div class="card empty">불러오는 중…</div></main></div>
 <script>
@@ -1182,6 +1206,37 @@ function renderNBA(D, g) {
   if (S.tab === 'live' && !S.sq) getJSON('data/season_q.json').then(x => { S.sq = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {});
 }
 
+// ---------- 기록: 확정한 총평 픽의 일반승·핸디·언오버 적중 (날짜별) ----------
+const NICK = { ATL: '애틀랜타', CLE: '클블', DET: '디트', PHI: '필라', SAS: '샌안', MIN: '미네', NOP: '뉴올', OKC: '오클', SAC: '새크', LAL: '레이커스', LAC: '클리퍼스', GSW: '골스' };
+async function renderRecord(cur) {
+  document.body.classList.remove('dt'); $('#dates').innerHTML = ''; S.nav = null;
+  let R; try { R = await getJSON('data/record.json'); } catch (e) { R = null; }
+  if (route().date !== 'record') return;
+  if (!R || !R.days.length) { $('#app').innerHTML = '<div class="card empty">아직 채점된 총평 픽이 없어요.</div>'; return; }
+  const day = R.days.find(x => x.d === cur) || R.days[0], all = R.days.flatMap(x => x.g), K = [['ml', '일반승'], ['ah', '핸디'], ['ou', '언오버']];
+  const cnt = (gs, k) => { const v = gs.filter(g => g[k] && g[k].w != null); return v.filter(g => g[k].w).length + '/' + v.length; };
+  const dl = (d) => { const x = new Date(d + 'T00:00:00+09:00'); return `<span class="pc">${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${WD[x.getDay()]})</span><span class="mo">${+d.slice(5, 7)}/${+d.slice(8)} ${WD[x.getDay()]}</span>`; };
+  const dt = (d) => { const x = new Date(d + 'T00:00:00+09:00'); return `${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${WD[x.getDay()]})`; };
+  const nk = (g, s) => `<span class="pc">${esc(s === 'h' ? g.hn : g.an).replace('LA ', '')}</span><span class="mo">${esc(NICK[g[s]] || (s === 'h' ? g.hn : g.an))}</span>`;
+  const mk = (w) => w == null ? '<i class="rv" role="img" aria-label="무효"></i>' : w ? '<i class="ro" role="img" aria-label="적중"></i>' : '<i class="rx" role="img" aria-label="미적중"></i>';
+  const sn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), sep = '<span class="pc"> </span><br class="mo">';
+  const pick = (g, k) => { const p = g[k]; if (!p) return '<td>—</td>';
+    const t = k === 'ml' ? `${nk(g, p.s)}<span class="pc"> 승</span>${sep}<span class="od">${p.v.toFixed(2)}</span>` : k === 'ah' ? `${nk(g, p.s)}${sep}${sn(p.v)}` : `${p.s === 'o' ? '오버' : '언더'}${sep}${p.v}`;
+    return `<td><div class="p"><span>${t}</span>${mk(p.w)}</div></td>`; };
+  const tm = (g, s) => { const w = s === 'h' ? g.fh > g.fa : g.fa > g.fh, t = esc(s === 'h' ? g.hn : g.an); return w ? `<b>${t}</b>` : t; };
+  const ms = (g, s) => { const w = s === 'h' ? g.fh > g.fa : g.fa > g.fh, T = w ? 'b' : 'span'; return `<div class="g"><${T}>${esc(NICK[g[s]] || (s === 'h' ? g.hn : g.an))}</${T}><${T} class="n">${s === 'h' ? g.fh : g.fa}</${T}></div>`; };
+  $('#app').innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px"><div><h1>총평 픽 기록</h1><div style="color:var(--sub)">확정한 픽만 기록해요. ${dt(R.days[R.days.length - 1].d).replace(/ \(.*/, '')}부터 ${all.length}경기</div></div>
+    <div class="recsum">${K.map(([k, n]) => `<div><div style="font-size:13px;color:var(--sub)">${n}</div><div class="n">${cnt(all, k)}</div></div>`).join('')}</div></div>
+  <div class="recd">${R.days.slice(0, 6).map(x => `<button type="button" data-rd="${x.d}" class="${x === day ? 'on' : ''}" ${x === day ? 'aria-current="date"' : ''}>${dt(x.d)}</button>`).join('')}</div>
+  <section class="col"><div class="ttl" style="font-size:18px">${dt(day.d)}</div><div class="recbox"><table class="rec"><thead><tr><th class="pc" style="width:13%">홈팀</th><th class="pc" style="width:13%">원정팀</th><th class="pc" style="width:10%">결과</th><th class="mo" style="width:26%">홈 / 원정</th><th style="width:24%">일반승</th><th style="width:25%">핸디</th><th>언오버</th></tr></thead>
+    <tbody>${day.g.map(g => `<tr><td class="pc">${tm(g, 'h')}</td><td class="pc">${tm(g, 'a')}</td><td class="pc"><span class="n">${g.fh} : ${g.fa}</span></td><td class="mo">${ms(g, 'h')}${ms(g, 'a')}</td>${K.map(([k]) => pick(g, k)).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><td class="pc">하루 합계</td><td class="pc">${day.g.length}경기</td><td class="pc"></td><td class="mo">하루 합계</td>${K.map(([k]) => `<td><span class="n">${cnt(day.g, k)}<span class="pc"> 적중</span></span></td>`).join('')}</tr></tfoot></table></div></section>
+  <section class="col"><div class="ttl" style="font-size:18px">날짜별 기록</div><div class="recbox"><table class="rec"><thead><tr><th style="width:28%">날짜</th><th style="width:15%">경기</th><th style="width:19%">일반승</th><th style="width:19%">핸디</th><th>언오버</th></tr></thead>
+    <tbody>${R.days.map(x => `<tr><td><button type="button" data-rd="${x.d}">${dl(x.d)}</button></td><td>${x.g.length}</td>${K.map(([k]) => `<td><span class="n">${cnt(x.g, k)}</span></td>`).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><td>누적</td><td>${all.length}</td>${K.map(([k]) => `<td><span class="n">${cnt(all, k)}</span></td>`).join('')}</tr></tfoot></table></div></section>`;
+  $('#app').querySelectorAll('[data-rd]').forEach(b => b.onclick = () => go('record', b.dataset.rd));
+}
+
 async function renderReport() {
   document.body.classList.add('dt'); $('#dates').innerHTML = '';
   let R; try { R = await getJSON('data/model_report.json'); } catch (e) { $('#app').innerHTML = '<div><button class="btn" id="back">← 경기 목록</button></div><div class="card empty">아직 채점 기록이 없어요.</div>'; $('#back').onclick = () => go(S.idx.today); return; }
@@ -1223,6 +1278,8 @@ async function renderReport() {
 }
 async function render() {
   const r = route();
+  $('#navrec').classList.toggle('on', r.date === 'record');
+  if (r.date === 'record') return renderRecord(r.id);
   if (r.date === 'report') return renderReport();
   document.body.classList.toggle('dt', !!r.id);
   renderDates(r.date);

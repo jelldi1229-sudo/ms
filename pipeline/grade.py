@@ -206,6 +206,9 @@ for r in log:
     if mo: res = at - mo["tv"]; x["m_ou"] = dict(side=mo["side"], tv=mo["tv"], w=None if res == 0 else (res > 0) == (mo["side"] == "o"))
     EL[k] = x
 save(EYEF, EL)
+try:
+    import record; record.build()   # 사이트 기록 화면
+except Exception as e: print("기록 화면 자료 실패:", repr(e))
 def eye_sum(L):
     def s(es, k):
         es = [e for e in es if e.get(k) and e[k]["w"] is not None]; return dict(w=sum(bool(e[k]["w"]) for e in es), n=len(es))

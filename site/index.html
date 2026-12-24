@@ -172,7 +172,22 @@ footer{font-size:12px;color:var(--mute);line-height:1.7}
  .bar3{grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr)}.pt{grid-template-columns:1fr;gap:2px}.track{display:none}.tab{padding:10px 12px}.mvrow{grid-template-columns:1fr}.dates{margin-left:0}
 }
 /* ===== 기록 ===== */
-.rec{border-collapse:separate;border-spacing:0;width:100%;--ok:#16914a;--no:#d92036}
+:root{--ok:#16914a;--no:#d92036}
+.tk{flex:none;color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:2px 7px;line-height:1.45}.t1{background:#7a1fc2}.t2{background:#c8142f}.t3{background:#b34700}
+.c1,.c2,.c3{font-weight:700}.c1{color:#7a1fc2}.c2{color:#c8142f}.c3{color:#b34700}.c1 .od,.c2 .od,.c3 .od{color:inherit!important}
+html[data-theme=dark] .c1{color:#c99bff}html[data-theme=dark] .c2{color:#ff8a98}html[data-theme=dark] .c3{color:#ffb074}
+.q{display:inline-flex;align-items:center;gap:7px}.lgd{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub)}.lgd .q{gap:5px}
+.cbs{display:flex;flex-wrap:wrap;gap:16px}.cbx{flex:1 1 340px;min-width:0;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:16px}.cbx.sm4{flex:none;border:1px solid var(--bd)}
+.cbx .ch{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px}.cbx .ch b{font-size:17px;font-weight:900}.cbx p{margin:12px 0 0;font-size:13.5px;line-height:1.6;color:var(--sub)}
+.leg{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.leg .lt{flex:1;min-width:0}.leg .c1,.leg .c2,.leg .c3{font-size:15px}.leg>.n{font-size:19px;font-weight:600}
+.sbh{border-top:1px dashed var(--mute);padding-top:10px;font-size:12px;font-weight:700;color:var(--sub)}.sbh+.leg{border-top:0;padding-top:6px}
+.ro,.rx,.rv{flex:none;box-sizing:border-box;width:20px;height:20px}
+.tots{display:flex;flex-wrap:wrap;gap:8px}.tot{flex:1 1 150px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border-radius:8px;padding:9px 12px;font-size:13px;font-weight:700}.tot.on{background:var(--dk);color:#fff}.tot .n{font-size:21px}.t4{min-width:210px;display:flex}
+.res{background:#fff;border-radius:4px;padding:1px 6px;font-size:13px;font-weight:700}.res.hit{color:#11703a}.res.miss{color:#b3122f}
+.l4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));column-gap:24px}
+.wy{border-top:1px solid var(--line)}.wy:first-child{border-top:0}.wy summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;min-height:44px}.wb{padding:0 14px 14px;font-size:13.5px;line-height:1.65;display:flex;flex-direction:column;gap:4px}
+.cds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.cds>div{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px}.cds .n{font-size:26px;font-weight:700;line-height:1.2}
+.rec{border-collapse:separate;border-spacing:0;width:100%;}
 .rec th,.rec td{padding:9px 14px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;font-size:14px;font-weight:500;white-space:nowrap;color:var(--ink)}
 .rec th:last-child,.rec td:last-child{border-right:0}
 .rec thead th{background:var(--soft);color:var(--sub);font-size:13px;font-weight:700}
@@ -180,18 +195,17 @@ footer{font-size:12px;color:var(--mute);line-height:1.7}
 .rec tfoot td{background:var(--dk);color:#fff;font-weight:700;border-bottom:0;border-right-color:rgba(255,255,255,.16)}
 .rec b{font-weight:700}.rec .n{font-size:17px;font-weight:600}.rec .od{color:var(--mute)}
 .rec .p{display:flex;align-items:center;justify-content:space-between;gap:8px}.rec .g{display:flex;justify-content:space-between;gap:4px}
-.rec .ro,.rec .rx,.rec .rv{flex:none;box-sizing:border-box;width:20px;height:20px}
-.rec .ro{border:3.5px solid var(--ok);border-radius:50%}
-.rec .rx{background:linear-gradient(45deg,transparent 43%,var(--no) 43%,var(--no) 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,var(--no) 43%,var(--no) 57%,transparent 57%)}
-.rec .rv{border-radius:3px;background:linear-gradient(var(--mute),var(--mute)) center/14px 3px no-repeat}
+.ro{border:3.5px solid var(--ok);border-radius:50%}
+.rx{background:linear-gradient(45deg,transparent 43%,var(--no) 43%,var(--no) 57%,transparent 57%),linear-gradient(-45deg,transparent 43%,var(--no) 43%,var(--no) 57%,transparent 57%)}
+.rv{border-radius:3px;background:linear-gradient(var(--mute),var(--mute)) center/14px 3px no-repeat}
 .rec .mo{display:none}.rec button{background:none;border:0;padding:0;font:inherit;color:var(--blue);text-decoration:underline;text-underline-offset:3px;min-height:28px}
 .recbox{background:var(--card);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
 .recsum{display:flex;gap:28px}.recsum .n{font-size:28px;font-weight:700;line-height:1.15}
 .recd{display:flex;flex-wrap:wrap;gap:8px}.recd button{min-height:44px;padding:0 16px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--sub);font-size:14px}
 .recd button.on{background:var(--dk);border-color:var(--dk);color:#fff;font-weight:700}
-.hd a.btn.on{background:var(--dk);color:#fff;border-color:var(--dk)}
-html[data-theme=dark] .rec{--ok:#3ccf7c;--no:#ff5d6e}
-@media(max-width:720px){.rec{table-layout:fixed}.rec th,.rec td{padding:7px 6px;font-size:12.5px;line-height:1.35}.rec thead th{font-size:12px}.rec .n{font-size:15px}.rec .p{gap:3px}
+.ls{display:none}.hd a.btn.on{background:var(--dk);color:#fff;border-color:var(--dk)}
+html[data-theme=dark]{--ok:#3ccf7c;--no:#ff5d6e}
+@media(max-width:720px){.rec .tk{font-size:10.5px;padding:1px 4px}.rec .q{flex-direction:column;gap:3px}.cds{grid-template-columns:repeat(2,minmax(0,1fr))}.t4{width:100%}.rec{table-layout:fixed}.rec th,.rec td{padding:7px 6px;font-size:12.5px;line-height:1.35}.rec thead th{font-size:12px}.rec .n{font-size:15px}.rec .p{gap:3px}
  .rec .pc{display:none}.rec th.mo,.rec td.mo{display:table-cell}.rec span.mo,.rec br.mo{display:inline}.rec .ro,.rec .rx,.rec .rv{width:17px;height:17px}.rec .ro{border-width:3px}.rec tfoot td{padding:11px 6px}
  .recsum{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.recsum>div{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px}.recsum .n{font-size:24px}
  .recd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.recd button{padding:0;font-size:13px}}
@@ -209,14 +223,14 @@ html[data-theme=dark] .pin svg path{stroke:#9fb0cc}
 html[data-theme=dark] .chip:disabled{color:#5f6f8c}
 html[data-theme=dark] input,html[data-theme=dark] select{background:#0f1830;color:var(--ink);border-color:var(--bd)}
 html[data-theme=dark] .form span{background:#34456a}
-@media(max-width:640px){.hd .pill{display:none}.hd .btn{padding:0 9px}#livebadge .lx{display:none}#livebadge{gap:4px;white-space:nowrap}.brand{gap:7px}#themeBtn .tl{display:none}.hd{gap:8px 7px}}
+@media(max-width:640px){.hd .pill{display:none}.hd .btn{padding:0 9px}.lx{display:none}.ls{display:inline}#livebadge{gap:4px;white-space:nowrap}.brand{gap:7px}#themeBtn .tl{display:none}.hd{gap:8px 7px}}
 #themeBtn{border:1px solid var(--bd);background:var(--card);color:var(--sub);border-radius:999px;height:32px;min-width:32px;padding:0 10px;font-size:13px;display:inline-flex;align-items:center;gap:5px}
 .tbl{border-collapse:collapse}.tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}</style>
 </head>
 <body>
 <header><div class="wrap hd">
   <a class="brand" href="#/"><img src="favicon.svg?v=3" alt="" width="30" height="30" style="display:block;border-radius:7px"><div style="font-weight:900;font-size:20px;letter-spacing:-.02em">MS</div><span class="pill">경기 분석</span></a>
-  <a href="#/record" class="btn" id="navrec" style="display:inline-flex;align-items:center;text-decoration:none;min-height:36px;font-size:13px">기록</a><a href="#/report" class="btn" style="display:inline-flex;align-items:center;text-decoration:none;min-height:36px;font-size:13px">모델 성적</a><span id="livebadge" class="small"></span><button id="themeBtn" type="button" aria-label="다크 모드 전환"></button><div class="dates" id="dates"></div>
+  <a href="#/record" class="btn" id="navrec" style="display:inline-flex;align-items:center;text-decoration:none;min-height:36px;font-size:13px"><span class="lx">조합 및 기록</span><span class="ls">조합·기록</span></a><a href="#/report" class="btn" style="display:inline-flex;align-items:center;text-decoration:none;min-height:36px;font-size:13px">모델 성적</a><span id="livebadge" class="small"></span><button id="themeBtn" type="button" aria-label="다크 모드 전환"></button><div class="dates" id="dates"></div>
 </div></header>
 <div class="wrap"><main id="app"><div class="card empty">불러오는 중…</div></main></div>
 <script>
@@ -1206,34 +1220,57 @@ function renderNBA(D, g) {
   if (S.tab === 'live' && !S.sq) getJSON('data/season_q.json').then(x => { S.sq = x; if (route().id === g.id) renderNBA(D, g); }).catch(() => {});
 }
 
-// ---------- 기록: 확정한 총평 픽의 일반승·핸디·언오버 적중 (날짜별) ----------
+// ---------- 조합 및 기록: 총평 픽의 급·조합(경기 전)과 적중(경기 후), 날짜별 ----------
 const NICK = { ATL: '애틀랜타', CLE: '클블', DET: '디트', PHI: '필라', SAS: '샌안', MIN: '미네', NOP: '뉴올', OKC: '오클', SAC: '새크', LAL: '레이커스', LAC: '클리퍼스', GSW: '골스' };
+const TIER = { 1: ['승부', '승부급'], 2: ['주력', '주력급'], 3: ['추가', '추가주력급'] };
 async function renderRecord(cur) {
   document.body.classList.remove('dt'); $('#dates').innerHTML = ''; S.nav = null;
   let R; try { R = await getJSON('data/record.json'); } catch (e) { R = null; }
   if (route().date !== 'record') return;
-  if (!R || !R.days.length) { $('#app').innerHTML = '<div class="card empty">아직 채점된 총평 픽이 없어요.</div>'; return; }
-  const day = R.days.find(x => x.d === cur) || R.days[0], all = R.days.flatMap(x => x.g), K = [['ml', '일반승'], ['ah', '핸디'], ['ou', '언오버']];
+  if (!R || !R.days.length) { $('#app').innerHTML = '<div class="card empty">아직 올라온 픽이 없어요.</div>'; return; }
+  const day = R.days.find(x => x.d === cur) || R.days[0], K = [['ml', '일반승'], ['ah', '핸디'], ['ou', '언오버']], all = R.days.flatMap(x => x.g), done = all.filter(g => g.fh != null);
   const cnt = (gs, k) => { const v = gs.filter(g => g[k] && g[k].w != null); return v.filter(g => g[k].w).length + '/' + v.length; };
-  const dl = (d) => { const x = new Date(d + 'T00:00:00+09:00'); return `<span class="pc">${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${WD[x.getDay()]})</span><span class="mo">${+d.slice(5, 7)}/${+d.slice(8)} ${WD[x.getDay()]}</span>`; };
-  const dt = (d) => { const x = new Date(d + 'T00:00:00+09:00'); return `${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${WD[x.getDay()]})`; };
-  const nk = (g, s) => `<span class="pc">${esc(s === 'h' ? g.hn : g.an).replace('LA ', '')}</span><span class="mo">${esc(NICK[g[s]] || (s === 'h' ? g.hn : g.an))}</span>`;
+  const wd = (d) => WD[new Date(d + 'T00:00:00+09:00').getDay()], dt = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${wd(d)})`, ds = (d) => `${+d.slice(5, 7)}/${+d.slice(8)} ${wd(d)}`;
+  const nm = (g, s) => (s === 'h' ? g.hn : g.an).replace('LA ', ''), sh = (g, s) => NICK[g[s]] || nm(g, s);
+  const nk = (g, s) => `<span class="pc">${esc(nm(g, s))}</span><span class="mo">${esc(sh(g, s))}</span>`;
   const mk = (w) => w == null ? '<i class="rv" role="img" aria-label="무효"></i>' : w ? '<i class="ro" role="img" aria-label="적중"></i>' : '<i class="rx" role="img" aria-label="미적중"></i>';
-  const sn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), sep = '<span class="pc"> </span><br class="mo">';
-  const pick = (g, k) => { const p = g[k]; if (!p) return '<td>—</td>';
-    const t = k === 'ml' ? `${nk(g, p.s)}<span class="pc"> 승</span>${sep}<span class="od">${p.v.toFixed(2)}</span>` : k === 'ah' ? `${nk(g, p.s)}${sep}${sn(p.v)}` : `${p.s === 'o' ? '오버' : '언더'}${sep}${p.v}`;
-    return `<td><div class="p"><span>${t}</span>${mk(p.w)}</div></td>`; };
-  const tm = (g, s) => { const w = s === 'h' ? g.fh > g.fa : g.fa > g.fh, t = esc(s === 'h' ? g.hn : g.an); return w ? `<b>${t}</b>` : t; };
-  const ms = (g, s) => { const w = s === 'h' ? g.fh > g.fa : g.fa > g.fh, T = w ? 'b' : 'span'; return `<div class="g"><${T}>${esc(NICK[g[s]] || (s === 'h' ? g.hn : g.an))}</${T}><${T} class="n">${s === 'h' ? g.fh : g.fa}</${T}></div>`; };
-  $('#app').innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px"><div><h1>총평 픽 기록</h1><div style="color:var(--sub)">확정한 픽만 기록해요. ${dt(R.days[R.days.length - 1].d).replace(/ \(.*/, '')}부터 ${all.length}경기</div></div>
-    <div class="recsum">${K.map(([k, n]) => `<div><div style="font-size:13px;color:var(--sub)">${n}</div><div class="n">${cnt(all, k)}</div></div>`).join('')}</div></div>
-  <div class="recd">${R.days.slice(0, 6).map(x => `<button type="button" data-rd="${x.d}" class="${x === day ? 'on' : ''}" ${x === day ? 'aria-current="date"' : ''}>${dt(x.d)}</button>`).join('')}</div>
-  <section class="col"><div class="ttl" style="font-size:18px">${dt(day.d)}</div><div class="recbox"><table class="rec"><thead><tr><th class="pc" style="width:13%">홈팀</th><th class="pc" style="width:13%">원정팀</th><th class="pc" style="width:10%">결과</th><th class="mo" style="width:26%">홈 / 원정</th><th style="width:24%">일반승</th><th style="width:25%">핸디</th><th>언오버</th></tr></thead>
-    <tbody>${day.g.map(g => `<tr><td class="pc">${tm(g, 'h')}</td><td class="pc">${tm(g, 'a')}</td><td class="pc"><span class="n">${g.fh} : ${g.fa}</span></td><td class="mo">${ms(g, 'h')}${ms(g, 'a')}</td>${K.map(([k]) => pick(g, k)).join('')}</tr>`).join('')}</tbody>
-    <tfoot><tr><td class="pc">하루 합계</td><td class="pc">${day.g.length}경기</td><td class="pc"></td><td class="mo">하루 합계</td>${K.map(([k]) => `<td><span class="n">${cnt(day.g, k)}<span class="pc"> 적중</span></span></td>`).join('')}</tr></tfoot></table></div></section>
+  const sn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), sep = '<span class="pc"> </span><br class="mo">', tk = (t) => `<span class="tk t${t}">${TIER[t][0]}</span>`;
+  const C = day.c, T = (C && C.tiers) || {}, fin = (g) => g.fh != null, open = day.g.some(g => !fin(g));
+  const pick = (g, k) => { const p = g[k]; if (!p) return '<td>—</td>'; const t = (T[g.id + '|' + k] || {}).t;
+    const x = k === 'ml' ? `${nk(g, p.s)}<span class="pc"> 승</span>${sep}<span class="od">${p.v.toFixed(2)}</span>` : k === 'ah' ? `${nk(g, p.s)}${sep}${sn(p.v)}` : `${p.s === 'o' ? '오버' : '언더'}${sep}${p.v}`;
+    const r = (t ? tk(t) : '') + (fin(g) ? mk(p.w) : '');
+    return `<td><div class="p"><span class="${t ? 'c' + t : ''}">${x}</span>${r ? `<span class="q">${r}</span>` : ''}</div></td>`; };
+  const won = (g, s) => fin(g) && (s === 'h' ? g.fh > g.fa : g.fa > g.fh), tm = (g, s) => won(g, s) ? `<b>${esc(s === 'h' ? g.hn : g.an)}</b>` : esc(s === 'h' ? g.hn : g.an);
+  const clk = (g) => { if (!g.t) return ''; const x = new Date(Date.parse(g.t) + 9 * 3600e3); return x.getUTCHours() + ':' + String(x.getUTCMinutes()).padStart(2, '0'); };
+  const ms = (g, s) => { const E = won(g, s) ? 'b' : 'span'; return `<div class="g"><${E}>${esc(sh(g, s))}</${E}>${fin(g) ? `<${E} class="n">${s === 'h' ? g.fh : g.fa}</${E}>` : ''}</div>`; };
+  const at = (key) => { const [id, k] = key.split('|'), g = day.g.find(x => x.id === id); return g && g[k] ? { g, k, p: g[k] } : null; };
+  const pt = (o) => o.k === 'ml' ? nm(o.g, o.p.s) + ' 승' : o.k === 'ah' ? nm(o.g, o.p.s) + ' ' + sn(o.p.v) : (o.p.s === 'o' ? '오버 ' : '언더 ') + o.p.v;
+  const st = (c, key) => { const [id, k] = key.split('|'), g = c.day.g.find(x => x.id === id); return !g || g.fh == null ? 'wait' : g[k].w == null ? 'void' : g[k].w ? 'hit' : 'miss'; };
+  const sum = (d, L) => { const v = L.map(k => st({ day: d }, k)), od = L.reduce((m, k, i) => m * (v[i] === 'void' ? 1 : ((d.c.odds || {})[k] || 1)), 1); return { od, r: v.includes('miss') ? 'miss' : v.includes('wait') ? 'wait' : 'hit' }; };
+  const tag = (r) => r === 'wait' ? '' : `<span class="res ${r}">${r === 'hit' ? '적중' : '미적중'}</span>`;
+  const leg = (key, alt) => { const o = at(key); if (!o) return ''; const t = (T[key] || {}).t || 3, od = (C.odds || {})[key];
+    return `<div class="leg">${tk(t)}<div class="lt"><div class="c${t}">${esc(pt(o))}${alt && alt[key] ? ` <span class="small">${esc(alt[key])}</span>` : ''}</div><div class="small">${esc(nm(o.g, 'h'))} - ${esc(nm(o.g, 'a'))}</div></div><span class="n">${od ? od.toFixed(2) : '—'}</span>${fin(o.g) ? mk(o.p.w) : ''}</div>`; };
+  const tot = (n, L, on) => { const x = sum(day, L); return `<div class="tot ${on ? 'on' : ''}"><span>${n}</span><span class="q"><b class="n">${x.od.toFixed(2)}배</b>${tag(x.r)}</span></div>`; };
+  const box = (b) => `<section class="cbx"><div class="ch"><b>${esc(b.n)}</b><span class="small">메인 2폴${b.sub ? ' + 서브 1' : ''}</span></div>${b.main.map(k => leg(k, b.alt)).join('')}${b.sub ? `<div class="sbh">서브 (넣어도 되고 빼도 돼요)</div>${leg(b.sub, b.alt)}` : ''}<div class="tots">${tot('메인 2폴', b.main, 1)}${b.sub ? tot('서브까지 3폴', b.main.concat(b.sub)) : ''}</div><p>${esc(b.why || '')}</p></section>`;
+  const why = Object.entries(T).sort((a, b) => a[1].t - b[1].t).map(([k, v]) => { const o = at(k); return !o ? '' : `<details class="wy"><summary>${tk(v.t)}<span class="c${v.t}">${esc(pt(o))}</span><span class="small">${esc(nm(o.g, 'h'))} - ${esc(nm(o.g, 'a'))}</span>${fin(o.g) ? mk(o.p.w) : ''}</summary><div class="wb">${(v.for || []).map(f => `<div><b>${esc(f.k)}</b> ${esc(f.t)}</div>`).join('')}<div><b>지는 그림</b> ${esc(v.lose)}</div><div><b>그래도 고른 이유</b> ${esc(v.over)}</div><div><b>왜 이 급인가</b> ${esc(v.ask)}</div></div></details>`; }).join('');
+  const cd = R.days.filter(x => x.c && x.g.some(fin)), tq = (t) => { let w = 0, n = 0; cd.forEach(d => d.g.filter(fin).forEach(g => K.forEach(([k]) => { const p = g[k]; if (p && p.w != null && ((d.c.tiers[g.id + '|' + k] || {}).t || 4) === t) { n++; w += p.w ? 1 : 0; } }))); return w + '/' + n; };
+  const cq = (pickL) => { let w = 0, n = 0; cd.forEach(d => pickL(d.c).forEach(L => { const r = sum(d, L).r; if (r !== 'wait') { n++; w += r === 'hit' ? 1 : 0; } })); return w + '/' + n; };
+  const card = (n, v, c) => `<div><div class="${c || ''}" style="font-size:13px;font-weight:700">${n}</div><div class="n">${v}</div></div>`;
+  const state = !open ? '경기 종료 · 경기 전에 확정한 픽 그대로 채점했어요' : C ? (C.fixed ? `조합 확정 ${esc((C.at || '').slice(5).replace('-', '/'))} · 핵심 선수 결장이 아니면 바꾸지 않아요` : '조합 초안 · 경기 전에 다시 검토하고 확정해요') : '급과 조합은 재검토가 끝나면 올라와요';
+  const sheet = day.g.length ? `<div class="recbox"><table class="rec"><thead><tr><th class="pc" style="width:13%">홈팀</th><th class="pc" style="width:13%">원정팀</th><th class="pc" style="width:10%">${open ? '시작' : '결과'}</th><th class="mo" style="width:${open ? 22 : 24}%">홈 / 원정</th><th style="width:25%">일반승</th><th style="width:25%">핸디</th><th>언오버</th></tr></thead>
+    <tbody>${day.g.map(g => `<tr><td class="pc">${tm(g, 'h')}</td><td class="pc">${tm(g, 'a')}</td><td class="pc"><span class="n">${fin(g) ? g.fh + ' : ' + g.fa : clk(g)}</span>${g.dr ? ' <span class="small">초안</span>' : ''}</td><td class="mo">${ms(g, 'h')}${ms(g, 'a')}${fin(g) ? '' : `<div class="small">${clk(g)}${g.dr ? ' 초안' : ''}</div>`}</td>${K.map(([k]) => pick(g, k)).join('')}</tr>`).join('')}</tbody>
+    ${day.g.some(fin) ? `<tfoot><tr><td class="pc">하루 합계</td><td class="pc">${day.g.filter(fin).length}경기</td><td class="pc"></td><td class="mo">합계</td>${K.map(([k]) => `<td><span class="n">${cnt(day.g, k)}<span class="pc"> 적중</span></span></td>`).join('')}</tr></tfoot>` : ''}</table></div>` : '';
+  $('#app').innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px"><div><h1>조합 및 기록</h1><div style="color:var(--sub)">확정한 총평 픽만 채점해요. ${done.length ? dt(R.days[R.days.length - 1].d).replace(/ \(.*/, '') + '부터 ' + done.length + '경기' : ''}</div></div>
+    <div class="recsum">${K.map(([k, n]) => `<div><div style="font-size:13px;color:var(--sub)">${n}</div><div class="n">${cnt(done, k)}</div></div>`).join('')}</div></div>
+  <div class="recd">${R.days.slice(0, 6).map(x => `<button type="button" data-rd="${x.d}" class="${x === day ? 'on' : ''}" ${x === day ? 'aria-current="date"' : ''}>${ds(x.d)}</button>`).join('')}</div>
+  <section class="col"><div><div class="ttl" style="font-size:18px">${dt(day.d)}</div><div class="small" style="font-size:13px">${state}</div></div>
+    ${C ? `<div class="lgd">${[1, 2, 3].map(t => `<span class="q">${tk(t)}${TIER[t][1]}</span>`).join('')}<span>색 없음: 참고용</span></div>` : ''}${sheet}</section>
+  ${C && C.boxes.length ? `<section class="col"><div class="ttl" style="font-size:18px">오늘의 조합</div><div class="cbs">${C.boxes.map(box).join('')}</div>${C.small ? `<section class="cbx sm4"><div class="ch"><span><b>소액 고배당 4폴</b><br><span class="small">네 개가 다 맞아야 해서 소액으로만 봐요</span></span><span class="t4">${tot('4폴', C.small.legs, 1)}</span></div><div class="l4">${C.small.legs.map(k => leg(k)).join('')}</div>${C.small.why ? `<p>${esc(C.small.why)}</p>` : ''}</section>` : ''}</section>` : C ? '<section class="card pad">오늘은 묶을 만큼 좋은 픽이 모자라 조합을 쉬어요.</section>' : ''}
+  ${why ? `<section class="col"><div class="ttl" style="font-size:18px">급을 준 이유</div><div class="recbox">${why}</div></section>` : ''}
+  ${cd.length ? `<section class="col"><div class="ttl" style="font-size:18px">급별 적중</div><div class="cds">${[1, 2, 3].map(t => card(TIER[t][1], tq(t), 'c' + t)).join('')}${card('참고용', tq(4))}</div><div class="ttl" style="font-size:18px;margin-top:8px">조합 적중</div><div class="cds">${card('메인 2폴', cq(c => c.boxes.map(b => b.main)))}${card('서브까지 3폴', cq(c => c.boxes.filter(b => b.sub).map(b => b.main.concat(b.sub))))}${card('소액 4폴', cq(c => c.small ? [c.small.legs] : []))}</div></section>` : ''}
   <section class="col"><div class="ttl" style="font-size:18px">날짜별 기록</div><div class="recbox"><table class="rec"><thead><tr><th style="width:28%">날짜</th><th style="width:15%">경기</th><th style="width:19%">일반승</th><th style="width:19%">핸디</th><th>언오버</th></tr></thead>
-    <tbody>${R.days.map(x => `<tr><td><button type="button" data-rd="${x.d}">${dl(x.d)}</button></td><td>${x.g.length}</td>${K.map(([k]) => `<td><span class="n">${cnt(x.g, k)}</span></td>`).join('')}</tr>`).join('')}</tbody>
-    <tfoot><tr><td>누적</td><td>${all.length}</td>${K.map(([k]) => `<td><span class="n">${cnt(all, k)}</span></td>`).join('')}</tr></tfoot></table></div></section>`;
+    <tbody>${R.days.filter(x => x.g.some(fin)).map(x => `<tr><td><button type="button" data-rd="${x.d}"><span class="pc">${dt(x.d)}</span><span class="mo">${ds(x.d)}</span></button></td><td>${x.g.filter(fin).length}</td>${K.map(([k]) => `<td><span class="n">${cnt(x.g, k)}</span></td>`).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><td>누적</td><td>${done.length}</td>${K.map(([k]) => `<td><span class="n">${cnt(done, k)}</span></td>`).join('')}</tr></tfoot></table></div></section>`;
   $('#app').querySelectorAll('[data-rd]').forEach(b => b.onclick = () => go('record', b.dataset.rd));
 }
 

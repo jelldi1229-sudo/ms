@@ -1,0 +1,126 @@
+"""급·조합 확정 전 관문: python3 pipeline/check_tier.py YYYY-MM-DD [--facts | --odds]
+--facts: 모든 총평 픽의 '걸리는 것'을 자료에서 자동으로 뽑아 보여준다 (급을 매기기 전에 본다).
+--odds : 급을 준 핸디·언오버 픽의 지금 DraftKings 배당을 ESPN에서 받아 combo.odds 에 적는다.
+기본   : talk_manual[D].combo 를 기준(style_guide 10장)과 대조한다. [오류]가 하나라도 있으면 올리지 않는다.
+픽 열쇠는 "경기id|ml", "경기id|ah", "경기id|ou"."""
+import json, glob, os, sys, urllib.request
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = sys.argv[1]; MODE = sys.argv[2] if len(sys.argv) > 2 else ""
+TP = f"{ROOT}/model/talk_manual.json"; ALL = json.load(open(TP)); M = ALL.get(D) or {}; EY = M.get("eye") or {}; TX = M.get("games") or {}
+S = {g["id"]: g for g in json.load(open(f"{ROOT}/site/data/{D}.json"))["nba"]}
+G = sorted((d for d in (json.load(open(f)) for f in glob.glob(f"{ROOT}/model/backfill/docs/*.json")) if d.get("status") == "closed" and "2026-10-20" <= d["date"] < D), key=lambda d: d["date"])
+NAME = {1: "승부급", 2: "주력급", 3: "추가주력급"}; LIMIT = {1: 2, 2: 4, 3: 5}; ALLOW = {1: 0, 2: 1, 3: 2}
+TAG = {"ml": "[일반승]", "ah": "[핸디]", "ou": "[언오버]"}; WEAK = ("근거가 약한", "방향만", "방향까지만", "힘을 줄 경기는 아니", "힘을 줄 픽은 아니", "힘을 많이 줄 픽은 아니", "힘은 싣지 않", "힘을 싣지 않")
+def rec(t):
+    v = [d["score"][t] * 2 > sum(d["score"].values()) for d in G if t in d["teams"]]; return sum(v) / len(v) if v else 0.5
+def games(t): return [d for d in G if t in d["teams"]]
+def mar(d, t): return d["score"][t] * 2 - sum(d["score"].values())
+def outs(g, s):
+    k = {v[0]: n for n, v in (g[s].get("roster") or {}).items()}
+    return {k[x["n"]] for x in g[s]["inj"] if x.get("rot") and x["st"] == "결장" and x["n"] in k and (x["pts"] or 0) >= 8}
+def same(g, s):
+    t, o = g[s]["k"], outs(g, s); return [d for d in games(t) if not any(p["n"] in o and p["played"] and p["min"] > 0 for p in d["ps"][t])]
+def facts(key):
+    """(절대 탈락 이유, 걸린 것 목록, 참고 사실)"""
+    i, k = key.split("|"); g, e = S[i], EY[i]; p = e[k]; no, fl, info = [], [], []
+    for s in "ha":
+        for x in g[s]["inj"]:
+            if x.get("rot") and "불투명" in x["st"] and (x["pts"] or 0) >= 8 and x.get("flag") != "기사상 출전 유력": no.append(f"{x['n']} 출전 불투명")
+    if not e.get("fixed"): no.append("확정 전 픽")
+    para = next((q for q in TX.get(i, []) if q.startswith(TAG[k])), "")
+    w = [z for z in WEAK if z in para]
+    if w: no.append(f"총평에 '{w[0]}'이라고 쓴 픽은 참고용")
+    if k == "ou":
+        tv, side = p["tv"], p["side"]; hit = lambda d: (sum(d["score"].values()) > tv) == (side == "o")
+        V = {d["eid"] if "eid" in d else d["id"]: d for s in "ha" for d in same(g, s)[-6:]}; HH = [d for d in games(g["h"]["k"]) if g["a"]["k"] in d["teams"]]
+        for d in HH: V[d.get("eid") or d["id"]] = d
+        n, h = len(V), sum(hit(d) for d in V.values()); info.append(f"지금 멤버·맞대결 {n}경기 중 {h}번 같은 쪽")
+        if n < 4: fl.append("지금 멤버로 치른 경기가 적어 확인이 안 됨")
+        elif h / n < .6: fl.append(f"지금 멤버 경기가 뒷받침하지 않음({h}/{n})")
+        if HH and sum(hit(d) for d in HH) * 2 < len(HH): fl.append(f"맞대결 합계는 반대쪽({[sum(d['score'].values()) for d in HH]})")
+        return no, fl, info
+    s = p["side"]; me, op = g[s]["k"], g["a" if s == "h" else "h"]["k"]; HH = [mar(d, me) for d in games(me) if op in d["teams"]]; hv = (p["hv"] if s == "h" else -p["hv"]) if k == "ah" else 0
+    info.append(f"맞대결 {HH or '없음'} · 승률 {rec(me):.3f} 대 {rec(op):.3f}")
+    if k == "ml" or hv < 0:   # 이겨야(벌려야) 하는 쪽
+        info.append(fourth(op)); info.append(fourth(me))
+        if HH and all(abs(m) <= 6 for m in HH): no.append(f"맞대결이 모두 6점 이내({HH})") 
+        elif any(m <= 6 for m in HH): fl.append(f"맞대결에서 졌거나 6점 이내로 이김({HH})")
+        if rec(me) < .6: fl.append(f"내 팀 승률이 6할 아래({rec(me):.3f})")
+        if rec(op) > .4: fl.append(f"상대 승률이 4할 위({rec(op):.3f})")
+        a = e["ah"]; opp = "a" if s == "h" else "h"
+        if k == "ml" and a["side"] == opp and ((a["hv"] if opp == "h" else -a["hv"]) > 0): fl.append("같은 경기에서 상대 플핸을 골랐음")
+        if k == "ah":
+            v = [mar(d, me) + hv > 0 for d in same(g, s)[-6:]]
+            if len(v) < 3 or sum(v) * 2 < len(v): fl.append(f"지금 멤버로 이만큼 벌린 경기가 적음({sum(v)}/{len(v)})")
+    else:
+        v = [mar(d, me) + hv > 0 for d in same(g, s)[-6:]]; info.append(f"지금 멤버 최근 {len(v)}경기 중 {sum(v)}번 이 점수 안에서 버팀")
+        if len(v) < 3 or sum(v) / len(v) < .6: fl.append(f"지금 멤버로 버틴 경기가 적음({sum(v)}/{len(v)})")
+        if HH and any(m + hv < 0 for m in HH): fl.append(f"맞대결에서 이 점수를 못 버팀({HH})")
+    return no, fl, info
+def fourth(t):
+    """4쿼터 힘: 3쿼터까지 뒤진 경기 역전승, 앞선 경기 역전패, 4쿼터 평균 득실"""
+    b, l, q = [0, 0], [0, 0], []
+    for d in games(t):
+        o = [x for x in d["teams"] if x != t][0]; P = d["periods"]; m3 = sum(P[k][t] - P[k][o] for k in ("1", "2", "3") if k in P); win = mar(d, t) > 0
+        if "4" in P: q.append(P["4"][t] - P["4"][o])
+        if m3 < 0: b[0] += 1; b[1] += win
+        if m3 > 0: l[0] += 1; l[1] += not win
+    return f"{t} 뒤진 채 4쿼터 {b[0]}번 중 {b[1]}번 역전, 앞선 채 {l[0]}번 중 {l[1]}번 놓침, 4쿼터 평균 {sum(q) / max(1, len(q)):+.1f}"
+def label(key):
+    i, k = key.split("|"); g, e = S[i], EY[i]; p = e[k]; s = p["side"]
+    return f"{g['h']['n']}-{g['a']['n']} " + (f"{g[s]['n']} 승 {p['odd']}" if k == "ml" else f"{g[s]['n']} {p['hv'] if s == 'h' else -p['hv']:+g}" if k == "ah" else f"{'오버' if s == 'o' else '언더'} {p['tv']:g}")
+if __name__ == "__main__":
+    if MODE == "--facts":
+        for i in S:
+            for k in ("ml", "ah", "ou"):
+                if (EY.get(i) or {}).get(k):
+                    no, fl, info = facts(f"{i}|{k}"); top = "참고용" if no else next((NAME[t] for t in (1, 2, 3) if len(fl) <= ALLOW[t]), "참고용")
+                    print(f"{i}|{k} {label(f'{i}|{k}')} → 최대 {top}\n    " + " / ".join(["탈락: " + x for x in no] + ["걸림: " + x for x in fl] + info))
+        sys.exit()
+    C = M.get("combo") or {}; T = C.get("tiers") or {}; bad, ask = [], []
+    if MODE == "--odds":
+        dec = lambda a: None if a is None else round(1 + (a / 100 if a > 0 else 100 / -a), 2); O = C.setdefault("odds", {})
+        for key in T:
+            i, k = key.split("|")
+            if k == "ml": O[key] = EY[i]["ml"]["odd"]; continue
+            r = json.load(urllib.request.urlopen(urllib.request.Request(f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={S[i]['eid']}", headers={"User-Agent": "Mozilla/5.0"}), timeout=20)); pc = (r.get("pickcenter") or [{}])[0]
+            s = EY[i][k]["side"]; v = dec(pc.get("overOdds" if s == "o" else "underOdds")) if k == "ou" else dec((pc.get("homeTeamOdds" if s == "h" else "awayTeamOdds") or {}).get("spreadOdds"))
+            if v: O[key] = v
+            print(key, O.get(key), "지금 라인", pc.get("spread"), pc.get("overUnder"))
+        json.dump(ALL, open(TP, "w"), ensure_ascii=False, indent=1); sys.exit()
+    if not C: print("[오류] 1개\n - combo 가 없음"); sys.exit(1)
+    for t in (1, 2, 3):
+        n = sum(x["t"] == t for x in T.values())
+        if n > LIMIT[t]: bad.append(f"{NAME[t]} {n}개 — 하루 최대 {LIMIT[t]}개")
+    for key, x in T.items():
+        i, k = key.split("|"); lb = f"{key} {label(key)} {NAME[x['t']]}"; no, fl, info = facts(key)
+        for z in no: bad.append(f"{lb}: 급을 줄 수 없음 — {z}")
+        F = x.get("for") or []
+        if len({z.get("k") for z in F}) < 2: bad.append(f"{lb}: 종류가 다른 근거가 2개 미만")
+        for f, nm in (("lose", "지는 그림"), ("over", "그걸 넘는 이유"), ("ask", "되물었을 때의 답")):
+            if len(x.get(f) or "") < 20: bad.append(f"{lb}: '{nm}'이 비었거나 너무 짧음")
+        if len(x.get("against") or []) < 3: bad.append(f"{lb}: 반대 이유 3개를 먼저 쓰지 않음")
+        if x.get("seen") is None: bad.append(f"{lb}: 지는 그림이 최근 경기에서 보였는지(seen) 안 적음")
+        tot = len(fl) + (1 if x.get("seen") else 0)
+        if tot > ALLOW[x["t"]]: bad.append(f"{lb}: 걸린 것 {tot}개(허용 {ALLOW[x['t']]}) — {'; '.join(fl + (['지는 그림이 최근 실제로 나옴'] if x.get('seen') else []))} → 급을 내린다")
+        for z in fl: ask.append(f"{lb}: '{z}'에 대한 답이 over 에 있는가")
+    BX = C.get("boxes") or []; O = C.get("odds") or {}
+    if len(BX) > 2: bad.append("메인 박스는 최대 2개")
+    def legs(nm, L, allow):
+        if len({k.split("|")[0] for k in L}) != len(L): bad.append(f"{nm}: 같은 경기 픽이 두 개")
+        for k in L:
+            if k not in T: bad.append(f"{nm}: {k} 는 급이 없는 픽(참고용)")
+            elif T[k]["t"] not in allow: bad.append(f"{nm}: {k} 는 {NAME[T[k]['t']]}이라 이 자리에 못 넣음")
+            if not O.get(k): bad.append(f"{nm}: {k} 배당이 없음 (--odds 를 돌린다)")
+    for b in BX:
+        L = b["main"] + ([b["sub"]] if b.get("sub") else [])
+        if len(b["main"]) != 2: bad.append(f"{b['n']}: 메인은 2폴")
+        legs(b["n"], b["main"], (1, 2)); 
+        if b.get("sub"): legs(b["n"], L, (1, 2, 3))
+        if not any(k.endswith("|ml") for k in L): bad.append(f"{b['n']}: 일반승이 하나도 없음")
+        if len(b.get("why") or "") < 20: bad.append(f"{b['n']}: 이 조합을 고른 이유가 없음")
+    if len(BX) == 2 and set(BX[0]["main"]) & set(BX[1]["main"]): bad.append("두 박스 메인에 같은 픽")
+    if C.get("small"):
+        legs("소액 4폴", C["small"]["legs"], (1, 2, 3))
+        if len(C["small"]["legs"]) != 4: bad.append("소액 조합은 4폴")
+    print(f"[오류] {len(bad)}개"); [print(" -", x) for x in bad]; print(f"[확인] {len(ask)}개"); [print(" -", x) for x in ask]
+    sys.exit(1 if bad else 0)

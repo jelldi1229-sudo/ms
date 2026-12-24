@@ -120,13 +120,14 @@ if __name__ == "__main__":
         tot = len(fl) + (1 if x.get("seen") else 0)
         if tot > ALLOW[x["t"]]: bad.append(f"{lb}: 걸린 것 {tot}개(허용 {ALLOW[x['t']]}) — {'; '.join(fl + (['지는 그림이 최근 실제로 나옴'] if x.get('seen') else []))} → 급을 내린다")
         for z in fl: ask.append(f"{lb}: '{z}'에 대한 답이 over 에 있는가")
-    BX = C.get("boxes") or []; O = C.get("odds") or {}; wt = lambda L: [k for k in L if (T.get(k) or {}).get("wait")]
+    BX = C.get("boxes") or []; O = C.get("odds") or {}
     if len(BX) > 2: bad.append("메인 박스는 최대 2개")
     def legs(nm, L, allow):
         if len({k.split("|")[0] for k in L}) != len(L): bad.append(f"{nm}: 같은 경기 픽이 두 개")
         for k in L:
             if k not in T: bad.append(f"{nm}: {k} 는 급이 없는 픽(참고용)")
             elif T[k]["t"] not in allow: bad.append(f"{nm}: {k} 는 {NAME[T[k]['t']]}이라 이 자리에 못 넣음")
+            if (T.get(k) or {}).get("wait"): bad.append(f"{nm}: {k} 는 라인업 대기 — 정해지기 전에는 조합에 넣지 않는다")
             if not O.get(k): bad.append(f"{nm}: {k} 배당이 없음 (--odds 를 돌린다)")
     for b in BX:
         L = b["main"] + ([b["sub"]] if b.get("sub") else [])
@@ -134,12 +135,10 @@ if __name__ == "__main__":
         legs(b["n"], b["main"], (1, 2)); 
         if b.get("sub"): legs(b["n"], L, (1, 2, 3))
         if not any(k.endswith("|ml") for k in L): bad.append(f"{b['n']}: 일반승이 하나도 없음")
-        if wt(L) and any(started(k.split("|")[0]) for k in L): bad.append(f"{b['n']}: 라인업 대기 픽이 있는데 박스 경기가 시작됨 — 박스를 뺀다")
         if len(b.get("why") or "") < 20: bad.append(f"{b['n']}: 이 조합을 고른 이유가 없음")
     if len(BX) == 2 and set(BX[0]["main"]) & set(BX[1]["main"]): bad.append("두 박스 메인에 같은 픽")
     if C.get("small"):
         legs("소액 4폴", C["small"]["legs"], (1, 2, 3))
-        if C.get("fixed") and wt(C["small"]["legs"]): bad.append("소액 4폴: 라인업 대기 픽이 있으면 확정하지 못함")
         if len(C["small"]["legs"]) != 4: bad.append("소액 조합은 4폴")
     print(f"[오류] {len(bad)}개"); [print(" -", x) for x in bad]; print(f"[확인] {len(ask)}개"); [print(" -", x) for x in ask]
     sys.exit(1 if bad else 0)

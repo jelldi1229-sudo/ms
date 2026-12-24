@@ -18141,6 +18141,241 @@
  },
  {
   "date": "2026-12-24",
+  "id": "gswlac",
+  "home": "LAC",
+  "away": "GSW",
+  "m": -1.7,
+  "t": 228.6,
+  "hw": 0.448,
+  "p_ah": 0.6,
+  "p_ou": 0.463,
+  "hv": 5.5,
+  "tv": 230.5,
+  "src": "DraftKings",
+  "qt": [
+   57.1,
+   56.7,
+   58.4,
+   55.4
+  ],
+  "qm": [
+   0.8,
+   -0.4,
+   -1.0,
+   -1.2
+  ],
+  "fh": 114,
+  "fa": 109,
+  "qa": [
+   [
+    30,
+    22
+   ],
+   [
+    28,
+    24
+   ],
+   [
+    31,
+    26
+   ],
+   [
+    25,
+    37
+   ]
+  ],
+  "calib": {
+   "kM": 0.7,
+   "dM": 1.38,
+   "dT": 1.89
+  },
+  "pick": {
+   "ah": {
+    "flip": false,
+    "why": "all",
+    "f": [
+     [
+      "홈 연승연패",
+      0.252
+     ],
+     [
+      "홈 결장",
+      -0.252
+     ],
+     [
+      "홈 공격 상성",
+      -0.19
+     ],
+     [
+      "라인업 기준 예상−라인",
+      -0.177
+     ],
+     [
+      "기복 합",
+      0.176
+     ]
+    ],
+    "side": "a",
+    "line": -4.5,
+    "hv": 4.5,
+    "p": 0.545,
+    "mm": -1.2,
+    "gap": 3.3,
+    "rec": false,
+    "sup": {
+     "라인업": 0.511,
+     "상성": 0.283,
+     "흐름": -0.301,
+     "일정": 0.082,
+     "홈원정": -0.012,
+     "기복": -0.176
+    },
+    "nsup": 3,
+    "wp": 1.098,
+    "wc": 0.918,
+    "comfy": false,
+    "tired": false,
+    "sel": {
+     "score": 2,
+     "good": [
+      [
+       "상대 8연패 중",
+       "59.7%"
+      ],
+      [
+       "마핸 4~5점",
+       "62.2%"
+      ]
+     ],
+     "bad": [],
+     "tier": "pick",
+     "plus": [
+      [
+       "상대에 20점대 득점원이 없음(최다 갈랜드 19.5점)",
+       "62.0%"
+      ]
+     ],
+     "minus": [
+      [
+       "우리 선발이 지난 경기와 2명 다름",
+       "47.5%"
+      ],
+      [
+       "우리 앞선 득점 합 38.9점(리그 상위) — 이름값이 이미 라인에 비싸게 들어간 편",
+       "46.4%"
+      ]
+     ],
+     "good0": [
+      [
+       "상대 8연패 중",
+       "59.7%"
+      ],
+      [
+       "마핸 4~5점",
+       "62.2%"
+      ]
+     ],
+     "bad0": []
+    }
+   },
+   "ou": {
+    "side": "o",
+    "tv": 228.5,
+    "p": 0.557,
+    "mt": 220.1,
+    "gap": -8.4,
+    "src": "all",
+    "sel": {
+     "good": [],
+     "bad": [],
+     "tier": "mid",
+     "plus": [],
+     "minus": []
+    },
+    "warn": false
+   },
+   "risk": {
+    "lv": "주의",
+    "who": [
+     "찰스 배시",
+     "커리",
+     "드레이먼드 그린"
+    ],
+    "alt": "a",
+    "alt_p": 0.502
+   },
+   "rule": "all2",
+   "src": "DraftKings",
+   "fixed": true,
+   "at": "12-24 10:01",
+   "snap": {
+    "hv": 4.5,
+    "tv": 228.5,
+    "src": "DraftKings",
+    "outs": {
+     "home": [
+      "Bradley Beal",
+      "Derrick Jones Jr.",
+      "Isaiah Jackson",
+      "Jordan Miller",
+      "Keaton Wagler",
+      "Kris Dunn",
+      "Rui Hachimura"
+     ],
+     "away": [
+      "De'Anthony Melton",
+      "Jimmy Butler",
+      "Jimmy Butler III",
+      "Kristaps Porzingis",
+      "Moses Moody"
+     ]
+    },
+    "doubt": {
+     "home": [],
+     "away": [
+      "Charles Bassey",
+      "Draymond Green",
+      "Stephen Curry"
+     ]
+    }
+   },
+   "now": {
+    "at": "12-24 11:55",
+    "ah": {
+     "side": "a",
+     "p": 0.542,
+     "line": -4.5,
+     "rec": false,
+     "nsup": 3
+    },
+    "chg_ah": false,
+    "why_ah": [],
+    "ou": {
+     "side": "o",
+     "p": 0.561,
+     "line": 228.5,
+     "rec": null,
+     "nsup": null
+    },
+    "chg_ou": false,
+    "why_ou": [],
+    "risk": {
+     "lv": "주의",
+     "who": [
+      "찰스 배시",
+      "커리",
+      "드레이먼드 그린"
+     ],
+     "alt": "a",
+     "alt_p": 0.501
+    }
+   }
+  },
+  "p_ou0": 0.314,
+  "t0": 221.0
+ },
+ {
+  "date": "2026-12-24",
   "id": "houphi",
   "home": "PHI",
   "away": "HOU",

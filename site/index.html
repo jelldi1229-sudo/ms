@@ -209,7 +209,7 @@ html[data-theme=dark] .pin svg path{stroke:#9fb0cc}
 html[data-theme=dark] .chip:disabled{color:#5f6f8c}
 html[data-theme=dark] input,html[data-theme=dark] select{background:#0f1830;color:var(--ink);border-color:var(--bd)}
 html[data-theme=dark] .form span{background:#34456a}
-@media(max-width:640px){.hd .pill{display:none}#themeBtn .tl{display:none}.hd{gap:8px 12px}}
+@media(max-width:640px){.hd .pill{display:none}.hd .btn{padding:0 9px}#livebadge .lx{display:none}#livebadge{gap:4px;white-space:nowrap}.brand{gap:7px}#themeBtn .tl{display:none}.hd{gap:8px 7px}}
 #themeBtn{border:1px solid var(--bd);background:var(--card);color:var(--sub);border-radius:999px;height:32px;min-width:32px;padding:0 10px;font-size:13px;display:inline-flex;align-items:center;gap:5px}
 .tbl{border-collapse:collapse}.tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}</style>
 </head>
@@ -1316,7 +1316,7 @@ window.addEventListener('hashchange', () => { const id = route().id; if (id !== 
       const typing = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('ll');
       if (now !== sig && !typing) { sig = now; if (!r.id) renderList(D); else if (g) renderNBA(D, g); else render(); }
       const n = Object.values(S.live).filter(x => x.state === 'in').length;
-      $('#livebadge').innerHTML = `<span class="dot"></span>${n ? '진행 중 ' + n + '경기 · ' : ''}실시간 갱신 중`;
+      $('#livebadge').innerHTML = `<span class="dot"></span>${n ? '진행 중 ' + n + '경기<span class="lx"> · 실시간 갱신 중</span>' : '실시간<span class="lx"> 갱신 중</span>'}`;
     } finally { busy = false; }
   };
   await pollNBA(S.data[route().date] || {}, true); render(); tick(); setInterval(tick, 5000);

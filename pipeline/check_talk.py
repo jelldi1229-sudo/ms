@@ -53,5 +53,12 @@ for g in S["nba"]:
     for para in (ml, ah, ou):
         for m in re.findall(r"[^.]*?(?:\d+승 (?:무패|\d+패)|\d+전 전[승패]|\d+번 중 \d+번|\d+경기 중 \d+)[^.]*\.", para): Q(f"{para[:5]} 기록 근거 — 상대·일정·멤버가 오늘과 닮았나: {m.strip()[:90]}")
         if "조심할 점" not in para: Q(f"{para[:5]} 조심할 점이 없음")
+if D >= "2026-12-26":   # '오늘도 통하나' 점검(지침 9장 3-1). 이미 시작한 경기는 보지 않는다
+    from datetime import datetime, timezone
+    left = [g["id"] for g in S["nba"] if g["id"] in EY and not (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc))]
+    if left:
+        r = subprocess.run([sys.executable, f"{ROOT}/pipeline/basis.py", D, "-q", *left], capture_output=True, text=True)
+        bad += ["근거 점검 " + l[3:] for l in r.stdout.splitlines() if l.startswith(" - ")]
+        if r.returncode and "[오류]" not in r.stdout: bad.append("근거 점검이 멈춤: " + (r.stderr.strip().splitlines() or ["이유 모름"])[-1])
 print(f"[오류] {len(bad)}개"); [print(" -", x) for x in bad]; print(f"[확인] {len(ask)}개"); [print(" -", x) for x in ask]
 sys.exit(1 if bad else 0)

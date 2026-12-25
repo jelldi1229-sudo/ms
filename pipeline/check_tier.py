@@ -132,11 +132,16 @@ if __name__ == "__main__":
     for b in BX:
         L = b["main"] + ([b["sub"]] if b.get("sub") else [])
         if len(b["main"]) != 2: bad.append(f"{b['n']}: 메인은 2폴")
-        legs(b["n"], b["main"], (1, 2)); 
+        legs(b["n"], b["main"], (1, 2, 3) if b.get("x") else (1, 2))   # x: 추가주력 조합(지침 10-3)
+        if b.get("x") and all((T.get(k) or {}).get("t") in (1, 2) for k in b["main"]): bad.append(f"{b['n']}: 두 폴 다 주력급 이상이면 x 를 빼고 메인 박스로 만든다")
         if b.get("sub"): legs(b["n"], L, (1, 2, 3))
         if not any(k.endswith("|ml") for k in L): bad.append(f"{b['n']}: 일반승이 하나도 없음")
         if len(b.get("why") or "") < 20: bad.append(f"{b['n']}: 이 조합을 고른 이유가 없음")
     if len(BX) == 2 and set(BX[0]["main"]) & set(BX[1]["main"]): bad.append("두 박스 메인에 같은 픽")
+    if not BX and D >= "2026-12-26":   # 주력급이 없어도 추가주력급끼리 묶는다(사용자 요청)
+        R = [k for k, x in T.items() if not x.get("wait") and not started(k.split("|")[0])]
+        P2 = [(a, b) for n, a in enumerate(R) for b in R[n + 1:] if a.split("|")[0] != b.split("|")[0] and (a.endswith("|ml") or b.endswith("|ml"))]
+        if P2: bad.append(f"조합이 비었음 — 추가주력급끼리도 묶는다(지침 10-3, x: true). 묶을 수 있는 두 폴: {', '.join(' + '.join(p) for p in P2[:4])}")
     if C.get("small"):
         legs("소액 4폴", C["small"]["legs"], (1, 2, 3))
         if len(C["small"]["legs"]) != 4: bad.append("소액 조합은 4폴")

@@ -86,21 +86,21 @@
    },
    "sd_f": 1.015,
    "model": {
-    "home_win": 0.3629,
-    "margin_mean": -5.5,
-    "total_mean": 209.79,
-    "home_pts": 102.15,
-    "away_pts": 107.65,
+    "home_win": 0.3644,
+    "margin_mean": -5.51,
+    "total_mean": 209.98,
+    "home_pts": 102.23,
+    "away_pts": 107.75,
     "pace": 96.83,
     "pace_bias": -1.13,
     "sd_f": 1.015,
     "ppp_home": 1.0416,
     "ppp_away": 1.1174,
     "q_totals": [
-     51.66,
+     51.71,
+     52.79,
      52.85,
-     52.74,
-     51.54
+     51.57
     ],
     "fatigue": {
      "home": 1.0,
@@ -174,10 +174,10 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.6243,
-    "margin_mean": 6.23,
-    "total_mean": 231.98,
-    "home_pts": 119.1,
+    "home_win": 0.6239,
+    "margin_mean": 6.21,
+    "total_mean": 231.95,
+    "home_pts": 119.08,
     "away_pts": 112.87,
     "pace": 101.99,
     "pace_bias": -1.13,
@@ -185,10 +185,10 @@
     "ppp_home": 1.1553,
     "ppp_away": 1.0989,
     "q_totals": [
-     57.25,
-     58.42,
-     58.39,
-     56.8
+     57.21,
+     58.43,
+     58.4,
+     56.79
     ],
     "fatigue": {
      "home": 0.75,
@@ -232,36 +232,36 @@
    "sit": 0,
    "note": "PHI: 직전 HOU@PHI 12/23(미국) · LAL: 직전 DEN@LAL 12/23(미국)",
    "unc": {
-    "team": "LAL",
+    "team": "PHI",
     "p": 0.5,
-    "d_off": -2.29,
-    "d_de": 0.18,
-    "ko": "돈치치",
-    "full": "Luka Doncic",
+    "d_off": -0.87,
+    "d_de": 0.11,
+    "ko": "르브론",
+    "full": "LeBron James",
     "src": "dpm"
    },
    "unc2": [
     {
      "team": "PHI",
      "p": 0.5,
-     "d_off": -0.87,
-     "d_de": 0.11,
-     "ko": "르브론",
-     "full": "LeBron James",
+     "d_off": -0.07,
+     "d_de": 0.15,
+     "ko": "보나",
+     "full": "Adem Bona",
      "src": "dpm"
     }
    ],
    "mkt": [
-    -3.5,
-    223.5
+    1.5,
+    220.5
    ],
    "open": [
     -1.5,
     234.5
    ],
    "ml": {
-    "home": -162.0,
-    "away": 137.0
+    "home": -104.0,
+    "away": -114.0
    },
    "grade": "B",
    "ctx": [],
@@ -277,25 +277,34 @@
       "Joel Embiid 결장(출전시간 비중 13%, 반영 10%, DPM +2.6 · 공격 +2.1) → 공격 -1.8 · 수비 +0.4 (마진 -2.2·토탈 -1.5/100포세션)"
      ],
      "src": "dpm"
+    },
+    "LAL": {
+     "off": -2.29,
+     "de": 0.18,
+     "tov": 0.0,
+     "why": [
+      "Luka Doncic 결장(출전시간 비중 15%, 반영 13%, DPM +4.5 · 공격 +4.5) → 공격 -3.8 · 수비 +0.3 (마진 -4.1·토탈 -3.5/100포세션)"
+     ],
+     "src": "dpm"
     }
    },
-   "sd_f": 0.956,
+   "sd_f": 1.013,
    "model": {
-    "home_win": 0.5845,
-    "margin_mean": 3.7,
-    "total_mean": 225.76,
-    "home_pts": 114.73,
-    "away_pts": 111.03,
+    "home_win": 0.494,
+    "margin_mean": -0.71,
+    "total_mean": 223.55,
+    "home_pts": 111.42,
+    "away_pts": 112.13,
     "pace": 99.04,
     "pace_bias": -1.13,
-    "sd_f": 0.956,
-    "ppp_home": 1.1916,
-    "ppp_away": 1.1096,
+    "sd_f": 1.013,
+    "ppp_home": 1.1538,
+    "ppp_away": 1.1126,
     "q_totals": [
-     55.72,
-     56.78,
-     56.69,
-     55.41
+     55.08,
+     56.27,
+     56.22,
+     54.89
     ],
     "fatigue": {
      "home": 0.0,
@@ -307,8 +316,8 @@
      "unc_multi"
     ],
     "debias": {
-     "dm": 0.58,
-     "dt": -2.38
+     "dm": -0.65,
+     "dt": -3.39
     },
     "no_line": false
    }
@@ -394,21 +403,21 @@
    },
    "sd_f": 0.964,
    "model": {
-    "home_win": 0.5834,
-    "margin_mean": 4.56,
-    "total_mean": 222.3,
-    "home_pts": 113.43,
-    "away_pts": 108.87,
+    "home_win": 0.5836,
+    "margin_mean": 4.62,
+    "total_mean": 222.27,
+    "home_pts": 113.45,
+    "away_pts": 108.82,
     "pace": 100.25,
     "pace_bias": -1.13,
     "sd_f": 0.964,
     "ppp_home": 1.0948,
     "ppp_away": 1.0774,
     "q_totals": [
-     54.84,
+     54.8,
      55.91,
-     55.79,
-     54.6
+     55.82,
+     54.56
     ],
     "fatigue": {
      "home": 0.25,
@@ -479,13 +488,14 @@
    "against": [],
    "adj": {
     "DEN": {
-     "off": -1.35,
-     "de": 0.14,
+     "off": -1.43,
+     "de": 0.17,
      "tov": 0.0,
      "why": [
       "Aaron Gordon 결장(출전시간 비중 12%, 반영 10%, DPM +2.1 · 공격 +1.8) → 공격 -1.7 · 수비 +0.3 (마진 -2.0·토탈 -1.4/100포세션)",
       "DeMar DeRozan 결장(출전시간 비중 9%, 반영 7%, 이적생, DPM -1.6 · 공격 +0.3) → 공격 -0.3 · 수비 -0.2 (마진 -0.1·토탈 -0.5/100포세션)",
-      "Trevon Brazile 결장(출전시간 비중 7%, 반영 6%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.2 · 수비 +0.1 (마진 -0.3·토탈 -0.2/100포세션)"
+      "Trevon Brazile 결장(출전시간 비중 7%, 반영 6%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.2 · 수비 +0.1 (마진 -0.3·토탈 -0.2/100포세션)",
+      "Spencer Jones 결장(출전시간 비중 7%, 반영 3%, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.1 · 수비 +0.0 (마진 -0.2·토탈 -0.1/100포세션)"
      ],
      "src": "dpm"
     },
@@ -501,21 +511,21 @@
    },
    "sd_f": 1.015,
    "model": {
-    "home_win": 0.3836,
-    "margin_mean": -4.59,
-    "total_mean": 233.26,
-    "home_pts": 114.33,
-    "away_pts": 118.92,
+    "home_win": 0.3825,
+    "margin_mean": -4.6,
+    "total_mean": 233.46,
+    "home_pts": 114.43,
+    "away_pts": 119.03,
     "pace": 100.88,
     "pace_bias": -1.13,
     "sd_f": 1.015,
-    "ppp_home": 1.1149,
-    "ppp_away": 1.1624,
+    "ppp_home": 1.1154,
+    "ppp_away": 1.1611,
     "q_totals": [
-     57.6,
-     58.7,
-     58.67,
-     57.19
+     57.63,
+     58.79,
+     58.66,
+     57.27
     ],
     "fatigue": {
      "home": 0.5,

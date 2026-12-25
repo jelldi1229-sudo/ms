@@ -53,6 +53,22 @@ for g in S["nba"]:
     for para in (ml, ah, ou):
         for m in re.findall(r"[^.]*?(?:\d+승 (?:무패|\d+패)|\d+전 전[승패]|\d+번 중 \d+번|\d+경기 중 \d+)[^.]*\.", para): Q(f"{para[:5]} 기록 근거 — 상대·일정·멤버가 오늘과 닮았나: {m.strip()[:90]}")
         if "조심할 점" not in para: Q(f"{para[:5]} 조심할 점이 없음")
+if D >= "2026-12-26":   # 예상 선발을 실제로 보고 적었는가(지침 9장 0). 이미 시작한 경기는 보지 않는다
+    from datetime import datetime, timezone, timedelta
+    KST = timezone(timedelta(hours=9)); NOW = datetime.now(KST)
+    for g in S["nba"]:
+        i, e = g["id"], EY.get(g["id"])
+        if not e or (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= NOW): continue
+        u = e.get("lineup") or {}
+        if any(len(u.get(s) or []) != 5 for s in "ha") or not u.get("src") or u.get("state") not in ("예상", "확정"): bad.append(f"{i}: 선발을 적지 않음 — 로토와이어를 열어 두 팀 5명씩 eye.lineup 에 적는다"); continue
+        try: old = (NOW - datetime.strptime(u["at"], "%Y-%m-%d %H:%M").replace(tzinfo=KST)).total_seconds() / 3600
+        except Exception: bad.append(f"{i}: lineup.at(선발 확인 시각)이 없음"); continue
+        if old > 3 or old < -0.1: bad.append(f"{i}: 선발 확인이 {old:.1f}시간 전 — 지금 다시 본다")
+        if u["src"] != "로토와이어" and len(u.get("why") or "") < 10: bad.append(f"{i}: 로토와이어를 못 봤으면 이유(why)를 적는다")
+        for s in "ha":
+            I = {x["n"]: x["st"] for x in g[s]["inj"]}
+            for n in u[s]:
+                if I.get(n) == "결장" and not next((x.get("flag") for x in g[s]["inj"] if x["n"] == n), ""): bad.append(f"{i}: 선발에 적은 {n} 이(가) 결장 명단에 있음")
 if D >= "2026-12-26":   # '오늘도 통하나' 점검(지침 9장 3-1). 이미 시작한 경기는 보지 않는다
     from datetime import datetime, timezone
     left = [g["id"] for g in S["nba"] if g["id"] in EY and not (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc))]

@@ -405,8 +405,9 @@ def _pseason():
                 if not q["teams"] or q["teams"][-1] != tm: q["teams"].append(tm)
     for q in A.values():
         g = q["gp"]
+        q["tp"] = round(q["tpm"] / q["tpa"] * 100, 1) if q["tpa"] else None   # 평균을 반올림하기 전에 계산
         for k in ("min", "pts", "reb", "ast", "stl", "blk", "tpm", "tov"): q[k] = round(q[k] / g, 1)
-        q["tp"] = round(q["tpm"] * g / q["tpa"] * 100, 1) if q["tpa"] else None; q["fg"] = round(q["fgm"] / q["fga"] * 100, 1) if q["fga"] else None
+        q["fg"] = round(q["fgm"] / q["fga"] * 100, 1) if q["fga"] else None
     Q = [q for q in A.values() if q["gp"] >= 10 and q["min"] >= 20]
     grp = lambda p: "가드" if p == "G" else "센터" if p == "C" else "포워드"
     for gname in ("가드", "포워드", "센터"):

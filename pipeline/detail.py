@@ -142,3 +142,22 @@ def chain(g, A, F):
     for s, u in (("h", "a"), ("a", "h")):
         line = hv if s == "h" else -hv; base = math.floor(-line) + 1 if line < 0 else 1
         print(f"  {g[s]['n']} 승이면 기준점 {tv} 넘기려면: " + " · ".join(f"{m}점 차 → {g[u]['n']} {(x := math.floor((tv - m) / 2) + 1)}점, {g[s]['n']} {x + m}점" for m in sorted({base, 10, 15}) if m >= base))
+def slots(g, A, F):
+    """[18 포지션] 1~5번 맞대결과 1·2번 스타일. 이 경기를 가를 때만 글에 쓴다."""
+    nx = (g["m"].get("pa") or {}).get("nx") or {}; Q = {z: ((nx.get(z) or {}).get("sc") or {}).get("slots") or [] for z in "ha"}
+    if not (Q["h"] and Q["a"]): return
+    pos = lambda v: "" if not v else "상위권" if v[0] <= v[1] / 4 else "중상위권" if v[0] <= v[1] / 2 else "중하위권" if v[0] <= v[1] * 3 / 4 else "하위권"
+    def one(x):
+        r = x.get("rk") or {}; en = next((n for z in "ha" for n, v in (g[z].get("roster") or {}).items() if v[0] == x["n"]), None)
+        P = [p for d in {(d["date"], d["home"]): d for X in A.values() for d in X}.values() for t in d["teams"] for p in d["ps"][t] if p["n"] == en and p["played"] and p["min"] > 0]; m, a = sum(p["tpm"] for p in P), sum(p["tpa"] for p in P)
+        tp = f"{m}/{a}({100*m/a:.0f}%)" if a else "안 던짐"   # 화면용 slots.tp 는 반올림 오차가 커서 박스스코어로 다시 센다
+        return f"{x['n']}({x.get('grp')}{' 결장' if x.get('out') else ''}) {x['min']}분 득점 {x['pts']}{pos(r.get('pts'))} 어시 {x['ast']}{pos(r.get('ast'))} 리바 {x['reb']}{pos(r.get('reb'))} 스틸 {x['stl']} 블록 {x['blk']} 3점 {tp}"
+    print("\n=== [18 포지션] 1번부터 5번까지 어디서 차이가 나나, 1·2번이 어떤 스타일이고 상대 수비가 그 스타일을 막나. 매 경기 넣는 항목이 아니라 이 경기를 가를 때만 쓴다. 자리는 예상 선발 순서라 실제로 누가 공을 쥐고 누가 누구를 막는지 확인한다")
+    for i in range(min(len(Q["h"]), len(Q["a"]))): print(f"  {i+1}번 {g['h']['n']} {one(Q['h'][i])}\n      {g['a']['n']} {one(Q['a'][i])}")
+    K = {"pnr": "픽앤롤 공격", "iso": "1대1", "spot": "받아서 쏘는 슛", "offscreen": "스크린 받고 쏘는 슛", "trans": "속공", "roll": "골밑으로 구르는 빅맨"}
+    for z, u in (("h", "a"), ("a", "h")):
+        gd = nx[z].get("gd") or {}; D = ((nx[u].get("gd") or {}).get("tdef")) or {}
+        for k, lab in (("pg", "공 다루는 1번"), ("sg", "2번")):
+            x = gd.get(k)
+            if x: print(f"  {g[z]['n']} {lab} {x.get('ko') or x['n']}{'(결장)' if x.get('out') else ''}: {x['type']} | 어시/턴오버 {x['ast']}/{x['tov']}, 공격을 끝낸 것 중 턴오버 {x['tovp']}%, 3점 비중 {100*x['tpar']:.0f}% | 최근10 득점 {x['l10']['pts']} 어시 {x['l10']['ast']} 턴오버 {x['l10']['tov']} | {'; '.join((x.get('style') or []) + (x.get('good') or []) + [f'약점: {b}' for b in x.get('bad') or []])}")
+        if D: print(f"    상대 {g[u]['n']} 수비가 막는 정도(100이면 리그 최고, 0이면 최악, 경기 전 받은 자료라 날짜 확인): " + ", ".join(f"{K[k]} {v[2]}" for k, v in D.items() if k in K))

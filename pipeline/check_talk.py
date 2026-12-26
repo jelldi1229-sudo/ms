@@ -85,6 +85,10 @@ if D >= "2026-12-27":   # 사용자 원문대로 봤는가(지침 맨 앞). 빠�
                 if len(w.get("role") or "") < 15 or len(w.get("why") or "") < 15: bad.append(f"{i}: {n} {x['n']}이(가) 어떤 선수인지(role), 없던 경기를 왜 이기고 졌는지(why)가 eye.who 에 없음")
                 if "불투명" in x["st"] and (len(w.get("q") or "") < 10 or w.get("as") not in ("in", "out")): bad.append(f"{i}: {n} {x['n']} 불투명한 이유(q)와 뛸지 안 뛸지 판단(as)이 없음")
                 if x["n"].split()[-1] not in body: bad.append(f"{i}: {n} {x['n']} 설명이 앞 문단에 없음")
+        if len(fl.get("ou") or "") < 30: bad.append(f"{i}: eye.flow.ou 가 너무 짧음 — 총점을 가르는 것을 적는다")
+        if not re.search(r"총점|합계|오버|언더", body): bad.append(f"{i}: 앞 문단에 총점을 가르는 이유가 없음(지침 맨 앞 '언오버도 똑같이 깊게')")
+        lt = (GM.get(i) or [""])[-1]
+        if re.search(r"평균 \d{3}점|번(?:이나)? (?:오버|언더|기준점)", lt) and not re.search(r"속도|공격 횟수|골밑|자유투|리바운드|3점|느린|빠른", lt): ask.append(f"{i}: 언오버 근거가 평균·횟수뿐 — 왜 그 점수가 났고 오늘도 그런지")
         if len(body) < 900: bad.append(f"{i}: 앞 문단이 {len(body)}자 — 설득하기에 너무 짧다")
         for q in re.findall(r"[^.]*?최근[^.]*?3점[^.]*?\d+(?:\.\d+)?%[^.]*\.", body):
             if "시즌" not in q: ask.append(f"{i}: 최근 3점만 있고 시즌 3점이 옆에 없는지 — {q.strip()[:80]}")

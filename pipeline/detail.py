@@ -82,3 +82,31 @@ def show(g, s, A, Z, rk, LG, F, hts):
     print("[13 가비지] 15점 이상 벌어진 채 4쿼터: " + (", ".join(ga) or "없음"))
     ln = sorted(((F.cover(d, t)[0], F.cover(d, t)[1], F.mg(d, t)) for d in X if F.cover(d, t)), key=lambda q: q[0])
     print("[14 라인 크기별] " + " ".join(f"{a:+g}{'O' if b > 0 else 'X' if b < 0 else '='}({m:+d})" for a, b, m in ln))
+def totals(g, A, rk, F):
+    """[15 총점] 언오버를 가르는 것: 누가 속도를 정하나, 각 팀이 어디서 넣고 막히나, 최근 오버·언더가 진짜 변화인가 3점·자유투·연장·가비지 탓인가."""
+    reg = lambda d, u: sum(v[u] for k, v in d["periods"].items() if k in "1234") if d.get("periods") else d["score"][u]
+    ot = lambda d: max(0, len(d.get("periods") or {}) - 4); T = {t: X for t, X in A.items() if X}
+    pct = {t: sum(d["ts"][t]["tpm"] for d in X) / max(1, sum(d["ts"][t]["tpa"] for d in X)) for t, X in T.items()}
+    pace = lambda d: (d["ts"][d["home"]]["poss"] + d["ts"][d["away"]]["poss"]) / 2 * 48 / (48 + 5 * ot(d))
+    luck = lambda d, u: 3 * (d["ts"][u]["tpm"] - pct.get(u, .355) * d["ts"][u]["tpa"])
+    tv = g["m"]["lines"]["tv"]; av = lambda L, f: sum(map(f, L)) / len(L) if L else 0
+    print(f"\n=== [15 총점] 기준점 {tv} — 결장이 득점과 실점을 각각 어떻게 바꿨는지, 두 팀 속도가 만나면 누구 속도가 되는지, 최근 합계에서 3점 운·연장·가비지를 뺀 뒤에도 같은 쪽인지 본다")
+    for s in "ah":
+        t, X = g[s]["k"], A[g[s]["k"]]; R = g[s].get("roster") or {}; en = {v[0]: n for n, v in R.items()}
+        off = [en[x["n"]] for x in g[s]["inj"] if x["st"] == "결장" and x["n"] in en and (x.get("pts") or 0) >= 8]
+        N = [d for d in X if not any(n in F.played(d, t) for n in off)]; lab = "지금 결장자가 모두 없던 경기"
+        if len(N) < 3: N, lab = X[-5:], f"{lab} {len(N)}번뿐이라 최근 5경기로 대신 봄"
+        o = lambda d: F.opp(d, t); tot = lambda d: reg(d, t) + reg(d, o(d)); lk = lambda d: luck(d, t) + luck(d, o(d))
+        print(f"-- {g[s]['n']} ({lab}: {len(N)}경기, 뺀 선수 {[x['n'] for x in g[s]['inj'] if en.get(x['n']) in off]})")
+        for k, L in (("시즌", X), ("지금 멤버", N), ("최근 5", X[-5:])):
+            p = av(L, pace); print(f"  {k} {len(L)}: 4쿼터까지 {av(L, lambda d: reg(d, t)):.0f}점 넣고 {av(L, lambda d: reg(d, o(d))):.0f}점 줌, 합계 {av(L, tot):.0f} (3점을 시즌 수준으로 되돌리면 {av(L, lambda d: tot(d) - lk(d)):.0f}) | 속도 {p:.1f} | 자유투 시도 {av(L, lambda d: d['ts'][t]['fta']):.0f}-{av(L, lambda d: d['ts'][o(d)]['fta']):.0f} | 오버 {sum(F.ouu(d) == 1 for d in L)}번")
+        fa, sl = [d for d in X if rk(o(d), "속도") <= 10], [d for d in X if rk(o(d), "속도") >= 21]
+        print(f"  속도 {rk(t, '속도')}위: 빠른 팀(1~10위)과 만나면 {av(fa, pace):.1f} 합계 {av(fa, tot):.0f}, 느린 팀(21~30위)과 만나면 {av(sl, pace):.1f} 합계 {av(sl, tot):.0f}")
+        ov, un = [d for d in N if F.ouu(d) == 1], [d for d in N if F.ouu(d) == -1]
+        for k, L in (("오버 난 경기", ov), ("언더 난 경기", un)):
+            if L: print(f"  {k} {len(L)}: {av(L, lambda d: reg(d, t)):.0f}-{av(L, lambda d: reg(d, o(d))):.0f} | 속도 {av(L, pace):.1f} | 우리 3점 {100*sum(d['ts'][t]['tpm'] for d in L)/max(1,sum(d['ts'][t]['tpa'] for d in L)):.0f}% 상대 3점 {100*sum(d['ts'][o(d)]['tpm'] for d in L)/max(1,sum(d['ts'][o(d)]['tpa'] for d in L)):.0f}% | 골밑 {av(L, lambda d: d['ts'][t]['paint']):.0f}-{av(L, lambda d: d['ts'][o(d)]['paint']):.0f} | 자유투 {av(L, lambda d: d['ts'][t]['ftm']+d['ts'][o(d)]['ftm']):.0f}개 | 턴오버 {av(L, lambda d: d['ts'][t]['tov']+d['ts'][o(d)]['tov']):.0f} | 공리 {av(L, lambda d: d['ts'][t]['oreb']+d['ts'][o(d)]['oreb']):.0f}")
+        for d in N[-8:]:
+            P = d.get("periods") or {}; m = sum(P[k][t] - P[k][o(d)] for k in "123") if all(k in P for k in "123") else 0
+            print(f"    {d['date'][5:]} {'홈' if d['home'] == t else '원정'} {o(d)}(속도 {rk(o(d), '속도')}위 수비 {rk(o(d), '수비')}위) {reg(d, t)}-{reg(d, o(d))} 합계 {tot(d)} {'오버' if F.ouu(d) == 1 else '언더' if F.ouu(d) == -1 else '='} | 속도 {pace(d):.0f} | 3점 운 {luck(d, t):+.0f}/{luck(d, o(d)):+.0f} → 빼면 {tot(d) - lk(d):.0f}" + (" | 연장" if ot(d) else "") + (f" | 3쿼터까지 {m:+d}, 4쿼터 합계 {P['4'][t] + P['4'][o(d)]}" if abs(m) >= 15 else "") + (" | 백투백" if b2b(A, d, t) else "") + (" | 상대 백투백" if b2b(A, d, o(d)) else ""))
+    q = [d for d in A[g["a"]["k"]] if g["h"]["k"] in d["teams"]]
+    for d in q: print(f"-- 맞대결 {d['date'][5:]} 합계 {sum(reg(d, u) for u in d['teams'])} 속도 {pace(d):.0f} 3점 운 {sum(luck(d, u) for u in d['teams']):+.0f}" + (" 연장" if ot(d) else ""))

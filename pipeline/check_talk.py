@@ -6,6 +6,7 @@ S = json.load(open(f"{ROOT}/site/data/{D}.json")); M = json.load(open(f"{ROOT}/m
 GM, EY = M.get("games") or {}, M.get("eye") or {}; bad, ask = [], []
 BAN = ["모델", "추천", "등급", "강추", "확실", "예상 점수", "교훈", "확률"]; TAG = ["[일반승]", "[핸디]", "[언오버]"]
 sheet = subprocess.run([sys.executable, f"{ROOT}/pipeline/factsheet.py", D], capture_output=True, text=True).stdout
+NEWFORM = "2026-12-27"; FIXED = ("에이스 대결", "주전 매치업", "주전 매치업과 에이스 대결", "로테이션과 벤치", "페이스와 공수 효율", "일정·체력·홈원정", "벤치", "일정", "홈원정", "결장", "흐름", "상성", "총점 분석", "골밑")
 ADJ = {m[0]: m[1:] for m in re.findall(r"^(\w+)\s+시즌 (\S+) \| 최근10 (\S+) \| 지금 라인업 (\S+)", sheet, re.M)}
 REST = {}; cur = None
 for l in sheet.splitlines():
@@ -52,7 +53,7 @@ for g in S["nba"]:
             if x.get("rot") and "불투명" in x["st"] and e.get("fixed"): Q(f"확정 픽인데 {x['n']} 출전 불투명")
     for para in (ml, ah, ou):
         for m in re.findall(r"[^.]*?(?:\d+승 (?:무패|\d+패)|\d+전 전[승패]|\d+번 중 \d+번|\d+경기 중 \d+)[^.]*\.", para): Q(f"{para[:5]} 기록 근거 — 상대·일정·멤버가 오늘과 닮았나: {m.strip()[:90]}")
-        if "조심할 점" not in para: Q(f"{para[:5]} 조심할 점이 없음")
+        if not re.search(r"조심할 점|위험|변수|불안 요소|부담|걸리는", para): Q(f"{para[:5]} 조심할 점이 없음")
 if D >= "2026-12-26":   # 예상 선발을 실제로 보고 적었는가(지침 9장 0). 이미 시작한 경기는 보지 않는다
     from datetime import datetime, timezone, timedelta
     KST = timezone(timedelta(hours=9)); NOW = datetime.now(KST)
@@ -89,6 +90,14 @@ if D >= "2026-12-27":   # 사용자 원문대로 봤는가(지침 맨 앞). 빠�
         if not re.search(r"총점|합계|오버|언더", body): bad.append(f"{i}: 앞 문단에 총점을 가르는 이유가 없음(지침 맨 앞 '언오버도 똑같이 깊게')")
         lt = (GM.get(i) or [""])[-1]
         if re.search(r"평균 \d{3}점|번(?:이나)? (?:오버|언더|기준점)", lt) and not re.search(r"속도|공격 횟수|골밑|자유투|리바운드|3점|느린|빠른", lt): ask.append(f"{i}: 언오버 근거가 평균·횟수뿐 — 왜 그 점수가 났고 오늘도 그런지")
+        if D >= NEWFORM:   # 12/27 사용자가 고른 글 구성: 가르는 요소마다 소제목 → 마지막에 총평 (지침 맨 앞 "글은 이렇게 쓴다")
+            P = GM.get(i) or []; H = [p[3:].strip() for p in P if p.startswith("## ")]
+            if not P or not P[0].startswith("## ") or len(H) < 4 or H[-1] != "총평": bad.append(f"{i}: 소제목(## )으로 가르는 요소를 나누고 마지막 소제목을 '총평'으로 둔다")
+            fx = [h for h in H[:-1] if h in FIXED]
+            if fx: bad.append(f"{i}: 고정 항목 같은 소제목 {fx} — 이 경기를 가르는 것으로 이름 짓는다")
+            for p in P:
+                if not p.startswith("## ") and re.search(r"(?:요|죠)\.(?:\s|$)", p): bad.append(f"{i}: 말투가 '~합니다'체가 아님 — {p[:40]}")
+                if len(p) > 420: ask.append(f"{i}: 문단이 {len(p)}자로 길다 — 나눈다: {p[:30]}")
         if len(body) < 900: bad.append(f"{i}: 앞 문단이 {len(body)}자 — 설득하기에 너무 짧다")
         for q in re.findall(r"[^.]*?최근[^.]*?3점[^.]*?\d+(?:\.\d+)?%[^.]*\.", body):
             if "시즌" not in q: ask.append(f"{i}: 최근 3점만 있고 시즌 3점이 옆에 없는지 — {q.strip()[:80]}")
@@ -102,5 +111,10 @@ if D >= "2026-12-26":   # '오늘도 통하나' 점검(지침 9장 3-1). 이미 
         r = subprocess.run([sys.executable, f"{ROOT}/pipeline/basis.py", D, "-q", *left], capture_output=True, text=True)
         bad += ["근거 점검 " + l[3:] for l in r.stdout.splitlines() if l.startswith(" - ")]
         if r.returncode and "[오류]" not in r.stdout: bad.append("근거 점검이 멈춤: " + (r.stderr.strip().splitlines() or ["이유 모름"])[-1])
+if D >= NEWFORM:   # 경기마다 소제목이 달라야 한다
+    from collections import Counter
+    c = Counter(p for P in GM.values() for p in P if p.startswith("## ") and p != "## 총평")
+    for h, n in c.items():
+        if n > 1: bad.append(f"소제목 '{h[3:]}'이 {n}경기에 똑같이 나옴")
 print(f"[오류] {len(bad)}개"); [print(" -", x) for x in bad]; print(f"[확인] {len(ask)}개"); [print(" -", x) for x in ask]
 sys.exit(1 if bad else 0)

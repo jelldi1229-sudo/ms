@@ -442,9 +442,14 @@ function eyeBox(g) {   // 경기 화면: 항목별 그림 → 총평 픽 → 모
     ${E.ou_items && E.ou_items.length ? `<div style="font-weight:700;font-size:13px;margin:8px 0 4px">언오버 그림</div><ul class="sty">${li(E.ou_items)}</ul>` : ''}
     ${E.model ? `<div style="font-size:13px;line-height:1.65;margin-top:8px"><b>모델 픽과 비교</b> ${esc(E.model)}</div>` : ''}</div>`;
 }
-function talkP(t) {   // 총평 문단: 마지막(결론)은 굵게
-  const L = Array.isArray(t) ? t : [t];
-  return `<div class="col" style="gap:6px">${L.map((x, i) => `<p style="margin:0;font-size:14px;line-height:1.75;${i === L.length - 1 && L.length > 1 ? 'font-weight:600;color:var(--ink)' : 'color:var(--sub)'}">${esc(x).replace(/databallr\.com/g, '<a href="https://databallr.com" target="_blank" rel="noopener">databallr.com</a>')}</p>`).join('')}</div>`;
+function talkP(t) {   // 총평 문단: "## " 로 시작하면 소제목, 옛 글은 마지막(결론)을 굵게
+  const L = Array.isArray(t) ? t : [t], N = L.some(x => String(x).startsWith('## '));
+  const link = (x) => esc(x).replace(/databallr\.com/g, '<a href="https://databallr.com" target="_blank" rel="noopener">databallr.com</a>');
+  let end = false;
+  return `<div class="col" style="gap:${N ? 9 : 6}px">${L.map((x, i) => {
+    if (N && x.startsWith('## ')) { end = x.slice(3).trim() === '총평'; return `<h3 style="margin:${i ? 10 : 0}px 0 0;font-size:15.5px;line-height:1.45;font-weight:700;color:var(--ink)${end ? ';border-top:1px solid var(--line,#d9dce3);padding-top:12px' : ''}">${esc(x.slice(3))}</h3>`; }
+    const m = N && x.match(/^\[(일반승|핸디|언오버)\]\s*/);
+    return `<p style="margin:0;font-size:14px;line-height:1.8;${!N && i === L.length - 1 && L.length > 1 ? 'font-weight:600;color:var(--ink)' : end ? 'color:var(--ink)' : 'color:var(--sub)'}">${m ? `<b>[${m[1]}]</b> ${link(x.slice(m[0].length))}` : link(x)}</p>`; }).join('')}</div>`;
 }
 function nbaCard(g) {
   const lv = liveOf(g), R = lineResult(g, lv);

@@ -20168,6 +20168,207 @@
  },
  {
   "date": "2026-12-26",
+  "id": "dengsw",
+  "home": "GSW",
+  "away": "DEN",
+  "m": -1.3,
+  "t": 235.5,
+  "hw": 0.42,
+  "p_ah": 0.536,
+  "p_ou": 0.494,
+  "hv": 3.5,
+  "tv": 235.5,
+  "src": "DraftKings",
+  "qt": [
+   58.6,
+   58.3,
+   60.1,
+   57.4
+  ],
+  "qm": [
+   -1.7,
+   0.3,
+   -0.5,
+   0.7
+  ],
+  "fh": 108,
+  "fa": 116,
+  "qa": [
+   [
+    30,
+    24
+   ],
+   [
+    29,
+    31
+   ],
+   [
+    25,
+    37
+   ],
+   [
+    24,
+    24
+   ]
+  ],
+  "calib": {
+   "kM": 0.7,
+   "dM": 1.38,
+   "dT": 1.89
+  },
+  "pick": {
+   "ah": {
+    "flip": false,
+    "why": "all",
+    "f": [
+     [
+      "기복 합",
+      0.196
+     ],
+     [
+      "시즌 기준 예상−라인",
+      -0.122
+     ],
+     [
+      "원정 결장",
+      0.109
+     ],
+     [
+      "홈 결장",
+      0.102
+     ],
+     [
+      "최근5 승률 차",
+      0.088
+     ]
+    ],
+    "side": "h",
+    "line": 4.5,
+    "hv": 4.5,
+    "p": 0.583,
+    "mm": -1.9,
+    "gap": 2.6,
+    "rec": false,
+    "sup": {
+     "라인업": 0.175,
+     "상성": -0.046,
+     "흐름": 0.161,
+     "일정": -0.093,
+     "홈원정": -0.083,
+     "기복": 0.196
+    },
+    "nsup": 3,
+    "wp": 0.822,
+    "wc": 0.484,
+    "comfy": false,
+    "tired": false,
+    "sel": {
+     "score": 0,
+     "good": [],
+     "bad": [],
+     "tier": "mid",
+     "plus": [],
+     "minus": [
+      [
+       "우리 앞선 득점 합 46.4점(리그 상위) — 이름값이 이미 라인에 비싸게 들어간 편",
+       "46.4%"
+      ]
+     ],
+     "good0": [],
+     "bad0": []
+    }
+   },
+   "ou": {
+    "side": "o",
+    "tv": 235.5,
+    "p": 0.508,
+    "mt": 235.7,
+    "gap": 0.2,
+    "src": "all",
+    "sel": {
+     "good": [],
+     "bad": [],
+     "tier": "mid",
+     "plus": [],
+     "minus": []
+    },
+    "warn": false
+   },
+   "risk": {
+    "lv": "주의",
+    "who": [
+     "커리"
+    ],
+    "alt": "h",
+    "alt_p": 0.595
+   },
+   "rule": "all2",
+   "src": "DraftKings",
+   "fixed": true,
+   "at": "12-26 09:33",
+   "snap": {
+    "hv": 4.5,
+    "tv": 235.5,
+    "src": "DraftKings",
+    "outs": {
+     "home": [
+      "De'Anthony Melton",
+      "Jimmy Butler",
+      "Jimmy Butler III",
+      "Kristaps Porzingis",
+      "Moses Moody"
+     ],
+     "away": [
+      "Aaron Gordon",
+      "DeMar DeRozan",
+      "Rui Hachimura",
+      "Spencer Jones",
+      "Trevon Brazile"
+     ]
+    },
+    "doubt": {
+     "home": [
+      "Stephen Curry"
+     ],
+     "away": []
+    }
+   },
+   "now": {
+    "at": "12-26 12:27",
+    "ah": {
+     "side": "h",
+     "p": 0.58,
+     "line": 3.5,
+     "rec": false,
+     "nsup": 3
+    },
+    "chg_ah": false,
+    "why_ah": [
+     "핸디 라인 변동 (홈 +4.5 → +3.5)",
+     "출전 불투명 변동 (−커리)"
+    ],
+    "ou": {
+     "side": "o",
+     "p": 0.504,
+     "line": 235.5,
+     "rec": null,
+     "nsup": null
+    },
+    "chg_ou": false,
+    "why_ou": [
+     "출전 불투명 변동 (−커리)"
+    ],
+    "risk": {
+     "lv": "무관",
+     "who": []
+    }
+   }
+  },
+  "p_ou0": 0.494,
+  "t0": 235.7
+ },
+ {
+  "date": "2026-12-26",
   "id": "miabos",
   "home": "BOS",
   "away": "MIA",

@@ -110,3 +110,20 @@ def totals(g, A, rk, F):
             print(f"    {d['date'][5:]} {'홈' if d['home'] == t else '원정'} {o(d)}(속도 {rk(o(d), '속도')}위 수비 {rk(o(d), '수비')}위) {reg(d, t)}-{reg(d, o(d))} 합계 {tot(d)} {'오버' if F.ouu(d) == 1 else '언더' if F.ouu(d) == -1 else '='} | 속도 {pace(d):.0f} | 3점 운 {luck(d, t):+.0f}/{luck(d, o(d)):+.0f} → 빼면 {tot(d) - lk(d):.0f}" + (" | 연장" if ot(d) else "") + (f" | 3쿼터까지 {m:+d}, 4쿼터 합계 {P['4'][t] + P['4'][o(d)]}" if abs(m) >= 15 else "") + (" | 백투백" if b2b(A, d, t) else "") + (" | 상대 백투백" if b2b(A, d, o(d)) else ""))
     q = [d for d in A[g["a"]["k"]] if g["h"]["k"] in d["teams"]]
     for d in q: print(f"-- 맞대결 {d['date'][5:]} 합계 {sum(reg(d, u) for u in d['teams'])} 속도 {pace(d):.0f} 3점 운 {sum(luck(d, u) for u in d['teams']):+.0f}" + (" 연장" if ot(d) else ""))
+def roles(g, A, F):
+    """[16 결장의 앞뒤] 빠진·불투명한 주요 선수마다 있을 때와 없을 때 공격·수비·골밑·속도·합계가 각각 어떻게 달라졌나."""
+    reg = lambda d, u: sum(v[u] for k, v in d["periods"].items() if k in "1234") if d.get("periods") else d["score"][u]
+    print("\n=== [16 결장의 앞뒤] 빠지면 득점이 준다고만 보지 않는다. 이 선수가 공격에서 하던 일(조립·득점·3점)과 수비에서 하던 일(골밑·앞선·리바운드)을 나눠, 우리 득점과 상대 득점이 각각 어디로 움직이는지 본다. 상대 세기·백투백·같이 빠진 선수 탓도 가린다")
+    for s in "ah":
+        t, X = g[s]["k"], A[g[s]["k"]]; en = {v[0]: n for n, v in (g[s].get("roster") or {}).items()}
+        for x in g[s]["inj"]:
+            n = en.get(x["n"])
+            if not n or not (x["st"] == "결장" or "불투명" in x["st"]) or ((x.get("pts") or 0) < 10 and (x.get("min") or 0) < 20): continue
+            on = [d for d in X if n in F.played(d, t)]; off = [d for d in X if d not in on]
+            P = [p for d in on for p in d["ps"][t] if p["n"] == n]; m = lambda k: sum((p.get(k) or 0) for p in P) / max(1, len(P))
+            print(f"-- {g[s]['n']} {x['n']}({x['st']}) {m('min'):.0f}분: 득점 {m('pts'):.1f} 어시스트 {m('ast'):.1f} 3점 {m('tpm'):.1f}/{m('tpa'):.1f} | 리바운드 {m('reb'):.1f} 스틸 {m('stl'):.1f} 블록 {m('blk'):.1f}")
+            for lab, L in (("있을 때", on), ("없을 때", off)):
+                if not L: print(f"   {lab} 0경기"); continue
+                o = lambda d: F.opp(d, t); S = lambda f: sum(map(f, L)); k = len(L)
+                a, b = S(lambda d: d["ts"][t]["poss"]), S(lambda d: d["ts"][o(d)]["poss"])
+                print(f"   {lab} {k}경기 {F.wl(L, t)}: 100번 공격에 넣은 점수 {100*S(lambda d: d['score'][t])/a:.1f}, 내준 점수 {100*S(lambda d: d['score'][o(d)])/b:.1f} | 골밑 득점 {S(lambda d: d['ts'][t]['paint'])/k:.0f} 실점 {S(lambda d: d['ts'][o(d)]['paint'])/k:.0f} | 상대 3점 {100*S(lambda d: d['ts'][o(d)]['tpm'])/max(1,S(lambda d: d['ts'][o(d)]['tpa'])):.0f}% | 상대 공리 {S(lambda d: d['ts'][o(d)]['oreb'])/k:.0f} | 우리 턴오버 {S(lambda d: d['ts'][t]['tov'])/k:.0f} | 4쿼터까지 {S(lambda d: reg(d, t))/k:.0f}-{S(lambda d: reg(d, o(d)))/k:.0f} 합계 {S(lambda d: reg(d, t)+reg(d, o(d)))/k:.0f} | 오버 {sum(F.ouu(d) == 1 for d in L)}번")

@@ -20361,6 +20361,225 @@
  },
  {
   "date": "2026-12-26",
+  "id": "okcmin",
+  "home": "MIN",
+  "away": "OKC",
+  "m": 4.0,
+  "t": 223.6,
+  "hw": 0.612,
+  "p_ah": 0.497,
+  "p_ou": 0.502,
+  "hv": -4.5,
+  "tv": 223.5,
+  "src": "DraftKings",
+  "qt": [
+   55.9,
+   55.3,
+   56.4,
+   54.9
+  ],
+  "qm": [
+   0.8,
+   0.9,
+   1.6,
+   0.7
+  ],
+  "fh": 107,
+  "fa": 114,
+  "qa": [
+   [
+    35,
+    26
+   ],
+   [
+    21,
+    26
+   ],
+   [
+    22,
+    28
+   ],
+   [
+    29,
+    34
+   ]
+  ],
+  "calib": {
+   "kM": 0.7,
+   "dM": 1.38,
+   "dT": 1.89
+  },
+  "pick": {
+   "ah": {
+    "flip": false,
+    "why": "all",
+    "f": [
+     [
+      "홈 결장",
+      -0.267
+     ],
+     [
+      "페이스 차",
+      -0.085
+     ],
+     [
+      "선발 득점 차",
+      0.072
+     ],
+     [
+      "홈/원정 성적 차",
+      -0.066
+     ],
+     [
+      "골밑 차",
+      -0.064
+     ]
+    ],
+    "side": "a",
+    "line": 4.5,
+    "hv": -4.5,
+    "p": 0.627,
+    "mm": 4.0,
+    "gap": -0.5,
+    "rec": true,
+    "sup": {
+     "라인업": 0.402,
+     "상성": 0.074,
+     "흐름": -0.013,
+     "일정": -0.053,
+     "홈원정": 0.066,
+     "기복": 0.038
+    },
+    "nsup": 4,
+    "wp": 0.815,
+    "wc": 0.298,
+    "comfy": false,
+    "tired": false,
+    "sel": {
+     "score": 2,
+     "good": [
+      [
+       "추천",
+       "60.7%"
+      ],
+      [
+       "기복 적은 경기",
+       "58.1%"
+      ]
+     ],
+     "bad": [],
+     "tier": "pick",
+     "plus": [
+      [
+       "상대에 20점대 득점원이 없음(최다 라멜로 볼 19.1점)",
+       "62.0%"
+      ]
+     ],
+     "minus": [
+      [
+       "우리 앞선 득점 합 46.0점(리그 상위) — 이름값이 이미 라인에 비싸게 들어간 편",
+       "46.4%"
+      ]
+     ],
+     "good0": [
+      [
+       "추천",
+       "60.7%"
+      ],
+      [
+       "기복 적은 경기",
+       "58.1%"
+      ]
+     ],
+     "bad0": []
+    }
+   },
+   "ou": {
+    "side": "o",
+    "tv": 223.5,
+    "p": 0.509,
+    "mt": 223.8,
+    "gap": 0.3,
+    "src": "all",
+    "sel": {
+     "good": [
+      [
+       "오버 + 예상 총점이 라인보다 3.4점 이상 높음",
+       "61.3%"
+      ]
+     ],
+     "bad": [],
+     "tier": "pick",
+     "plus": [],
+     "minus": []
+    },
+    "warn": false
+   },
+   "risk": {
+    "lv": "무관",
+    "who": []
+   },
+   "rule": "all2",
+   "src": "DraftKings",
+   "fixed": true,
+   "at": "12-26 07:43",
+   "snap": {
+    "hv": -4.5,
+    "tv": 223.5,
+    "src": "DraftKings",
+    "outs": {
+     "home": [
+      "Anthony Edwards",
+      "Bones Hyland",
+      "Joan Beringer",
+      "Jonathan Kuminga",
+      "Terrence Shannon Jr."
+     ],
+     "away": [
+      "Ajay Mitchell",
+      "Cason Wallace",
+      "Chet Holmgren",
+      "Jalen Williams",
+      "Jaylin Williams",
+      "Thomas Sorber"
+     ]
+    },
+    "doubt": {
+     "home": [],
+     "away": []
+    }
+   },
+   "now": {
+    "at": "12-26 09:42",
+    "ah": {
+     "side": "a",
+     "p": 0.636,
+     "line": 4.5,
+     "rec": true,
+     "nsup": 4
+    },
+    "chg_ah": false,
+    "why_ah": [],
+    "ou": {
+     "side": "o",
+     "p": 0.509,
+     "line": 223.5,
+     "rec": null,
+     "nsup": null
+    },
+    "chg_ou": false,
+    "why_ou": [],
+    "risk": {
+     "lv": "무관",
+     "who": []
+    }
+   }
+  },
+  "p_ou0": 0.502,
+  "t0": 224.0
+ },
+ {
+  "date": "2026-12-26",
   "id": "philal",
   "home": "LAL",
   "away": "PHI",

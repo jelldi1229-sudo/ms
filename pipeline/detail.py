@@ -161,3 +161,14 @@ def slots(g, A, F):
             x = gd.get(k)
             if x: print(f"  {g[z]['n']} {lab} {x.get('ko') or x['n']}{'(결장)' if x.get('out') else ''}: {x['type']} | 어시/턴오버 {x['ast']}/{x['tov']}, 공격을 끝낸 것 중 턴오버 {x['tovp']}%, 3점 비중 {100*x['tpar']:.0f}% | 최근10 득점 {x['l10']['pts']} 어시 {x['l10']['ast']} 턴오버 {x['l10']['tov']} | {'; '.join((x.get('style') or []) + (x.get('good') or []) + [f'약점: {b}' for b in x.get('bad') or []])}")
         if D: print(f"    상대 {g[u]['n']} 수비가 막는 정도(100이면 리그 최고, 0이면 최악, 경기 전 받은 자료라 날짜 확인): " + ", ".join(f"{K[k]} {v[2]}" for k, v in D.items() if k in K))
+def perim(g, A, F):
+    """[19 외곽 수비] 3점을 못 던지게 하는 것(시도)과 던져도 안 들어가는 것(성공률)을 나눠 본다."""
+    T = list(A); own = {t: sum(d["ts"][t]["tpa"] for d in A[t]) / len(A[t]) for t in T}; V = {}
+    for t in T:
+        X = A[t]; o = lambda d: d["ts"][F.opp(d, t)]; m, a = sum(o(d)["tpm"] for d in X), sum(o(d)["tpa"] for d in X)
+        V[t] = dict(cut=sum(o(d)["tpa"] - own[F.opp(d, t)] for d in X) / len(X), pct=100 * m / a, made=m / len(X), att=a / len(X))
+    rk = lambda t, k: 1 + sum(V[x][k] < V[t][k] for x in T)
+    print("\n=== [19 외곽 수비] 순위는 작을수록 잘 막음. 시도를 줄이는 힘은 비교적 이어지지만, 상대 성공률은 운이 많이 섞여 시즌 전반과 후반이 거의 안 이어진다. 성공률 순위 하나로 외곽 수비가 좋다 나쁘다 하지 않는다")
+    for s in "ha":
+        t = g[s]["k"]; v = V[t]
+        print(f"  {g[s]['n']}: 상대가 평소보다 {v['cut']:+.1f}개 던짐({rk(t, 'cut')}위) | 경기당 {v['att']:.1f}개 허용 | 성공률 {v['pct']:.1f}%({rk(t, 'pct')}위) | 들어간 개수 {v['made']:.1f}개({rk(t, 'made')}위) || 우리 공격은 평소 {own[t]:.1f}개 던짐")

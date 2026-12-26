@@ -37,7 +37,7 @@ def st(L, t):
     return dict(공격=r(a["pts"], p), 수비=r(b["pts"], q), 속도=p/n, 삼점=r(a["tpm"], a["tpa"]), 삼점비중=r(a["tpa"], a["fga"]), 상대삼점=r(b["tpm"], b["tpa"]), 상대삼점비중=r(b["tpa"], b["fga"]),
                 페인트=r(a["paint"], p), 페인트실점=r(b["paint"], q), 공리=r(a["oreb"], a["oreb"] + b["dreb"]), 공리허용=r(b["oreb"], b["oreb"] + a["dreb"]),
                 턴오버=r(a["tov"], p), 뺏기=r(b["tov"], q), 자유투=r(a["fta"], a["fga"]), 자유투허용=r(b["fta"], b["fga"]), 속공=a["fb"]/n, 속공허용=b["fb"]/n, 벤치=a["bench"]/n)
-LOW = {"수비", "상대삼점", "페인트실점", "공리허용", "턴오버", "자유투허용", "속공허용"}   # 낮을수록 좋음
+LOW = {"수비", "상대삼점", "상대삼점비중", "페인트실점", "공리허용", "턴오버", "자유투허용", "속공허용"}   # 낮을수록 좋음
 def why(d, t):
     """이 경기 승패를 가른 것: 3점·턴오버·공리·자유투·페인트 차이 중 큰 것 둘."""
     a, b = d["ts"][t], d["ts"][opp(d, t)]
@@ -128,5 +128,5 @@ def main():
             print(f"[7 일정] 휴식 {r}일, 직전 {'홈' if X[-1]['home']==t else '원정'}, 직전 주전 시간 {ld.get('pl')} (평소보다 {ld.get('over')}분), 이동 거리는 factsheet.py")
             DT.show(g, s, A, Z, rk, LG, FW, DT.heights(t))
         DT.totals(g, A, rk, FW)
-        DT.roles(g, A, FW); DT.chain(g, A, FW); DT.slots(g, A, FW)
+        DT.roles(g, A, FW); DT.chain(g, A, FW); DT.slots(g, A, FW); DT.perim(g, A, FW)
 if __name__ == "__main__": main()

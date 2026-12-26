@@ -69,6 +69,22 @@ if D >= "2026-12-26":   # 예상 선발을 실제로 보고 적었는가(지침 
             I = {x["n"]: x["st"] for x in g[s]["inj"]}
             for n in u[s]:
                 if I.get(n) == "결장" and not next((x.get("flag") for x in g[s]["inj"] if x["n"] == n), ""): bad.append(f"{i}: 선발에 적은 {n} 이(가) 결장 명단에 있음")
+if D >= "2026-12-27":   # 흐름 순서로 봤는가(지침 00-1): 여덟 칸, 오래된 결장을 새 악재처럼 쓰지 않기
+    from datetime import datetime, timezone
+    sys.path.insert(0, f"{ROOT}/pipeline"); import flow as FW
+    GG = FW.load(D)
+    for g in S["nba"]:
+        i, e = g["id"], EY.get(g["id"])
+        if not e or (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc)): continue
+        fl = e.get("flow") or {}; no = [k for k in ("lineup", "form", "match", "sched", "ml", "ah", "ou", "recheck") if len(fl.get(k) or "") < 15]
+        if no: bad.append(f"{i}: eye.flow 가 비었음 {no} — flow.py 를 돌려 순서대로 적는다(지침 00-1)")
+        full = " ".join((GM.get(i) or [])[:-3])
+        if full and not ("시즌" in full and "최근" in full): bad.append(f"{i}: 시즌과 최근 흐름을 같이 보지 않음")
+        it = next((x["fav"] for x in e["items"] if x["k"] == "결장"), "=")
+        if it in "ha":
+            o = "a" if it == "h" else "h"; t = g[o]["k"]; X = [d for d in GG if t in d["teams"]]; en = {v[0]: n for n, v in (g[o].get("roster") or {}).items()}
+            K = [(x["n"], FW.absence(X, t, en[x["n"]])["run"], x["st"]) for x in g[o]["inj"] if x.get("rot") and (x.get("pts") or 0) >= 8 and x["n"] in en]
+            if K and all(r >= 5 for _, r, _ in K): bad.append(f"{i}: '결장' 항목을 {g[it]['n']} 쪽으로 달았는데 상대 결장자가 모두 5경기 넘게 빠진 선수 {[(n, r) for n, r, _ in K]} — 새 악재가 아니다")
 if D >= "2026-12-26":   # '오늘도 통하나' 점검(지침 9장 3-1). 이미 시작한 경기는 보지 않는다
     from datetime import datetime, timezone
     left = [g["id"] for g in S["nba"] if g["id"] in EY and not (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc))]

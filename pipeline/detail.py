@@ -128,34 +128,17 @@ def roles(g, A, F):
                 a, b = S(lambda d: d["ts"][t]["poss"]), S(lambda d: d["ts"][o(d)]["poss"])
                 print(f"   {lab} {k}경기 {F.wl(L, t)}: 100번 공격에 넣은 점수 {100*S(lambda d: d['score'][t])/a:.1f}, 내준 점수 {100*S(lambda d: d['score'][o(d)])/b:.1f} | 골밑 득점 {S(lambda d: d['ts'][t]['paint'])/k:.0f} 실점 {S(lambda d: d['ts'][o(d)]['paint'])/k:.0f} | 상대 3점 {100*S(lambda d: d['ts'][o(d)]['tpm'])/max(1,S(lambda d: d['ts'][o(d)]['tpa'])):.0f}% | 상대 공리 {S(lambda d: d['ts'][o(d)]['oreb'])/k:.0f} | 우리 턴오버 {S(lambda d: d['ts'][t]['tov'])/k:.0f} | 4쿼터까지 {S(lambda d: reg(d, t))/k:.0f}-{S(lambda d: reg(d, o(d)))/k:.0f} 합계 {S(lambda d: reg(d, t)+reg(d, o(d)))/k:.0f} | 오버 {sum(F.ouu(d) == 1 for d in L)}번")
 def chain(g, A, F):
-    """[17 연쇄] 이 팀이 이긴다면 → 핸디까지 나오나 → 그때 진 팀이 몇 점이면 기준점을 넘나."""
+    """[17 연쇄] 요소로 그린 경기 그림이 승 → 점수 차 → 총점으로 이어질 때 필요한 점수 계산. 승·핸디·언오버 전적은 일부러 안 보여 준다(사용자 지시)."""
     import math
-    reg = lambda d, u: sum(v[u] for k, v in d["periods"].items() if k in "1234") if d.get("periods") else d["score"][u]
     L = g["m"]["lines"]; hv, tv = L.get("hv"), L.get("tv")
     if hv is None or tv is None: return
-    G = {d["id"] if "id" in d else (d["date"], d["home"]): d for X in A.values() for d in X}.values(); W = C = O = N = 0
-    for d in G:
-        c = F.cover(d, d["home"]); o = F.ouu(d)
-        if not c or not c[0] or abs(abs(c[0]) - abs(hv)) > 1.5: continue
-        f = d["home"] if c[0] < 0 else F.opp(d, d["home"]); m = F.mg(d, f)
-        if m > 0:
-            W += 1
-            if m > abs(c[0]): C += 1; O += o == 1; N += bool(o)
-    print(f"\n=== [17 연쇄] 승 → 핸디 → 언오버가 이어지는지 본다. 고리마다 이 경기의 이유가 있을 때만 잇고, 끊기면 거기서 멈춘다")
-    print(f"리그 전체, 오늘과 비슷한 라인({max(.5, abs(hv)-1.5):g}~{abs(hv)+1.5:g})의 정배: 이긴 {W}경기 중 마핸까지 {C}번. 그 마핸 경기 중 오버 {O}/{N} (마핸이 나왔다고 저절로 오버나 언더가 되지 않는다)")
-    for s in ("h", "a"):
-        u = "a" if s == "h" else "h"; t, o = g[s]["k"], g[u]["k"]; line = hv if s == "h" else -hv; nm, on = g[s]["n"], g[u]["n"]
-        def now(z):
-            en = {v[0]: n for n, v in (g[z].get("roster") or {}).items()}; off = [en[x["n"]] for x in g[z]["inj"] if x["st"] == "결장" and x["n"] in en and (x.get("pts") or 0) >= 8]
-            return [d for d in A[g[z]["k"]] if not any(n in F.played(d, g[z]["k"]) for n in off)]
-        w = [d for d in A[t] if F.mg(d, t) > 0]; nw = [d for d in now(s) if F.mg(d, t) > 0]; no = now(u); lo = [d for d in no if F.mg(d, o) < 0]
-        ok = lambda Q: f"{sum(F.mg(d, t) + line > 0 for d in Q)}/{len(Q)}"
-        print(f"-- {nm} 승이라면 (라인 {line:+g}): 이긴 경기 중 오늘 라인을 넘긴 것 시즌 {ok(w)}, 지금 멤버 {ok(nw)}")
-        base = max(1, math.floor(-line) + 1) if line < 0 else 1; row = []
-        for m in sorted({base, 10, 15, 20}):
-            if m < base: continue
-            x = math.floor((tv - m) / 2) + 1; row.append(f"{m}점 차면 {on} {x}점({nm} {x + m})")
-        print(f"   오버가 되려면: " + " · ".join(row))
-        print(f"   {nm} 이긴 경기(지금 멤버, 4쿼터까지): " + (", ".join(f"{d['date'][5:]} {'홈' if d['home'] == t else '원정'} {reg(d, t)}-{reg(d, F.opp(d, t))}(합계 {reg(d, t) + reg(d, F.opp(d, t))})" for d in nw[-8:]) or "없음"))
-        need = math.floor((tv - max(base, 10)) / 2) + 1
-        print(f"   {on} 득점(지금 멤버): {[reg(d, o) for d in no[-10:]]} 중 {need}점 이상 {sum(reg(d, o) >= need for d in no[-10:])}번 | 진 경기만 {[reg(d, o) for d in lo[-8:]]}")
+    def now(z):
+        en = {v[0]: n for n, v in (g[z].get("roster") or {}).items()}; off = [en[x["n"]] for x in g[z]["inj"] if x["st"] == "결장" and x["n"] in en and (x.get("pts") or 0) >= 8]
+        X = A[g[z]["k"]]; N = [d for d in X if not any(n in F.played(d, g[z]["k"]) for n in off)]; return (N, "지금 멤버") if len(N) >= 3 else (X[-5:], "최근 5경기")
+    S = {z: F.st(now(z)[0], g[z]["k"]) for z in "ah"}; p = (S["a"]["속도"] + S["h"]["속도"]) / 2
+    print("\n=== [17 연쇄] 위에서 찾은 요소(상성·결장·속도) 때문에 이 팀이 이긴다면 어떤 모습으로 이기나 → 그 모습이면 점수 차가 벌어지나 → 그 점수 차에서 누가 몇 점을 넣어야 기준점을 넘나. 전적 횟수로 잇지 않는다")
+    for z, u in (("a", "h"), ("h", "a")):
+        print(f"  {g[z]['n']} ({now(z)[1]} {len(now(z)[0])}경기): 100번 공격에 {S[z]['공격']:.0f}점, 상대는 100번에 {S[u]['수비']:.0f}점 내줌 → 한 경기 공격 {p:.0f}번이면 {S[z]['공격']*p/100:.0f}점과 {S[u]['수비']*p/100:.0f}점 (오늘 상성·결장으로 위인지 아래인지 판단)")
+    for s, u in (("h", "a"), ("a", "h")):
+        line = hv if s == "h" else -hv; base = math.floor(-line) + 1 if line < 0 else 1
+        print(f"  {g[s]['n']} 승이면 기준점 {tv} 넘기려면: " + " · ".join(f"{m}점 차 → {g[u]['n']} {(x := math.floor((tv - m) / 2) + 1)}점, {g[s]['n']} {x + m}점" for m in sorted({base, 10, 15}) if m >= base))

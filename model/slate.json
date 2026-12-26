@@ -60,8 +60,8 @@
     221.5
    ],
    "ml": {
-    "home": -292.0,
-    "away": 238.0
+    "home": null,
+    "away": null
    },
    "grade": "B",
    "ctx": [],
@@ -70,10 +70,11 @@
    "against": [],
    "adj": {
     "OKC": {
-     "off": -1.35,
-     "de": 0.37,
+     "off": -4.23,
+     "de": 0.7,
      "tov": 0.0,
      "why": [
+      "Shai Gilgeous-Alexander 결장(출전시간 비중 14%, 반영 14%, DPM +5.6 · 공격 +5.0) → 공격 -4.8 · 수비 +0.6 (마진 -5.3·토탈 -4.2/100포세션)",
       "Jalen Williams 결장(출전시간 비중 13%, 반영 2%, DPM +1.3 · 공격 +1.5) → 공격 -0.3 · 수비 +0.0 (마진 -0.3·토탈 -0.3/100포세션)",
       "Chet Holmgren 결장(출전시간 비중 12%, 반영 2%, DPM +3.3 · 공격 +1.0) → 공격 -0.4 · 수비 +0.2 (마진 -0.5·토탈 -0.2/100포세션)",
       "Ajay Mitchell 결장(출전시간 비중 12%, 반영 10%, DPM +0.9 · 공격 +1.0) → 공격 -1.2 · 수비 +0.2 (마진 -1.5·토탈 -1.0/100포세션)",
@@ -85,21 +86,21 @@
    },
    "sd_f": 0.904,
    "model": {
-    "home_win": 0.6619,
-    "margin_mean": 7.28,
-    "total_mean": 220.31,
-    "home_pts": 113.8,
-    "away_pts": 106.51,
+    "home_win": 0.7073,
+    "margin_mean": 8.02,
+    "total_mean": 216.92,
+    "home_pts": 112.47,
+    "away_pts": 104.45,
     "pace": 98.51,
     "pace_bias": -1.13,
     "sd_f": 0.904,
-    "ppp_home": 1.168,
-    "ppp_away": 1.0558,
+    "ppp_home": 1.1735,
+    "ppp_away": 1.0083,
     "q_totals": [
-     54.31,
-     55.41,
-     55.31,
-     54.17
+     53.56,
+     54.77,
+     54.54,
+     53.09
     ],
     "fatigue": {
      "home": -0.3,
@@ -142,8 +143,26 @@
    },
    "sit": 0,
    "note": "WAS: 직전 POR@WAS 12/26(미국) · CLE: 직전 CLE@WAS 12/23(미국)",
-   "unc": null,
-   "unc2": [],
+   "unc": {
+    "team": "WAS",
+    "p": 0.5,
+    "d_off": -0.77,
+    "d_de": 0.42,
+    "ko": "데이비스",
+    "full": "Anthony Davis",
+    "src": "dpm"
+   },
+   "unc2": [
+    {
+     "team": "WAS",
+     "p": 0.5,
+     "d_off": -0.2,
+     "d_de": 0.18,
+     "ko": "카이션 조지",
+     "full": "Kyshawn George",
+     "src": "dpm"
+    }
+   ],
    "mkt": [
     null,
     null
@@ -163,12 +182,10 @@
    "against": [],
    "adj": {
     "WAS": {
-     "off": -1.06,
-     "de": 0.62,
+     "off": -0.09,
+     "de": 0.02,
      "tov": 0.0,
      "why": [
-      "Anthony Davis 결장(출전시간 비중 14%, 반영 11%, 이적생, DPM +1.6 · 공격 +0.1) → 공격 -1.3 · 수비 +0.7 (마진 -2.0·토탈 -0.6/100포세션)",
-      "Kyshawn George 결장(출전시간 비중 14%, 반영 14%, DPM -1.1 · 공격 -0.9) → 공격 -0.3 · 수비 +0.3 (마진 -0.6·토탈 -0.0/100포세션)",
       "Justin Champagnie 결장(출전시간 비중 8%, 반영 1%, DPM +0.7 · 공격 +0.6) → 공격 -0.2 · 수비 +0.0 (마진 -0.2·토탈 -0.1/100포세션)"
      ],
      "src": "dpm"
@@ -185,21 +202,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.8028,
-    "margin_mean": 13.32,
-    "total_mean": 228.36,
-    "home_pts": 120.84,
-    "away_pts": 107.52,
+    "home_win": 0.7901,
+    "margin_mean": 12.54,
+    "total_mean": 229.0,
+    "home_pts": 120.77,
+    "away_pts": 108.23,
     "pace": 100.66,
     "pace_bias": -1.13,
     "sd_f": 1.075,
-    "ppp_home": 1.2395,
-    "ppp_away": 1.0179,
+    "ppp_home": 1.2296,
+    "ppp_away": 1.0339,
     "q_totals": [
-     56.67,
+     56.89,
+     57.88,
      57.78,
-     57.68,
-     55.45
+     55.63
     ],
     "fatigue": {
      "home": -0.3,
@@ -209,7 +226,9 @@
      "home_rest3",
      "away_b2b",
      "3pt_gap",
-     "lineup_adj"
+     "unc_player",
+     "lineup_adj",
+     "unc_multi"
     ],
     "debias": null,
     "no_line": true
@@ -240,8 +259,35 @@
    },
    "sit": 0,
    "note": "CHA: 직전 CHA@ATL 12/26(미국) · MIA: 직전 MIA@BOS 12/25(미국)",
-   "unc": null,
-   "unc2": [],
+   "unc": {
+    "team": "CHA",
+    "p": 0.5,
+    "d_off": -0.62,
+    "d_de": 0.35,
+    "ko": "디아바테",
+    "full": "Moussa Diabate",
+    "src": "dpm"
+   },
+   "unc2": [
+    {
+     "team": "CHA",
+     "p": 0.5,
+     "d_off": -0.6,
+     "d_de": 0.06,
+     "ko": "그레이슨 앨런",
+     "full": "Grayson Allen",
+     "src": "dpm"
+    },
+    {
+     "team": "CHA",
+     "p": 0.5,
+     "d_off": -0.54,
+     "d_de": -0.03,
+     "ko": "코비 화이트",
+     "full": "Coby White",
+     "src": "dpm"
+    }
+   ],
    "mkt": [
     null,
     null
@@ -261,13 +307,10 @@
    "against": [],
    "adj": {
     "CHA": {
-     "off": -1.77,
-     "de": 0.38,
+     "off": -0.02,
+     "de": 0.0,
      "tov": 0.0,
      "why": [
-      "Moussa Diabate 결장(출전시간 비중 12%, 반영 10%, DPM +1.1 · 공격 -0.1) → 공격 -1.0 · 수비 +0.6 (마진 -1.6·토탈 -0.5/100포세션)",
-      "Grayson Allen 결장(출전시간 비중 12%, 반영 9%, 이적생, DPM +0.4 · 공격 +0.9) → 공격 -1.0 · 수비 +0.1 (마진 -1.1·토탈 -0.9/100포세션)",
-      "Coby White 결장(출전시간 비중 10%, 반영 8%, DPM +0.2 · 공격 +1.4) → 공격 -0.9 · 수비 -0.0 (마진 -0.8·토탈 -0.9/100포세션)",
       "Kon Knueppel 결장(출전시간 비중 2%, 반영 0%, DPM +0.0 · 공격 +0.9) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 -0.0/100포세션)"
      ],
      "src": "dpm"
@@ -275,21 +318,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.7509,
-    "margin_mean": 10.87,
-    "total_mean": 220.46,
-    "home_pts": 115.66,
-    "away_pts": 104.8,
+    "home_win": 0.7307,
+    "margin_mean": 9.84,
+    "total_mean": 221.38,
+    "home_pts": 115.61,
+    "away_pts": 105.77,
     "pace": 98.92,
     "pace_bias": -1.13,
     "sd_f": 1.11,
-    "ppp_home": 1.1893,
-    "ppp_away": 1.0172,
+    "ppp_home": 1.183,
+    "ppp_away": 1.0461,
     "q_totals": [
-     54.58,
-     55.66,
-     55.59,
-     53.82
+     54.79,
+     55.82,
+     55.79,
+     54.06
     ],
     "fatigue": {
      "home": 0.0,
@@ -299,7 +342,9 @@
      "away_b2b",
      "pace_gap",
      "3pt_gap",
-     "lineup_adj"
+     "unc_player",
+     "lineup_adj",
+     "unc_multi"
     ],
     "debias": null,
     "no_line": true
@@ -375,20 +420,20 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.7024,
-    "margin_mean": 8.46,
-    "total_mean": 214.85,
-    "home_pts": 111.65,
-    "away_pts": 103.19,
+    "home_win": 0.7007,
+    "margin_mean": 8.39,
+    "total_mean": 214.93,
+    "home_pts": 111.66,
+    "away_pts": 103.27,
     "pace": 96.62,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1551,
     "ppp_away": 1.0263,
     "q_totals": [
-     53.09,
-     54.18,
-     54.07,
+     53.17,
+     54.2,
+     54.06,
      52.58
     ],
     "fatigue": {
@@ -486,21 +531,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.5921,
-    "margin_mean": 3.74,
-    "total_mean": 221.52,
-    "home_pts": 112.63,
-    "away_pts": 108.89,
+    "home_win": 0.594,
+    "margin_mean": 3.91,
+    "total_mean": 221.45,
+    "home_pts": 112.68,
+    "away_pts": 108.77,
     "pace": 99.64,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1304,
     "ppp_away": 1.0555,
     "q_totals": [
-     54.68,
+     54.69,
      55.77,
-     55.71,
-     54.38
+     55.67,
+     54.29
     ],
     "fatigue": {
      "home": 0.2,
@@ -587,21 +632,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.5029,
-    "margin_mean": 0.17,
-    "total_mean": 232.15,
-    "home_pts": 116.16,
-    "away_pts": 115.99,
+    "home_win": 0.5024,
+    "margin_mean": 0.15,
+    "total_mean": 232.12,
+    "home_pts": 116.14,
+    "away_pts": 115.98,
     "pace": 102.75,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.1207,
     "ppp_away": 1.1315,
     "q_totals": [
-     57.29,
-     58.43,
-     58.32,
-     56.94
+     57.18,
+     58.44,
+     58.27,
+     57.05
     ],
     "fatigue": {
      "home": 0.2,
@@ -686,21 +731,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.6169,
-    "margin_mean": 4.68,
-    "total_mean": 217.8,
-    "home_pts": 111.24,
-    "away_pts": 106.56,
+    "home_win": 0.6188,
+    "margin_mean": 4.71,
+    "total_mean": 217.79,
+    "home_pts": 111.25,
+    "away_pts": 106.54,
     "pace": 99.4,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1066,
     "ppp_away": 1.024,
     "q_totals": [
-     53.76,
-     54.83,
-     54.74,
-     53.47
+     53.72,
+     54.9,
+     54.73,
+     53.46
     ],
     "fatigue": {
      "home": -0.3,
@@ -794,21 +839,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.7053,
-    "margin_mean": 8.52,
-    "total_mean": 222.3,
-    "home_pts": 115.41,
-    "away_pts": 106.89,
+    "home_win": 0.7018,
+    "margin_mean": 8.38,
+    "total_mean": 222.18,
+    "home_pts": 115.28,
+    "away_pts": 106.9,
     "pace": 101.11,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1616,
     "ppp_away": 0.988,
     "q_totals": [
-     54.96,
-     56.04,
-     56.01,
-     54.33
+     54.91,
+     56.02,
+     55.98,
+     54.37
     ],
     "fatigue": {
      "home": 0.0,
@@ -902,21 +947,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6379,
-    "margin_mean": 5.47,
-    "total_mean": 236.67,
-    "home_pts": 121.07,
-    "away_pts": 115.6,
+    "home_win": 0.6371,
+    "margin_mean": 5.36,
+    "total_mean": 236.66,
+    "home_pts": 121.01,
+    "away_pts": 115.65,
     "pace": 101.65,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.199,
     "ppp_away": 1.1157,
     "q_totals": [
-     58.48,
-     59.61,
-     59.53,
-     57.96
+     58.46,
+     59.65,
+     59.52,
+     57.92
     ],
     "fatigue": {
      "home": 0.0,
@@ -1025,21 +1070,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4756,
-    "margin_mean": -0.85,
-    "total_mean": 227.04,
-    "home_pts": 113.1,
-    "away_pts": 113.95,
+    "home_win": 0.4748,
+    "margin_mean": -0.81,
+    "total_mean": 226.9,
+    "home_pts": 113.05,
+    "away_pts": 113.86,
     "pace": 101.37,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.0974,
     "ppp_away": 1.0994,
     "q_totals": [
-     56.02,
-     57.15,
-     57.06,
-     55.7
+     55.98,
+     57.11,
+     57.05,
+     55.66
     ],
     "fatigue": {
      "home": 0.0,
@@ -1124,21 +1169,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.3812,
-    "margin_mean": -4.44,
-    "total_mean": 219.47,
-    "home_pts": 107.52,
-    "away_pts": 111.95,
+    "home_win": 0.3821,
+    "margin_mean": -4.53,
+    "total_mean": 219.3,
+    "home_pts": 107.39,
+    "away_pts": 111.91,
     "pace": 98.85,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0583,
     "ppp_away": 1.1145,
     "q_totals": [
-     54.21,
-     55.19,
-     55.12,
-     53.92
+     54.1,
+     55.17,
+     55.15,
+     53.85
     ],
     "fatigue": {
      "home": -0.3,
@@ -1220,20 +1265,20 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.5747,
-    "margin_mean": 2.97,
-    "total_mean": 230.22,
-    "home_pts": 116.6,
-    "away_pts": 113.63,
+    "home_win": 0.5755,
+    "margin_mean": 2.96,
+    "total_mean": 230.17,
+    "home_pts": 116.57,
+    "away_pts": 113.61,
     "pace": 99.5,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.2,
     "ppp_away": 1.1202,
     "q_totals": [
-     56.81,
-     58.0,
-     57.85,
+     56.79,
+     57.96,
+     57.88,
      56.42
     ],
     "fatigue": {

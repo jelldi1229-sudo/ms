@@ -1,7 +1,8 @@
 """흐름표: python3 pipeline/flow.py YYYY-MM-DD [경기id ...]
 라인업 → 결장 기간 → 구간별 흐름 → 왜 이기고 졌나 → 상성(시즌과 최근) → 선수 → 점수·핸디 크기 → 일정 순서로 이어 본다(지침 00-1).
-글의 재료를 찾는 용도이고 사이트에는 쓰지 않는다. absence() 는 check_talk.py 도 쓴다."""
+글의 재료를 찾는 용도이고 사이트에는 쓰지 않는다. 자세한 자료는 detail.py."""
 import json, glob, os, sys, datetime as dt
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(D):
     return sorted((d for d in (json.load(open(f)) for f in glob.glob(f"{ROOT}/model/backfill/docs/*.json")) if d.get("status") == "closed" and "2026-10-20" <= d["date"] < D and d.get("ts")), key=lambda d: d["date"])
@@ -9,15 +10,13 @@ opp = lambda d, t: next(x for x in d["teams"] if x != t)
 mg = lambda d, t: d["score"][t] - d["score"][opp(d, t)]
 def played(d, t): return {p["n"] for p in d["ps"][t] if p["played"] and p["min"] > 0}
 def absence(X, t, n):
-    """n 이 최근 몇 경기를 연속으로 쉬었나, 그 구간 성적, 분류. X 는 t 의 경기(날짜순)."""
+    """n 이 최근 몇 경기를 연속으로 쉬었나, 없던 경기와 있던 경기. 며칠째인지로 기계적으로 나누지 않고 내용을 읽는다. X 는 t 의 경기(날짜순)."""
     k = 0
     for d in reversed(X):
         if n in played(d, t): break
         k += 1
     out = [d for d in X if n not in played(d, t)]; on = [d for d in X if n in played(d, t)]
-    kind = "새 결장" if k <= 1 else "적응 중" if k <= 4 else "이미 적응"
-    if kind == "새 결장" and len(out) >= 8: kind = "새 결장(이번 시즌 없이도 여러 번 치름)"
-    return dict(run=k, kind=kind, out=out, on=on)
+    return dict(run=k, out=out, on=on)
 def wl(L, t):
     M = [mg(d, t) for d in L]
     return f"{sum(m > 0 for m in M)}승{sum(m < 0 for m in M)}패 {sum(M)/len(M):+.1f}" if M else "-"
@@ -46,10 +45,12 @@ def why(d, t):
     s = 1 if mg(d, t) > 0 else -1
     return ", ".join(f"{k} {v:+.0f}점" for k, v in sorted(f.items(), key=lambda kv: -s*kv[1])[:2])
 def main():
+    import detail as DT, flow as FW
     D = sys.argv[1]; only = set(sys.argv[2:]); G = load(D); S = json.load(open(f"{ROOT}/site/data/{D}.json"))
     TK = (json.load(open(f"{ROOT}/model/talk_manual.json")).get(D) or {}).get("eye") or {}
     T = sorted({t for d in G for t in d["teams"]}); A = {t: [d for d in G if t in d["teams"]] for t in T}; Z = {t: st(A[t], t) for t in T}
     rk = lambda t, k: 1 + sum((Z[x][k] < Z[t][k]) if k in LOW else (Z[x][k] > Z[t][k]) for x in T)
+    LG = DT.league(G)
     rec = lambda t, b: (lambda v: f"{sum(v)}-{len(v)-sum(v)}")([mg(d, t) > 0 for d in A[t] if d["date"] < b])
     for g in S["nba"]:
         if only and g["id"] not in only: continue
@@ -66,7 +67,7 @@ def main():
                 q = absence(X, t, n)
                 if x["st"] == "결장": gone.add(n)
                 if q["run"] >= 5 or (x["st"] == "결장" and len(q["out"]) >= 5): long.append(n)
-                print(f"  {x['n']}({x.get('pts')}점 {x.get('min')}분) {x['st']} {x.get('flag') or ''} | {q['run']}경기 연속 쉼 → {q['kind']} | 없이 {wl(q['out'], t)} · 있을 때 {wl(q['on'], t)}")
+                print(f"  {x['n']}({x.get('pts')}점 {x.get('min')}분) {x['st']} {x.get('flag') or ''} | {q['run']}경기 연속 쉼(이번 시즌 {len(q['out'])}경기 결장) | 없이 {wl(q['out'], t)} · 있을 때 {wl(q['on'], t)}")
             base = [d for d in X if not (gone & played(d, t))]
             print(f"[2 흐름] 오늘 결장자 없이 치른 경기 {len(base)}: {wl(base, t)} | 홈 {wl([d for d in base if d['home']==t], t)} · 원정 {wl([d for d in base if d['home']!=t], t)}")
             k = 0; w = mg(X[-1], t) > 0
@@ -125,4 +126,5 @@ def main():
             print(f"  최근10 4쿼터 득실 {sum(q4)/len(q4):+.1f}")
             r = (dt.date.fromisoformat(D)-dt.date.fromisoformat(X[-1]["date"])).days-1; ld = g[s].get("load") or {}
             print(f"[7 일정] 휴식 {r}일, 직전 {'홈' if X[-1]['home']==t else '원정'}, 직전 주전 시간 {ld.get('pl')} (평소보다 {ld.get('over')}분), 이동 거리는 factsheet.py")
+            DT.show(g, s, A, Z, rk, LG, FW, DT.heights(t))
 if __name__ == "__main__": main()

@@ -21847,6 +21847,205 @@
  },
  {
   "date": "2026-12-27",
+  "id": "memlac",
+  "home": "LAC",
+  "away": "MEM",
+  "m": -4.7,
+  "t": 221.9,
+  "hw": 0.334,
+  "p_ah": 0.694,
+  "p_ou": 0.473,
+  "hv": 9.5,
+  "tv": 222.5,
+  "src": "DraftKings",
+  "qt": [
+   55.4,
+   55.2,
+   57.5,
+   52.8
+  ],
+  "qm": [
+   -0.5,
+   -0.9,
+   -1.8,
+   -1.6
+  ],
+  "fh": 100,
+  "fa": 122,
+  "qa": [
+   [
+    19,
+    32
+   ],
+   [
+    28,
+    36
+   ],
+   [
+    31,
+    31
+   ],
+   [
+    22,
+    23
+   ]
+  ],
+  "calib": {
+   "kM": 0.7,
+   "dM": 1.38,
+   "dT": 1.89
+  },
+  "pick": {
+   "ah": {
+    "flip": true,
+    "why": "comfy",
+    "f": [
+     [
+      "홈 공격 상성",
+      -0.324
+     ],
+     [
+      "홈/원정 성적 차",
+      0.292
+     ],
+     [
+      "홈 결장",
+      -0.283
+     ],
+     [
+      "라인업 기준 예상−라인",
+      -0.272
+     ],
+     [
+      "기복 합",
+      0.173
+     ]
+    ],
+    "side": "h",
+    "line": 9.5,
+    "hv": 9.5,
+    "p": 0.376,
+    "mm": -4.7,
+    "gap": 4.8,
+    "rec": false,
+    "sup": {
+     "라인업": 0.623,
+     "상성": 0.56,
+     "흐름": -0.124,
+     "일정": 0.01,
+     "홈원정": -0.292,
+     "기복": -0.173
+    },
+    "nsup": 3,
+    "wp": 1.302,
+    "wc": 0.803,
+    "comfy": true,
+    "tired": false,
+    "sel": {
+     "score": -1,
+     "good": [],
+     "bad": [
+      [
+       "우리 쪽 결장 많음",
+       "48.0%"
+      ]
+     ],
+     "tier": "avoid",
+     "plus": [
+      [
+       "상대에 20점대 득점원이 없음(최다 코워드 17.9점)",
+       "62.0%"
+      ]
+     ],
+     "minus": [],
+     "good0": [],
+     "bad0": []
+    }
+   },
+   "ou": {
+    "side": "o",
+    "tv": 221.5,
+    "p": 0.607,
+    "mt": 219.3,
+    "gap": -2.2,
+    "src": "all",
+    "sel": {
+     "good": [],
+     "bad": [],
+     "tier": "mid",
+     "plus": [],
+     "minus": []
+    },
+    "warn": false
+   },
+   "risk": {
+    "lv": "무관",
+    "who": []
+   },
+   "rule": "all2",
+   "src": "DraftKings",
+   "fixed": true,
+   "at": "12-27 09:34",
+   "snap": {
+    "hv": 9.5,
+    "tv": 221.5,
+    "src": "DraftKings",
+    "outs": {
+     "home": [
+      "Bradley Beal",
+      "Darius Garland",
+      "Derrick Jones Jr.",
+      "Isaiah Jackson",
+      "Jordan Miller",
+      "Kris Dunn",
+      "Rui Hachimura"
+     ],
+     "away": [
+      "GG Jackson",
+      "Karim Lopez",
+      "Quinten Post",
+      "Richie Saunders",
+      "Ty Jerome"
+     ]
+    },
+    "doubt": {
+     "home": [],
+     "away": []
+    }
+   },
+   "now": {
+    "at": "12-27 12:01",
+    "ah": {
+     "side": "h",
+     "p": 0.374,
+     "line": 9.5,
+     "rec": false,
+     "nsup": 3
+    },
+    "chg_ah": false,
+    "why_ah": [],
+    "ou": {
+     "side": "o",
+     "p": 0.606,
+     "line": 222.5,
+     "rec": null,
+     "nsup": null
+    },
+    "chg_ou": false,
+    "why_ou": [
+     "총점 라인 변동 (221.5 → 222.5)"
+    ],
+    "risk": {
+     "lv": "무관",
+     "who": []
+    }
+   }
+  },
+  "p_ou0": 0.436,
+  "t0": 219.6
+ },
+ {
+  "date": "2026-12-27",
   "id": "nopbkn",
   "home": "BKN",
   "away": "NOP",

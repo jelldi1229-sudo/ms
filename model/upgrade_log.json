@@ -133,5 +133,32 @@
   ],
   "proposal": {},
   "adopted": false
+ },
+ {
+  "date": "2026-12-28",
+  "base_test": {
+   "J": 35.288,
+   "mae_m": 11.528,
+   "mae_t": 13.667,
+   "ah": 64,
+   "ahn": 136,
+   "ou": 73,
+   "oun": 137,
+   "n": 137
+  },
+  "tried": [
+   "lg_ortg",
+   "pace_bias",
+   "home_edge",
+   "moved_pull",
+   "form_env",
+   "form_ind",
+   "nudge_alpha",
+   "mkt_w",
+   "lineup_w_dpm",
+   "margin_extra_sd"
+  ],
+  "proposal": {},
+  "adopted": false
  }
 ]

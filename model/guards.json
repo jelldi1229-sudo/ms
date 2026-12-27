@@ -1,5 +1,5 @@
 {
- "asof": "2026-12-28 05:39",
+ "asof": "2026-12-28 06:29",
  "trk_asof": "2026-12-21 20:10",
  "pool": 104,
  "teams": {
@@ -3936,123 +3936,106 @@
    },
    "today": {
     "src": "로토와이어 예상",
-    "pg": "Darius Garland",
-    "sg": "Brandon Ingram"
+    "pg": "Keaton Wagler",
+    "sg": "Kobe Sanders"
    },
    "today_p": {
-    "sg": {
-     "n": "Brandon Ingram",
-     "ko": "잉그램",
+    "pg": {
+     "n": "Keaton Wagler",
+     "ko": "웨글러",
      "team": "LAC",
-     "pos": "F",
-     "gp": 14,
-     "gs": 14,
-     "mpg": 29.7,
-     "pts": 16.1,
-     "ast": 3.9,
-     "tov": 3.1,
-     "ato": 1.26,
-     "astp": 21.8,
-     "usg": 27.0,
-     "tovp": 16.7,
-     "ts": 0.524,
-     "efg": 0.455,
-     "tpar": 0.3,
-     "tp": 0.339,
-     "ftr": 0.32,
-     "stl36": 1.0,
-     "tov36": 3.72,
-     "pts36": 19.5,
-     "ast36": 4.7,
-     "pm36": -8.2,
-     "gmsc36": 12.3,
-     "create": 24.9,
+     "pos": "G",
+     "gp": 29,
+     "gs": 2,
+     "mpg": 21.5,
+     "pts": 11.1,
+     "ast": 2.4,
+     "tov": 1.5,
+     "ato": 1.57,
+     "astp": 16.9,
+     "usg": 24.7,
+     "tovp": 12.3,
+     "ts": 0.513,
+     "efg": 0.397,
+     "tpar": 0.49,
+     "tp": 0.293,
+     "ftr": 0.55,
+     "stl36": 1.1,
+     "tov36": 2.54,
+     "pts36": 18.5,
+     "ast36": 4.0,
+     "pm36": -6.8,
+     "gmsc36": 12.0,
+     "create": 16.5,
      "l10": {
       "gp": 10,
-      "pts": 16.8,
-      "ast": 3.9,
-      "tov": 3.3
+      "pts": 12.1,
+      "ast": 1.8,
+      "tov": 1.0
      },
      "rk": {
       "astp": [
-       48,
+       66,
        104
       ],
       "usg": [
-       20,
+       29,
        104
       ],
       "ato": [
-       98,
+       88,
        104
       ],
       "tovp": [
-       87,
+       53,
        104
       ],
       "ts": [
-       85,
+       91,
        104
       ],
       "efg": [
-       96,
+       104,
        104
       ],
       "tpar": [
-       93,
+       52,
        104
       ],
       "ftr": [
-       27,
+       1,
        104
       ],
       "stl36": [
-       76,
+       60,
        104
       ],
       "pm36": [
-       99,
+       95,
        104
       ],
       "gmsc36": [
-       68,
+       70,
        104
       ],
       "pts": [
-       35,
+       74,
        104
       ],
       "ast": [
-       50,
+       79,
        104
       ]
      },
-     "type": "1옵션 득점원",
-     "good": [],
-     "bad": [
-      "뛸 때 팀 득실 나쁨(36분당 -8.2)"
+     "type": "균형형 1번",
+     "good": [
+      "자유투를 많이 얻음(야투 대비 0.55)"
      ],
-     "trk": {
-      "team": "LAC",
-      "pot_ast": 6.7,
-      "ast_pts": 11.2,
-      "sec_ast": 0.7,
-      "top_min": 2.7,
-      "sec_touch": 3.49,
-      "drib_touch": 2.73,
-      "drives": 11.6,
-      "drive_pass": 0.36,
-      "drive_tov": 0.1,
-      "pnr": null,
-      "iso": null,
-      "spot": null,
-      "offscreen": null,
-      "handoff": null,
-      "trans": null,
-      "rk_pot_ast": 73,
-      "rk_top": 61,
-      "rk_sec_touch": 47
-     },
+     "bad": [
+      "뛸 때 팀 득실 나쁨(36분당 -6.8)",
+      "3점을 많이 던지는데 성공률 29.3%"
+     ],
+     "trk": null,
      "style": []
     }
    }

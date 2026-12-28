@@ -317,3 +317,42 @@ def cover_side(g, A, F):
         if P: print(f"   비슷한 숫자를 {'줬을' if me else '받았을'} 때 {sum(k[1] > 0 for _, k in P)}/{len(P)}: " + ", ".join(f"{d['date'][5:]} {F.opp(d, t)} {k[0]:+g} → {F.mg(d, t):+d}" for d, k in P[-8:]))
     e = adj[g[gv]["k"]] - adj[g[tk]["k"]] + (2.0 if gv == "h" else -2.0)
     print(f"   전력 차만 보면(결장·일정 빼고, 홈 2점) {g[gv]['n']} {e:+.1f}점. 라인 {L0:g}과의 차이는 시장이 결장·일정으로 얹은 몫이다. 그 몫이 맞는지 따진다")
+SB = {"GSW": "GS", "NOP": "NO", "NYK": "NY", "SAS": "SA", "UTA": "UTAH", "WAS": "WSH"}
+def _get(u):
+    for _ in range(2):
+        try: return json.load(urllib.request.urlopen(u, timeout=20))
+        except Exception: pass
+def h2h(g, A, F):
+    """[24 맞대결 상성] 이번 시즌과 지난 시즌(플레이오프 포함) 맞대결. 지금도 있는 선수가 그 상대로 어땠는지를 본다(지침 원문 21)."""
+    h, a = g["h"]["k"], g["a"]["k"]; print(f"\n=== [24 맞대결 상성] {g['a']['n']} @ {g['h']['n']}. 승패 횟수가 아니라 지금도 뛰는 선수끼리 어땠는지를 본다. 멤버가 많이 바뀌었으면 참고만 한다. eye.h2h 에 적는다")
+    ko = {t: {n: v[0] for n, v in (g[s].get("roster") or {}).items()} for s, t in (("h", h), ("a", a))}; off = {x["n"] for s in "ha" for x in g[s]["inj"] if x["st"] == "결장"}
+    G = []
+    for d in A[h]:
+        if a in d["teams"]:
+            G.append(dict(d=d["date"], s="이번", home=d["home"], sc=d["score"], sp=((d.get("lines") or {}).get("close") or {}).get("spread"), P={t: [(p["n"], p["min"], p["pts"], p["fgm"], p["fga"]) for p in d["ps"][t] if p["played"] and p["min"] > 0] for t in (h, a)}))
+    try: R = [r for r in json.load(open(f"{ROOT}/model/backfill/prev_games.json"))["rows"] if {r[1], r[2]} == {h, a}]
+    except Exception: R = []
+    for r in R:
+        x = _get(f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={r[0].replace('-', '')}") or {}
+        e = next((e for e in x.get("events", []) if {t["team"]["abbreviation"] for t in e["competitions"][0]["competitors"]} == {SB.get(h, h), SB.get(a, a)}), None)
+        q = _get(f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={e['id']}") if e else None; P = {h: [], a: []}
+        for t in ((q or {}).get("boxscore") or {}).get("players") or []:
+            k = h if t["team"]["abbreviation"] == SB.get(h, h) else a; st = t["statistics"][0]; ix = {n: st["labels"].index(n) for n in ("MIN", "PTS", "FG")}
+            for y in st["athletes"]:
+                v = y.get("stats") or []
+                if v and str(v[ix["MIN"]]).isdigit() and int(v[ix["MIN"]]) > 0: m_, n_ = v[ix["FG"]].split("-"); P[k].append((y["athlete"]["displayName"], int(v[ix["MIN"]]), int(v[ix["PTS"]]), int(m_), int(n_)))
+        G.append(dict(d=r[0], s="지난 플옵" if e and e["season"]["type"] == 3 else "지난", home=r[1], sc={r[1]: r[3], r[2]: r[4]}, sp=r[5], P=P))
+    if not G: print("  두 시즌 안에 맞대결 없음"); return
+    for z in sorted(G, key=lambda z: z["d"]):
+        m = z["sc"][h] - z["sc"][a]; sp = None if z["sp"] is None else (z["sp"] if z["home"] == h else -z["sp"])
+        gone = {t: [f"{n.split()[-1]} {p}" for n, mi, p, _, _ in sorted(z["P"][t], key=lambda p: -p[2]) if mi >= 18 and (n not in ko[t] or ko[t][n] in off)][:5] for t in (h, a)}
+        print(f"  {z['s']} {z['d']} {'홈' if z['home'] == h else '원정'}({g['h']['n']} 기준) {z['sc'][h]}-{z['sc'][a]} ({m:+d}) 합계 {sum(z['sc'].values())}" + (f" 그날 라인 {sp:+g}" if sp is not None else "") + "".join(f" | {t} 오늘 없는 주축 {v}" for t, v in gone.items() if v))
+    for s, t in (("h", h), ("a", a)):
+        T = {}
+        for z in G:
+            for n, mi, p, m_, n_ in z["P"][t]:
+                if n in ko[t] and mi >= 15: T.setdefault(n, []).append((mi, p, m_, n_, z["s"]))
+        for n, v in sorted(T.items(), key=lambda x: -sum(y[1] for y in x[1]) / len(x[1]))[:7]:
+            c = [p["pts"] for d in A[t] for p in d["ps"][t] if p["n"] == n and p["played"] and p["min"] > 0]; po = [y for y in v if "플옵" in y[4]]
+            f = lambda q: f"{sum(y[1] for y in q)/len(q):.1f}점 야투 {sum(y[2] for y in q)}/{sum(y[3] for y in q)}({100*sum(y[2] for y in q)/max(1, sum(y[3] for y in q)):.0f}%)"
+            print(f"   {ko[t][n]}{'(결장)' if ko[t][n] in off else ''}: 맞대결 {len(v)}경기 {f(v)}" + (f" [정규 {f([y for y in v if y not in po])} / 플옵 {len(po)}경기 {f(po)}]" if po and len(po) < len(v) else "") + (f" | 이번 시즌 평균 {sum(c)/len(c):.1f}점" if c else ""))

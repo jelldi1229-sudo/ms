@@ -160,6 +160,11 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
     for g in S["nba"]:
         i, e = g["id"], EY.get(g["id"])
         if not e or not g["m"]["lines"].get("hv") or (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc)): continue
+        hh = e.get("h2h") or {}   # 원문 21: 지난 시즌·플레이오프까지 맞대결 상성을 봤는가
+        if not isinstance(hh.get("games"), int) or hh.get("use") not in ("근거", "위험", "참고") or len(hh.get("why") or "") < 40: bad.append(f"{i}: 맞대결 상성(eye.h2h)이 없음 — flow.py [24]를 읽고 games, use, why 를 적는다(지침 원문 21)")
+        elif hh["games"] and not any("맞대결" in x or "만난" in x or "만나 " in x for x in GM.get(i) or [] if not x.startswith("[")): bad.append(f"{i}: 두 시즌 맞대결이 {hh['games']}번 있는데 총평에 한 줄도 없음(지침 원문 21)")
+        n21 = sum({r21[1], r21[2]} == {g["h"]["k"], g["a"]["k"]} for r21 in PV21) if (PV21 := json.load(open(f"{ROOT}/model/backfill/prev_games.json"))["rows"]) else 0
+        if isinstance(hh.get("games"), int) and hh["games"] < n21: bad.append(f"{i}: 지난 시즌 맞대결만 {n21}번인데 {hh['games']}번만 봄 — 지난 시즌·플레이오프까지 본다(지침 원문 21)")
         q = e.get("side") or {}; gv = "h" if g["m"]["lines"]["hv"] < 0 else "a"
         cell = {"마핸이 될 이유": (q.get("give") or {}).get("yes"), "마핸이 안 될 이유": (q.get("give") or {}).get("no"), "플핸이 버틸 이유": (q.get("take") or {}).get("hold"), "플핸이 무너질 이유": (q.get("take") or {}).get("fall")}
         no = [k9 for k9, v9 in cell.items() if not v9 or any(len(x) < 12 for x in v9)]

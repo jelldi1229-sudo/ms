@@ -104,6 +104,27 @@ if D >= "2026-12-27":   # 사용자 원문대로 봤는가(지침 맨 앞). 빠�
     for w, pat in (("키", r"\d{3}cm"), ("벤치", r"벤치"), ("홈·원정 성적", r"(?:홈|원정)[^.]{0,20}\d+승 \d+패")):
         n = [i for i, P in GM.items() if re.search(pat, " ".join(P[:-3]))]
         if len(GM) >= 4 and len(n) > len(GM) * .7: ask.append(f"{w} 이야기가 {len(GM)}경기 중 {len(n)}경기에 나옴 — 그 경기를 움직여서 썼나, 틀처럼 넣었나")
+if D >= "2026-12-29":   # 원문 11: 빠진 선수만 보지 않고 남은 라인업을 봤는가. 결장 하나로 언더·오버를 정하지 않는다
+    from datetime import datetime, timezone
+    for g in S["nba"]:
+        i, e = g["id"], EY.get(g["id"])
+        if not e or (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc)): continue
+        P = GM.get(i) or [""]; body = " ".join(P[:-3]); Y = {x.get("team"): x for x in e.get("gap") or []}; used = []
+        for s in "ha":
+            I = {x["n"]: x for x in g[s]["inj"]}; W = {x.get("n"): x.get("as") for x in e.get("who") or []}
+            key = [n for n, x in I.items() if (x["st"] == "결장" or "불투명" in x["st"]) and W.get(n) != "in" and ((x.get("pts") or 0) >= 10 or (x.get("min") or 0) >= 20)]
+            if not key: continue
+            y = Y.get(s)
+            if not y: bad.append(f"{i}: {g[s]['n']} {'·'.join(key)} 이(가) 빠지는데 남은 라인업(eye.gap)이 없음 — flow.py [20]을 읽고 적는다(지침 원문 11)"); continue
+            if len(y.get("off") or "") < 20 or len(y.get("def") or "") < 20 or len(y.get("why") or "") < 15 or y.get("ou") not in ("o", "u", "="): bad.append(f"{i}: {g[s]['n']} gap 에 우리 득점(off)·상대 득점(def)·총점(ou, why)을 따로 적는다")
+            ko = {v[0] for v in (g[s].get("roster") or {}).values()}; f = y.get("fill") or []
+            if len(f) < 2 or any(n not in ko or (I.get(n) or {}).get("st") == "결장" for n in f): bad.append(f"{i}: {g[s]['n']} gap.fill 에 지금 뛰는 선수 두 명 이상을 로스터 이름 그대로 적는다 {f}")
+            elif not any(n.split()[-1] in body for n in f): bad.append(f"{i}: {g[s]['n']} 남은 선수({'·'.join(f)}) 이야기가 앞 문단에 없음")
+            used.append(y.get("ou"))
+        ou = P[-1]; m = re.search(r"[^.]*(?:빠지|빠진|빠져|빠졌|결장|사라진|공백|잃은)[^.]*\.", ou)
+        if m and used:
+            if not (re.search(r"실점|내주|내준|내줬|막", ou) and re.search(r"득점|넣", ou)): bad.append(f"{i}: [언오버]에서 결장을 들면서 우리 득점과 상대 득점을 둘 다 말하지 않음 — {m[0].strip()[:60]}")
+            if e["ou"]["side"] not in used and not re.search(r"(?:근거로|이유로) (?:세지|보지|쓰지)|위험", m[0]): ask.append(f"{i}: gap 은 {used} 인데 [언오버]가 결장을 근거로 듦 — {m[0].strip()[:60]}")
 if D >= "2026-12-26":   # '오늘도 통하나' 점검(지침 9장 3-1). 이미 시작한 경기는 보지 않는다
     from datetime import datetime, timezone
     left = [g["id"] for g in S["nba"] if g["id"] in EY and not (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc))]

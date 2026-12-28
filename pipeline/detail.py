@@ -172,3 +172,26 @@ def perim(g, A, F):
     for s in "ha":
         t = g[s]["k"]; v = V[t]
         print(f"  {g[s]['n']}: 상대가 평소보다 {v['cut']:+.1f}개 던짐({rk(t, 'cut')}위) | 경기당 {v['att']:.1f}개 허용 | 성공률 {v['pct']:.1f}%({rk(t, 'pct')}위) | 들어간 개수 {v['made']:.1f}개({rk(t, 'made')}위) || 우리 공격은 평소 {own[t]:.1f}개 던짐")
+def remain(g, A, F):
+    """[20 남은 라인업] 빠진 선수가 아니라 남은 선수와 벤치. 많이 뛴 날 무엇을 했는지, 시즌 3점이 얼마인지까지."""
+    print("\n=== [20 남은 라인업] 빠진 점수만 세지 않는다. 남은 선발과 벤치 중 누가 공을 풀고, 넣고, 막나. 평균이 낮아도 '많이 뛴 날'과 시즌 3점을 본다. eye.gap 에 적는다")
+    print("  (이번 시즌 478경기를 센 것, 12/28까지: 17점 이상 넣던 선수가 새로 빠진 97경기는 오버 50·언더 47. 그 팀 득점은 100번에 0.2점 줄었고 실점이 2.5점 늘었다. 수비가 좋던 선수가 새로 빠진 36경기도 오버 17·언더 19. 결장만으로는 어느 쪽도 아니다)")
+    for s in "ah":
+        t, X = g[s]["k"], A[g[s]["k"]]; ko = {n: v[0] for n, v in (g[s].get("roster") or {}).items()}; en = {v: n for n, v in ko.items()}
+        out = {en[x["n"]]: x for x in g[s]["inj"] if x["n"] in en and (x["st"] == "결장" or "불투명" in x["st"])}
+        key = [n for n, x in out.items() if (x.get("pts") or 0) >= 10 or (x.get("min") or 0) >= 20]
+        if not key: continue
+        now = [n for n in key if F.played(X[-1], t) & {n} or (len(X) > 1 and F.played(X[-2], t) & {n})]
+        print(f"-- {g[s]['n']}: 빠짐·불투명 {', '.join(ko[n] for n in key)} | 새로 빠진 쪽 {', '.join(ko[n] for n in now) or '없음(이미 이 선수들 없이 뛰어 왔다)'}")
+        star = max(now or key, key=lambda n: out[n].get("pts") or 0); N = [d for d in X if star not in F.played(d, t)]
+        if N: print(f"   {ko[star]} 없던 {len(N)}경기 벤치 득점 {sum(d['ts'][t]['bench'] for d in N)/len(N):.0f}, 시즌 {sum(d['ts'][t]['bench'] for d in X)/len(X):.0f}")
+        L = []
+        for n in ko:
+            if n in out: continue
+            V = [(d, p) for d in X for p in d["ps"][t] if p["n"] == n and p["played"] and p["min"] > 0]
+            if len(V) < 3: continue
+            a = lambda W, k: sum((p.get(k) or 0) for _, p in W) / len(W); m = a(V, "min"); L.append((sum(p["min"] for _, p in V[-5:]) / len(V[-5:]), n, V, m, a))
+        for l5, n, V, m, a in sorted(L, key=lambda z: -z[0])[:11]:
+            B = [v for v in V if v[1]["min"] >= max(22, m + 5)]; W = [v for v in V if star not in F.played(v[0], t)]; tm, ta = sum(p["tpm"] for _, p in V), sum(p["tpa"] for _, p in V)
+            f = lambda lab, U: f" | {lab} {len(U)}번 {a(U,'min'):.0f}분 {a(U,'pts'):.1f}점 {a(U,'ast'):.1f}어시" if U else ""
+            print(f"   {ko[n]}: 시즌 {m:.0f}분 {a(V,'pts'):.1f}점 {a(V,'ast'):.1f}어시 스틸+블록 {a(V,'stl')+a(V,'blk'):.1f} 3점 {tm}/{ta}{f'({100*tm/ta:.0f}%)' if ta else ''} | 최근5 {a(V[-5:],'min'):.0f}분 {a(V[-5:],'pts'):.1f}점{f('평소보다 많이 뛴 날', B)}{f(ko[star]+' 없던 날', W) if W and len(W) < len(V) else ''}")

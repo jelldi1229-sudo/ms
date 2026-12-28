@@ -93,21 +93,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6177,
-    "margin_mean": 4.59,
+    "home_win": 0.615,
+    "margin_mean": 4.56,
     "total_mean": 228.48,
-    "home_pts": 116.53,
-    "away_pts": 111.94,
+    "home_pts": 116.52,
+    "away_pts": 111.96,
     "pace": 101.86,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1474,
     "ppp_away": 1.0644,
     "q_totals": [
-     56.44,
-     57.52,
-     57.42,
-     55.96
+     56.4,
+     57.51,
+     57.43,
+     56.05
     ],
     "fatigue": {
      "home": 0.25,
@@ -178,21 +178,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.6384,
-    "margin_mean": 5.64,
-    "total_mean": 231.25,
-    "home_pts": 118.45,
-    "away_pts": 112.8,
+    "home_win": 0.6392,
+    "margin_mean": 5.61,
+    "total_mean": 231.42,
+    "home_pts": 118.52,
+    "away_pts": 112.9,
     "pace": 100.03,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1893,
     "ppp_away": 1.0964,
     "q_totals": [
-     57.14,
-     58.27,
-     58.26,
-     56.58
+     57.2,
+     58.3,
+     58.25,
+     56.65
     ],
     "fatigue": {
      "home": 0.0,
@@ -274,21 +274,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.5204,
-    "margin_mean": 0.79,
+    "home_win": 0.5186,
+    "margin_mean": 0.76,
     "total_mean": 220.69,
-    "home_pts": 110.74,
-    "away_pts": 109.95,
+    "home_pts": 110.72,
+    "away_pts": 109.96,
     "pace": 98.45,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1045,
     "ppp_away": 1.0966,
     "q_totals": [
-     54.45,
+     54.47,
      55.49,
-     55.46,
-     54.23
+     55.47,
+     54.17
     ],
     "fatigue": {
      "home": 0.5,
@@ -327,15 +327,7 @@
    },
    "sit": 0,
    "note": "MIN: 직전 OKC@MIN 12/25(미국) · DEN: 직전 DEN@GSW 12/25(미국)",
-   "unc": {
-    "team": "MIN",
-    "p": 0.5,
-    "d_off": -0.19,
-    "d_de": 0.05,
-    "ko": "쿠밍가",
-    "full": "Jonathan Kuminga",
-    "src": "dpm"
-   },
+   "unc": null,
    "unc2": [],
    "mkt": [
     null,
@@ -385,28 +377,27 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.594,
-    "margin_mean": 3.68,
-    "total_mean": 236.15,
-    "home_pts": 119.91,
-    "away_pts": 116.24,
+    "home_win": 0.5932,
+    "margin_mean": 3.59,
+    "total_mean": 236.46,
+    "home_pts": 120.02,
+    "away_pts": 116.43,
     "pace": 102.56,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.167,
     "ppp_away": 1.1047,
     "q_totals": [
-     58.28,
+     58.41,
+     59.52,
      59.43,
-     59.39,
-     57.91
+     57.94
     ],
     "fatigue": {
      "home": 0.0,
      "away": 0.0
     },
     "tags": [
-     "unc_player",
      "lineup_adj"
     ],
     "debias": null,

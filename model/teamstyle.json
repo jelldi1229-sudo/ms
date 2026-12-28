@@ -1,5 +1,5 @@
 {
- "asof": "2026-12-28 10:47",
+ "asof": "2026-12-28 11:11",
  "games": 472,
  "teams": {
   "DET": {
@@ -360,8 +360,8 @@
     "cl_m": 2.1
    },
    "rk": {
-    "rim": 29,
-    "rim_fg": 9,
+    "rim": 27,
+    "rim_fg": 10,
     "mid": 9,
     "three": 9,
     "three_fg": 18,
@@ -759,7 +759,7 @@
    },
    "rk": {
     "rim": 2,
-    "rim_fg": 10,
+    "rim_fg": 9,
     "mid": 29,
     "three": 13,
     "three_fg": 12,
@@ -1432,7 +1432,7 @@
     "cl_m": -1.0
    },
    "rk": {
-    "rim": 28,
+    "rim": 29,
     "rim_fg": 1,
     "mid": 16,
     "three": 7,
@@ -2408,7 +2408,7 @@
     "o_pb": 13,
     "o_orebp": 5,
     "o_paint": 22,
-    "o_drive_fg": 6,
+    "o_drive_fg": 5,
     "cl_m": 11
    },
    "off": [

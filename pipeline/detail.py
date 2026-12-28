@@ -296,3 +296,24 @@ def fights(g, A, F, lu=None):
             L = [d for d in A[t] if fn(d)]
             if L: print(f"     이 싸움에서 {lab} 날 {F.wl(L, t)} (시즌 {F.wl(A[t], t)}) 합계 {sum(sum(d['score'].values()) for d in L)/len(L):.0f}")
         print(f"     안쪽을 가장 많이 파는 선수: " + ", ".join(f"{x['n']}({x['two']:.0f}번 {x['twop']:.0f}%, 자유투 {x['fta']:.1f})" for x in sorted(P[u], key=lambda x: -x['two'])[:2]) + " ← 막을 4·5번: " + ", ".join(f"{x['n']} {x['h']}cm 블록 {x['blk']:.1f} {x['m']:.0f}분" for x in big))
+def cover_side(g, A, F):
+    """[23 마핸이냐 플핸이냐] 주는 팀이 그만큼 벌릴 팀인지, 받는 팀이 버틸 팀인지 양쪽을 같은 자리에 놓고 본다(지침 원문 19)."""
+    hv = g["m"]["lines"].get("hv")
+    if hv is None or hv == 0: return
+    gv, tk = ("h", "a") if hv < 0 else ("a", "h"); L0 = abs(hv); net = {t: sum(F.mg(d, t) for d in A[t]) / len(A[t]) for t in A}
+    adj = {t: net[t] + sum(net[F.opp(d, t)] for d in A[t]) / len(A[t]) for t in A}; rk = lambda t: 1 + sum(adj[x] > adj[t] for x in adj)
+    print(f"\n=== [23 마핸이냐 플핸이냐] {g[gv]['n']} -{L0:g} / {g[tk]['n']} +{L0:g}. 결장 하나로 정하지 않는다. 핸디 크기로 선을 긋지도 않는다. 마핸이 될 이유와 안 될 이유, 플핸이 버틸 이유와 무너질 이유를 다 꺼내 놓고 더 가능성 높은 쪽을 고른다. eye.side 에 적는다")
+    for z, want in ((gv, "이 팀이 그만큼 벌리는 팀인가"), (tk, "이 팀이 그 안에서 버티는 팀인가")):
+        t, X = g[z]["k"], A[g[z]["k"]]; me = z == gv; hm = z == "h"
+        ok = (lambda d: F.mg(d, t) > L0) if me else (lambda d: F.mg(d, t) > -L0); c = lambda W: f"{sum(map(ok, W))}/{len(W)}"
+        en = {v[0]: n for n, v in (g[z].get("roster") or {}).items()}; off = [en[x["n"]] for x in g[z]["inj"] if x["st"] == "결장" and x["n"] in en and (x.get("pts") or 0) >= 10]
+        o_ = g[tk if me else gv]["k"]; near = sorted(X, key=lambda d: abs(adj[F.opp(d, t)] - adj[o_]))[:10]; ho = [d for d in X if (d["home"] == t) == hm]
+        print(f"-- {g[z]['n']}: {want} | 시즌 {F.wl(X, t)}, 상대 세기까지 보정한 전력 {adj[t]:+.1f}({rk(t)}위) | 최근5 {F.wl(X[-5:], t)}, 최근10 {F.wl(X[-10:], t)}")
+        print(f"   오늘 핸디만큼 {'벌린' if me else '버틴'} 경기: 시즌 {c(X)}, 최근10 {c(X[-10:])}, 최근5 {c(X[-5:])}, {'홈' if hm else '원정'} {c(ho)}, 오늘 상대와 세기가 비슷한 10팀 상대 {c(near)}")
+        for n in off:
+            W = [d for d in X if n not in F.played(d, t)]
+            if W and len(W) < len(X): print(f"   {g[z]['n']} {next(k for k, v in en.items() if v == n)} 없던 {len(W)}경기 {F.wl(W, t)}, {'벌린' if me else '버틴'} {c(W)}: " + ", ".join(f"{d['date'][5:]} {'홈' if d['home'] == t else '원정'} {F.opp(d, t)}({adj[F.opp(d, t)]:+.0f}) {F.mg(d, t):+d}" for d in W[-9:]))
+        P = [(d, F.cover(d, t)) for d in X if F.cover(d, t) and ((F.cover(d, t)[0] < 0) == me) and abs(abs(F.cover(d, t)[0]) - L0) <= 3]
+        if P: print(f"   비슷한 숫자를 {'줬을' if me else '받았을'} 때 {sum(k[1] > 0 for _, k in P)}/{len(P)}: " + ", ".join(f"{d['date'][5:]} {F.opp(d, t)} {k[0]:+g} → {F.mg(d, t):+d}" for d, k in P[-8:]))
+    e = adj[g[gv]["k"]] - adj[g[tk]["k"]] + (2.0 if gv == "h" else -2.0)
+    print(f"   전력 차만 보면(결장·일정 빼고, 홈 2점) {g[gv]['n']} {e:+.1f}점. 라인 {L0:g}과의 차이는 시장이 결장·일정으로 얹은 몫이다. 그 몫이 맞는지 따진다")

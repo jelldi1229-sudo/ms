@@ -155,6 +155,18 @@ if D >= "2026-12-29":   # 원문 12: 1~5번 매치업을 매 경기 전체로 �
         for s in "ha":
             for x in (((((g["m"].get("pa") or {}).get("nx") or {}).get(s) or {}).get("sc") or {}).get("slots") or []):
                 if x.get("out"): ask.append(f"{i}: 자리표의 {x['n']} 은(는) 결장 — 실제 나올 선수로 바꿔 썼는가")
+if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓고 골랐는가
+    from datetime import datetime, timezone
+    for g in S["nba"]:
+        i, e = g["id"], EY.get(g["id"])
+        if not e or not g["m"]["lines"].get("hv") or (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc)): continue
+        q = e.get("side") or {}; gv = "h" if g["m"]["lines"]["hv"] < 0 else "a"
+        cell = {"마핸이 될 이유": (q.get("give") or {}).get("yes"), "마핸이 안 될 이유": (q.get("give") or {}).get("no"), "플핸이 버틸 이유": (q.get("take") or {}).get("hold"), "플핸이 무너질 이유": (q.get("take") or {}).get("fall")}
+        no = [k9 for k9, v9 in cell.items() if not v9 or any(len(x) < 12 for x in v9)]
+        if no or len(q.get("why") or "") < 40 or q.get("pick") not in ("h", "a"): bad.append(f"{i}: 마핸·플핸 저울(eye.side)이 덜 됨 {no} — flow.py [23]을 읽고 네 칸과 pick, why 를 적는다(지침 원문 19)"); continue
+        if q["pick"] != e["ah"]["side"]:
+            (ask if e.get("fixed") and len(q.get("keep") or "") >= 15 else bad).append(f"{i}: 저울은 {q['pick']} 인데 핸디 픽은 {e['ah']['side']} — 더 가능성 높은 쪽을 고른다(지침 원문 19) {q.get('keep') or ''}")
+        elif e["ah"]["side"] == gv and not any(re.search(r"득실|전력|벌린|벌렸|최근|흐름|공격|수비|벤치|외곽|3점|휴식|실책", x) and not re.search(r"결장|빠져|빠진|없는|없어", x) for x in cell["마핸이 될 이유"]): bad.append(f"{i}: 마핸을 고른 이유가 상대 결장뿐 — 주는 팀이 스스로 벌릴 이유가 있어야 한다(지침 원문 19)")
 if D >= "2026-12-29":   # 원문 11: 빠진 선수만 보지 않고 남은 라인업을 봤는가. 결장 하나로 언더·오버를 정하지 않는다
     from datetime import datetime, timezone
     for g in S["nba"]:

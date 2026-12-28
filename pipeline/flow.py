@@ -128,5 +128,5 @@ def main():
             print(f"[7 일정] 휴식 {r}일, 직전 {'홈' if X[-1]['home']==t else '원정'}, 직전 주전 시간 {ld.get('pl')} (평소보다 {ld.get('over')}분), 이동 거리는 factsheet.py")
             DT.show(g, s, A, Z, rk, LG, FW, DT.heights(t))
         DT.totals(g, A, rk, FW)
-        DT.roles(g, A, FW); DT.chain(g, A, FW); DT.slots(g, A, FW); DT.perim(g, A, FW); DT.remain(g, A, FW); DT.shape(g, A, FW, lu); DT.fights(g, A, FW, lu)
+        DT.roles(g, A, FW); DT.chain(g, A, FW); DT.slots(g, A, FW); DT.perim(g, A, FW); DT.remain(g, A, FW); DT.shape(g, A, FW, lu); DT.fights(g, A, FW, lu); DT.cover_side(g, A, FW)
 if __name__ == "__main__": main()

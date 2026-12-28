@@ -127,6 +127,13 @@ if D >= "2026-12-29":   # 원문 12: 1~5번 매치업을 매 경기 전체로 �
         fg = e.get("fights") or {}   # 원문 16: 자리를 합쳐 싸움별 결론
         no = [lab for z9, lab in (("reb", "리바운드"), ("in", "골밑"), ("out", "외곽")) if (fg.get(z9) or {}).get("edge") not in ("h", "a", "=") or len(set(re.findall(r"([1-5])번", (fg.get(z9) or {}).get("why") or ""))) < 2]
         if no or len(fg.get("key") or "") < 30: bad.append(f"{i}: 싸움별 비교(eye.fights)가 덜 됨 {no} — flow.py [22]를 읽고 두 자리 이상을 합쳐 리바운드·골밑·외곽 싸움이 어디로 기우는지와 갈림길(key)을 적는다(지침 원문 16)")
+        rb = fg.get("reb") or {}; hq = (GM.get(i) or ["", "", ""])[-2]   # 원문 18: 공격 리바운드는 핸디 단독 근거가 못 된다
+        if re.search(r"리바운드|두 번째 (?:기회|공격)|놓친 (?:슛|공)", hq):
+            if rb.get("use") not in ("덧붙임", "위험"): bad.append(f"{i}: [핸디]에 리바운드를 썼는데 eye.fights.reb.use(덧붙임·위험)가 없음 — 단독 근거로 쓰지 않는다(지침 원문 18)")
+            elif rb["use"] == "덧붙임" and (len(rb.get("shoot") or "") < 20 or not re.search(r"3점|외곽|바깥|골밑|야투|슛 효율|득점원", hq)): bad.append(f"{i}: [핸디]에 리바운드를 근거로 덧붙이려면 슛에서도 앞설 이유(eye.fights.reb.shoot)와 그 문장이 있어야 함(지침 원문 18)")
+        for lab9, q9 in (("[일반승]", (GM.get(i) or ["", "", ""])[-3]), ("[핸디]", hq)):
+            f9 = re.split(r"(?<=다\.)\s", q9)[1:2]
+            if f9 and re.search(r"공격 리바운드|두 번째 (?:기회|공격)|놓친 (?:슛|공)을 다시", f9[0]) and not re.search(r"위험|밀리|부담|걸리는", f9[0]): bad.append(f"{i}: {lab9}의 첫 번째 이유가 공격 리바운드 — 슛·실책·일정 같은 다른 이유를 앞에 세운다(지침 원문 18)")
         us = fg.get("use") or {}; P9 = (GM.get(i) or [])[-3:]   # 원문 17: 힘이 있으면 픽의 근거로, 아니면 위험·참고로
         if any(us.get(m9) not in ("근거", "위험", "참고") for m9 in ("ml", "ah", "ou")) or len(us.get("why") or "") < 40: bad.append(f"{i}: 라인업 싸움을 픽에 어떻게 썼는지(eye.fights.use)가 없음 — 마켓마다 근거·위험·참고 중 하나와 무엇을 확인했는지(why)를 적는다(지침 원문 17)")
         else:

@@ -162,20 +162,23 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
         if not e or not g["m"]["lines"].get("hv") or (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc)): continue
         hh = e.get("h2h") or {}   # 원문 21: 지난 시즌·플레이오프까지 맞대결 상성을 봤는가
         if not isinstance(hh.get("games"), int) or hh.get("use") not in ("힘을 보탬", "위험", "참고") or len(hh.get("why") or "") < 40: bad.append(f"{i}: 맞대결 상성(eye.h2h)이 없음 — flow.py [24]를 읽고 games, use, why 를 적는다(지침 원문 21)")
-        elif hh["games"] and not any("맞대결" in x or "만난" in x or "만나 " in x for x in GM.get(i) or [] if not x.startswith("[")): bad.append(f"{i}: 두 시즌 맞대결이 {hh['games']}번 있는데 총평에 한 줄도 없음(지침 원문 21)")
+        elif hh["games"] and hh["use"] == "힘을 보탬" and not any("맞대결" in x or "만난" in x or "만나 " in x for x in GM.get(i) or [] if not x.startswith("[")): bad.append(f"{i}: 두 시즌 맞대결이 {hh['games']}번 있는데 총평에 한 줄도 없음(지침 원문 21)")
         n21 = sum({r21[1], r21[2]} == {g["h"]["k"], g["a"]["k"]} for r21 in PV21) if (PV21 := json.load(open(f"{ROOT}/model/backfill/prev_games.json"))["rows"]) else 0
         if not re.search("홈", hh.get("place") or "") or not re.search("원정", hh.get("place") or ""): bad.append(f"{i}: 맞대결을 홈·원정과 같이 안 봄(eye.h2h.place) — 어디서 만났는지, 오늘 홈팀이 홈에서·원정팀이 원정에서 강한지 적는다(지침 원문 21)")
         for x21 in GM.get(i) or []:
             f21 = [z for z in re.split(r"(?<=다\.)\s", x21) if "선택합니다" not in z and "쪽을 봅니다" not in z and "근거가 약한 픽" not in z]
             if x21.startswith(("[일반승]", "[핸디]")) and f21 and re.search("맞대결|상대 전적|상성", f21[0]): bad.append(f"{i}: {x21[:5]} 의 첫 이유가 맞대결 상성 — 확신을 더하는 용도로만 쓴다(지침 원문 21)")
         if isinstance(hh.get("games"), int) and hh["games"] < n21: bad.append(f"{i}: 지난 시즌 맞대결만 {n21}번인데 {hh['games']}번만 봄 — 지난 시즌·플레이오프까지 본다(지침 원문 21)")
+        if len(e.get("counter") or "") < 20: bad.append(f"{i}: 반대 기록을 저울질에 올렸는지(eye.counter) 안 적음 — 글에는 안 써도 분석에는 쓴다(지침 원문 22)")
+        for x22 in GM.get(i) or []:
+            if re.search("참고만 합니다|언더에는 반대|오버에는 반대|반대를 가리킵니다|확신을 올리는 데는 쓰지", x22): bad.append(f"{i}: 픽에 힘이 안 되는 기록을 글에 씀 — '{x22[:30]}…' 뺀다(지침 원문 22)")
         nt = e.get("notes")   # 원문 22: 흥미로운 기록을 핸디와 상대 쪽까지 한 쌍으로 썼는가
         if isinstance(nt, dict) and len(nt.get("none") or "") >= 20: pass
         elif not isinstance(nt, list) or not 1 <= len(nt) <= 3: bad.append(f"{i}: 흥미로운 기록(eye.notes)이 없거나 3개를 넘음 — flow.py [25]를 읽고 1~3개, 없으면 none 에 이유(지침 원문 22)")
         else:
             for z22 in nt:
                 if len(z22.get("q") or "") < 8 or not any(z22["q"] in x for x in GM.get(i) or []): bad.append(f"{i}: 흥미로운 기록 '{(z22.get('q') or '')[:25]}'이 총평에 없음(지침 원문 22)")
-                if not isinstance(z22.get("n"), int) or not z22.get("cover") or len(z22.get("other") or "") < 10 or z22.get("dir") not in ("같은 쪽", "반대쪽", "섞임"): bad.append(f"{i}: 흥미로운 기록에 경기 수(n)·핸디 결과(cover)·상대 쪽(other)·방향(dir) 중 빠진 것이 있음(지침 원문 22)")
+                if not isinstance(z22.get("n"), int) or not z22.get("cover") or len(z22.get("other") or "") < 10 or z22.get("dir") != "같은 쪽": bad.append(f"{i}: 흥미로운 기록에 경기 수(n)·핸디 결과(cover)·상대 쪽(other)·방향(dir) 중 빠진 것이 있거나 픽과 같은 쪽이 아님 — 힘이 되는 기록만 글에 쓴다(지침 원문 22)")
         q = e.get("side") or {}; gv = "h" if g["m"]["lines"]["hv"] < 0 else "a"
         cell = {"마핸이 될 이유": (q.get("give") or {}).get("yes"), "마핸이 안 될 이유": (q.get("give") or {}).get("no"), "플핸이 버틸 이유": (q.get("take") or {}).get("hold"), "플핸이 무너질 이유": (q.get("take") or {}).get("fall")}
         no = [k9 for k9, v9 in cell.items() if not v9 or any(len(x) < 12 for x in v9)]

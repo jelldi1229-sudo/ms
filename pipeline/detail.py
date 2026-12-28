@@ -361,7 +361,7 @@ def h2h(g, A, F):
             print(f"   {ko[t][n]}{'(결장)' if ko[t][n] in off else ''}: 맞대결 {len(v)}경기 {f(v)}" + (f" [정규 {f([y for y in v if y not in po])} / 플옵 {len(po)}경기 {f(po)}]" if po and len(po) < len(v) else "") + (f" | 이번 시즌 평균 {sum(c)/len(c):.1f}점" if c else ""))
 def notes(g, A, F):
     """[25 흥미로운 기록] 오늘과 같은 상황에서 두 팀이 각각 어땠나. 승리와 핸디를 같이, 양쪽을 한 쌍으로 본다(지침 원문 22)."""
-    print("\n=== [25 흥미로운 기록] 오늘 상황과 바로 이어지는 것만 1~3개 고른다. 이겼다는 것만 쓰지 말고 핸디는 몇 번 됐는지, 상대 팀은 그 상황에서 어땠는지를 같이 쓴다. 픽을 정하는 데 쓰지 않는다. eye.notes 에 적는다")
+    print("\n=== [25 흥미로운 기록] 오늘 상황과 바로 이어지는 것만 1~3개 고른다. 이겼다는 것만 쓰지 말고 핸디는 몇 번 됐는지, 상대 팀은 그 상황에서 어땠는지를 같이 쓴다. 글에는 내 픽에 힘이 되는 것만 쓰고, 반대 기록은 저울질에 올려 eye.counter 에 적는다. eye.notes 에 적는다")
     D8 = dt.date.fromisoformat; day = max(d["date"] for X in A.values() for d in X); T0 = g.get("date") or None
     S = {"이번": [], "지난": []}
     for d in {d["id"]: d for X in A.values() for d in X}.values(): S["이번"].append((d["date"], d["home"], next(t for t in d["teams"] if t != d["home"]), d["score"], ((d.get("lines") or {}).get("close") or {}).get("spread"), d))

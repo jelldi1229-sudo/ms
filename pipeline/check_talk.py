@@ -104,6 +104,22 @@ if D >= "2026-12-27":   # 사용자 원문대로 봤는가(지침 맨 앞). 빠�
     for w, pat in (("키", r"\d{3}cm"), ("벤치", r"벤치"), ("홈·원정 성적", r"(?:홈|원정)[^.]{0,20}\d+승 \d+패")):
         n = [i for i, P in GM.items() if re.search(pat, " ".join(P[:-3]))]
         if len(GM) >= 4 and len(n) > len(GM) * .7: ask.append(f"{w} 이야기가 {len(GM)}경기 중 {len(n)}경기에 나옴 — 그 경기를 움직여서 썼나, 틀처럼 넣었나")
+if D >= "2026-12-29":   # 원문 12: 1~5번 매치업을 매 경기 전체로 썼는가
+    from datetime import datetime, timezone
+    for g in S["nba"]:
+        i, e = g["id"], EY.get(g["id"])
+        if not e or (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc)): continue
+        z = e.get("slots") or {}; body = " ".join((GM.get(i) or [""])[:-3])
+        no = [k for k in "12345" if (z.get(k) or {}).get("edge") not in ("h", "a", "=") or len((z.get(k) or {}).get("why") or "") < 15]
+        if no or len(z.get("all") or "") < 40 or z.get("ml") not in ("h", "a", "=") or z.get("ah") not in ("h", "a", "=") or z.get("ou") not in ("o", "u", "="): bad.append(f"{i}: 1~5번 비교(eye.slots)가 덜 됨 {no} — flow.py [18]을 읽고 다섯 자리와 전체(all, ml, ah, ou)를 적는다(지침 원문 12)"); continue
+        miss = [k for k in "12345" if not re.search(rf"(?<!\d){k}번(?! ?(?:중|의 경기|을 모두|연속|이나|째))|(?<!\d){k}[·,]", body)]
+        if miss: bad.append(f"{i}: 글에 {'·'.join(miss)}번 자리 이야기가 없음(지침 원문 12)")
+        P3 = GM.get(i)[-3:]
+        for mk, v, para in (("ml", e["ml"]["side"], P3[0]), ("ah", e["ah"]["side"], P3[1]), ("ou", e["ou"]["side"], P3[2])):
+            if z[mk] not in ("=", v): ask.append(f"{i}: 1~5번 비교는 {mk} 픽과 반대({z[mk]}) — 총평에 위험으로 썼는가")
+        for s in "ha":
+            for x in (((((g["m"].get("pa") or {}).get("nx") or {}).get(s) or {}).get("sc") or {}).get("slots") or []):
+                if x.get("out"): ask.append(f"{i}: 자리표의 {x['n']} 은(는) 결장 — 실제 나올 선수로 바꿔 썼는가")
 if D >= "2026-12-29":   # 원문 11: 빠진 선수만 보지 않고 남은 라인업을 봤는가. 결장 하나로 언더·오버를 정하지 않는다
     from datetime import datetime, timezone
     for g in S["nba"]:

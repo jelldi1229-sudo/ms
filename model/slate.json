@@ -103,21 +103,21 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.6496,
-    "margin_mean": 6.73,
-    "total_mean": 232.48,
-    "home_pts": 119.6,
-    "away_pts": 112.87,
+    "home_win": 0.6504,
+    "margin_mean": 6.72,
+    "total_mean": 232.27,
+    "home_pts": 119.49,
+    "away_pts": 112.78,
     "pace": 103.06,
     "pace_bias": -1.13,
     "sd_f": 1.048,
     "ppp_home": 1.1545,
     "ppp_away": 1.0679,
     "q_totals": [
-     57.48,
-     58.56,
-     58.52,
-     56.85
+     57.39,
+     58.53,
+     58.43,
+     56.84
     ],
     "fatigue": {
      "home": 0.5,
@@ -214,21 +214,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.4857,
-    "margin_mean": -0.47,
-    "total_mean": 203.55,
-    "home_pts": 101.54,
-    "away_pts": 102.01,
+    "home_win": 0.4846,
+    "margin_mean": -0.5,
+    "total_mean": 203.42,
+    "home_pts": 101.46,
+    "away_pts": 101.96,
     "pace": 93.97,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0617,
     "ppp_away": 1.053,
     "q_totals": [
-     50.1,
-     51.18,
-     51.13,
-     50.13
+     50.12,
+     51.14,
+     51.08,
+     50.11
     ],
     "fatigue": {
      "home": 0.5,
@@ -340,21 +340,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.6393,
-    "margin_mean": 5.45,
-    "total_mean": 222.74,
-    "home_pts": 114.09,
-    "away_pts": 108.65,
+    "home_win": 0.6414,
+    "margin_mean": 5.56,
+    "total_mean": 222.65,
+    "home_pts": 114.11,
+    "away_pts": 108.55,
     "pace": 100.36,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.1426,
     "ppp_away": 1.0581,
     "q_totals": [
-     55.04,
-     56.08,
+     54.97,
+     56.12,
      56.04,
-     54.56
+     54.53
     ],
     "fatigue": {
      "home": 0.5,
@@ -429,21 +429,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4376,
-    "margin_mean": -2.57,
-    "total_mean": 232.23,
-    "home_pts": 114.83,
-    "away_pts": 117.4,
+    "home_win": 0.4331,
+    "margin_mean": -2.69,
+    "total_mean": 231.89,
+    "home_pts": 114.6,
+    "away_pts": 117.29,
     "pace": 102.33,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.1056,
     "ppp_away": 1.1334,
     "q_totals": [
-     57.3,
-     58.43,
-     58.4,
-     56.96
+     57.24,
+     58.38,
+     58.26,
+     56.84
     ],
     "fatigue": {
      "home": 0.25,
@@ -547,19 +547,19 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.365,
-    "margin_mean": -5.08,
-    "total_mean": 218.99,
-    "home_pts": 106.96,
-    "away_pts": 112.03,
+    "home_win": 0.3633,
+    "margin_mean": -5.19,
+    "total_mean": 218.82,
+    "home_pts": 106.81,
+    "away_pts": 112.0,
     "pace": 98.69,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.0329,
     "ppp_away": 1.1424,
     "q_totals": [
-     54.03,
-     55.17,
+     53.91,
+     55.1,
      55.06,
      53.71
     ],
@@ -601,35 +601,8 @@
    },
    "sit": 0,
    "note": "MIL: 직전 MIL@ORL 12/27(미국) · OKC: 직전 OKC@HOU 12/27(미국)",
-   "unc": {
-    "team": "OKC",
-    "p": 0.5,
-    "d_off": -2.8,
-    "d_de": 0.33,
-    "ko": "길저스알렉산더",
-    "full": "Shai Gilgeous-Alexander",
-    "src": "dpm"
-   },
-   "unc2": [
-    {
-     "team": "OKC",
-     "p": 0.5,
-     "d_off": -0.78,
-     "d_de": 0.61,
-     "ko": "하텐슈타인",
-     "full": "Isaiah Hartenstein",
-     "src": "dpm"
-    },
-    {
-     "team": "OKC",
-     "p": 0.5,
-     "d_off": -0.47,
-     "d_de": 0.28,
-     "ko": "카루소",
-     "full": "Alex Caruso",
-     "src": "dpm"
-    }
-   ],
+   "unc": null,
+   "unc2": [],
    "mkt": [
     null,
     null
@@ -676,21 +649,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.6986,
-    "margin_mean": 8.36,
-    "total_mean": 225.93,
-    "home_pts": 117.14,
-    "away_pts": 108.79,
+    "home_win": 0.7513,
+    "margin_mean": 10.76,
+    "total_mean": 227.3,
+    "home_pts": 119.03,
+    "away_pts": 108.27,
     "pace": 100.11,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.2066,
     "ppp_away": 1.0301,
     "q_totals": [
-     55.88,
-     56.96,
-     56.9,
-     55.22
+     56.3,
+     57.45,
+     57.31,
+     55.39
     ],
     "fatigue": {
      "home": 0.0,
@@ -698,9 +671,7 @@
     },
     "tags": [
      "3pt_gap",
-     "unc_player",
-     "lineup_adj",
-     "unc_multi"
+     "lineup_adj"
     ],
     "debias": null,
     "no_line": true
@@ -793,20 +764,20 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.6871,
-    "margin_mean": 7.75,
-    "total_mean": 219.88,
-    "home_pts": 113.82,
-    "away_pts": 106.06,
+    "home_win": 0.6875,
+    "margin_mean": 7.9,
+    "total_mean": 219.97,
+    "home_pts": 113.94,
+    "away_pts": 106.03,
     "pace": 100.67,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1419,
     "ppp_away": 1.0009,
     "q_totals": [
-     54.44,
-     55.41,
-     55.34,
+     54.4,
+     55.46,
+     55.43,
      53.76
     ],
     "fatigue": {
@@ -898,21 +869,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.3548,
-    "margin_mean": -5.5,
-    "total_mean": 227.26,
-    "home_pts": 110.88,
-    "away_pts": 116.38,
+    "home_win": 0.3555,
+    "margin_mean": -5.55,
+    "total_mean": 227.44,
+    "home_pts": 110.94,
+    "away_pts": 116.49,
     "pace": 99.99,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0776,
     "ppp_away": 1.172,
     "q_totals": [
-     56.11,
+     56.13,
+     57.29,
      57.21,
-     57.18,
-     55.68
+     55.72
     ],
     "fatigue": {
      "home": 0.0,
@@ -982,21 +953,21 @@
    "adj": {},
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.4702,
-    "margin_mean": -1.04,
-    "total_mean": 230.33,
-    "home_pts": 114.64,
-    "away_pts": 115.68,
+    "home_win": 0.467,
+    "margin_mean": -1.18,
+    "total_mean": 230.14,
+    "home_pts": 114.48,
+    "away_pts": 115.66,
     "pace": 99.48,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.1609,
     "ppp_away": 1.1617,
     "q_totals": [
-     56.79,
-     57.92,
-     57.91,
-     56.56
+     56.78,
+     57.94,
+     57.88,
+     56.44
     ],
     "fatigue": {
      "home": 0.0,

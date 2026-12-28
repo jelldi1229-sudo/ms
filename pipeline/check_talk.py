@@ -127,11 +127,18 @@ if D >= "2026-12-29":   # 원문 12: 1~5번 매치업을 매 경기 전체로 �
         fg = e.get("fights") or {}   # 원문 16: 자리를 합쳐 싸움별 결론
         no = [lab for z9, lab in (("reb", "리바운드"), ("in", "골밑"), ("out", "외곽")) if (fg.get(z9) or {}).get("edge") not in ("h", "a", "=") or len(set(re.findall(r"([1-5])번", (fg.get(z9) or {}).get("why") or ""))) < 2]
         if no or len(fg.get("key") or "") < 30: bad.append(f"{i}: 싸움별 비교(eye.fights)가 덜 됨 {no} — flow.py [22]를 읽고 두 자리 이상을 합쳐 리바운드·골밑·외곽 싸움이 어디로 기우는지와 갈림길(key)을 적는다(지침 원문 16)")
+        us = fg.get("use") or {}; P9 = (GM.get(i) or [])[-3:]   # 원문 17: 힘이 있으면 픽의 근거로, 아니면 위험·참고로
+        if any(us.get(m9) not in ("근거", "위험", "참고") for m9 in ("ml", "ah", "ou")) or len(us.get("why") or "") < 40: bad.append(f"{i}: 라인업 싸움을 픽에 어떻게 썼는지(eye.fights.use)가 없음 — 마켓마다 근거·위험·참고 중 하나와 무엇을 확인했는지(why)를 적는다(지침 원문 17)")
+        else:
+            for m9, q9 in zip(("ml", "ah", "ou"), P9):
+                if us[m9] in ("근거", "위험") and not re.search(r"리바운드|골밑|림어택|포스트업|외곽|바깥|3점|실책|빅맨|센터|날개|가드|[1-5]번", q9): bad.append(f"{i}: 라인업 싸움이 {m9} 의 {us[m9]}(이)라면서 픽 문단에 없음(지침 원문 17)")
+            for m9, v9 in (("ml", e["ml"]["side"]), ("ah", e["ah"]["side"]), ("ou", e["ou"]["side"])):
+                if us[m9] == "근거" and (e.get("slots") or {}).get(m9) not in (v9, "="): bad.append(f"{i}: 라인업 싸움을 {m9} 근거로 쓴다면서 방향({(e.get('slots') or {}).get(m9)})이 픽({v9})과 반대 — 픽을 바꾸거나 위험으로 적는다")
         if not (re.search(r"리바운드[^.]*(?:쪽|기울|앞서|앞섭|팽팽|치열|비슷|낫)", body) and re.search(r"골밑[^.]*(?:쪽|기울|앞서|막|열려|낫|반대|힘)", body)): bad.append(f"{i}: 글에 리바운드·골밑 싸움이 어디로 기우는지가 없음(지침 원문 16)")
         for q in (GM.get(i) or [])[:-3]:   # 원문 14: 조합 성적은 그날 상대 상태를 가린 뒤 참고만
             if re.search(r"(?:다섯|조합)[^.]*(?:\d+승|\d+패|모두 (?:이겼|졌)|차로 (?:이겼|졌))", q) and not re.search(r"백투백|빠진|빠져|없었|없던|결장|하위권|5할|약한 상대|강한 상대|3점이 유난", q): bad.append(f"{i}: 조합 성적을 쓰면서 그날 상대 상태를 안 밝힘(지침 원문 14) — {q[:40]}")
         for q in (GM.get(i) or [])[-3:]:
-            if re.search(r"조합|선발 다섯|다섯이 함께", q): bad.append(f"{i}: 픽 문단에 조합을 근거로 씀 — 조합은 참고 정도라 앞 문단에서만 짚는다(지침 원문 14) — {q[:30]}")
+            if re.search(r"(?:조합|선발 다섯|다섯이 함께)[^.]*(?:\d+승|\d+패|\d+전)", q): bad.append(f"{i}: 픽 문단에 조합의 승패를 근거로 씀 — 성적은 참고 정도다. 그 라인업이 만드는 싸움을 근거로 쓴다(지침 원문 14·17) — {q[:30]}")
         nm12 = {v[0].split()[-1] for t in "ha" for v in (g[t].get("roster") or {}).values()}   # 번호만 세지 않고 그 자리 선수 이름이 뒤따라야 한다
         miss = [k for k in "12345" if not any(any(n in body[m.end():m.end() + 90] for n in nm12) for m in re.finditer(rf"(?<!\d){k}번(?! ?(?:중|모두|연속|째))", body))]
         if miss: bad.append(f"{i}: 글에 {'·'.join(miss)}번 자리에서 누가 누구를 만나 어떤지 이야기가 없음(지침 원문 12)")

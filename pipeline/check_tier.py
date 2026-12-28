@@ -4,7 +4,7 @@
 기본   : talk_manual[D].combo 를 기준(style_guide 10장)과 대조한다. [오류]가 하나라도 있으면 올리지 않는다.
 라인업 대기(wait): 출전이 안 정해진 선수만 빼면 좋은 픽. 정해 둔 가정(on: in 뛴다 / out 빠진다)대로 자료를 다시 보고 급을 매긴다.
 픽 열쇠는 "경기id|ml", "경기id|ah", "경기id|ou"."""
-import json, glob, os, sys, urllib.request
+import re, json, glob, os, sys, urllib.request
 from datetime import datetime, timezone
 from itertools import combinations
 from math import prod
@@ -46,8 +46,9 @@ def facts0(key, wait=None):
     i, k = key.split("|"); g, e = S[i], EY[i]; p = e[k]; no, fl, info = [], [], []
     sup = [w["n"] for w in wait or [] if w.get("on") == "out"]
     if wait is None:
-        no += [f"{n} 출전 불투명" for n in unclear(g)]
-        if not e.get("fixed"): no.append("확정 전 픽")
+        fr = (((M.get("combo") or {}).get("tiers") or {}).get(key) or {}).get("free") or {}; U = [n for n in unclear(g) if n not in (fr.get("who") or [])]   # free: 뛰든 쉬든 픽이 같은 선수(지침 10-1)
+        no += [f"{n} 출전 불투명" for n in U]
+        if not e.get("fixed") and (U or not fr.get("who")): no.append("확정 전 픽")
     para = next((q for q in TX.get(i, []) if q.startswith(TAG[k])), "")
     w = [z for z in WEAK if z in para]
     if w: no.append(f"총평에 '{w[0]}'이라고 쓴 픽은 참고용")
@@ -131,6 +132,11 @@ if __name__ == "__main__":
             if not any("불투명" in y["st"] and y["n"] in nn for s in "ha" for y in S[i][s]["inj"]): bad.append(f"{lb}: 대기 명단에 지금 출전 불투명인 선수가 없음 — 라인업이 정해졌으면 픽부터 확정한다")
             if len(W.get("else") or "") < 10: bad.append(f"{lb}: 반대로 정해지면 어떻게 하는지(else) 안 적음")
             if started(i): bad.append(f"{lb}: 경기가 시작됐는데 아직 대기 — 급에서 뺀다")
+        if x.get("free"):
+            q = x["free"]
+            if W: bad.append(f"{lb}: 뛰든 쉬든 픽이 같은데 대기를 달았음 — wait 를 지운다")
+            if not q.get("who") or len(q.get("play") or "") < 25 or len(q.get("sit") or "") < 25: bad.append(f"{lb}: free 에 선수(who), 뛸 때도 이유가 남는 까닭(play), 쉴 때도 남는 까닭(sit)을 다 적지 않음")
+        if W and re.search("그대로|유지|상관없", W.get("else") or ""): bad.append(f"{lb}: 반대로 정해져도 급이 그대로면 대기가 아니다 — wait 를 지우고 free 로 적는다(지침 10-1)")
         for z in no: bad.append(f"{lb}: 급을 줄 수 없음 — {z}")
         F = x.get("for") or []
         if len({z.get("k") for z in F}) < 2: bad.append(f"{lb}: 종류가 다른 근거가 2개 미만")
@@ -169,7 +175,7 @@ if __name__ == "__main__":
         R = [k for k, x in T.items() if not x.get("wait") and not started(k.split("|")[0])]
         P2 = [(a, b) for n, a in enumerate(R) for b in R[n + 1:] if a.split("|")[0] != b.split("|")[0] and (a.endswith("|ml") or b.endswith("|ml"))]
         if NEW:   # 3배가 되는 두 폴·세 폴이 있을 때만 비운 것을 막는다
-            P2 = [c for n in (2, 3) for c in combinations(R, n) if len({k.split("|")[0] for k in c}) == n and any(k.endswith("|ml") for k in c) and all(O.get(k) for k in c) and prod(O[k] for k in c) >= MINODD]
+            P2 = [c for n in (2, 3) for c in combinations(R, n) if len({k.split("|")[0] for k in c}) == n and any(k.endswith("|ml") for k in c) and all(O.get(k) for k in c) and (prod(O[k] for k in c) >= MINODD if len(c) == 2 else prod(O[k] for k in c) > MINODD)]
             if R and not P2: ask.append("조합 없음 — 급 있는 픽으로 3배가 되는 두 폴·세 폴이 없다. 배당이 다 채워졌는지(--odds) 보고, 정말 없으면 비워 둔다")
         if P2: bad.append(f"조합이 비었음 — 추가주력급끼리도 묶는다(지침 10-3, x: true). 묶을 수 있는 조합: {', '.join(' + '.join(p) for p in P2[:4])}")
     if C.get("small"):

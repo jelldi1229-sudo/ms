@@ -302,7 +302,7 @@ def cover_side(g, A, F):
     if hv is None or hv == 0: return
     gv, tk = ("h", "a") if hv < 0 else ("a", "h"); L0 = abs(hv); net = {t: sum(F.mg(d, t) for d in A[t]) / len(A[t]) for t in A}
     adj = {t: net[t] + sum(net[F.opp(d, t)] for d in A[t]) / len(A[t]) for t in A}; rk = lambda t: 1 + sum(adj[x] > adj[t] for x in adj)
-    print(f"\n=== [23 마핸이냐 플핸이냐] {g[gv]['n']} -{L0:g} / {g[tk]['n']} +{L0:g}. 결장 하나로 정하지 않는다. 핸디 크기로 선을 긋지도 않는다. 마핸이 될 이유와 안 될 이유, 플핸이 버틸 이유와 무너질 이유를 다 꺼내 놓고 더 가능성 높은 쪽을 고른다. eye.side 에 적는다")
+    print(f"\n=== [23 마핸이냐 플핸이냐] {g[gv]['n']} -{L0:g} / {g[tk]['n']} +{L0:g}. 결장 하나로 정하지 않는다. 핸디 크기로 선을 긋지도 않는다. 마핸이 될 이유와 안 될 이유, 플핸이 버틸 이유와 무너질 이유를 다 꺼내 놓고 더 가능성 높은 쪽을 고른다. **아래 횟수로 픽을 정하지 않는다**: 매치업·흐름·일정으로 먼저 고르고, 이 기록은 같은 쪽이면 확신을 높이고 반대면 다시 저울질하거나 약하게 본다(원문 20). eye.side 에 적는다")
     for z, want in ((gv, "이 팀이 그만큼 벌리는 팀인가"), (tk, "이 팀이 그 안에서 버티는 팀인가")):
         t, X = g[z]["k"], A[g[z]["k"]]; me = z == gv; hm = z == "h"
         ok = (lambda d: F.mg(d, t) > L0) if me else (lambda d: F.mg(d, t) > -L0); c = lambda W: f"{sum(map(ok, W))}/{len(W)}"

@@ -164,6 +164,15 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
         cell = {"마핸이 될 이유": (q.get("give") or {}).get("yes"), "마핸이 안 될 이유": (q.get("give") or {}).get("no"), "플핸이 버틸 이유": (q.get("take") or {}).get("hold"), "플핸이 무너질 이유": (q.get("take") or {}).get("fall")}
         no = [k9 for k9, v9 in cell.items() if not v9 or any(len(x) < 12 for x in v9)]
         if no or len(q.get("why") or "") < 40 or q.get("pick") not in ("h", "a"): bad.append(f"{i}: 마핸·플핸 저울(eye.side)이 덜 됨 {no} — flow.py [23]을 읽고 네 칸과 pick, why 를 적는다(지침 원문 19)"); continue
+        pc, rc = q.get("picture") or {}, q.get("record") or {}; CNT = r"(?:\d+|[한두세네열스무서른마흔다섯여섯일곱여덟아홉]+) ?(?:경기|번) (?:중|가운데)|\d+/\d+"   # 원문 20: 그림으로 고르고 기록은 힘을 보태거나 뺀다
+        if pc.get("side") not in ("h", "a") or len(pc.get("why") or "") < 40 or rc.get("side") not in ("h", "a", "=") or rc.get("effect") not in ("힘을 보탬", "저울질", "약하게", "영향 없음") or len(rc.get("why") or "") < 20: bad.append(f"{i}: 핸디를 그림(eye.side.picture)과 기록(eye.side.record)으로 나눠 적지 않음(지침 원문 20)"); continue
+        if re.search(CNT, pc["why"]): bad.append(f"{i}: 그림의 이유에 횟수 기록이 들어감 — 매치업·흐름·일정으로만 적는다(지침 원문 20)")
+        if pc["side"] != q["pick"] and rc["effect"] != "저울질": bad.append(f"{i}: 그림은 {pc['side']} 인데 저울은 {q['pick']} — 기록만으로 뒤집지 않는다(지침 원문 20)")
+        h20 = next((x for x in GM.get(i) or [] if x.startswith("[핸디]")), ""); f20 = re.split(r"(?<=다\.)\s", h20)
+        f20 = [x for x in f20[1:] if "근거가 약한" not in x and "쪽을 봅니다" not in x and "선택합니다" not in x]
+        if f20 and re.search(CNT, f20[0]) and not re.search(r"수비|공격|외곽|바깥|3점|골밑|리바운드|실책|휴식|백투백|가드|센터|빅맨|날개|흐름", f20[0]): (ask if q.get("keep") else bad).append(f"{i}: [핸디]의 첫 이유가 횟수 기록 — 경기 그림의 이유로 시작한다(지침 원문 20)")
+        if rc["side"] not in ("=", e["ah"]["side"]) and rc["effect"] == "약하게" and "근거가 약한 픽" not in h20: (ask if q.get("keep") else bad).append(f"{i}: 핸디 기록이 픽과 반대라 약하게 본다면서 글에는 약하다고 안 씀(지침 원문 20)")
+        if rc["side"] not in ("=", e["ah"]["side"]) and rc["effect"] == "힘을 보탬": bad.append(f"{i}: 핸디 기록이 픽과 반대인데 힘을 보탠다고 적음(지침 원문 20)")
         if q["pick"] != e["ah"]["side"]:
             (ask if e.get("fixed") and len(q.get("keep") or "") >= 15 else bad).append(f"{i}: 저울은 {q['pick']} 인데 핸디 픽은 {e['ah']['side']} — 더 가능성 높은 쪽을 고른다(지침 원문 19) {q.get('keep') or ''}")
         elif e["ah"]["side"] == gv and not any(re.search(r"득실|전력|벌린|벌렸|최근|흐름|공격|수비|벤치|외곽|3점|휴식|실책", x) and not re.search(r"결장|빠져|빠진|없는|없어", x) for x in cell["마핸이 될 이유"]): bad.append(f"{i}: 마핸을 고른 이유가 상대 결장뿐 — 주는 팀이 스스로 벌릴 이유가 있어야 한다(지침 원문 19)")

@@ -359,3 +359,42 @@ def h2h(g, A, F):
             c = [p["pts"] for d in A[t] for p in d["ps"][t] if p["n"] == n and p["played"] and p["min"] > 0]; po = [y for y in v if "플옵" in y[4]]
             f = lambda q: f"{sum(y[1] for y in q)/len(q):.1f}점 야투 {sum(y[2] for y in q)}/{sum(y[3] for y in q)}({100*sum(y[2] for y in q)/max(1, sum(y[3] for y in q)):.0f}%)"
             print(f"   {ko[t][n]}{'(결장)' if ko[t][n] in off else ''}: 맞대결 {len(v)}경기 {f(v)}" + (f" [정규 {f([y for y in v if y not in po])} / 플옵 {len(po)}경기 {f(po)}]" if po and len(po) < len(v) else "") + (f" | 이번 시즌 평균 {sum(c)/len(c):.1f}점" if c else ""))
+def notes(g, A, F):
+    """[25 흥미로운 기록] 오늘과 같은 상황에서 두 팀이 각각 어땠나. 승리와 핸디를 같이, 양쪽을 한 쌍으로 본다(지침 원문 22)."""
+    print("\n=== [25 흥미로운 기록] 오늘 상황과 바로 이어지는 것만 1~3개 고른다. 이겼다는 것만 쓰지 말고 핸디는 몇 번 됐는지, 상대 팀은 그 상황에서 어땠는지를 같이 쓴다. 픽을 정하는 데 쓰지 않는다. eye.notes 에 적는다")
+    D8 = dt.date.fromisoformat; day = max(d["date"] for X in A.values() for d in X); T0 = g.get("date") or None
+    S = {"이번": [], "지난": []}
+    for d in {d["id"]: d for X in A.values() for d in X}.values(): S["이번"].append((d["date"], d["home"], next(t for t in d["teams"] if t != d["home"]), d["score"], ((d.get("lines") or {}).get("close") or {}).get("spread"), d))
+    try: S["지난"] = [(r[0], r[1], r[2], {r[1]: r[3], r[2]: r[4]}, r[5], None) for r in json.load(open(f"{ROOT}/model/backfill/prev_games.json"))["rows"] if r[0] < "2026-04-14"]
+    except Exception: pass
+    Z = {}
+    for s, L in S.items():
+        last = {}; Z[s] = []
+        for x in sorted(L, key=lambda x: x[0]):
+            r = [(D8(x[0]) - D8(last[t])).days - 1 if t in last else None for t in (x[1], x[2])]; last[x[1]] = last[x[2]] = x[0]; Z[s].append(x + (r[0], r[1]))
+    def out(nm, t, f):
+        for s in ("이번", "지난"):
+            L = [z for z in Z[s] if t in z[1:3] and f(z)]; 
+            if not L: continue
+            m = [z[3][t] * 2 - sum(z[3].values()) for z in L]; c = [m_ + (z[4] if z[1] == t else -z[4]) for m_, z in zip(m, L) if z[4] is not None]
+            print(f"  {nm} [{s} 시즌] {len(L)}경기 {sum(x > 0 for x in m)}승 {sum(x < 0 for x in m)}패 평균 {sum(m)/len(m):+.1f} | 핸디 {sum(x > 0 for x in c)}번 성공 {sum(x < 0 for x in c)}번 실패" + (f" 적특 {c.count(0)}" if 0 in c else "") + (" | " + ", ".join(f"{z[0][5:]} {z[2] if z[1] == t else z[1]} {m_:+d}({(z[4] if z[1] == t else -z[4]):+g})" if z[4] is not None else f"{z[0][5:]} {m_:+d}" for m_, z in zip(m, L)) if len(L) <= 14 else ""))
+    h, a = g["h"]["k"], g["a"]["k"]; hn, an = g["h"]["n"], g["a"]["n"]
+    now = D8(os.environ.get("MSD") or next((x for x in __import__("sys").argv[1:] if x[:2] == "20"), day)); rest = {t: (now - D8(max(d["date"] for d in A[t]))).days - 1 for t in (h, a)}
+    B = lambda r: "백투백" if r == 0 else "하루 휴식" if r == 1 else "이틀 이상 휴식"; same = lambda r, q: r is not None and B(r) == B(q)
+    print(f" 오늘: {hn} 홈 {B(rest[h])} / {an} 원정 {B(rest[a])}")
+    out(f"{hn} 홈 {B(rest[h])}", h, lambda z: z[1] == h and same(z[6], rest[h]))
+    if B(rest[h]) != B(rest[a]): out(f"{hn} 홈 {B(rest[h])}, 상대 원정 {B(rest[a])}", h, lambda z: z[1] == h and same(z[6], rest[h]) and same(z[7], rest[a]))
+    out(f"{an} 원정 {B(rest[a])}", a, lambda z: z[2] == a and same(z[7], rest[a]))
+    for t, n in ((h, hn), (a, an)):
+        X = A[t]; m = [F.mg(d, t) for d in X]; cl = [x for x in m if abs(x) <= 5]; k = 0
+        for x in reversed(m):
+            if (x > 0) == (m[-1] > 0): k += 1
+            else: break
+        print(f"  {n}: 5점 차 이내 {sum(x > 0 for x in cl)}승 {sum(x < 0 for x in cl)}패 | 지금 {k}연{'승' if m[-1] > 0 else '패'}")
+    for s, t, hm in (("h", h, True), ("a", a, False)):
+        en = {v[0]: n for n, v in (g[s].get("roster") or {}).items()}
+        for x in g[s]["inj"]:
+            n = en.get(x["n"])
+            if x["st"] != "결장" or not n or (x.get("pts") or 0) < 15: continue
+            ids = {d["id"] for d in A[t] if not any(p["n"] == n and p["played"] and p["min"] > 0 for p in d["ps"][t])}
+            out(f"{g[s]['n']} {x['n']} 없는 {'홈' if hm else '원정'}", t, lambda z: z[5] and z[5]["id"] in ids and (z[1] == t) == hm)

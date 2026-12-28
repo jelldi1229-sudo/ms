@@ -169,6 +169,13 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
             f21 = [z for z in re.split(r"(?<=다\.)\s", x21) if "선택합니다" not in z and "쪽을 봅니다" not in z and "근거가 약한 픽" not in z]
             if x21.startswith(("[일반승]", "[핸디]")) and f21 and re.search("맞대결|상대 전적|상성", f21[0]): bad.append(f"{i}: {x21[:5]} 의 첫 이유가 맞대결 상성 — 확신을 더하는 용도로만 쓴다(지침 원문 21)")
         if isinstance(hh.get("games"), int) and hh["games"] < n21: bad.append(f"{i}: 지난 시즌 맞대결만 {n21}번인데 {hh['games']}번만 봄 — 지난 시즌·플레이오프까지 본다(지침 원문 21)")
+        nt = e.get("notes")   # 원문 22: 흥미로운 기록을 핸디와 상대 쪽까지 한 쌍으로 썼는가
+        if isinstance(nt, dict) and len(nt.get("none") or "") >= 20: pass
+        elif not isinstance(nt, list) or not 1 <= len(nt) <= 3: bad.append(f"{i}: 흥미로운 기록(eye.notes)이 없거나 3개를 넘음 — flow.py [25]를 읽고 1~3개, 없으면 none 에 이유(지침 원문 22)")
+        else:
+            for z22 in nt:
+                if len(z22.get("q") or "") < 8 or not any(z22["q"] in x for x in GM.get(i) or []): bad.append(f"{i}: 흥미로운 기록 '{(z22.get('q') or '')[:25]}'이 총평에 없음(지침 원문 22)")
+                if not isinstance(z22.get("n"), int) or not z22.get("cover") or len(z22.get("other") or "") < 10 or z22.get("dir") not in ("같은 쪽", "반대쪽", "섞임"): bad.append(f"{i}: 흥미로운 기록에 경기 수(n)·핸디 결과(cover)·상대 쪽(other)·방향(dir) 중 빠진 것이 있음(지침 원문 22)")
         q = e.get("side") or {}; gv = "h" if g["m"]["lines"]["hv"] < 0 else "a"
         cell = {"마핸이 될 이유": (q.get("give") or {}).get("yes"), "마핸이 안 될 이유": (q.get("give") or {}).get("no"), "플핸이 버틸 이유": (q.get("take") or {}).get("hold"), "플핸이 무너질 이유": (q.get("take") or {}).get("fall")}
         no = [k9 for k9, v9 in cell.items() if not v9 or any(len(x) < 12 for x in v9)]

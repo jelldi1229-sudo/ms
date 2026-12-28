@@ -139,7 +139,8 @@ if __name__ == "__main__":
         if W and re.search("그대로|유지|상관없", W.get("else") or ""): bad.append(f"{lb}: 반대로 정해져도 급이 그대로면 대기가 아니다 — wait 를 지우고 free 로 적는다(지침 10-1)")
         for z in no: bad.append(f"{lb}: 급을 줄 수 없음 — {z}")
         F = x.get("for") or []
-        if len({z.get("k") for z in F}) < 2: bad.append(f"{lb}: 종류가 다른 근거가 2개 미만")
+        F2 = [z for z in F if not re.search("맞대결|상성|상대 전적", (z.get("k") or "") + (z.get("t") or ""))]   # 맞대결 상성은 근거 개수로 세지 않는다(지침 원문 21)
+        if len({z.get("k") for z in F2}) < 2: bad.append(f"{lb}: 종류가 다른 근거가 2개 미만")
         for f, nm in (("lose", "지는 그림"), ("over", "그걸 넘는 이유"), ("ask", "되물었을 때의 답")):
             if len(x.get(f) or "") < 20: bad.append(f"{lb}: '{nm}'이 비었거나 너무 짧음")
         if len(x.get("against") or []) < 3: bad.append(f"{lb}: 반대 이유 3개를 먼저 쓰지 않음")

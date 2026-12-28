@@ -324,7 +324,10 @@ def _get(u):
         except Exception: pass
 def h2h(g, A, F):
     """[24 맞대결 상성] 이번 시즌과 지난 시즌(플레이오프 포함) 맞대결. 지금도 있는 선수가 그 상대로 어땠는지를 본다(지침 원문 21)."""
-    h, a = g["h"]["k"], g["a"]["k"]; print(f"\n=== [24 맞대결 상성] {g['a']['n']} @ {g['h']['n']}. 승패 횟수가 아니라 지금도 뛰는 선수끼리 어땠는지를 본다. 멤버가 많이 바뀌었으면 참고만 한다. eye.h2h 에 적는다")
+    h, a = g["h"]["k"], g["a"]["k"]; print(f"\n=== [24 맞대결 상성] {g['a']['n']} @ {g['h']['n']}. 승패 횟수가 아니라 지금도 뛰는 선수끼리 어땠는지를 본다. 멤버가 많이 바뀌었으면 참고만 한다. **과하게 보지 않는다**: 픽을 먼저 고르고, 같은 방향이면 확신을 더하는 용도다. eye.h2h 에 적는다")
+    for t, w in ((h, 1), (a, 0)):
+        L = [F.mg(d, t) for d in A[t] if (d["home"] == t) == bool(w)]
+        if L: print(f"  오늘 {'홈' if w else '원정'} {t}: 이번 시즌 {'홈' if w else '원정'} {sum(x > 0 for x in L)}승 {sum(x < 0 for x in L)}패 평균 {sum(L)/len(L):+.1f}, 최근 5경기 {L[-5:]}")
     ko = {t: {n: v[0] for n, v in (g[s].get("roster") or {}).items()} for s, t in (("h", h), ("a", a))}; off = {x["n"] for s in "ha" for x in g[s]["inj"] if x["st"] == "결장"}
     G = []
     for d in A[h]:

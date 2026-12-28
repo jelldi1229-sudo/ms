@@ -172,6 +172,9 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
         if len(e.get("counter") or "") < 20: bad.append(f"{i}: 반대 기록을 저울질에 올렸는지(eye.counter) 안 적음 — 글에는 안 써도 분석에는 쓴다(지침 원문 22)")
         for x22 in GM.get(i) or []:
             if re.search("참고만 합니다|언더에는 반대|오버에는 반대|반대를 가리킵니다|확신을 올리는 데는 쓰지", x22): bad.append(f"{i}: 픽에 힘이 안 되는 기록을 글에 씀 — '{x22[:30]}…' 뺀다(지침 원문 22)")
+        bk = e.get("breaker") or {}   # 원문 23: 픽을 뒤집을 만한 반대 기록을 확인했는가
+        if len(bk.get("rec") or "") < 12 or bk.get("now") not in ("같음", "다름", "일부") or bk.get("verdict") not in ("바꿈", "약하게", "유지") or len(bk.get("why") or "") < 40: bad.append(f"{i}: 픽을 뒤집을 만한 반대 기록 확인(eye.breaker)이 없음 — 가장 센 것 하나와 누가 뛴 기록인지, 판단을 적는다(지침 원문 23)")
+        elif bk["verdict"] == "바꿈" and not e.get("prev"): bad.append(f"{i}: 반대 기록 때문에 바꾼다고 적었는데 바꾼 픽(prev)이 없음(지침 원문 23)")
         nt = e.get("notes")   # 원문 22: 흥미로운 기록을 핸디와 상대 쪽까지 한 쌍으로 썼는가
         if isinstance(nt, dict) and len(nt.get("none") or "") >= 20: pass
         elif not isinstance(nt, list) or not 1 <= len(nt) <= 3: bad.append(f"{i}: 흥미로운 기록(eye.notes)이 없거나 3개를 넘음 — flow.py [25]를 읽고 1~3개, 없으면 none 에 이유(지침 원문 22)")

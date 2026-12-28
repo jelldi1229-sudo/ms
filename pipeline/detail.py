@@ -267,3 +267,28 @@ def shape(g, A, F, lu=None):
             print(f"   실제로도 그렇게 바뀌었나(팀 전체): {'·'.join(ko.get(n, n) for n in gone)} 선발 아닌 {z5(Wn)}")
             print(f"                                     선발인 {z5(Wy)}  ← 여기서 안 바뀌었으면 선발 다섯의 합만 보고 '라인업 성격이 바뀌었다'고 쓰지 않는다")
         print(f"   최근 15경기에서 가장 자주 나온 선발({C[1]}번): {', '.join(ko.get(n, n) + ('(오늘 결장)' if ko.get(n, n) in outs else '') for n in C[0])}")
+def fights(g, A, F, lu=None):
+    """[22 싸움별 비교] 다섯 자리를 리바운드·골밑·외곽 싸움으로 합쳐 본다(지침 원문 16)."""
+    print("\n=== [22 싸움별 비교] 자리 하나로 끝내지 않는다. '3번은 높이에서 앞서지만 5번에서 밀려 리바운드는 저쪽' 처럼 여러 자리를 합쳐 싸움마다 결론을 낸다. 림어택·포스트업을 막을 4·5번이 상대에게 있나, 외곽에서 누가 밀리나. 리바운드·골밑·외곽은 예시이고 이 매치의 싸움을 스스로 찾는다. eye.fights 에 적는다")
+    P = {}
+    for s in "ha":
+        t, X = g[s]["k"], A[g[s]["k"]]; ko = {n: v[0] for n, v in (g[s].get("roster") or {}).items()}; en = {v: n for n, v in ko.items()}; H = heights(t)
+        for k_, v_ in json.load(open(f"{ROOT}/model/names_ko.json")).items():
+            if isinstance(v_, str) and any(p["n"] == k_ for d in X[-10:] for p in d["ps"][t]): en.setdefault(v_, k_)
+        P[s] = []
+        for q in (lu or {}).get(s) or []:
+            n = en.get(q.split("(")[0]); V = [p for d in X for p in d["ps"][t] if p["n"] == n and p["played"] and p["min"] > 0]
+            if not V: P[s].append(None); continue
+            c = lambda k, W=V: sum((p.get(k) or 0) for p in W); m = c("min")
+            P[s].append(dict(n=q.split("(")[0], out="(" in q, h=H.get(n) or 0, m=m / len(V), reb=36*c("reb")/m, oreb=36*c("oreb")/m, two=36*(c("fga")-c("tpa"))/m, twop=100*(c("fgm")-c("tpm"))/max(1, c("fga")-c("tpa")), fta=36*c("fta")/m, blk=36*c("blk")/m, stl=36*c("stl")/m, pf=36*c("pf")/m, tpa=36*c("tpa")/m, tpp=100*c("tpm")/max(1, c("tpa")), l5=f"{c('tpm', V[-5:])}/{c('tpa', V[-5:])}"))
+    if any(len(P[s]) != 5 or None in P[s] for s in "ha"): print("  선발 다섯을 eye.lineup 에 적은 뒤 다시 돌린다"); return
+    for z in range(5):
+        a, b = P["h"][z], P["a"][z]
+        print(f"  {z+1}번 {a['n']}{'(결장)' if a['out'] else ''} {a['h']}cm {a['m']:.0f}분 vs {b['n']}{'(결장)' if b['out'] else ''} {b['h']}cm {b['m']:.0f}분 | 키 {a['h']-b['h']:+d}cm" if a['h'] and b['h'] else f"  {z+1}번 {a['n']} vs {b['n']}")
+        print(f"     리바 {a['reb']:.1f}(공리 {a['oreb']:.1f}) : {b['reb']:.1f}({b['oreb']:.1f}) | 안쪽 공격 2점시도 {a['two']:.1f}({a['twop']:.0f}%) 자유투 {a['fta']:.1f} : {b['two']:.1f}({b['twop']:.0f}%) {b['fta']:.1f} | 막는 힘 블록 {a['blk']:.1f} 반칙 {a['pf']:.1f} : {b['blk']:.1f} {b['pf']:.1f} | 바깥 3점 {a['tpa']:.1f}개({a['tpp']:.0f}%, 최근5 {a['l5']}) : {b['tpa']:.1f}개({b['tpp']:.0f}%, 최근5 {b['l5']})")
+    Z = {t: F.st(A[t], t) for t in A}; low = {"공리허용", "페인트실점", "상대삼점비중", "상대삼점"}
+    rk = lambda t, k: 1 + sum((Z[x][k] < Z[t][k]) if k in low else (Z[x][k] > Z[t][k]) for x in Z)
+    for u, w in (("h", "a"), ("a", "h")):
+        t, o = g[u]["k"], g[w]["k"]; big = [x for x in P[w][3:]]
+        print(f"  {g[u]['n']} 공격 대 {g[w]['n']} 수비(팀 시즌 순위): 공격 리바운드 {rk(t,'공리')}위 대 막기 {rk(o,'공리허용')}위 | 골밑 득점 {rk(t,'페인트')}위 대 골밑 실점 {rk(o,'페인트실점')}위(적을수록 1위) | 3점 비중 {rk(t,'삼점비중')}위·성공 {rk(t,'삼점')}위 대 시도 억제 {rk(o,'상대삼점비중')}위")
+        print(f"     안쪽을 가장 많이 파는 선수: " + ", ".join(f"{x['n']}({x['two']:.0f}번 {x['twop']:.0f}%, 자유투 {x['fta']:.1f})" for x in sorted(P[u], key=lambda x: -x['two'])[:2]) + " ← 막을 4·5번: " + ", ".join(f"{x['n']} {x['h']}cm 블록 {x['blk']:.1f} {x['m']:.0f}분" for x in big))

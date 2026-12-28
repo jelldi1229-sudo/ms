@@ -103,21 +103,21 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.6512,
+    "home_win": 0.6513,
     "margin_mean": 6.72,
-    "total_mean": 232.25,
-    "home_pts": 119.49,
-    "away_pts": 112.76,
+    "total_mean": 232.37,
+    "home_pts": 119.54,
+    "away_pts": 112.83,
     "pace": 103.06,
     "pace_bias": -1.13,
     "sd_f": 1.048,
     "ppp_home": 1.1545,
     "ppp_away": 1.0679,
     "q_totals": [
-     57.31,
-     58.49,
+     57.48,
      58.5,
-     56.88
+     58.44,
+     56.86
     ],
     "fatigue": {
      "home": 0.5,
@@ -214,21 +214,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.4838,
-    "margin_mean": -0.63,
-    "total_mean": 203.63,
-    "home_pts": 101.5,
-    "away_pts": 102.13,
+    "home_win": 0.4819,
+    "margin_mean": -0.55,
+    "total_mean": 203.38,
+    "home_pts": 101.42,
+    "away_pts": 101.97,
     "pace": 93.97,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0617,
     "ppp_away": 1.053,
     "q_totals": [
-     50.2,
-     51.22,
-     51.08,
-     50.13
+     50.14,
+     51.11,
+     51.07,
+     50.06
     ],
     "fatigue": {
      "home": 0.5,
@@ -340,21 +340,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.6392,
-    "margin_mean": 5.56,
-    "total_mean": 222.77,
-    "home_pts": 114.16,
-    "away_pts": 108.6,
+    "home_win": 0.6391,
+    "margin_mean": 5.49,
+    "total_mean": 222.66,
+    "home_pts": 114.08,
+    "away_pts": 108.58,
     "pace": 100.36,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.1426,
     "ppp_away": 1.0581,
     "q_totals": [
-     54.98,
-     56.13,
-     55.99,
-     54.62
+     54.94,
+     56.12,
+     55.96,
+     54.6
     ],
     "fatigue": {
      "home": 0.5,
@@ -415,12 +415,13 @@
    "against": [],
    "adj": {
     "DAL": {
-     "off": -0.62,
-     "de": 0.22,
+     "off": -0.63,
+     "de": 0.23,
      "tov": 0.0,
      "why": [
       "Kyrie Irving 결장(출전시간 비중 13%, 반영 8%, 이적생, DPM +0.4 · 공격 +0.9) → 공격 -0.9 · 수비 +0.1 (마진 -0.9·토탈 -0.8/100포세션)",
       "P.J. Washington 결장(출전시간 비중 13%, 반영 10%, DPM -1.0 · 공격 -1.2) → 공격 -0.2 · 수비 +0.3 (마진 -0.5·토탈 +0.1/100포세션)",
+      "Tobi Lawal 결장(출전시간 비중 2%, 반영 0%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 -0.0/100포세션)",
       "Jett Howard 결장(출전시간 비중 2%, 반영 0%, 이적생, DPM -2.4 · 공격 -1.0) → 공격 +0.0 · 수비 -0.0 (마진 +0.0·토탈 +0.0/100포세션)"
      ],
      "src": "dpm"
@@ -428,21 +429,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.449,
-    "margin_mean": -1.9,
-    "total_mean": 231.72,
-    "home_pts": 114.91,
-    "away_pts": 116.81,
+    "home_win": 0.4444,
+    "margin_mean": -2.05,
+    "total_mean": 231.79,
+    "home_pts": 114.87,
+    "away_pts": 116.92,
     "pace": 102.33,
     "pace_bias": -1.13,
     "sd_f": 1.075,
-    "ppp_home": 1.1058,
-    "ppp_away": 1.1332,
+    "ppp_home": 1.1056,
+    "ppp_away": 1.1334,
     "q_totals": [
-     57.17,
-     58.28,
-     58.24,
-     56.89
+     57.26,
+     58.34,
+     58.31,
+     56.76
     ],
     "fatigue": {
      "home": 0.25,
@@ -543,21 +544,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.3661,
-    "margin_mean": -5.0,
-    "total_mean": 218.9,
-    "home_pts": 106.95,
-    "away_pts": 111.95,
+    "home_win": 0.3664,
+    "margin_mean": -5.05,
+    "total_mean": 219.08,
+    "home_pts": 107.01,
+    "away_pts": 112.06,
     "pace": 98.69,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.0329,
     "ppp_away": 1.1424,
     "q_totals": [
-     54.04,
-     55.11,
-     55.03,
-     53.69
+     54.02,
+     55.21,
+     55.05,
+     53.72
     ],
     "fatigue": {
      "home": 0.5,
@@ -672,21 +673,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.7006,
-    "margin_mean": 8.34,
-    "total_mean": 226.02,
-    "home_pts": 117.18,
-    "away_pts": 108.84,
+    "home_win": 0.7007,
+    "margin_mean": 8.43,
+    "total_mean": 226.03,
+    "home_pts": 117.23,
+    "away_pts": 108.8,
     "pace": 100.11,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.2066,
     "ppp_away": 1.0301,
     "q_totals": [
-     55.86,
-     57.06,
-     56.86,
-     55.28
+     55.91,
+     57.05,
+     56.91,
+     55.22
     ],
     "fatigue": {
      "home": 0.0,
@@ -789,21 +790,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.6878,
-    "margin_mean": 7.7,
-    "total_mean": 220.07,
-    "home_pts": 113.89,
-    "away_pts": 106.19,
+    "home_win": 0.6899,
+    "margin_mean": 7.9,
+    "total_mean": 219.98,
+    "home_pts": 113.94,
+    "away_pts": 106.04,
     "pace": 100.67,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.1419,
     "ppp_away": 1.0009,
     "q_totals": [
-     54.4,
+     54.33,
      55.5,
      55.4,
-     53.8
+     53.85
     ],
     "fatigue": {
      "home": 0.75,
@@ -894,21 +895,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.3555,
-    "margin_mean": -5.57,
-    "total_mean": 227.08,
-    "home_pts": 110.75,
-    "away_pts": 116.33,
+    "home_win": 0.3514,
+    "margin_mean": -5.67,
+    "total_mean": 227.24,
+    "home_pts": 110.78,
+    "away_pts": 116.45,
     "pace": 99.99,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0776,
     "ppp_away": 1.172,
     "q_totals": [
-     56.02,
-     57.26,
-     57.04,
-     55.66
+     56.09,
+     57.25,
+     57.15,
+     55.67
     ],
     "fatigue": {
      "home": 0.0,
@@ -978,21 +979,21 @@
    "adj": {},
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.4681,
-    "margin_mean": -1.04,
-    "total_mean": 230.45,
-    "home_pts": 114.7,
-    "away_pts": 115.75,
+    "home_win": 0.4693,
+    "margin_mean": -1.13,
+    "total_mean": 230.3,
+    "home_pts": 114.59,
+    "away_pts": 115.71,
     "pace": 99.48,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.1609,
     "ppp_away": 1.1617,
     "q_totals": [
-     56.81,
-     58.01,
-     57.92,
-     56.57
+     56.86,
+     57.9,
+     57.83,
+     56.55
     ],
     "fatigue": {
      "home": 0.0,

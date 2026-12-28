@@ -202,6 +202,7 @@ def remain(g, A, F):
 def shape(g, A, F, lu=None):
     """[21 라인업 성격] 오늘 선발 다섯의 실제 유형과 조합. 번호가 아니라 그 선수가 무슨 일을 하는지, 투빅·스몰·쓰리가드인지, 누가 대신 들어왔는지."""
     print("\n=== [21 라인업 성격] 번호는 이름표일 뿐이다. 실제로 공을 푸는 선수, 골밑을 지키는 선수가 누구인지, 큰 선수가 둘인지(투빅) 하나도 없는지(스몰) 가드가 셋인지, 누가 빠져 누가 들어왔고 조합이 어떻게 달라졌는지 본다. 조합은 참고 정도다(지침 원문 14). 성적이 좋아도 나빠도 그날 상대의 상태부터 본다. 이것으로 픽이나 확신을 바꾸지 않는다. eye.shape 에 적는다")
+    print("  (이번 시즌 선발을 센 것, 12/28까지: 가드 셋 이상 345번 오버 172·언더 173, 센터 둘 53번 오버 29·언더 24, 센터 없음 243번 오버 111·언더 132. 리바운드와 3점 시도도 평소와 거의 같았다. 이름표만으로는 아무 쪽도 아니다. 거기 들어간 선수가 무엇을 하는 선수이고 오늘 상대가 그걸 어떻게 받느냐로 판단한다)")
     for s in "ha":
         t, X = g[s]["k"], A[g[s]["k"]]; ko = {n: v[0] for n, v in (g[s].get("roster") or {}).items()}; en = {v: n for n, v in ko.items()}
         for k_, v_ in json.load(open(f"{ROOT}/model/names_ko.json")).items():   # 로스터에 영어로만 있는 선수
@@ -220,8 +221,22 @@ def shape(g, A, F, lu=None):
             if not V: print(f"   {ko[n]} 기록 없음"); continue
             st5 = sum(bool(p.get("starter")) for _, p in V); L5 = V[-5:]
             print(f"   {ko[n]} {pos} {h or '?'}cm 선발 {st5}/{len(V)}경기{' ← 원래 벤치에서 나오던 선수' if st5 < len(V)/2 else ''}: 시즌 {a(V,'min'):.0f}분 {a(V,'pts'):.1f}점 {a(V,'ast'):.1f}어시 {a(V,'reb'):.1f}리바(공리 {a(V,'oreb'):.1f}) 블록 {a(V,'blk'):.1f} 3점시도 {a(V,'tpa'):.1f} → 최근5 {a(L5,'min'):.0f}분 {a(L5,'pts'):.1f}점 {a(L5,'ast'):.1f}어시 {a(L5,'reb'):.1f}리바 3점 {sum(p['tpm'] for _,p in L5)}/{sum(p['tpa'] for _,p in L5)}")
-        top = lambda k, lab: (lambda r: f"{lab} {ko[r[0]]}({r[2](r[1], k):.1f})")(max((r for r in R if r[1]), key=lambda r: r[2](r[1], k)))
-        print("   실제 역할: " + ", ".join((top("ast", "공을 푸는 쪽"), top("pts", "가장 많이 넣는 쪽"), top("reb", "리바운드"), top("blk", "림 보호"))))
+        G_ = [r for r in R if r[1] and "G" in r[4]]; oth = [r for r in R if r[1] and "G" not in r[4]]
+        load = lambda r: r[2](r[1], "fga") + .44 * r[2](r[1], "fta") + r[2](r[1], "tov") + r[2](r[1], "ast")
+        if G_: m_ = max(G_, key=load); print(f"   메인 핸들러 후보(가드 중 공을 가장 많이 쓰는 쪽): {ko[m_[0]]} 어시 {m_[2](m_[1],'ast'):.1f} 실책 {m_[2](m_[1],'tov'):.1f}. 어시스트가 많다고 포워드·센터를 메인 핸들러로 쓰지 않는다. 뉴스와 [18]의 볼 소유로 확인한다")
+        h_ = [r for r in oth if r[2](r[1], "ast") >= 3.5]
+        if h_: print("   옆에서 풀어 주는 포워드·센터(핸들러와 다르다): " + ", ".join(f"{ko[r[0]]} 어시 {r[2](r[1],'ast'):.1f}" for r in h_))
+        want = "GGFFC"; full = {"G": "가드", "F": "포워드", "C": "센터"}; odd = []
+        for z, (r, w) in enumerate(zip(R, want)):
+            q = r[4][-1:] or "?"
+            if q == w or q == "?": continue
+            hint = {("F", "G"): "포워드 자리에 가드. 슛과 공격을 노린 것인지, 사람이 없어서인지. 날개 수비와 리바운드는", ("G", "F"): "가드 자리에 포워드. 키와 수비를 얻고 볼 운반과 슛은", ("F", "C"): "파워포워드 자리에 센터. 투빅이라 골밑과 리바운드를 얻고 외곽 간격과 바깥 수비는", ("C", "F"): "센터 자리에 포워드. 스몰라인업이라 속도와 간격을 얻고 골밑과 리바운드는"}.get((w, q), "자리와 원래 포지션이 다름. 무엇이")
+            odd.append(f"{z+1}번 {ko[r[0]]}(원래 {full.get(q, q)}, {r[3] or '?'}cm, 3점시도 {r[2](r[1],'tpa'):.1f}·블록 {r[2](r[1],'blk'):.1f}): {hint} 어떻게 되나")
+        print("   ★ 번호와 원래 포지션이 다른 자리: " + (" / ".join(odd) if odd else "없음(번호대로)"))
+        def tot(names):
+            V = {n: [p for d in X for p in d["ps"][t] if p["n"] == n and p["played"] and p["min"] > 0] for n in names}; c = lambda k: sum(36 * sum((p.get(k) or 0) for p in v) / max(1, sum(p["min"] for p in v)) for v in V.values() if v)
+            return f"리바 {c('reb'):.1f}(공리 {c('oreb'):.1f}) 3점 {c('tpm'):.1f}/{c('tpa'):.1f}({100*c('tpm')/max(1,c('tpa')):.0f}%) 득점 {c('pts'):.0f} 어시 {c('ast'):.0f} 실책 {c('tov'):.1f} 블록 {c('blk'):.1f} 스틸 {c('stl'):.1f}"
+        print(f"   오늘 다섯의 36분당 합: {tot(N)}")
         five = lambda d: {p["n"] for p in d["ps"][t] if p.get("starter")}; same = [d for d in X if five(d) == set(N)]
         print(f"   이 다섯이 함께 선발인 경기 {len(same)}번 {F.wl(same, t) if same else '(처음 보는 조합)'}" + (": " + ", ".join(f"{d['date'][5:]} {F.opp(d, t)} {F.mg(d, t):+d}" for d in same[-12:]) if same else ""))
         def ctx(d):   # 그 결과가 나온 날 상대와 우리 상태. 조합이 좋아서인지 상대가 나빠서인지 가린다
@@ -244,4 +259,11 @@ def shape(g, A, F, lu=None):
         if not same and four: print(f"   넷이 같은 경기 {len(four)}번 {F.wl(four, t)}: " + ", ".join(f"{d['date'][5:]} {F.opp(d, t)} {F.mg(d, t):+d}({'·'.join(ko.get(n, n) for n in five(d) - set(N))} 대신 {'·'.join(ko[n] for n in set(N) - five(d))})" for d in four[-5:]))
         from collections import Counter
         C = Counter(frozenset(five(d)) for d in X[-15:]).most_common(1)[0]
+        if C[0] != frozenset(N): print(f"   평소 다섯의 36분당 합: {tot(C[0])} → 무엇을 얻고 무엇을 잃었나")
+        gone = [n for n in C[0] if n not in N]
+        if gone:   # 선발 다섯의 합은 짐작일 뿐이다. 벤치가 채우므로 팀 전체 숫자로 확인한다
+            Wn = [d for d in X if not (set(gone) & {p["n"] for p in d["ps"][t] if p.get("starter")})]; Wy = [d for d in X if set(gone) <= {p["n"] for p in d["ps"][t] if p.get("starter")}]
+            z5 = lambda L: "0경기" if not L else f"{len(L)}경기 공리 {sum(d['ts'][t]['oreb'] for d in L)/len(L):.1f} 3점 {sum(d['ts'][t]['tpm'] for d in L)/len(L):.1f}/{sum(d['ts'][t]['tpa'] for d in L)/len(L):.1f} 골밑 {sum(d['ts'][t]['paint'] for d in L)/len(L):.0f} 공격횟수 {sum(d['ts'][t]['poss'] for d in L)/len(L):.0f} | 상대 공리 {sum(d['ts'][F.opp(d, t)]['oreb'] for d in L)/len(L):.1f} 3점시도 {sum(d['ts'][F.opp(d, t)]['tpa'] for d in L)/len(L):.1f} 골밑 {sum(d['ts'][F.opp(d, t)]['paint'] for d in L)/len(L):.0f}"
+            print(f"   실제로도 그렇게 바뀌었나(팀 전체): {'·'.join(ko.get(n, n) for n in gone)} 선발 아닌 {z5(Wn)}")
+            print(f"                                     선발인 {z5(Wy)}  ← 여기서 안 바뀌었으면 선발 다섯의 합만 보고 '라인업 성격이 바뀌었다'고 쓰지 않는다")
         print(f"   최근 15경기에서 가장 자주 나온 선발({C[1]}번): {', '.join(ko.get(n, n) + ('(오늘 결장)' if ko.get(n, n) in outs else '') for n in C[0])}")

@@ -118,6 +118,12 @@ if D >= "2026-12-29":   # 원문 12: 1~5번 매치업을 매 경기 전체로 �
         for t in "ha":
             o5 = [n for n in (e.get("lineup") or {}).get(t) or [] if {x["n"]: x["st"] for x in g[t]["inj"]}.get(n.split("(")[0]) == "결장"]
             if o5 and e.get("fixed"): bad.append(f"{i}: 확정 픽인데 선발에 결장 선수 {o5}")
+        mh = sh.get("main") or {}   # 원문 15: 메인 핸들러를 구분하고, 라인업의 특징이 이 경기에서 무엇을 바꾸는지
+        for t in "ha":
+            five5 = [n.split("(")[0] for n in (e.get("lineup") or {}).get(t) or []]
+            if mh.get(t) not in five5: bad.append(f"{i}: {g[t]['n']} 메인 핸들러(eye.shape.main.{t})를 오늘 선발에서 적는다(지침 원문 15) {five5}")
+            elif five5.index(mh[t]) > 2: ask.append(f"{i}: {g[t]['n']} 메인 핸들러를 {five5.index(mh[t])+1}번 {mh[t]} 로 적음 — 정말 공을 몰고 시작하는 선수인가, 옆에서 풀어 주는 선수인가. 뉴스로 확인했는가")
+        if len(sh.get("so") or "") < 50: bad.append(f"{i}: 라인업의 특징이 이 경기에서 무엇을 바꾸는지(eye.shape.so)가 없음 — 그 번호에 원래 어떤 선수가 들어갔나 → 얻고 잃는 것 → 상대가 어떻게 받나(지침 원문 15)")
         for q in (GM.get(i) or [])[:-3]:   # 원문 14: 조합 성적은 그날 상대 상태를 가린 뒤 참고만
             if re.search(r"(?:다섯|조합)[^.]*(?:\d+승|\d+패|모두 (?:이겼|졌)|차로 (?:이겼|졌))", q) and not re.search(r"백투백|빠진|빠져|없었|없던|결장|하위권|5할|약한 상대|강한 상대|3점이 유난", q): bad.append(f"{i}: 조합 성적을 쓰면서 그날 상대 상태를 안 밝힘(지침 원문 14) — {q[:40]}")
         for q in (GM.get(i) or [])[-3:]:

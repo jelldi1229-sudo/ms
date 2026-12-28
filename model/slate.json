@@ -93,21 +93,21 @@
    },
    "sd_f": 0.964,
    "model": {
-    "home_win": 0.6233,
-    "margin_mean": 5.6,
-    "total_mean": 226.14,
-    "home_pts": 115.87,
-    "away_pts": 110.27,
+    "home_win": 0.6248,
+    "margin_mean": 5.7,
+    "total_mean": 226.2,
+    "home_pts": 115.95,
+    "away_pts": 110.25,
     "pace": 101.86,
     "pace_bias": -1.13,
     "sd_f": 0.964,
     "ppp_home": 1.1474,
     "ppp_away": 1.0644,
     "q_totals": [
-     55.76,
-     56.92,
-     56.84,
-     55.48
+     55.8,
+     56.95,
+     56.88,
+     55.45
     ],
     "fatigue": {
      "home": 0.25,
@@ -181,10 +181,10 @@
    },
    "sd_f": 0.983,
    "model": {
-    "home_win": 0.7466,
-    "margin_mean": 11.48,
-    "total_mean": 227.09,
-    "home_pts": 119.29,
+    "home_win": 0.7481,
+    "margin_mean": 11.51,
+    "total_mean": 227.13,
+    "home_pts": 119.32,
     "away_pts": 107.81,
     "pace": 100.03,
     "pace_bias": -1.13,
@@ -192,10 +192,10 @@
     "ppp_home": 1.2131,
     "ppp_away": 1.055,
     "q_totals": [
-     56.19,
+     56.18,
      57.31,
-     57.25,
-     55.4
+     57.23,
+     55.45
     ],
     "fatigue": {
      "home": 0.0,
@@ -228,15 +228,15 @@
      "rest": 1
     },
     "away": {
-     "b2b": false,
-     "three_in_four": false,
+     "b2b": true,
+     "three_in_four": true,
      "tz": 0,
      "heavy_min": 0,
-     "rest": 2
+     "rest": 0
     }
    },
    "sit": 0,
-   "note": "GSW: 직전 DEN@GSW 12/25(미국) · PHX: 직전 PHX@DAL 12/26(미국)",
+   "note": "GSW: 직전 MIN@GSW 12/27(미국) · PHX: 직전 PHX@DAL 12/26(미국)",
    "unc": null,
    "unc2": [],
    "mkt": [
@@ -258,11 +258,11 @@
    "against": [],
    "adj": {
     "GSW": {
-     "off": -0.38,
+     "off": -0.37,
      "de": 0.21,
      "tov": 0.0,
      "why": [
-      "De'Anthony Melton 결장(출전시간 비중 10%, 반영 8%, DPM +0.6 · 공격 -0.3) → 공격 -0.6 · 수비 +0.4 (마진 -1.0·토탈 -0.3/100포세션)"
+      "De'Anthony Melton 결장(출전시간 비중 10%, 반영 7%, DPM +0.6 · 공격 -0.3) → 공격 -0.6 · 수비 +0.3 (마진 -1.0·토탈 -0.3/100포세션)"
      ],
      "src": "dpm"
     },
@@ -280,28 +280,29 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.5141,
-    "margin_mean": 0.68,
-    "total_mean": 220.78,
-    "home_pts": 110.73,
-    "away_pts": 110.05,
+    "home_win": 0.613,
+    "margin_mean": 4.66,
+    "total_mean": 219.09,
+    "home_pts": 111.88,
+    "away_pts": 107.22,
     "pace": 98.45,
     "pace_bias": -1.13,
     "sd_f": 1.075,
-    "ppp_home": 1.1045,
-    "ppp_away": 1.0966,
+    "ppp_home": 1.1311,
+    "ppp_away": 1.049,
     "q_totals": [
-     54.44,
-     55.55,
-     55.49,
-     54.25
+     54.1,
+     55.13,
+     55.09,
+     53.74
     ],
     "fatigue": {
      "home": 0.5,
-     "away": 0.0
+     "away": 1.5
     },
     "tags": [
      "home_heavy",
+     "away_b2b",
      "lineup_adj"
     ],
     "debias": null,
@@ -324,15 +325,15 @@
      "rest": 0
     },
     "away": {
-     "b2b": false,
-     "three_in_four": false,
+     "b2b": true,
+     "three_in_four": true,
      "tz": 0,
      "heavy_min": 0,
-     "rest": 2
+     "rest": 0
     }
    },
    "sit": 0,
-   "note": "MIN: 직전 OKC@MIN 12/25(미국) · DEN: 직전 IND@DEN 12/27(미국)",
+   "note": "MIN: 직전 MIN@GSW 12/27(미국) · DEN: 직전 IND@DEN 12/27(미국)",
    "unc": {
     "team": "MIN",
     "p": 0.5,
@@ -362,15 +363,15 @@
    "against": [],
    "adj": {
     "MIN": {
-     "off": -1.18,
-     "de": 0.27,
+     "off": -1.15,
+     "de": 0.26,
      "tov": 0.0,
      "why": [
-      "Anthony Edwards 결장(출전시간 비중 14%, 반영 3%, DPM +3.6 · 공격 +4.1) → 공격 -0.7 · 수비 +0.0 (마진 -0.7·토탈 -0.6/100포세션)",
-      "Terrence Shannon Jr. 결장(출전시간 비중 10%, 반영 8%, DPM -1.8 · 공격 -0.4) → 공격 -0.2 · 수비 -0.1 (마진 -0.1·토탈 -0.2/100포세션)",
+      "Anthony Edwards 결장(출전시간 비중 14%, 반영 2%, DPM +3.6 · 공격 +4.1) → 공격 -0.7 · 수비 +0.0 (마진 -0.7·토탈 -0.6/100포세션)",
+      "Terrence Shannon Jr. 결장(출전시간 비중 10%, 반영 7%, DPM -1.8 · 공격 -0.4) → 공격 -0.1 · 수비 -0.1 (마진 -0.1·토탈 -0.2/100포세션)",
       "Donte DiVincenzo 결장(출전시간 비중 10%, 반영 1%, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 -0.0/100포세션)",
-      "Bones Hyland 결장(출전시간 비중 8%, 반영 7%, DPM -0.1 · 공격 +0.0) → 공격 -0.5 · 수비 +0.1 (마진 -0.6·토탈 -0.4/100포세션)",
-      "Joan Beringer 결장(출전시간 비중 7%, 반영 6%, DPM +0.3 · 공격 -0.2) → 공격 -0.4 · 수비 +0.2 (마진 -0.7·토탈 -0.2/100포세션)",
+      "Bones Hyland 결장(출전시간 비중 8%, 반영 7%, DPM -0.1 · 공격 +0.0) → 공격 -0.5 · 수비 +0.1 (마진 -0.6·토탈 -0.3/100포세션)",
+      "Joan Beringer 결장(출전시간 비중 7%, 반영 6%, DPM +0.3 · 공격 -0.2) → 공격 -0.4 · 수비 +0.2 (마진 -0.6·토탈 -0.2/100포세션)",
       "Jaylen Clark 결장(출전시간 비중 6%, 반영 3%, DPM -0.2 · 공격 -0.8) → 공격 -0.2 · 수비 +0.1 (마진 -0.3·토탈 -0.0/100포세션)"
      ],
      "src": "dpm"
@@ -391,28 +392,29 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.486,
-    "margin_mean": -0.45,
-    "total_mean": 234.94,
-    "home_pts": 117.25,
-    "away_pts": 117.7,
+    "home_win": 0.5887,
+    "margin_mean": 3.68,
+    "total_mean": 233.42,
+    "home_pts": 118.55,
+    "away_pts": 114.87,
     "pace": 102.56,
     "pace_bias": -1.13,
     "sd_f": 1.021,
-    "ppp_home": 1.12,
-    "ppp_away": 1.1312,
+    "ppp_home": 1.1444,
+    "ppp_away": 1.084,
     "q_totals": [
-     57.97,
-     59.22,
-     59.03,
-     57.55
+     57.64,
+     58.8,
+     58.71,
+     57.18
     ],
     "fatigue": {
      "home": 1.5,
-     "away": 0.0
+     "away": 1.5
     },
     "tags": [
      "home_b2b",
+     "away_b2b",
      "unc_player",
      "lineup_adj"
     ],

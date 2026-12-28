@@ -199,3 +199,33 @@ def remain(g, A, F):
             B = [v for v in V if v[1]["min"] >= max(22, m + 5)]; W = [v for v in V if star not in F.played(v[0], t)]; tm, ta = sum(p["tpm"] for _, p in V), sum(p["tpa"] for _, p in V)
             f = lambda lab, U: f" | {lab} {len(U)}번 {a(U,'min'):.0f}분 {a(U,'pts'):.1f}점 {a(U,'ast'):.1f}어시" if U else ""
             print(f"   {ko[n]}: 시즌 {m:.0f}분 {a(V,'pts'):.1f}점 {a(V,'ast'):.1f}어시 스틸+블록 {a(V,'stl')+a(V,'blk'):.1f} 3점 {tm}/{ta}{f'({100*tm/ta:.0f}%)' if ta else ''} | 최근5 {a(V[-5:],'min'):.0f}분 {a(V[-5:],'pts'):.1f}점{f('평소보다 많이 뛴 날', B)}{f(ko[star]+' 없던 날', W) if W and len(W) < len(V) else ''}")
+def shape(g, A, F, lu=None):
+    """[21 라인업 성격] 오늘 선발 다섯의 실제 유형과 조합. 번호가 아니라 그 선수가 무슨 일을 하는지, 투빅·스몰·쓰리가드인지, 누가 대신 들어왔는지."""
+    print("\n=== [21 라인업 성격] 번호는 이름표일 뿐이다. 실제로 공을 푸는 선수, 골밑을 지키는 선수가 누구인지, 큰 선수가 둘인지(투빅) 하나도 없는지(스몰) 가드가 셋인지, 누가 빠져 누가 들어왔고 조합이 어떻게 달라졌는지 본다. 분석의 한 요소이지 이것으로 픽을 정하지 않는다. eye.shape 에 적는다")
+    for s in "ha":
+        t, X = g[s]["k"], A[g[s]["k"]]; ko = {n: v[0] for n, v in (g[s].get("roster") or {}).items()}; en = {v: n for n, v in ko.items()}
+        for k_, v_ in json.load(open(f"{ROOT}/model/names_ko.json")).items():   # 로스터에 영어로만 있는 선수
+            if isinstance(v_, str) and any(p["n"] == k_ for d in X[-10:] for p in d["ps"][t]): en.setdefault(v_, k_); ko.setdefault(k_, v_)
+        N = [en.get(n.split("(")[0]) for n in (lu or {}).get(s) or []]
+        if len(N) != 5 or None in N: print(f"-- {g[s]['n']}: 선발 다섯을 eye.lineup 에 로스터 이름으로 적은 뒤 다시 돌린다 {(lu or {}).get(s)}"); continue
+        outs = {x["n"] for x in g[s]["inj"] if x["st"] == "결장"}; H = heights(t); R = []
+        if any(ko[n] in outs or n in outs for n in N): print(f"-- {g[s]['n']}: 선발 다섯 중 {', '.join(ko[n] for n in N if ko[n] in outs or n in outs)} 이(가) 결장 — 실제 나올 선수를 정해 eye.lineup 을 고친다(안 정해졌으면 안 정해졌다고 쓴다)")
+        for n in N:
+            V = [(d, p) for d in X for p in d["ps"][t] if p["n"] == n and p["played"] and p["min"] > 0]
+            a = lambda W, k: sum((p.get(k) or 0) for _, p in W) / max(1, len(W)); R.append((n, V, a, H.get(n) or 0, (V[-1][1].get("pos") if V else "") or ""))
+        hs = [r[3] for r in R if r[3]]; big = [r for r in R if r[3] >= 208 or r[4] == "C"]; gd = [r for r in R if "G" in r[4]]; ban = [r for r in R if r[1] and r[2](r[1], "tpa") >= 2.5 and sum(p["tpm"] for _, p in r[1]) / max(1, sum(p["tpa"] for _, p in r[1])) >= .33]
+        kind = " · ".join(x for x in (f"큰 선수 {len(big)}명({'투빅 후보' if len(big) >= 2 else '센터 하나' if big else '스몰라인업 후보'})", f"가드 {len(gd)}명({'쓰리가드 후보' if len(gd) >= 3 else '보통' if len(gd) == 2 else '가드가 적음'})", f"바깥을 열어 주는 선수 {len(ban)}명({', '.join(ko[r[0]] for r in ban)})") if x)
+        print(f"-- {g[s]['n']} 평균 키 {sum(hs)/max(1,len(hs)):.0f}cm | {kind}")
+        for n, V, a, h, pos in R:
+            if not V: print(f"   {ko[n]} 기록 없음"); continue
+            st5 = sum(bool(p.get("starter")) for _, p in V); L5 = V[-5:]
+            print(f"   {ko[n]} {pos} {h or '?'}cm 선발 {st5}/{len(V)}경기{' ← 원래 벤치에서 나오던 선수' if st5 < len(V)/2 else ''}: 시즌 {a(V,'min'):.0f}분 {a(V,'pts'):.1f}점 {a(V,'ast'):.1f}어시 {a(V,'reb'):.1f}리바(공리 {a(V,'oreb'):.1f}) 블록 {a(V,'blk'):.1f} 3점시도 {a(V,'tpa'):.1f} → 최근5 {a(L5,'min'):.0f}분 {a(L5,'pts'):.1f}점 {a(L5,'ast'):.1f}어시 {a(L5,'reb'):.1f}리바 3점 {sum(p['tpm'] for _,p in L5)}/{sum(p['tpa'] for _,p in L5)}")
+        top = lambda k, lab: (lambda r: f"{lab} {ko[r[0]]}({r[2](r[1], k):.1f})")(max((r for r in R if r[1]), key=lambda r: r[2](r[1], k)))
+        print("   실제 역할: " + ", ".join((top("ast", "공을 푸는 쪽"), top("pts", "가장 많이 넣는 쪽"), top("reb", "리바운드"), top("blk", "림 보호"))))
+        five = lambda d: {p["n"] for p in d["ps"][t] if p.get("starter")}; same = [d for d in X if five(d) == set(N)]
+        print(f"   이 다섯이 함께 선발인 경기 {len(same)}번 {F.wl(same, t) if same else '(처음 보는 조합)'}" + (": " + ", ".join(f"{d['date'][5:]} {F.opp(d, t)} {F.mg(d, t):+d}" for d in same[-12:]) if same else ""))
+        four = [d for d in X if len(five(d) & set(N)) == 4]
+        if not same and four: print(f"   넷이 같은 경기 {len(four)}번 {F.wl(four, t)}: " + ", ".join(f"{d['date'][5:]} {F.opp(d, t)} {F.mg(d, t):+d}({'·'.join(ko.get(n, n) for n in five(d) - set(N))} 대신 {'·'.join(ko[n] for n in set(N) - five(d))})" for d in four[-5:]))
+        from collections import Counter
+        C = Counter(frozenset(five(d)) for d in X[-15:]).most_common(1)[0]
+        print(f"   최근 15경기에서 가장 자주 나온 선발({C[1]}번): {', '.join(ko.get(n, n) + ('(오늘 결장)' if ko.get(n, n) in outs else '') for n in C[0])}")

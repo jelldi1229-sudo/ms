@@ -112,6 +112,12 @@ if D >= "2026-12-29":   # 원문 12: 1~5번 매치업을 매 경기 전체로 �
         z = e.get("slots") or {}; body = " ".join((GM.get(i) or [""])[:-3])
         no = [k for k in "12345" if (z.get(k) or {}).get("edge") not in ("h", "a", "=") or len((z.get(k) or {}).get("why") or "") < 15]
         if no or len(z.get("all") or "") < 40 or z.get("ml") not in ("h", "a", "=") or z.get("ah") not in ("h", "a", "=") or z.get("ou") not in ("o", "u", "="): bad.append(f"{i}: 1~5번 비교(eye.slots)가 덜 됨 {no} — flow.py [18]을 읽고 다섯 자리와 전체(all, ml, ah, ou)를 적는다(지침 원문 12)"); continue
+        sh = e.get("shape") or {}   # 원문 13: 번호가 아니라 실제 유형과 조합
+        no = [g[t]["n"] for t in "ha" if len(sh.get(t) or "") < 40]
+        if no: bad.append(f"{i}: {'·'.join(no)} 라인업 성격(eye.shape)이 없음 — flow.py [21]을 읽고 투빅·스몰·쓰리가드인지, 번호와 다른 유형, 대신 들어온 선수, 함께 나온 결과를 적는다(지침 원문 13)")
+        for t in "ha":
+            o5 = [n for n in (e.get("lineup") or {}).get(t) or [] if {x["n"]: x["st"] for x in g[t]["inj"]}.get(n.split("(")[0]) == "결장"]
+            if o5 and e.get("fixed"): bad.append(f"{i}: 확정 픽인데 선발에 결장 선수 {o5}")
         nm12 = {v[0].split()[-1] for t in "ha" for v in (g[t].get("roster") or {}).values()}   # 번호만 세지 않고 그 자리 선수 이름이 뒤따라야 한다
         miss = [k for k in "12345" if not any(any(n in body[m.end():m.end() + 90] for n in nm12) for m in re.finditer(rf"(?<!\d){k}번(?! ?(?:중|모두|연속|째))", body))]
         if miss: bad.append(f"{i}: 글에 {'·'.join(miss)}번 자리에서 누가 누구를 만나 어떤지 이야기가 없음(지침 원문 12)")

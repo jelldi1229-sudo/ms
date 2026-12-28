@@ -175,6 +175,21 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
         bk = e.get("breaker") or {}   # 원문 23: 픽을 뒤집을 만한 반대 기록을 확인했는가
         if len(bk.get("rec") or "") < 12 or bk.get("now") not in ("같음", "다름", "일부") or bk.get("verdict") not in ("바꿈", "약하게", "유지") or len(bk.get("why") or "") < 40: bad.append(f"{i}: 픽을 뒤집을 만한 반대 기록 확인(eye.breaker)이 없음 — 가장 센 것 하나와 누가 뛴 기록인지, 판단을 적는다(지침 원문 23)")
         elif bk["verdict"] == "바꿈" and not e.get("prev"): bad.append(f"{i}: 반대 기록 때문에 바꾼다고 적었는데 바꾼 픽(prev)이 없음(지침 원문 23)")
+        od = e.get("order") or []   # 원문 24: 영향이 큰 순서로 놓았는가
+        if not 3 <= len(od) <= 5 or any(z.get("side") not in ("h", "a") or not z.get("k") or len(z.get("why") or "") < 15 for z in od): bad.append(f"{i}: 승패 요소를 영향이 큰 순서로 안 적음(eye.order 3~5개, k·side·why) — flow.py [26] (지침 원문 24)")
+        else:
+            try:
+                sys.path.insert(0, f"{ROOT}/pipeline"); import detail as DT24, flow as FW24
+                if "G24" not in globals(): G24 = FW24.load(D); A24 = {t: [d for d in G24 if t in d["teams"]] for t in {t for d in G24 for t in d["teams"]}}
+                V24 = sorted(DT24.order_calc(g, A24, D).items(), key=lambda x: -abs(x[1])); K24 = {z["k"]: z["side"] for z in od[:3]}
+                for k24, v24 in V24[:2]:
+                    if abs(v24) >= 1 and K24.get(k24) != ("h" if v24 > 0 else "a"): bad.append(f"{i}: 영향이 큰 '{k24}'({'홈' if v24 > 0 else '원정'} 쪽 {abs(v24)}점)이 eye.order 앞 세 칸에 없거나 방향이 다름(지침 원문 24)")
+                if od[0]["side"] != (e.get("ml") or {}).get("side") and len(e.get("over") or "") < 30: bad.append(f"{i}: 가장 큰 요소가 일반승 픽과 반대인데 그걸 넘는 이유(eye.over)가 없음(지침 원문 24)")
+            except Exception as x24: ask.append(f"{i}: 영향 크기 계산을 못 함({x24}) — flow.py [26]으로 직접 확인")
+        for x24 in GM.get(i) or []:
+            if x24[:1] != "[": continue
+            for z24 in re.split(r"(?<=다\.)\s", x24):
+                if re.search(r"(3점|외곽|바깥 ?슛).{0,25}(터[지져질]|식[으어었는을]|뜨거[운우워])", z24) and not re.search("위험|경우|변수|조심|되돌|걷어|거품|않", z24): bad.append(f"{i}: {x24[:5]} 그날 3점이 터진다·식는다를 근거로 씀 — '{z24[:35]}…' 개수(시도 수와 외곽 수비)로 쓴다(지침 원문 24)")
         nt = e.get("notes")   # 원문 22: 흥미로운 기록을 핸디와 상대 쪽까지 한 쌍으로 썼는가
         if isinstance(nt, dict) and len(nt.get("none") or "") >= 20: pass
         elif not isinstance(nt, list) or not 1 <= len(nt) <= 3: bad.append(f"{i}: 흥미로운 기록(eye.notes)이 없거나 3개를 넘음 — flow.py [25]를 읽고 1~3개, 없으면 none 에 이유(지침 원문 22)")

@@ -398,3 +398,31 @@ def notes(g, A, F):
             if x["st"] != "결장" or not n or (x.get("pts") or 0) < 15: continue
             ids = {d["id"] for d in A[t] if not any(p["n"] == n and p["played"] and p["min"] > 0 for p in d["ps"][t])}
             out(f"{g[s]['n']} {x['n']} 없는 {'홈' if hm else '원정'}", t, lambda z: z[5] and z[5]["id"] in ids and (z[1] == t) == hm)
+OK_ = {"전력": .70, "새 결장": .12, "오래된 결장": .12, "최근 흐름": .19, "백투백": 1.9, "2점·골밑": 1.0, "공격 리바운드": 6.6}   # 두 시즌 2,152경기에서 잰 크기(12/29)
+def order_calc(g, A, day):
+    """승패 요소를 점수 차에 준 영향 크기로 잰다(홈팀 기준 +). 시즌 전력은 상대 수준을 반영한다."""
+    h, a = g["h"]["k"], g["a"]["k"]; D8 = dt.date.fromisoformat; op = lambda d, t: next(x for x in d["teams"] if x != t); mg = lambda d, t: 2 * d["score"][t] - sum(d["score"].values()); av = lambda L: sum(L) / len(L) if L else 0
+    raw = lambda d, t: mg(d, t) - (2.5 if d["home"] == t else -2.5); srs = {t: av([raw(d, t) for d in X]) for t, X in A.items()}; adj = lambda t, L: av([raw(d, t) + srs[op(d, t)] for d in L])
+    def absn(s, t):
+        L = A[t]; new = old = 0; en = {v[0]: n for n, v in (g[s].get("roster") or {}).items()}; o = {en.get(x["n"]) for x in g[s]["inj"] if x["st"] == "결장"} - {None}
+        for n in o:
+            v = [(i, p["min"], p["pts"]) for i, d in enumerate(L) for p in d["ps"][t] if p["n"] == n and p["played"] and p["min"] > 0]
+            if len(v) < 5 or v[-1][0] < len(L) - 25 or av([z[1] for z in v]) < 20: continue
+            if len(L) - 1 - v[-1][0] <= 2: new += av([z[2] for z in v])
+            else: old += av([z[2] for z in v]) * min(1, len(v) / len(L))
+        return new, old
+    (nh, oh), (na, oa) = absn("h", h), absn("a", a); b = {t: (D8(day) - D8(A[t][-1]["date"])).days == 1 for t in (h, a)}; po = lambda d: sum(d["ts"][t]["fga"] + .44 * d["ts"][t]["fta"] - d["ts"][t]["oreb"] + d["ts"][t]["tov"] for t in d["teams"]) / 2
+    p2 = lambda d, t: (d["ts"][t]["fgm"] - d["ts"][t]["tpm"]) / max(1, d["ts"][t]["fga"] - d["ts"][t]["tpa"]); pt = lambda d, t: 100 * (d["ts"][t].get("paint") or 0) / po(d); ob = lambda d, t: d["ts"][t]["oreb"] / max(1, d["ts"][t]["oreb"] + d["ts"][op(d, t)]["dreb"])
+    ex = lambda f, t, u: av([f(d, t) for d in A[t]]) + av([f(d, op(d, u)) for d in A[u]]); df = lambda f: ex(f, h, a) - ex(f, a, h)
+    V = {"전력": adj(h, A[h]) - adj(a, A[a]), "새 결장": na - nh, "오래된 결장": oa - oh, "최근 흐름": (adj(h, A[h][-10:]) - adj(h, A[h])) - (adj(a, A[a][-10:]) - adj(a, A[a])), "백투백": b[a] - b[h], "2점·골밑": 17.5 * df(p2) + .054 * df(pt), "공격 리바운드": df(ob)}
+    return {k: round(v * OK_[k], 1) for k, v in V.items()}
+def order(g, A, F, day):
+    """[26 영향이 큰 순서] 지침 원문 24. 지금 분석 위에 덧대는 저울이다."""
+    V = order_calc(g, A, day); h, a = g["h"], g["a"]
+    print("\n=== [26 영향이 큰 순서] 승패 요소를 점수 차에 준 영향 크기로 늘어놓은 것. 지금까지의 분석을 대신하지 않는다. 큰 것부터 쓰고, 부딪히면 큰 쪽을 더 크게 본다. 맞대결 전적·접전 기록·홈원정 강세는 영향이 거의 0이라 위 요소를 뒤집지 못한다. 이 숫자를 더해 핸디나 언오버를 고르지 않는다(시험에서 52%). eye.order 에 적는다")
+    for k, v in sorted(V.items(), key=lambda x: -abs(x[1])): print(f"  {k}: {h['n'] if v > 0 else a['n'] if v < 0 else '같음'} 쪽 {abs(v):.1f}점")
+    un = [x["n"] for s in "ha" for x in g[s]["inj"] if "불투명" in x["st"] and (x.get("pts") or 0) >= 8]
+    if un: print(f"  출전 불투명({', '.join(un)})은 넣지 않은 값이다. 쉰다고 보면 평균 득점 10점마다 1.2점쯤 상대 쪽으로 더 기운다")
+    L = lambda t, i: sum(d["ts"][t if i < 2 else F.opp(d, t)][("tpa", "tpm")[i % 2]] for d in A[t]) / len(A[t]); lg = [sum(L(t, i) for t in A) / len(A) for i in range(2)]; rk = lambda t, i: 1 + sum(L(x, i) > L(t, i) for x in A)
+    print("  3점은 개수로 본다(매치업에서 3개 넘게 앞서면 71%가 실제로 더 넣었다). 그날 성공률이 터진다·식는다는 근거로 쓰지 않는다. 개수에서 앞서도 핸디는 49%였다")
+    for t, u in ((h, a), (a, h)): print(f"   {t['n']}: 시도 {L(t['k'], 0):.0f}개(많은 순 {rk(t['k'], 0)}위), 상대 {u['n']}은 {L(u['k'], 2):.0f}개를 내줌(많이 내주는 순 {rk(u['k'], 2)}위) → 예상 시도 {L(t['k'], 0) + L(u['k'], 2) - lg[0]:.0f}개, 성공 {L(t['k'], 1) + L(u['k'], 3) - lg[1]:.1f}개")

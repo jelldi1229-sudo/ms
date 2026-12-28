@@ -201,7 +201,7 @@ def remain(g, A, F):
             print(f"   {ko[n]}: 시즌 {m:.0f}분 {a(V,'pts'):.1f}점 {a(V,'ast'):.1f}어시 스틸+블록 {a(V,'stl')+a(V,'blk'):.1f} 3점 {tm}/{ta}{f'({100*tm/ta:.0f}%)' if ta else ''} | 최근5 {a(V[-5:],'min'):.0f}분 {a(V[-5:],'pts'):.1f}점{f('평소보다 많이 뛴 날', B)}{f(ko[star]+' 없던 날', W) if W and len(W) < len(V) else ''}")
 def shape(g, A, F, lu=None):
     """[21 라인업 성격] 오늘 선발 다섯의 실제 유형과 조합. 번호가 아니라 그 선수가 무슨 일을 하는지, 투빅·스몰·쓰리가드인지, 누가 대신 들어왔는지."""
-    print("\n=== [21 라인업 성격] 번호는 이름표일 뿐이다. 실제로 공을 푸는 선수, 골밑을 지키는 선수가 누구인지, 큰 선수가 둘인지(투빅) 하나도 없는지(스몰) 가드가 셋인지, 누가 빠져 누가 들어왔고 조합이 어떻게 달라졌는지 본다. 분석의 한 요소이지 이것으로 픽을 정하지 않는다. eye.shape 에 적는다")
+    print("\n=== [21 라인업 성격] 번호는 이름표일 뿐이다. 실제로 공을 푸는 선수, 골밑을 지키는 선수가 누구인지, 큰 선수가 둘인지(투빅) 하나도 없는지(스몰) 가드가 셋인지, 누가 빠져 누가 들어왔고 조합이 어떻게 달라졌는지 본다. 조합은 참고 정도다(지침 원문 14). 성적이 좋아도 나빠도 그날 상대의 상태부터 본다. 이것으로 픽이나 확신을 바꾸지 않는다. eye.shape 에 적는다")
     for s in "ha":
         t, X = g[s]["k"], A[g[s]["k"]]; ko = {n: v[0] for n, v in (g[s].get("roster") or {}).items()}; en = {v: n for n, v in ko.items()}
         for k_, v_ in json.load(open(f"{ROOT}/model/names_ko.json")).items():   # 로스터에 영어로만 있는 선수
@@ -224,6 +224,22 @@ def shape(g, A, F, lu=None):
         print("   실제 역할: " + ", ".join((top("ast", "공을 푸는 쪽"), top("pts", "가장 많이 넣는 쪽"), top("reb", "리바운드"), top("blk", "림 보호"))))
         five = lambda d: {p["n"] for p in d["ps"][t] if p.get("starter")}; same = [d for d in X if five(d) == set(N)]
         print(f"   이 다섯이 함께 선발인 경기 {len(same)}번 {F.wl(same, t) if same else '(처음 보는 조합)'}" + (": " + ", ".join(f"{d['date'][5:]} {F.opp(d, t)} {F.mg(d, t):+d}" for d in same[-12:]) if same else ""))
+        def ctx(d):   # 그 결과가 나온 날 상대와 우리 상태. 조합이 좋아서인지 상대가 나빠서인지 가린다
+            o = F.opp(d, t); Y = A[o]; prev = [e for e in Y if e["date"] < d["date"]]; mine = [e for e in X if e["date"] < d["date"]]
+            rest = lambda W: (dt.date.fromisoformat(d["date"]) - dt.date.fromisoformat(W[-1]["date"])).days - 1 if W else 9
+            b2b = lambda W, u: ("백투백" + ("(원정→원정)" if W[-1]["home"] != u and d["home"] != u else "(홈→원정)" if d["home"] != u else "")) if rest(W) == 0 else f"{min(rest(W), 9)}일 쉼"
+            S = {}
+            for e in Y:
+                for p in e["ps"][o]:
+                    if p["played"] and p["min"] > 0: S.setdefault(p["n"], []).append((e["date"], p["pts"]))
+            pl = F.played(d, o); miss = [(n.split()[-1], sum(x for _, x in v) / len(v)) for n, v in S.items() if n not in pl and len(v) >= 5 and v[0][0] < d["date"] and sum(x for _, x in v) / len(v) >= 12]
+            W = [F.mg(e, o) > 0 for e in Y]; u, w = d["ts"][t], d["ts"][o]
+            sp = lambda q, z: sum(e["ts"][q]["tpm"] for e in A[q]) / max(1, sum(e["ts"][q]["tpa"] for e in A[q]))
+            luck = 3 * ((u["tpm"] - sp(t, 0) * u["tpa"]) - (w["tpm"] - sp(o, 0) * w["tpa"]))
+            return f"{d['date'][5:]} {'홈' if d['home'] == t else '원정'} {o}({sum(W)}-{len(W) - sum(W)}) {F.mg(d, t):+d}점 | 상대 {b2b(prev, o)}, 우리 {b2b(mine, t)} | 상대 결장 {', '.join(f'{n} {v:.0f}점' for n, v in sorted(miss, key=lambda z: -z[1])) or '없음'} | 두 팀 3점을 시즌만큼 넣었다면 {F.mg(d, t) - luck:+.0f}점"
+        if same:
+            print("   ↓ 그 결과가 나온 날의 상태(상대가 약했나, 백투백이었나, 주축이 빠졌나, 3점이 유난했나). 오늘과 닮은 날만 근거로 쓴다")
+            for d in same[-12:]: print("     " + ctx(d))
         four = [d for d in X if len(five(d) & set(N)) == 4]
         if not same and four: print(f"   넷이 같은 경기 {len(four)}번 {F.wl(four, t)}: " + ", ".join(f"{d['date'][5:]} {F.opp(d, t)} {F.mg(d, t):+d}({'·'.join(ko.get(n, n) for n in five(d) - set(N))} 대신 {'·'.join(ko[n] for n in set(N) - five(d))})" for d in four[-5:]))
         from collections import Counter

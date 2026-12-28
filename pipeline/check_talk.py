@@ -118,6 +118,10 @@ if D >= "2026-12-29":   # 원문 12: 1~5번 매치업을 매 경기 전체로 �
         for t in "ha":
             o5 = [n for n in (e.get("lineup") or {}).get(t) or [] if {x["n"]: x["st"] for x in g[t]["inj"]}.get(n.split("(")[0]) == "결장"]
             if o5 and e.get("fixed"): bad.append(f"{i}: 확정 픽인데 선발에 결장 선수 {o5}")
+        for q in (GM.get(i) or [])[:-3]:   # 원문 14: 조합 성적은 그날 상대 상태를 가린 뒤 참고만
+            if re.search(r"(?:다섯|조합)[^.]*(?:\d+승|\d+패|모두 (?:이겼|졌)|차로 (?:이겼|졌))", q) and not re.search(r"백투백|빠진|빠져|없었|없던|결장|하위권|5할|약한 상대|강한 상대|3점이 유난", q): bad.append(f"{i}: 조합 성적을 쓰면서 그날 상대 상태를 안 밝힘(지침 원문 14) — {q[:40]}")
+        for q in (GM.get(i) or [])[-3:]:
+            if re.search(r"조합|선발 다섯|다섯이 함께", q): bad.append(f"{i}: 픽 문단에 조합을 근거로 씀 — 조합은 참고 정도라 앞 문단에서만 짚는다(지침 원문 14) — {q[:30]}")
         nm12 = {v[0].split()[-1] for t in "ha" for v in (g[t].get("roster") or {}).values()}   # 번호만 세지 않고 그 자리 선수 이름이 뒤따라야 한다
         miss = [k for k in "12345" if not any(any(n in body[m.end():m.end() + 90] for n in nm12) for m in re.finditer(rf"(?<!\d){k}번(?! ?(?:중|모두|연속|째))", body))]
         if miss: bad.append(f"{i}: 글에 {'·'.join(miss)}번 자리에서 누가 누구를 만나 어떤지 이야기가 없음(지침 원문 12)")

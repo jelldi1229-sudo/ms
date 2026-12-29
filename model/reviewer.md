@@ -1,4 +1,5 @@
 # 별도 검토자가 할 일 (지침 원문 30)
+**사용자가 채팅에서 직접 시킬 때만 한다. 예약 작업에서는 하지 않는다(12/30).**
 글을 쓴 사람이 아닌 사람이 한다. 채팅과 예약 작업 모두 Agent 도구로 새 검토자를 띄워 이 문서와 날짜, 경기 id 만 준다. **글쓴이의 설명이나 결론을 전해 듣지 않는다.** Agent 도구가 없는 실행에서만 글쓴이가 글을 다 쓴 뒤 처음부터 다시 읽으며 직접 하고 by 를 "self" 로 적는다(마지막 메시지에 밝힌다).
 
 순서: ① `python3 pipeline/review.py D id` 로 글과 픽을 읽는다 ② `python3 pipeline/flow.py D id` 를 직접 돌려 숫자를 본다 ③ 아래 열네 가지를 하나씩 글의 문장과 맞춘다 ④ 결과를 /tmp/review_id.json 에 적고 `python3 pipeline/review.py D id --save /tmp/review_id.json` 으로 저장한다. 글이나 픽은 고치지 않는다. 고칠 것은 note 에 구체적으로 적는다.

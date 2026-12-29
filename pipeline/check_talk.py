@@ -1,7 +1,7 @@
 """총평 올리기 전 자체 점검: python3 pipeline/check_talk.py YYYY-MM-DD
 [오류]가 하나라도 있으면 올리지 않는다. [확인]은 하나씩 사실표(factsheet.py)와 대조해 문장에 이유가 있는지 본 뒤에만 넘긴다."""
 import json, os, re, subprocess, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import recheck as RC, review as RV, form as FM
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import recheck as RC, form as FM
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = sys.argv[1]
 S = json.load(open(f"{ROOT}/site/data/{D}.json")); M = json.load(open(f"{ROOT}/model/talk_manual.json")).get(D) or {}
 GM, EY = M.get("games") or {}, M.get("eye") or {}; bad, ask = [], []
@@ -164,9 +164,6 @@ if D >= "2026-12-29":   # 원문 12: 1~5번 매치업을 매 경기 전체로 �
                 if re.search(r"databallr|데이터발러|함께 뛴 시간", xx30): bad.append(f"{i}: 지침 어김 — {tg30} 이유에 조합 성적(데이터발러)을 씀. 참고로만 앞 문단에 쓴다(원문 14·30)")
                 hh30 = re.search(r"힘줄 (?:승부|경기)|비중을 크게|방향만|신경 ?쓰(?:이|입)", xx30)
                 if hh30: bad.append(f"{i}: 지침 어김 — {tg30} 에 자신 없는 말('{hh30[0]}'). 이유와 조건으로 쓰거나 픽을 다시 본다(원문 30)")
-            vv30 = RV.problem(RV.load(D), i, P30, e)
-            if vv30: bad.append(f"{i}: 지침 어김 — {vv30}. model/reviewer.md 대로 별도 검토자를 띄운다(원문 30)")
-            elif RV.load(D)[i].get("by") != "별도": ask.append(f"{i}: 글쓴이가 스스로 검토함 — 마지막 메시지에 밝힌다")
         if D >= "2026-12-30" and "날개" in " ".join(GM.get(i) or []): bad.append(f"{i}: '날개' 대신 '윙 자원'이라고 쓴다(사용자 요청 12/30)")
         du = e.get("duel") or {}   # 원문 29: 구간별 선수와 4·5번 짝 비교
         if du or D >= "2026-12-31":

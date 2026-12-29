@@ -31,9 +31,9 @@ def ceiling(key, tot):
     """12/28부터 받을 수 있는 최대 급 (지침 10-1-2). (급 번호 또는 None, 이유)"""
     i, k = key.split("|"); e = EY[i]
     if JUDGE:
-        h = ((((M.get("combo") or {}).get("tiers") or {}).get(key) or {}).get("judge") or {}).get("hold"); cap = 3 if k == "ou" or e["ml"]["side"] != e["ah"]["side"] else 1
+        h = ((((M.get("combo") or {}).get("tiers") or {}).get(key) or {}).get("judge") or {}).get("hold"); cap = 3 if k == "ou" or (k == "ah" and e["ml"]["side"] != e["ah"]["side"]) else 1   # 일반승은 상대 플핸을 골랐어도 막지 않는다(지침 10-1-4)
         if h not in HOLD: return cap, "매치업 판단(judge)으로 정한다"
-        return max(cap, HOLD[h]), f"상대의 답이 '{h}'" + (" (언오버, 승과 핸디가 다른 팀이면 추가주력급까지)" if cap == 3 else "")
+        return max(cap, HOLD[h]), f"상대의 답이 '{h}'" + (" (언오버, 승과 다른 팀을 고른 핸디는 추가주력급까지)" if cap == 3 else "")
     if k == "ou": return 3, "언오버는 추가주력급까지"
     if e["ml"]["side"] != e["ah"]["side"]: return 3, "승과 핸디를 다른 팀으로 고름 — 추가주력급까지"
     a = ((S[i]["m"].get("pick") or {}).get("ah")) or {}; good = (a.get("sel") or {}).get("good") or []
@@ -77,7 +77,7 @@ def facts0(key, wait=None):
         if rec(me) < .6: fl.append(f"내 팀 승률이 6할 아래({rec(me):.3f})")
         if rec(op) > .4: fl.append(f"상대 승률이 4할 위({rec(op):.3f})")
         a = e["ah"]; opp = "a" if s == "h" else "h"
-        if k == "ml" and a["side"] == opp and ((a["hv"] if opp == "h" else -a["hv"]) > 0): fl.append("같은 경기에서 상대 플핸을 골랐음")
+        if not JUDGE and k == "ml" and a["side"] == opp and ((a["hv"] if opp == "h" else -a["hv"]) > 0): fl.append("같은 경기에서 상대 플핸을 골랐음")
         if k == "ah":
             v = [mar(d, me) + hv > 0 for d in same(g, s, sup)[-6:]]
             if len(v) < 3 or sum(v) * 2 < len(v): fl.append(f"지금 멤버로 이만큼 벌린 경기가 적음({sum(v)}/{len(v)})")
@@ -176,6 +176,11 @@ if __name__ == "__main__":
                     if len(j.get(f) or "") < m: bad.append(f"{lb}: judge.{f}({nm})이 비었거나 너무 짧음")
                 rc = re.search(r"\d+번 중 \d+번|\d+승 ?\d+패|라인|배당|핸디를? ?\d|승률|적중", f"{j.get('win')} {j.get('how')}")
                 if rc: bad.append(f"{lb}: judge 에 기록·라인('{rc.group(0)}')을 이유로 적음 — 누가 누구를 어떻게 이기는지로 쓴다")
+            rf = next((m.group(0) for z in F for m in [re.search(r"\d+번 중 \d+번|\d+승 ?\d+패|핸디를? ?\S{1,3} ?번|승률|적중", z.get("t") or "")] if m), None)
+            if rf: bad.append(f"{lb}: 근거(for)에 전적('{rf}')을 적음 — 누가 있을 때·없을 때 몇 승 몇 패는 급의 이유가 아니다. 매치업과 흐름으로 쓴다(지침 10-1-4)")
+            if k == "ml":   # 역배승에 급이 있으면 플핸도 최소 같은 급
+                a = EY[i]["ah"]; plus = (a["hv"] if a["side"] == "h" else -a["hv"]) > 0
+                if plus and a["side"] == EY[i]["ml"]["side"] and not ((T.get(f"{i}|ah") or {}).get("t") or 9) <= x["t"]: bad.append(f"{lb}: 역배승에 급이 있는데 같은 팀 플핸의 급이 없거나 더 낮음(지침 10-1-4)")
             if x["t"] == 1 and x.get("seen"): bad.append(f"{lb}: 지는 그림이 최근 실제로 나온 픽은 승부급을 주지 않는다")
         tot = len(fl) + (1 if x.get("seen") else 0)
         if NEW:
@@ -204,12 +209,13 @@ if __name__ == "__main__":
             m = prod(O[k] for k in L)
             if m < MINODD - 1e-9 or (len(L) == 3 and m <= MINODD): bad.append(f"{b['n']}: {len(L)}폴 배당 {m:.2f} — 최소 {MINODD:g}배. 급 있는 픽으로 바꾸거나 세 번째 폴을 더한다")
         if not any(k.endswith("|ml") for k in L): bad.append(f"{b['n']}: 일반승이 하나도 없음")
+        if b.get("keep"): ask.append(f"{b['n']}: 사용자가 채팅에서 그대로 두라고 한 조합({b['keep']})")   # keep: 사용자가 직접 말했을 때만 쓴다
         if len(b.get("why") or "") < 20: bad.append(f"{b['n']}: 이 조합을 고른 이유가 없음")
     if len(BX) == 2 and set(BX[0]["main"]) & set(BX[1]["main"]): bad.append("두 박스 메인에 같은 픽")
     if BX and D >= "2026-12-30":   # 3배는 멈추는 선이 아니다: 급 있는 픽이 남았는데 세 번째 폴이나 두 번째 박스를 안 만들었는가
         used = {x.split("|")[0] for b in BX for x in b["main"] + ([b["sub"]] if b.get("sub") else [])}; left = [x for x in T if x.split("|")[0] not in used and not T[x].get("wait") and not started(x.split("|")[0])]
         for b in BX:
-            if not b.get("sub") and left and not any(started(x.split("|")[0]) for x in b["main"]): bad.append(f"{b['n']}: 급 있는 픽 {', '.join(left)} 이(가) 남았는데 두 폴에서 멈춤 — 세 번째 폴로 넣는다(지침 10-3 '3배는 멈추는 선이 아니다')")
+            if not b.get("sub") and not b.get("keep") and left and not any(started(x.split("|")[0]) for x in b["main"]): bad.append(f"{b['n']}: 급 있는 픽 {', '.join(left)} 이(가) 남았는데 두 폴에서 멈춤 — 세 번째 폴로 넣는다(지침 10-3 '3배는 멈추는 선이 아니다')")
         if len(BX) == 1 and len({x.split("|")[0] for x in T if not T[x].get("wait") and not started(x.split("|")[0])}) >= 4: ask.append("급 있는 픽이 네 경기 이상 — 두 번째 박스를 만들 수 있는지 본다(지침 10-3)")
     if not BX and D >= "2026-12-26":   # 주력급이 없어도 추가주력급끼리 묶는다(사용자 요청)
         R = [k for k, x in T.items() if not x.get("wait") and not started(k.split("|")[0])]

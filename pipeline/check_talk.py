@@ -1,7 +1,7 @@
 """총평 올리기 전 자체 점검: python3 pipeline/check_talk.py YYYY-MM-DD
 [오류]가 하나라도 있으면 올리지 않는다. [확인]은 하나씩 사실표(factsheet.py)와 대조해 문장에 이유가 있는지 본 뒤에만 넘긴다."""
 import json, os, re, subprocess, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import recheck as RC
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import recheck as RC, review as RV, form as FM
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = sys.argv[1]
 S = json.load(open(f"{ROOT}/site/data/{D}.json")); M = json.load(open(f"{ROOT}/model/talk_manual.json")).get(D) or {}
 GM, EY = M.get("games") or {}, M.get("eye") or {}; bad, ask = [], []
@@ -54,7 +54,7 @@ for g in S["nba"]:
             if x.get("rot") and "불투명" in x["st"] and e.get("fixed"): Q(f"확정 픽인데 {x['n']} 출전 불투명")
     for para in (ml, ah, ou):
         for m in re.findall(r"[^.]*?(?:\d+승 (?:무패|\d+패)|\d+전 전[승패]|\d+번 중 \d+번|\d+경기 중 \d+)[^.]*\.", para): Q(f"{para[:5]} 기록 근거 — 상대·일정·멤버가 오늘과 닮았나: {m.strip()[:90]}")
-        if not re.search(r"조심할 점|위험|변수|불안 요소|부담|걸리는", para): Q(f"{para[:5]} 조심할 점이 없음")
+        if not re.search(r"조심할 점|위험|변수|불안 요소|부담|걸리는|다면|만큼만", para): Q(f"{para[:5]} 조심할 점이 없음")
 if D >= "2026-12-26":   # 예상 선발을 실제로 보고 적었는가(지침 9장 0). 이미 시작한 경기는 보지 않는다
     from datetime import datetime, timezone, timedelta
     KST = timezone(timedelta(hours=9)); NOW = datetime.now(KST)
@@ -127,6 +127,47 @@ if D >= "2026-12-29":   # 원문 12: 1~5번 매치업을 매 경기 전체로 �
             if mh.get(t) not in five5: bad.append(f"{i}: {g[t]['n']} 메인 핸들러(eye.shape.main.{t})를 오늘 선발에서 적는다(지침 원문 15) {five5}")
             elif five5.index(mh[t]) > 2: ask.append(f"{i}: {g[t]['n']} 메인 핸들러를 {five5.index(mh[t])+1}번 {mh[t]} 로 적음 — 정말 공을 몰고 시작하는 선수인가, 옆에서 풀어 주는 선수인가. 뉴스로 확인했는가")
         if len(sh.get("so") or "") < 50: bad.append(f"{i}: 라인업의 특징이 이 경기에서 무엇을 바꾸는지(eye.shape.so)가 없음 — 그 번호에 원래 어떤 선수가 들어갔나 → 얻고 잃는 것 → 상대가 어떻게 받나(지침 원문 15)")
+        if D >= "2026-12-31" or e.get("form"):   # 원문 30: 흐름은 컴퓨터가 계산하고 글과 대조한다
+            P30 = GM.get(i) or []; T30 = [x for x in P30 if x.startswith("[")]; fm = e.get("form") or []; R30 = {}
+            try:
+                import duel as DU30, flow as FW30
+                if "G24" not in globals(): G24 = FW30.load(D); A24 = {t: [d for d in G24 if t in d["teams"]] for t in {t for d in G24 for t in d["teams"]}}
+                for q30 in "ha":
+                    r30 = FM.read(g, q30, A24[g[q30]["k"]], FW30, DU30.names(g, q30, A24[g[q30]["k"]])); R30[g[q30]["n"]] = (q30, r30["team"], None)
+                    for ko30, v30 in r30["p"].items(): R30[ko30] = (q30, v30, v30.get("_raw"))
+            except Exception as x30: ask.append(f"{i}: 흐름 계산을 못 함({x30}) — flow.py [30]으로 직접 확인")
+            if len(fm) < 3 or len({f30.get("stat") for f30 in fm}) < 2 or all("3점" in (f30.get("stat") or "") for f30 in fm): bad.append(f"{i}: 지침 어김 — 흐름 읽기(eye.form)가 세 개 미만이거나 3점만 봄. flow.py [30]을 읽고 선수와 팀, 여러 스탯으로 적는다(원문 30)")
+            SH = r"직전|[두세네] ?경기|[두세네] ?번"; LO = r"열 ?경기|열다섯 ?경기|시즌"; sd30 = set()
+            for f30 in fm:
+                w30, st30 = f30.get("who") or "", f30.get("stat") or ""; rr30 = R30.get(w30)
+                if not R30: break
+                if not rr30 or st30 not in rr30[1]: bad.append(f"{i}: 지침 어김 — eye.form 의 '{w30} {st30}'은(는) 흐름표에 없음(원문 30)"); continue
+                v30, l30 = rr30[1][st30]; qq30 = f30.get("q") or ""; sd30.add(rr30[0])
+                if f30.get("flow") != l30: bad.append(f"{i}: 지침 어김 — {w30} {st30} 흐름은 '{l30}'인데 '{f30.get('flow')}'(이)라고 읽음(원문 30)")
+                if len(qq30) < 20 or not any(qq30 in x for x in P30): bad.append(f"{i}: 지침 어김 — {w30} {st30} 흐름을 말한 문장이 글에 없음(원문 30)"); continue
+                if not re.search(SH, qq30) or not re.search(LO, qq30): bad.append(f"{i}: 지침 어김 — {w30} {st30}: 짧은 구간(직전~4경기)과 긴 구간(10·15경기·시즌)을 같이 말하지 않음 — '{qq30[:35]}…'(원문 30)")
+                ok30 = [y30 for kk30, vv30 in rr30[1].items() if kk30 != "_raw" for y30 in vv30[0].values() if y30 is not None] + [y30 for yy30 in (rr30[2] or {}).values() for y30 in yy30]
+                for nn30, uu30 in re.findall(r"(\d+(?:\.\d+)?)(%|점|개)", re.sub(r"상대 3점|팀 3점|3점 성공률|의 3점", "", qq30)):
+                    if not any(abs(abs(y30) - float(nn30)) <= .6 for y30 in ok30): bad.append(f"{i}: 지침 어김 — {w30} {st30} 문장의 숫자 {nn30}{uu30} 이(가) 흐름표에 없음(원문 30)")
+                if f30.get("use") and l30 in ("반짝", "주춤", "꾸준"): bad.append(f"{i}: 지침 어김 — {w30} {st30} 은(는) '{l30}'이라 참고만 한다. use 를 비운다(원문 30)")
+                for mm30 in f30.get("use") or []:
+                    if not any(x.startswith({"ml": "[일반승]", "ah": "[핸디]", "ou": "[언오버]"}[mm30]) and w30.split()[-1] in x for x in T30): bad.append(f"{i}: 지침 어김 — {w30} 흐름을 {mm30} 근거라고 했는데 그 픽 문단에 없음(원문 30)")
+            if R30 and fm and sd30 != {"h", "a"}: bad.append(f"{i}: 지침 어김 — 흐름을 한 팀만 봄(원문 30)")
+            for ko30, rr30 in R30.items():   # 시즌 숫자만 대고 달라진 흐름을 안 말함
+                if rr30[2] is None or "3점" not in rr30[1] or rr30[1]["3점"][1] not in ("상승세", "하락세") or any(f30.get("who") == ko30 and f30.get("stat") == "3점" for f30 in fm): continue
+                for zz30 in re.split(r"(?<=다\.)\s", " ".join(P30)):
+                    mm30 = re.search(re.escape(ko30.split()[-1]) + r"[^.]{0,25}3점[^.%]{0,12}?(\d+)%", zz30)
+                    if mm30 and abs(float(mm30[1]) - rr30[1]["3점"][0][0]) <= .6 and not re.search(SH + r"|최근", zz30): bad.append(f"{i}: 지침 어김 — {ko30} 3점을 시즌 {mm30[1]}%로만 말함. 흐름은 '{rr30[1]['3점'][1]}'(원문 30)"); break
+            for tg30, mk30 in (("[일반승]", "ml"), ("[핸디]", "ah"), ("[언오버]", "ou")):
+                xx30 = next((x for x in T30 if x.startswith(tg30)), ""); cc30 = (e.get("if") or {}).get(mk30) or ""
+                if len(cc30) < 12 or cc30 not in xx30 or not re.search(r"면|만큼만", cc30): bad.append(f"{i}: 지침 어김 — {tg30} 에 '이것만 되면 이 픽이다'라는 조건 문장(eye.if.{mk30})이 없음(원문 30)")
+                if re.search(r"databallr|데이터발러|함께 뛴 시간", xx30): bad.append(f"{i}: 지침 어김 — {tg30} 이유에 조합 성적(데이터발러)을 씀. 참고로만 앞 문단에 쓴다(원문 14·30)")
+                hh30 = re.search(r"힘줄 (?:승부|경기)|비중을 크게|방향만|신경 ?쓰(?:이|입)", xx30)
+                if hh30: bad.append(f"{i}: 지침 어김 — {tg30} 에 자신 없는 말('{hh30[0]}'). 이유와 조건으로 쓰거나 픽을 다시 본다(원문 30)")
+            vv30 = RV.problem(RV.load(D), i, P30, e)
+            if vv30: bad.append(f"{i}: 지침 어김 — {vv30}. model/reviewer.md 대로 별도 검토자를 띄운다(원문 30)")
+            elif RV.load(D)[i].get("by") != "별도": ask.append(f"{i}: 글쓴이가 스스로 검토함 — 마지막 메시지에 밝힌다")
+        if D >= "2026-12-30" and "날개" in " ".join(GM.get(i) or []): bad.append(f"{i}: '날개' 대신 '윙 자원'이라고 쓴다(사용자 요청 12/30)")
         du = e.get("duel") or {}   # 원문 29: 구간별 선수와 4·5번 짝 비교
         if du or D >= "2026-12-31":
             sh9 = [k9 for k9, m9 in (("recent", 80), ("h", 50), ("a", 50), ("why", 40), ("use", 30)) if len(du.get(k9) or "") < m9]
@@ -146,7 +187,7 @@ if D >= "2026-12-29":   # 원문 12: 1~5번 매치업을 매 경기 전체로 �
         if any(us.get(m9) not in ("근거", "위험", "참고") for m9 in ("ml", "ah", "ou")) or len(us.get("why") or "") < 40: bad.append(f"{i}: 라인업 싸움을 픽에 어떻게 썼는지(eye.fights.use)가 없음 — 마켓마다 근거·위험·참고 중 하나와 무엇을 확인했는지(why)를 적는다(지침 원문 17)")
         else:
             for m9, q9 in zip(("ml", "ah", "ou"), P9):
-                if us[m9] in ("근거", "위험") and not re.search(r"리바운드|골밑|림어택|포스트업|외곽|바깥|3점|실책|빅맨|센터|날개|가드|[1-5]번", q9): bad.append(f"{i}: 라인업 싸움이 {m9} 의 {us[m9]}(이)라면서 픽 문단에 없음(지침 원문 17)")
+                if us[m9] in ("근거", "위험") and not re.search(r"리바운드|골밑|림어택|포스트업|외곽|바깥|3점|실책|빅맨|센터|날개|윙 자원|윙 수비|포워드|가드|[1-5]번", q9): bad.append(f"{i}: 라인업 싸움이 {m9} 의 {us[m9]}(이)라면서 픽 문단에 없음(지침 원문 17)")
             for m9, v9 in (("ml", e["ml"]["side"]), ("ah", e["ah"]["side"]), ("ou", e["ou"]["side"])):
                 if us[m9] == "근거" and (e.get("slots") or {}).get(m9) not in (v9, "="): bad.append(f"{i}: 라인업 싸움을 {m9} 근거로 쓴다면서 방향({(e.get('slots') or {}).get(m9)})이 픽({v9})과 반대 — 픽을 바꾸거나 위험으로 적는다")
         if not (re.search(r"리바운드[^.]*(?:쪽|기울|앞서|앞섭|팽팽|치열|비슷|낫)", body) and re.search(r"골밑[^.]*(?:쪽|기울|앞서|막|열려|낫|반대|힘)", body)): bad.append(f"{i}: 글에 리바운드·골밑 싸움이 어디로 기우는지가 없음(지침 원문 16)")
@@ -197,7 +238,7 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
         for x24 in GM.get(i) or []:
             if x24[:1] != "[": continue
             for z24 in re.split(r"(?<=다\.)\s", x24):
-                if re.search(r"(3점|외곽|바깥 ?슛).{0,25}(터[지져질]|식[으어었는을]|뜨거[운우워])", z24) and not re.search("위험|경우|변수|조심|되돌|걷어|거품|않", z24): bad.append(f"{i}: {x24[:5]} 그날 3점이 터진다·식는다를 근거로 씀 — '{z24[:35]}…' 개수(시도 수와 외곽 수비)로 쓴다(지침 원문 24)")
+                if re.search(r"(3점|외곽|바깥 ?슛).{0,25}(터[지져질]|식[으어었는을]|뜨거[운우워])", z24) and not re.search("위험|경우|변수|조심|되돌|걷어|거품|않|다면|기만 하면|만큼만", z24) and not any("3점" in (f24.get("stat") or "") and f24.get("flow") in ("상승세", "하락세") and f24.get("use") and (f24.get("who") or "?").split()[-1] in z24 for f24 in e.get("form") or []): bad.append(f"{i}: {x24[:5]} 그날 3점이 터진다·식는다를 근거로 씀 — '{z24[:35]}…' 개수(시도 수와 외곽 수비)로 쓴다(지침 원문 24)")
         nt = e.get("notes")   # 원문 22: 흥미로운 기록을 핸디와 상대 쪽까지 한 쌍으로 썼는가
         if isinstance(nt, dict) and len(nt.get("none") or "") >= 20: pass
         elif not isinstance(nt, list) or not 1 <= len(nt) <= 3: bad.append(f"{i}: 흥미로운 기록(eye.notes)이 없거나 3개를 넘음 — flow.py [25]를 읽고 1~3개, 없으면 none 에 이유(지침 원문 22)")
@@ -244,7 +285,8 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
                 if words and not any(z in v9 for z in words): bad.append(f"{i}: 지침 어김 — '{k9}' 증거 문장이 그 이야기가 아님: {v9[:30]}(절대 규칙)")
                 if k9 == "다섯 자리" and sum(f"{z}번" in " ".join(B1) for z in "12345") < 5: bad.append(f"{i}: 지침 어김 — 글에 1~5번이 다 없음(원문 12, 절대 규칙)")
             for tg in ("[일반승]", "[핸디]", "[언오버]"):
-                if not any(x.startswith(tg) and any(z in x for z in ("위험", "부담", "조심")) for x in P1): bad.append(f"{i}: 지침 어김 — {tg} 문단에 가장 큰 위험이 없음(절대 규칙)")
+                c30 = (e.get("if") or {}).get({"[일반승]": "ml", "[핸디]": "ah", "[언오버]": "ou"}[tg]) or ""   # 원문 30: 위험 대신 "이것만 되면"이라는 조건으로 써도 된다
+                if not any(x.startswith(tg) and (any(z in x for z in ("위험", "부담", "조심")) or len(c30) > 12 and c30 in x) for x in P1): bad.append(f"{i}: 지침 어김 — {tg} 문단에 이 픽이 서는 조건(eye.if)이나 가장 큰 위험이 없음(절대 규칙, 원문 30)")
             sy = e.get("style") or {}; P0 = GM.get(i) or []; H2 = [n for n, x in enumerate(P0) if x.startswith("## ")] + [len(P0)]; S1 = " ".join(P0[:H2[1]]) if len(H2) > 1 else ""   # 원문 26: 두 팀의 농구부터 읽었는가
             if any(len(sy.get(k) or "") < 40 for k in ("h", "a", "meet", "recent")) or sy.get("way") not in ("h", "a", "="): bad.append(f"{i}: 두 팀이 어떤 농구를 하려는 팀인지(eye.style 의 h, a, meet, recent, way) 안 적음 — flow.py [0 팀의 농구] (지침 원문 26)")
             elif sy["way"] != "=" and sy["way"] not in (ms, e["ah"]["side"]) or sy["way"] != "=" and sy["way"] != e["ah"]["side"]:

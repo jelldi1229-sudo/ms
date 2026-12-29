@@ -19,6 +19,9 @@ def build():
             for k in ("ml", "ah", "ou"):
                 p = src.get(k)
                 if p: x[k] = dict(s=p["side"], v=p["odd"] if k == "ml" else p["tv"] if k == "ou" else p["hv"] if p["side"] == "h" else -p["hv"], w=p.get("w") if r else None)
+                if p and k != "ml" and (e.get(k) or {}).get("odd"):      # 핸디·언오버 배당 (픽을 낼 때 값, mv = 라인이 움직인 뒤 받은 값)
+                    x[k]["o"] = e[k]["odd"]
+                    if e[k].get("mv"): x[k]["mv"] = 1
             G.append(x)
         if not G: continue
         o = dict(d=d, g=G); C = m.get("combo")

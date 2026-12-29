@@ -1,6 +1,6 @@
 """급·조합 확정 전 관문: python3 pipeline/check_tier.py YYYY-MM-DD [--facts | --odds]
 --facts: 모든 총평 픽의 '걸리는 것'을 자료에서 자동으로 뽑아 보여준다 (급을 매기기 전에 본다).
---odds : 급을 준 핸디·언오버 픽의 지금 DraftKings 배당을 ESPN에서 받아 combo.odds 에 적는다.
+--odds : 급을 준 핸디·언오버 픽의 지금 DraftKings 배당을 ESPN에서 받아 combo.odds 에 적는다. 급이 없는 픽도 eye.ah.odd·eye.ou.odd 에 적는다(총평픽 표).
 기본   : talk_manual[D].combo 를 기준(style_guide 10장)과 대조한다. [오류]가 하나라도 있으면 올리지 않는다.
 라인업 대기(wait): 출전이 안 정해진 선수만 빼면 좋은 픽. 정해 둔 가정(on: in 뛴다 / out 빠진다)대로 자료를 다시 보고 급을 매긴다.
 픽 열쇠는 "경기id|ml", "경기id|ah", "경기id|ou"."""
@@ -95,6 +95,22 @@ def top(no, fl, key=None):
     if NEW and key and not no: return NAME[ceiling(key, len(fl))[0]]
     return "참고용" if no else next((NAME[t] for t in (1, 2, 3) if len(fl) <= ALLOW[t]), "참고용")
 def started(i): return bool(S[i].get("start")) and datetime.fromisoformat(S[i]["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc)
+def eye_odds(EY, S):
+    """총평픽 표에 쓸 핸디·언오버 배당을 픽 옆에 적는다. 라인이 픽과 같을 때 값을 쓰고, 이미 움직였는데 적어 둔 값이 없으면 지금 배당에 mv(움직임) 표시를 한다. 시작한 경기는 건드리지 않는다."""
+    dec = lambda a: None if a is None else round(1 + (a / 100 if a > 0 else 100 / -a), 2)
+    for i, e in EY.items():
+        if i not in S or started(i): continue
+        try: pc = (json.load(urllib.request.urlopen(urllib.request.Request(f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={S[i]['eid']}", headers={"User-Agent": "Mozilla/5.0"}), timeout=20)).get("pickcenter") or [{}])[0]
+        except Exception as x: print("배당 못 받음", i, repr(x)[:80]); continue
+        for k in ("ah", "ou"):
+            q = e.get(k)
+            if not q: continue
+            v = dec(pc.get("overOdds" if q["side"] == "o" else "underOdds")) if k == "ou" else dec((pc.get("homeTeamOdds" if q["side"] == "h" else "awayTeamOdds") or {}).get("spreadOdds"))
+            same = (pc.get("overUnder") == q["tv"]) if k == "ou" else (pc.get("spread") == q["hv"])
+            if not v or (not same and q.get("odd") and not q.get("mv")): continue
+            q["odd"] = v; q.pop("mv", None)
+            if not same: q["mv"] = 1
+
 if __name__ == "__main__":
     if MODE == "--facts":
         for i in S:
@@ -116,7 +132,7 @@ if __name__ == "__main__":
             s = EY[i][k]["side"]; v = dec(pc.get("overOdds" if s == "o" else "underOdds")) if k == "ou" else dec((pc.get("homeTeamOdds" if s == "h" else "awayTeamOdds") or {}).get("spreadOdds"))
             if v: O[key] = v
             print(key, O.get(key), "지금 라인", pc.get("spread"), pc.get("overUnder"))
-        json.dump(ALL, open(TP, "w"), ensure_ascii=False, indent=1); sys.exit()
+        eye_odds(EY, S); json.dump(ALL, open(TP, "w"), ensure_ascii=False, indent=1); sys.exit()
     if not C: print("[오류] 1개\n - combo 가 없음"); sys.exit(1)
     for t in (1, 2, 3):
         n = sum(x["t"] == t for x in T.values())
@@ -151,6 +167,8 @@ if __name__ == "__main__":
             if x["t"] < c: bad.append(f"{lb}: 최대 {NAME[c]} — {y}{' (승부급은 좋은 근거와 걸리는 것 0개가 다 있어야 함)' if x['t'] == 1 and c == 2 else ''} → 급을 내린다")
         elif tot > ALLOW[x["t"]]: bad.append(f"{lb}: 걸린 것 {tot}개(허용 {ALLOW[x['t']]}) — {'; '.join(fl + (['지는 그림이 최근 실제로 나옴'] if x.get('seen') else []))} → 급을 내린다")
         for z in fl: ask.append(f"{lb}: '{z}'에 대한 답이 over 에 있는가")
+    nod = [i for i, e in EY.items() if i in S and not started(i) and any(e.get(k) and not e[k].get("odd") for k in ("ah", "ou"))]
+    if nod: ask.append(f"총평픽 표에 핸디·언오버 배당이 없는 경기: {', '.join(nod)} (--odds 를 돌린다)")
     BX = C.get("boxes") or []; O = C.get("odds") or {}
     if len(BX) > 2: bad.append("메인 박스는 최대 2개")
     def legs(nm, L, allow):

@@ -108,7 +108,7 @@ def eye_odds(EY, S):
             v = dec(pc.get("overOdds" if q["side"] == "o" else "underOdds")) if k == "ou" else dec((pc.get("homeTeamOdds" if q["side"] == "h" else "awayTeamOdds") or {}).get("spreadOdds"))
             same = (pc.get("overUnder") == q["tv"]) if k == "ou" else (pc.get("spread") == q["hv"])
             if not v or (not same and q.get("odd") and not q.get("mv")): continue
-            q["odd"] = v; q.pop("mv", None)
+            q["odd"] = v; q.pop("mv", None); q["ln"] = q["tv"] if k == "ou" else q["hv"]   # ln: 이 배당을 받을 때의 픽 라인 (라인을 고치면 옛 배당을 안 쓴다)
             if not same: q["mv"] = 1
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """총평 올리기 전 자체 점검: python3 pipeline/check_talk.py YYYY-MM-DD
 [오류]가 하나라도 있으면 올리지 않는다. [확인]은 하나씩 사실표(factsheet.py)와 대조해 문장에 이유가 있는지 본 뒤에만 넘긴다."""
 import json, os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import recheck as RC
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = sys.argv[1]
 S = json.load(open(f"{ROOT}/site/data/{D}.json")); M = json.load(open(f"{ROOT}/model/talk_manual.json")).get(D) or {}
 GM, EY = M.get("games") or {}, M.get("eye") or {}; bad, ask = [], []
@@ -64,7 +65,9 @@ if D >= "2026-12-26":   # 예상 선발을 실제로 보고 적었는가(지침 
         if any(len(u.get(s) or []) != 5 for s in "ha") or not u.get("src") or u.get("state") not in ("예상", "확정"): bad.append(f"{i}: 선발을 적지 않음 — 로토와이어를 열어 두 팀 5명씩 eye.lineup 에 적는다"); continue
         try: old = (NOW - datetime.strptime(u["at"], "%Y-%m-%d %H:%M").replace(tzinfo=KST)).total_seconds() / 3600
         except Exception: bad.append(f"{i}: lineup.at(선발 확인 시각)이 없음"); continue
-        if old > 3 or old < -0.1: bad.append(f"{i}: 선발 확인이 {old:.1f}시간 전 — 지금 다시 본다")
+        LS = RC.state(g, GM.get(i), e, NOW)   # 원문 25: 고정된 경기는 다시 안 봐도 되고, 고정이 풀린 경기는 그냥 못 넘어간다
+        if LS[0] == "고정 풀림": bad.append(f"{i}: 고정이 풀림({LS[1]}) — 이 경기를 다시 분석하고, 지금 상태로 다시 고정하거나 eye.lock 을 지운다(지침 원문 25)")
+        if LS[0] != "고정" and (old > 3 or old < -0.1): bad.append(f"{i}: 선발 확인이 {old:.1f}시간 전 — 지금 다시 본다")
         if u["src"] != "로토와이어" and len(u.get("why") or "") < 10: bad.append(f"{i}: 로토와이어를 못 봤으면 이유(why)를 적는다")
         for s in "ha":
             I = {x["n"]: x["st"] for x in g[s]["inj"]}

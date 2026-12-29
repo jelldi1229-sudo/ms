@@ -14,6 +14,8 @@ S = {g["id"]: g for g in json.load(open(f"{ROOT}/site/data/{D}.json"))["nba"]}
 G = sorted((d for d in (json.load(open(f)) for f in glob.glob(f"{ROOT}/model/backfill/docs/*.json")) if d.get("status") == "closed" and "2026-10-20" <= d["date"] < D), key=lambda d: d["date"])
 NAME = {1: "승부급", 2: "주력급", 3: "추가주력급"}; LIMIT = {1: 2, 2: 4, 3: 5}; ALLOW = {1: 0, 2: 1, 3: 2}
 NEW = D >= "2026-12-28"; MINODD = 3.0   # 12/27 사용자 요청: 적중 기록으로 다시 짠 급 기준(지침 10-1-2)과 조합 최소 3배
+JUDGE = D >= "2026-12-30"   # 12/30 사용자 요청: 급은 기록이 아니라 매치업 판단(judge)이 정한다(지침 10-1-3)
+HOLD = {"없음": 1, "줄인다": 2, "남는다": 3}   # 상대의 답: 없음 → 승부급까지, 막을 방법이 있음 → 주력급까지, 살아 있음 → 추가주력급까지
 TAG = {"ml": "[일반승]", "ah": "[핸디]", "ou": "[언오버]"}; WEAK = ("근거가 약한", "방향만", "방향까지만", "힘을 줄 경기는 아니", "힘을 줄 픽은 아니", "힘을 많이 줄 픽은 아니", "힘은 싣지 않", "힘을 싣지 않")
 def rec(t):
     v = [d["score"][t] * 2 > sum(d["score"].values()) for d in G if t in d["teams"]]; return sum(v) / len(v) if v else 0.5
@@ -28,6 +30,10 @@ def same(g, s, sup=()):
 def ceiling(key, tot):
     """12/28부터 받을 수 있는 최대 급 (지침 10-1-2). (급 번호 또는 None, 이유)"""
     i, k = key.split("|"); e = EY[i]
+    if JUDGE:
+        h = ((((M.get("combo") or {}).get("tiers") or {}).get(key) or {}).get("judge") or {}).get("hold"); cap = 3 if k == "ou" or e["ml"]["side"] != e["ah"]["side"] else 1
+        if h not in HOLD: return cap, "매치업 판단(judge)으로 정한다"
+        return max(cap, HOLD[h]), f"상대의 답이 '{h}'" + (" (언오버, 승과 핸디가 다른 팀이면 추가주력급까지)" if cap == 3 else "")
     if k == "ou": return 3, "언오버는 추가주력급까지"
     if e["ml"]["side"] != e["ah"]["side"]: return 3, "승과 핸디를 다른 팀으로 고름 — 추가주력급까지"
     a = ((S[i]["m"].get("pick") or {}).get("ah")) or {}; good = (a.get("sel") or {}).get("good") or []
@@ -39,7 +45,8 @@ def avoid(key):
     return [x[0] for x in (a.get("sel") or {}).get("bad") or []] if k != "ou" and a.get("side") == EY[i][k]["side"] else []
 def facts(key, wait=None):
     no, fl, info = facts0(key, wait)
-    if NEW: no += [f"사이트 피할 근거: {x}" for x in avoid(key)]
+    if JUDGE: fl += [f"기록 참고(급을 막지 않음): {x}" for x in avoid(key)]
+    elif NEW: no += [f"사이트 피할 근거: {x}" for x in avoid(key)]
     return no, fl, info
 def facts0(key, wait=None):
     """(절대 탈락 이유, 걸린 것 목록, 참고 사실). wait 를 주면 라인업 때문에 막힌 것은 빼고, 적어 둔 가정대로 본다."""
@@ -161,10 +168,19 @@ if __name__ == "__main__":
             if len(x.get(f) or "") < 20: bad.append(f"{lb}: '{nm}'이 비었거나 너무 짧음")
         if len(x.get("against") or []) < 3: bad.append(f"{lb}: 반대 이유 3개를 먼저 쓰지 않음")
         if x.get("seen") is None: bad.append(f"{lb}: 지는 그림이 최근 경기에서 보였는지(seen) 안 적음")
+        if JUDGE:
+            j = x.get("judge") or {}
+            if j.get("hold") not in HOLD: bad.append(f"{lb}: judge 가 없음 — 우리가 이기는 싸움(win), 상대의 답(answer), 그 답이 '없음/줄인다/남는다'(hold), 어떻게(how)를 적고 급을 정한다(지침 10-1-3)")
+            else:
+                for f, nm, m in (("win", "우리가 이기는 싸움", 40), ("answer", "상대의 답", 15), ("how", "그 답을 어떻게 다루나", 30)):
+                    if len(j.get(f) or "") < m: bad.append(f"{lb}: judge.{f}({nm})이 비었거나 너무 짧음")
+                rc = re.search(r"\d+번 중 \d+번|\d+승 ?\d+패|라인|배당|핸디를? ?\d|승률|적중", f"{j.get('win')} {j.get('how')}")
+                if rc: bad.append(f"{lb}: judge 에 기록·라인('{rc.group(0)}')을 이유로 적음 — 누가 누구를 어떻게 이기는지로 쓴다")
+            if x["t"] == 1 and x.get("seen"): bad.append(f"{lb}: 지는 그림이 최근 실제로 나온 픽은 승부급을 주지 않는다")
         tot = len(fl) + (1 if x.get("seen") else 0)
         if NEW:
             c, y = ceiling(key, tot)
-            if x["t"] < c: bad.append(f"{lb}: 최대 {NAME[c]} — {y}{' (승부급은 좋은 근거와 걸리는 것 0개가 다 있어야 함)' if x['t'] == 1 and c == 2 else ''} → 급을 내린다")
+            if x["t"] < c: bad.append(f"{lb}: 최대 {NAME[c]} — {y}{' (승부급은 좋은 근거와 걸리는 것 0개가 다 있어야 함)' if x['t'] == 1 and c == 2 and not JUDGE else ''} → 급을 내린다")
         elif tot > ALLOW[x["t"]]: bad.append(f"{lb}: 걸린 것 {tot}개(허용 {ALLOW[x['t']]}) — {'; '.join(fl + (['지는 그림이 최근 실제로 나옴'] if x.get('seen') else []))} → 급을 내린다")
         for z in fl: ask.append(f"{lb}: '{z}'에 대한 답이 over 에 있는가")
     nod = [i for i, e in EY.items() if i in S and not started(i) and any(e.get(k) and not e[k].get("odd") for k in ("ah", "ou"))]

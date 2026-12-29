@@ -43,7 +43,7 @@ header{background:var(--card);border-bottom:1px solid var(--line)}
 .dar{width:34px;height:34px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none;padding:0}
 .dar:disabled{opacity:.35}
 .dcal{position:relative;display:inline-flex;width:34px;height:34px;overflow:hidden;flex:none}.dcal input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;min-width:0}
-@media(max-width:640px){.dchip.far{display:none}.dates{flex-wrap:nowrap;width:100%}.dchip{padding:0 4px;flex:1;justify-content:center;min-width:0}.dchip.on{flex:1.5;padding:0 6px}}
+@media(max-width:640px){.dates{flex-wrap:nowrap;width:100%}.dchip{padding:0 4px;flex:1;justify-content:center;min-width:0}.dchip.on{flex:1.5;padding:0 6px}}
 .ocd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e11d48;margin-right:5px;vertical-align:middle}
 .btn{background:var(--card);color:var(--sub);border:1px solid var(--bd);border-radius:6px;min-height:40px;padding:0 14px}
 .btn.on{background:var(--dk);color:#fff;border-color:var(--dk);font-weight:700}
@@ -177,7 +177,7 @@ footer{font-size:12px;color:var(--mute);line-height:1.7}
 #tabbar{display:none}
 @media(max-width:720px){.topnav{display:none}#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #tabbar a{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--sub);text-decoration:none;font-size:12px;font-weight:700}#tabbar .ic{padding:2px 14px;border-radius:12px;display:grid}#tabbar a.on{color:var(--ink)}#tabbar a.on .ic{background:var(--lime);color:#0f1b33}body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}}
-.gl{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:980px){.gl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gl{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .gw{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}.gw:hover{border-color:var(--blue)}.gh{position:relative}.gw .gc{border:0;border-radius:0;background:none}.sn{display:none}@media(max-width:385px){.fn{display:none}.sn{display:inline}}
 .pkt{table-layout:fixed;border-top:1px solid var(--line);font-size:13px;line-height:1.45;cursor:pointer}.pkt th,.pkt td,.pkt th:first-child,.pkt td:first-child{text-align:center;padding:6px 2px;border:0;white-space:nowrap;color:var(--sub)}.pkt thead th{background:var(--soft);font-size:12px;padding:3px 2px}.pkt .k{width:13%}.pkt .o{width:25%}
 .pkt tbody th{font-size:12px;font-weight:700}.pkt .an th,.pkt .an td{border-top:1px solid var(--line)}.pkt .an td{font-weight:700;color:var(--ink);vertical-align:top}.pkt .an th:first-child{color:var(--an)}.pkt .od{font-weight:500}.pkt .tag{padding:1px 6px}
@@ -188,7 +188,7 @@ footer{font-size:12px;color:var(--mute);line-height:1.7}
 .pks th:first-child{padding-left:10px;width:21%}.pks thead th:nth-child(2){width:26%}.pks thead th:nth-child(3){width:29%}.pks tbody tr:last-child>*{border-bottom:0}.pks .tr2{display:flex;justify-content:space-between;gap:4px;padding-right:6px}.pks .n{font-size:15px}.pks .c1,.pks .c2,.pks .c3{font-weight:700}.pl{display:inline-flex;align-items:center;gap:4px;color:var(--sub);min-height:19px}.pl small{font-size:11px;font-weight:700}
 .pks.sco th:first-child{width:24.5%}.pks.sco thead th:nth-child(2){width:26%}.pks.sco thead th:nth-child(3){width:27%}.pks.sco .tr2{font-size:12.5px;gap:3px;padding-right:3px}.pks.sco .tr2 .n{font-size:14px}.pks tfoot th,.pks tfoot td{background:var(--dk);color:#fff!important;border-bottom:0!important}.pks.cln td,.pks.cln thead th{text-align:center}.pks.cln th:first-child{text-align:left}.pks.cln th:not(:last-child),.pks.cln td:not(:last-child){border-right:1px solid var(--line)}@media(max-width:385px){.pks{font-size:12.5px}.pks.sco .tr2{font-size:11.5px}.pks.sco .tr2 .n{font-size:13px}.pks th,.pks td{padding-left:3px;padding-right:2px}.pks th:first-child{padding-left:7px}}
 .hd1{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.hd1 span{font-size:13px;color:var(--sub)}.home{display:flex;flex-direction:column;gap:24px}.hc{display:contents}.ho1{order:1}.ho2{order:2;min-width:0}.ho3{order:3}.ho4{order:4}.ho5{order:5}
-.dates:empty{display:none}.hh{display:flex;align-items:baseline;justify-content:space-between}.hh h2{margin:0;font-size:18px;font-weight:900}.hh span{font-size:13px;color:var(--sub)}.hh a{font-size:13px;font-weight:700;color:var(--blue);text-decoration:none;padding:8px 0}
+.dates:empty{display:none}.dchip.gap{display:none}@media(min-width:721px){.wrap>.dates{justify-content:center;gap:8px;margin-top:22px;padding-left:48px}.wrap>.dates .dchip{width:112px;height:40px;padding:0;justify-content:center}.wrap>.dates .dchip.on{width:136px}.wrap>.dates .dchip.gap{display:flex;visibility:hidden}.wrap>.dates .dar,.wrap>.dates .dcal{width:40px;height:40px}.wrap>.dates .dcal{margin-left:0}body.lst main{width:100%;max-width:860px;margin:0 auto;padding-top:18px}body.lst .skey{width:100%;max-width:520px;margin:0 auto}}.hh{display:flex;align-items:baseline;justify-content:space-between}.hh h2{margin:0;font-size:18px;font-weight:900}.hh span{font-size:13px;color:var(--sub)}.hh a{font-size:13px;font-weight:700;color:var(--blue);text-decoration:none;padding:8px 0}
 .hero2{background:#0f1b33;color:#fff;border-radius:14px;padding:16px 18px 6px;display:flex;flex-direction:column;gap:12px}html[data-theme=dark] .hero2{background:#1a2744}.hero2:has(>div:nth-child(2):last-child){padding-bottom:16px}.h0{display:flex;justify-content:space-between;align-items:center}.h0 h2{margin:0;font-size:16px}.h0 span,.hb1 span{font-size:12px;color:#c3cde0}.hb1{display:flex;align-items:baseline;gap:8px}.hb1 .n{font-size:56px;line-height:.9;color:#c6f432}.hb1>span:last-child{margin-left:auto;font-size:13px}
 .hl{display:flex;align-items:center;gap:10px;min-height:54px;border-top:1px solid #2b3a59;color:#fff;text-decoration:none}.ht{display:flex;flex-direction:column;flex:1;min-width:0}.ht b{font-size:15px}.ht i{font-style:normal;font-weight:500;color:#c3cde0}.ht small{font-size:12px;color:#c3cde0}.hl>.n{font-size:20px}
 .hr1{display:flex;align-items:center;gap:8px;min-height:30px}.hr1>:last-child{margin-left:auto}.hr1 .n{font-size:18px}
@@ -313,9 +313,9 @@ function dateLabel(d) { const x = new Date(d + 'T00:00:00+09:00'); return (x.get
 function renderDates(cur) {
   const ds = S.idx.dates, i = ds.indexOf(cur), prev = ds[i - 1], next = ds[i + 1];
   const md = (d) => d.slice(5).replace('-', '/'), wd = (d) => WD[new Date(d + 'T00:00:00+09:00').getDay()];
-  const chip = (d) => `<button class="dchip ${d === cur ? 'on' : ''} ${Math.abs(ds.indexOf(d) - i) > 1 ? 'far' : ''}" data-date="${d}" ${d === cur ? 'aria-current="date"' : ''}><b class="n">${md(d)}</b>${wd(d)}${d === S.idx.today ? ' <i>오늘</i>' : ''}</button>`;
+  const chip = (d) => `<button class="dchip ${d === cur ? 'on' : ''}" data-date="${d}" ${d === cur ? 'aria-current="date"' : ''}><b class="n">${md(d)}</b>${wd(d)}${d === S.idx.today ? ' <i>오늘</i>' : ''}</button>`;
   const chev = (dir, d, lab) => `<button class="dar" aria-label="${lab}" ${d ? `data-date="${d}"` : 'disabled'}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
-  $('#dates').innerHTML = chev(-1, prev, '이전 날짜') + ds.slice(Math.max(0, i - 2), i + 3).map(chip).join('') + chev(1, next, '다음 날짜')
+  $('#dates').innerHTML = chev(-1, prev, '이전 날짜') + [prev, cur, next].map(d => d ? chip(d) : '<span class="dchip gap" aria-hidden="true"></span>').join('') + chev(1, next, '다음 날짜')
     + `<span class="dcal"><button class="dar" id="dcalbtn" aria-label="날짜 선택"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><input type="date" id="dcalin" tabindex="-1" aria-hidden="true" min="${ds[0]}" max="${ds[ds.length - 1]}" value="${cur}"></span>`;
   $('#dates').querySelectorAll('[data-date]').forEach(b => b.onclick = () => go(b.dataset.date));
   const inp = $('#dcalin');
@@ -1416,10 +1416,14 @@ async function renderReport() {
     ${R.games.map(x => `<tr><td class="n">${esc(x.date.slice(5))}</td><td>${esc(x.g)}</td><td class="n">${esc(x.f)}</td><td class="n">${sg(x.m)} / ${x.t}</td><td class="n">${x.hv != null ? '홈 ' + sg(x.hv) : '—'} · ${x.tv ?? '—'}</td><td>${x.ah == null ? '—' : x.ah ? '<span class="tag grn">적중</span>' : '<span class="tag red">실패</span>'}</td><td>${x.ou == null ? '—' : x.ou ? '<span class="tag grn">적중</span>' : '<span class="tag red">실패</span>'}</td></tr>`).join('')}</table></div></section>`;
   $('#back').onclick = () => go('games');
 }
+// PC 는 날짜를 본문 위 가운데에, 폰은 원래대로 머리줄에 둔다
+const PCW = matchMedia('(min-width:721px)'), putDates = () => { const d = $('#dates'); if (PCW.matches) $('#app').before(d); else $('.hd').append(d); };
+putDates(); PCW.addEventListener('change', putDates);
 async function render() {
   const r = route();
   const tv = ['home', 'record', 'log', 'report'].includes(r.date) ? r.date : 'games';
   document.querySelectorAll('.topnav a,#tabbar a').forEach(a => { const on = a.dataset.v === tv; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  document.body.classList.toggle('lst', tv === 'games' && !r.id);
   if (r.date === 'home') return renderHome();
   if (r.date === 'record') return renderRecord(r.id);
   if (r.date === 'log') return renderLog();

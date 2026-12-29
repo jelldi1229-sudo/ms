@@ -127,6 +127,11 @@ if D >= "2026-12-29":   # 원문 12: 1~5번 매치업을 매 경기 전체로 �
             if mh.get(t) not in five5: bad.append(f"{i}: {g[t]['n']} 메인 핸들러(eye.shape.main.{t})를 오늘 선발에서 적는다(지침 원문 15) {five5}")
             elif five5.index(mh[t]) > 2: ask.append(f"{i}: {g[t]['n']} 메인 핸들러를 {five5.index(mh[t])+1}번 {mh[t]} 로 적음 — 정말 공을 몰고 시작하는 선수인가, 옆에서 풀어 주는 선수인가. 뉴스로 확인했는가")
         if len(sh.get("so") or "") < 50: bad.append(f"{i}: 라인업의 특징이 이 경기에서 무엇을 바꾸는지(eye.shape.so)가 없음 — 그 번호에 원래 어떤 선수가 들어갔나 → 얻고 잃는 것 → 상대가 어떻게 받나(지침 원문 15)")
+        du = e.get("duel") or {}   # 원문 29: 구간별 선수와 4·5번 짝 비교
+        if du or D >= "2026-12-31":
+            sh9 = [k9 for k9, m9 in (("recent", 80), ("h", 50), ("a", 50), ("why", 40), ("use", 30)) if len(du.get(k9) or "") < m9]
+            if sh9 or du.get("edge") not in ("h", "a", "="): bad.append(f"{i}: 구간별 선수와 4·5번 짝 비교(eye.duel)가 덜 됨 {sh9} — flow.py [28]·[29]를 읽고 적는다(지침 원문 29)")
+            elif len(set(re.findall(r"(두|세|네|다섯|열|2|3|4|5|10) ?경기", du["recent"]))) < 2: bad.append(f"{i}: eye.duel.recent 에 구간을 둘 이상 나란히 적지 않음(지침 원문 29)")
         fg = e.get("fights") or {}   # 원문 16: 자리를 합쳐 싸움별 결론
         no = [lab for z9, lab in (("reb", "리바운드"), ("in", "골밑"), ("out", "외곽")) if (fg.get(z9) or {}).get("edge") not in ("h", "a", "=") or len(set(re.findall(r"([1-5])번", (fg.get(z9) or {}).get("why") or ""))) < 2]
         if no or len(fg.get("key") or "") < 30: bad.append(f"{i}: 싸움별 비교(eye.fights)가 덜 됨 {no} — flow.py [22]를 읽고 두 자리 이상을 합쳐 리바운드·골밑·외곽 싸움이 어디로 기우는지와 갈림길(key)을 적는다(지침 원문 16)")

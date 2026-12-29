@@ -62,12 +62,12 @@ if D >= "2026-12-26":   # 예상 선발을 실제로 보고 적었는가(지침 
         i, e = g["id"], EY.get(g["id"])
         if not e or (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= NOW): continue
         u = e.get("lineup") or {}
-        if any(len(u.get(s) or []) != 5 for s in "ha") or not u.get("src") or u.get("state") not in ("예상", "확정"): bad.append(f"{i}: 선발을 적지 않음 — 로토와이어를 열어 두 팀 5명씩 eye.lineup 에 적는다"); continue
+        if any(len(u.get(s) or []) != 5 for s in "ha") or not u.get("src") or u.get("state") not in ("예상", "확정"): bad.append(f"{i}: 선발을 적지 않음 — `python3 pipeline/rw.py D --fresh` 로 로토와이어 선발을 받아 두 팀 5명씩 eye.lineup 에 적는다"); continue
         try: old = (NOW - datetime.strptime(u["at"], "%Y-%m-%d %H:%M").replace(tzinfo=KST)).total_seconds() / 3600
         except Exception: bad.append(f"{i}: lineup.at(선발 확인 시각)이 없음"); continue
         LS = RC.state(g, GM.get(i), e, NOW)   # 원문 25: 고정된 경기는 다시 안 봐도 되고, 고정이 풀린 경기는 그냥 못 넘어간다
         if LS[0] == "고정 풀림": bad.append(f"{i}: 고정이 풀림({LS[1]}) — 이 경기를 다시 분석하고, 지금 상태로 다시 고정하거나 eye.lock 을 지운다(지침 원문 25)")
-        if LS[0] != "고정" and (old > 3 or old < -0.1): bad.append(f"{i}: 선발 확인이 {old:.1f}시간 전 — 지금 다시 본다")
+        if LS[0] != "고정" and (old > 3 or old < -0.1): bad.append(f"{i}: 선발 확인이 {old:.1f}시간 전 — `python3 pipeline/rw.py D --fresh` 로 지금 다시 본다")
         if u["src"] != "로토와이어" and len(u.get("why") or "") < 10: bad.append(f"{i}: 로토와이어를 못 봤으면 이유(why)를 적는다")
         for s in "ha":
             I = {x["n"]: x["st"] for x in g[s]["inj"]}

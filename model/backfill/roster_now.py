@@ -29,11 +29,13 @@ def espn_rosters():
         except Exception as e: print("로스터 실패", k, repr(e))
     return out
 
+META = {}
 def rotowire():
     """RotoWire NBA 라인업 페이지 파싱 — 팀별 {status, starters, mnp}. 구조가 바뀌면 빈 dict."""
     try: h = get("https://www.rotowire.com/basketball/nba-lineups.php")
     except Exception as e: print("RotoWire 실패", repr(e)); return {}
-    res = {}
+    res = {}; m = re.search(r"(?:January|February|March|April|May|June|October|November|December)\s+\d{1,2},\s+20\d\d", re.sub(r"<[^>]+>", " ", h[h.find("<body"):]))
+    META["page"] = m.group(0) if m else ""   # 화면에 적힌 미국 날짜 (다른 날 화면인지 가리는 용도)
     blocks = re.split(r'<div class="lineup is-nba', h)[1:]
     for b in blocks:
         abbrs = re.findall(r'class="lineup__abbr">\s*([A-Z]{2,4})\s*<', b)
@@ -56,12 +58,18 @@ def rotowire():
                     r.append([pos.group(1) if pos else "", nm.group(1), tag.group(1) if tag else ""] if with_tag else [pos.group(1) if pos else "", nm.group(1), tag.group(1) if tag else ""])
                 return r
             st = players(parts[0], False)[:5]; mnp = players(parts[1], True) if len(parts) > 1 else []
-            if st: res[tm] = dict(status=status, starters=[[p, n, t] for p, n, t in st], mnp=[[n, t or "?"] for _, n, t in mnp])
+            if st: res[tm] = dict(opp=side["home" if lists[i] == "visit" else "visit"], home=lists[i] == "home", status=status, starters=[[p, n, t] for p, n, t in st], mnp=[[n, t or "?"] for _, n, t in mnp])
     print("RotoWire 라인업", len(res), "팀")
     return res
 
+def save_rw(asof):
+    rw = rotowire()
+    if rw: json.dump(dict(asof=asof, page=META.get("page", ""), teams=rw), open("dbdocs/rw_lineups.json", "w"), ensure_ascii=False)
+    return bool(rw)
+
 def main():
     asof = (dt.datetime.utcnow() + dt.timedelta(hours=9)).strftime("%Y-%m-%d %H:%M KST")
+    if "--rw" in sys.argv: sys.exit(0 if save_rw(asof) else 1)   # 선발만 빨리 새로 받기 (lineup.yml)
     try: R = espn_rosters()
     except Exception as e: print("ESPN 로스터 전체 실패", repr(e)); R = {}
     for t, now in R.items():
@@ -83,7 +91,6 @@ def main():
         d.update(injuries=inj, now=[p["name"] for p in now], gone=gone, new=new, roster_asof=asof)
         json.dump(d, open(fn, "w"), ensure_ascii=False)
         if gone or new: print(t, "떠남", gone, "합류", new)
-    rw = rotowire()
-    if rw: json.dump(dict(asof=asof, teams=rw), open("dbdocs/rw_lineups.json", "w"), ensure_ascii=False)
+    save_rw(asof)
 
 if __name__ == "__main__": main()

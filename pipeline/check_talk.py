@@ -240,6 +240,11 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
                 if k9 == "다섯 자리" and sum(f"{z}번" in " ".join(B1) for z in "12345") < 5: bad.append(f"{i}: 지침 어김 — 글에 1~5번이 다 없음(원문 12, 절대 규칙)")
             for tg in ("[일반승]", "[핸디]", "[언오버]"):
                 if not any(x.startswith(tg) and any(z in x for z in ("위험", "부담", "조심")) for x in P1): bad.append(f"{i}: 지침 어김 — {tg} 문단에 가장 큰 위험이 없음(절대 규칙)")
+            sy = e.get("style") or {}; P0 = GM.get(i) or []; H2 = [n for n, x in enumerate(P0) if x.startswith("## ")] + [len(P0)]; S1 = " ".join(P0[:H2[1]]) if len(H2) > 1 else ""   # 원문 26: 두 팀의 농구부터 읽었는가
+            if any(len(sy.get(k) or "") < 40 for k in ("h", "a", "meet", "recent")) or sy.get("way") not in ("h", "a", "="): bad.append(f"{i}: 두 팀이 어떤 농구를 하려는 팀인지(eye.style 의 h, a, meet, recent, way) 안 적음 — flow.py [0 팀의 농구] (지침 원문 26)")
+            elif sy["way"] != "=" and sy["way"] not in (ms, e["ah"]["side"]) or sy["way"] != "=" and sy["way"] != e["ah"]["side"]:
+                if len(sy.get("but") or "") < 40: bad.append(f"{i}: 팀 농구의 그림은 {sy['way']} 쪽인데 픽은 승 {ms}, 핸디 {e['ah']['side']} — 더 큰 이유(eye.style.but)를 적거나 픽을 다시 본다(지침 원문 26)")
+            if any(g[q].get("n") not in S1 for q in "ha") or len(S1) < 300 or sum(w in S1 for w in ("3점", "골밑", "자유투", "속공", "속도", "리바운드")) < 3: bad.append(f"{i}: 글의 첫 소제목이 두 팀의 농구에서 시작하지 않음(지침 원문 26·1장)")
             ag = e.get("again") or {}
             for mk, tg in (("ml", "[일반승]"), ("ah", "[핸디]"), ("ou", "[언오버]")):   # 약하다에서 끝내지 않고 반대편에서 다시 분석했는가
                 wk = any("근거가 약한" in x for x in GM.get(i) or [] if x.startswith(tg)); x9 = ag.get(mk) or {}; sd = (e.get(mk) or {}).get("side")

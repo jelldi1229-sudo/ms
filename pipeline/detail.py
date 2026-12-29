@@ -445,3 +445,30 @@ def stretch(g, A, F):
             r = [y for y in v if y[0] in last]
             if n in ko and ko[n] not in off and len(r) >= 2: L.append((av([y[2] for y in r]), n, r, v))
         for a5, n, r, v in sorted(L, key=lambda z: -z[0])[:5]: print(f"     벤치 {ko[n]}: 최근5 중 {len(r)}경기 {av([y[1] for y in r]):.0f}분 {a5:.1f}점 {[y[2] for y in r]} | 벤치로 나온 시즌 {len(v)}경기 {av([y[2] for y in v]):.1f}점, 최고 {max(y[2] for y in v)}점")
+def style(g, A, F):
+    """[0 팀의 농구] 두 팀이 어떤 농구를 하려는 팀이고, 만나면 누구 뜻대로 흘러가나(지침 원문 26). 시즌·최근10·지금 멤버를 늘 나란히 놓는다."""
+    import collections
+    def prof(L, t, o=False):
+        a = collections.Counter()
+        for d in L:
+            for k, v in d["ts"][F.opp(d, t) if o else t].items(): a[k] += v or 0
+        p = a["poss"] or 1; fga = a["fga"] or 1
+        return {"3점 득점": 300*a["tpm"]/p, "3점 시도 비중": 100*a["tpa"]/fga, "골밑 득점": 100*a["paint"]/p, "자유투 득점": 100*a["ftm"]/p, "속공 득점": 100*a["fb"]/p, "3점 성공률": 100*a["tpm"]/(a["tpa"] or 1), "속도": p/max(1, len(L))}
+    RK = {}
+    def rank(o, w, k, t):
+        if (o, w) not in RK: RK[o, w] = {x: prof(A[x][-w:] if w else A[x], x, o) for x in A}
+        Q = RK[o, w]; return Q[t][k], sorted(Q, key=lambda x: -Q[x][k]).index(t) + 1
+    print("\n=== [0 팀의 농구] 맨 먼저 읽는다: ① 두 팀은 각각 어떤 농구를 하려는 팀인가 ② 상대가 그걸 하게 놔두나 ③ 누구 뜻대로 흘러가나. 여기서 픽을 정하지 않는다. 그림을 세우고 [1]~[27]로 확인한다")
+    print("  순위는 모두 '많은 순'이다. 상대가 많이 내주면(1위 쪽) 그 농구가 통하는 자리, 적게 내주면(30위 쪽) 막히는 자리다. 시즌과 최근10이 다르면 둘 다 쓴다. 한쪽 숫자만 골라 쓰지 않는다")
+    for s, o in (("h", "a"), ("a", "h")):
+        t, u = g[s]["k"], g[o]["k"]; ko = {n: v[0] for n, v in (g[s].get("roster") or {}).items()}; inv = {v: k for k, v in ko.items()}
+        out = [inv.get(y["n"], y["n"]) for y in g[s]["inj"] if y["st"] == "결장" and (y.get("min") or 0) >= 20 and "출전 유력" not in (y.get("flag") or "")]; N = [d for d in A[t] if not any(n in F.played(d, t) for n in out)]
+        print(f"  ■ {g[s]['n']} (지금 멤버 = {', '.join(ko.get(n, n) for n in out) or '결장 없음'} 없이 치른 {len(N)}경기)")
+        v, r = rank(False, 0, "속도", t); v2, r2 = rank(False, 10, "속도", t); print(f"     속도 시즌 {v:.0f}({r}위) 최근10 {v2:.0f}({r2}위)" + (f" 지금 멤버 {prof(N, t)['속도']:.0f}" if N else ""))
+        rows = []
+        for k in ("3점 시도 비중", "3점 득점", "골밑 득점", "자유투 득점", "속공 득점"):
+            a, b = rank(False, 0, k, t), rank(False, 10, k, t); c, e = rank(True, 0, k, u), rank(True, 10, k, u); rows.append((a[1], k, a, b, c, e))
+        for _, k, a, b, c, e in sorted(rows):
+            tag = "하려는 것" if a[1] <= 8 or b[1] <= 8 else "안 하는 것" if a[1] >= 23 and b[1] >= 23 else "보통"
+            say = lambda q: "많이 내줌" if q[1] <= 10 else "잘 막음" if q[1] >= 21 else "보통"
+            print(f"     [{tag}] {k}: 시즌 {a[0]:.0f}({a[1]}위) 최근10 {b[0]:.0f}({b[1]}위)" + (f" 지금 {prof(N, t)[k]:.0f}" if N else "") + f" ↔ 상대가 내주는 것 시즌 {c[0]:.0f}({c[1]}위 {say(c)}) 최근10 {e[0]:.0f}({e[1]}위 {say(e)})" + (" ※ 시즌과 최근이 다르다" if say(c) != say(e) else ""))

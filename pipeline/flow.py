@@ -56,6 +56,7 @@ def main():
         if only and g["id"] not in only: continue
         L = g["m"]["lines"]; hv, tv = L.get("hv"), L.get("tv"); print(f"\n######## {g['id']} {g['a']['n']} @ {g['h']['n']} 라인(홈) {hv} 기준점 {tv} 배당 {L.get('ml')}")
         lu = (TK.get(g["id"]) or {}).get("lineup") or {}
+        DT.style(g, A, FW)
         for s in "ah":
             t = g[s]["k"]; o = g["h" if s == "a" else "a"]["k"]; X = A[t]; R = g[s].get("roster") or {}; kor = {n: v[0] for n, v in R.items()}; en = {v: n for n, v in kor.items()}
             print(f"\n=== {g[s]['n']} ({'홈' if s=='h' else '원정'}) 예상 선발 {lu.get(s) or [kor.get(p['n'], p['n']) for p in X[-1]['ps'][t] if p.get('starter')]}")

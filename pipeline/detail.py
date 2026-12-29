@@ -426,3 +426,22 @@ def order(g, A, F, day):
     L = lambda t, i: sum(d["ts"][t if i < 2 else F.opp(d, t)][("tpa", "tpm")[i % 2]] for d in A[t]) / len(A[t]); lg = [sum(L(t, i) for t in A) / len(A) for i in range(2)]; rk = lambda t, i: 1 + sum(L(x, i) > L(t, i) for x in A)
     print("  3점은 개수로 본다(매치업에서 3개 넘게 앞서면 71%가 실제로 더 넣었다). 그날 성공률이 터진다·식는다는 근거로 쓰지 않는다. 개수에서 앞서도 핸디는 49%였다")
     for t, u in ((h, a), (a, h)): print(f"   {t['n']}: 시도 {L(t['k'], 0):.0f}개(많은 순 {rk(t['k'], 0)}위), 상대 {u['n']}은 {L(u['k'], 2):.0f}개를 내줌(많이 내주는 순 {rk(u['k'], 2)}위) → 예상 시도 {L(t['k'], 0) + L(u['k'], 2) - lg[0]:.0f}개, 성공 {L(t['k'], 1) + L(u['k'], 3) - lg[1]:.1f}개")
+def stretch(g, A, F):
+    """[27 핸디 직전 확인] 이기는 힘이 점수 차도 벌리나, 결장 팀의 남은 선수와 벤치는 누구인가(지침 29일 복기)."""
+    av = lambda L: sum(L) / len(L) if L else 0
+    print("\n=== [27 핸디 직전 확인] ① [일반승]의 첫 이유가 뜻대로 되면 오늘 핸디를 넘길 만큼 벌어지나. 벌어진다고 보이면 반대쪽 플핸을 고르지 않는다(eye.stretch) ② 상대 결장을 보고 마핸을 고르기 전에 남은 선수의 매치업([18]·[24])과 아래 벤치부터 본다(eye.left)")
+    for s in "ha":
+        t = g[s]["k"]; X = A[t]; ko = {n: v[0] for n, v in (g[s].get("roster") or {}).items()}; off = {y["n"] for y in g[s]["inj"] if y["st"] == "결장"}; W = [d for d in X if F.mg(d, t) > 0]
+        print(f"  {g[s]['n']}: 벤치 득점 시즌 {av([d['ts'][t].get('bench') or 0 for d in X]):.0f}점, 최근5 {[d['ts'][t].get('bench') for d in X[-5:]]} (상대 벤치 시즌 {av([d['ts'][F.opp(d, t)].get('bench') or 0 for d in X]):.0f}점)")
+        for nm, f in (("상대보다 실책 4개 이상 적은", lambda d: d["ts"][F.opp(d, t)]["tov"] - d["ts"][t]["tov"] >= 4), ("3점 4개 이상 더 넣은", lambda d: d["ts"][t]["tpm"] - d["ts"][F.opp(d, t)]["tpm"] >= 4), ("골밑 10점 이상 앞선", lambda d: (d["ts"][t].get("paint") or 0) - (d["ts"][F.opp(d, t)].get("paint") or 0) >= 10), ("벤치 10점 이상 앞선", lambda d: (d["ts"][t].get("bench") or 0) - (d["ts"][F.opp(d, t)].get("bench") or 0) >= 10)):
+            q = [F.mg(d, t) for d in X if f(d)]
+            if q: print(f"     {nm} 날 {len(q)}경기: {sum(x > 0 for x in q)}승 {sum(x < 0 for x in q)}패 평균 {av(q):+.1f}, 10점 차 이상 승 {sum(x >= 10 for x in q)}번")
+        B = {}
+        for d in X:
+            for p in d["ps"][t]:
+                if p["played"] and p["min"] > 0 and not p.get("starter"): B.setdefault(p["n"], []).append((d["date"], p["min"], p["pts"]))
+        last = {d["date"] for d in X[-5:]}; L = []
+        for n, v in B.items():
+            r = [y for y in v if y[0] in last]
+            if n in ko and ko[n] not in off and len(r) >= 2: L.append((av([y[2] for y in r]), n, r, v))
+        for a5, n, r, v in sorted(L, key=lambda z: -z[0])[:5]: print(f"     벤치 {ko[n]}: 최근5 중 {len(r)}경기 {av([y[1] for y in r]):.0f}분 {a5:.1f}점 {[y[2] for y in r]} | 벤치로 나온 시즌 {len(v)}경기 {av([y[2] for y in v]):.1f}점, 최고 {max(y[2] for y in v)}점")

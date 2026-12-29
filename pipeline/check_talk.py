@@ -210,6 +210,13 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
         if f20 and re.search(CNT, f20[0]) and not re.search(r"수비|공격|외곽|바깥|3점|골밑|리바운드|실책|휴식|백투백|가드|센터|빅맨|날개|흐름", f20[0]): (ask if q.get("keep") else bad).append(f"{i}: [핸디]의 첫 이유가 횟수 기록 — 경기 그림의 이유로 시작한다(지침 원문 20)")
         if rc["side"] not in ("=", e["ah"]["side"]) and rc["effect"] == "약하게" and "근거가 약한 픽" not in h20: (ask if q.get("keep") else bad).append(f"{i}: 핸디 기록이 픽과 반대라 약하게 본다면서 글에는 약하다고 안 씀(지침 원문 20)")
         if rc["side"] not in ("=", e["ah"]["side"]) and rc["effect"] == "힘을 보탬": bad.append(f"{i}: 핸디 기록이 픽과 반대인데 힘을 보탠다고 적음(지침 원문 20)")
+        if D >= "2026-12-30":   # 29일 복기에서 더한 확인: 이기는 힘이 점수 차도 벌리나, 결장 팀의 남은 선수와 벤치를 봤나
+            sc = e.get("stretch") or {}; ms = (e.get("ml") or {}).get("side"); tk = "a" if gv == "h" else "h"
+            if sc.get("can") not in ("벌린다", "반반", "못 벌린다") or len(sc.get("k") or "") < 2 or len(sc.get("why") or "") < 40: bad.append(f"{i}: 승리의 첫 이유가 점수 차까지 벌릴 힘인지 안 적음(eye.stretch) — flow.py [27] (지침 29일 복기 ①)")
+            elif sc["can"] == "벌린다" and ms == gv and e["ah"]["side"] == tk: bad.append(f"{i}: 이기는 힘({sc['k']})이 점수 차도 벌린다고 적고 반대쪽 플핸을 고름(지침 29일 복기 ①)")
+            elif sc["can"] == "못 벌린다" and ms == gv and e["ah"]["side"] == gv: bad.append(f"{i}: 이기는 힘이 점수 차는 못 벌린다고 적고 마핸을 고름(지침 29일 복기 ①)")
+            ko27 = [y["n"] for y in g[tk]["inj"] if y["st"] == "결장" and (y.get("pts") or 0) >= 10]; lf = e.get("left") or {}
+            if e["ah"]["side"] == gv and ko27 and (len(lf.get("match") or "") < 25 or not re.search(r"\d", lf.get("bench") or "") or len(lf.get("why") or "") < 25): bad.append(f"{i}: {', '.join(ko27)} 결장인 팀을 상대로 마핸을 고르면서 남은 선수의 매치업과 벤치 득점(eye.left)을 안 적음 — flow.py [27] (지침 29일 복기 ②)")
         if q["pick"] != e["ah"]["side"]:
             (ask if e.get("fixed") and len(q.get("keep") or "") >= 15 else bad).append(f"{i}: 저울은 {q['pick']} 인데 핸디 픽은 {e['ah']['side']} — 더 가능성 높은 쪽을 고른다(지침 원문 19) {q.get('keep') or ''}")
         elif e["ah"]["side"] == gv and not any(re.search(r"득실|전력|벌린|벌렸|최근|흐름|공격|수비|벤치|외곽|3점|휴식|실책", x) and not re.search(r"결장|빠져|빠진|없는|없어", x) for x in cell["마핸이 될 이유"]): bad.append(f"{i}: 마핸을 고른 이유가 상대 결장뿐 — 주는 팀이 스스로 벌릴 이유가 있어야 한다(지침 원문 19)")

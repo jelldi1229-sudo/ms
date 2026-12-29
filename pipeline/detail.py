@@ -429,7 +429,7 @@ def order(g, A, F, day):
 def stretch(g, A, F):
     """[27 핸디 직전 확인] 이기는 힘이 점수 차도 벌리나, 결장 팀의 남은 선수와 벤치는 누구인가(지침 29일 복기)."""
     av = lambda L: sum(L) / len(L) if L else 0
-    print("\n=== [27 핸디 직전 확인] ① [일반승]의 첫 이유가 뜻대로 되면 오늘 핸디를 넘길 만큼 벌어지나. 벌어진다고 보이면 반대쪽 플핸을 고르지 않는다(eye.stretch) ② 상대 결장을 보고 마핸을 고르기 전에 남은 선수의 매치업([18]·[24])과 아래 벤치부터 본다(eye.left)")
+    print("\n=== [27 핸디 직전 확인] ① [일반승]의 첫 이유가 뜻대로 되면 오늘 핸디를 넘길 만큼 벌어지나. 벌어진다고 보이면 반대쪽 플핸을 고르지 않는다(eye.stretch) ② 상대 결장을 보고 마핸을 고르기 전에 남은 선수의 매치업([18]·[24])과 아래 벤치부터 본다(eye.left)\n  ※ 이 답이 핸디 픽을 정한다. 픽보다 먼저 답한다: 벌린다 → 마핸, 결장 팀이 버틴다 → 플핸, 반반은 상대가 무엇으로 막는지 댈 때만. 약한 픽은 반대편에서 처음부터 다시 분석해 이유가 더 큰 쪽으로 낸다(eye.again)")
     for s in "ha":
         t = g[s]["k"]; X = A[t]; ko = {n: v[0] for n, v in (g[s].get("roster") or {}).items()}; off = {y["n"] for y in g[s]["inj"] if y["st"] == "결장"}; W = [d for d in X if F.mg(d, t) > 0]
         print(f"  {g[s]['n']}: 벤치 득점 시즌 {av([d['ts'][t].get('bench') or 0 for d in X]):.0f}점, 최근5 {[d['ts'][t].get('bench') for d in X[-5:]]} (상대 벤치 시즌 {av([d['ts'][F.opp(d, t)].get('bench') or 0 for d in X]):.0f}점)")

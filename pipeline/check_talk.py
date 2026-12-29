@@ -215,8 +215,18 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
             if sc.get("can") not in ("벌린다", "반반", "못 벌린다") or len(sc.get("k") or "") < 2 or len(sc.get("why") or "") < 40: bad.append(f"{i}: 승리의 첫 이유가 점수 차까지 벌릴 힘인지 안 적음(eye.stretch) — flow.py [27] (지침 29일 복기 ①)")
             elif sc["can"] == "벌린다" and ms == gv and e["ah"]["side"] == tk: bad.append(f"{i}: 이기는 힘({sc['k']})이 점수 차도 벌린다고 적고 반대쪽 플핸을 고름(지침 29일 복기 ①)")
             elif sc["can"] == "못 벌린다" and ms == gv and e["ah"]["side"] == gv: bad.append(f"{i}: 이기는 힘이 점수 차는 못 벌린다고 적고 마핸을 고름(지침 29일 복기 ①)")
+            if sc.get("can") == "반반" and len(sc.get("stop") or "") < 25: bad.append(f"{i}: 점수 차가 '반반'이라면서 상대가 그 힘을 무엇으로 막는지(eye.stretch.stop) 안 적음 — 못 대면 '벌린다'이다(지침 '확인의 답이 픽을 정한다' 1)")
             ko27 = [y["n"] for y in g[tk]["inj"] if y["st"] == "결장" and (y.get("pts") or 0) >= 10]; lf = e.get("left") or {}
-            if e["ah"]["side"] == gv and ko27 and (len(lf.get("match") or "") < 25 or not re.search(r"\d", lf.get("bench") or "") or len(lf.get("why") or "") < 25): bad.append(f"{i}: {', '.join(ko27)} 결장인 팀을 상대로 마핸을 고르면서 남은 선수의 매치업과 벤치 득점(eye.left)을 안 적음 — flow.py [27] (지침 29일 복기 ②)")
+            if ko27:
+                if len(lf.get("match") or "") < 25 or not re.search(r"\d", lf.get("bench") or "") or len(lf.get("why") or "") < 25 or lf.get("hold") not in ("버틴다", "못 버틴다"): bad.append(f"{i}: 핸디를 받는 팀에 {', '.join(ko27)} 결장 — 남은 선수의 매치업, 벤치 득점, 버티는지(eye.left 의 match, bench, why, hold)를 픽 전에 답한다. flow.py [27] (지침 29일 복기 ②)")
+                elif lf["hold"] == "버틴다" and sc.get("can") == "벌린다" and ms == gv: bad.append(f"{i}: 이기는 힘은 '벌린다', 결장 팀은 '버틴다' — 오늘 더 크게 작용하는 쪽 하나로 정한다(지침 '확인의 답이 픽을 정한다' 2)")
+                elif lf["hold"] == "버틴다" and e["ah"]["side"] == gv: bad.append(f"{i}: 결장 팀이 남은 선수와 벤치로 버틴다고 적고 마핸을 고름(지침 '확인의 답이 픽을 정한다' 2)")
+            ag = e.get("again") or {}
+            for mk, tg in (("ml", "[일반승]"), ("ah", "[핸디]"), ("ou", "[언오버]")):   # 약하다에서 끝내지 않고 반대편에서 다시 분석했는가
+                wk = any("근거가 약한" in x for x in GM.get(i) or [] if x.startswith(tg)); x9 = ag.get(mk) or {}; sd = (e.get(mk) or {}).get("side")
+                if (wk or x9) and (len(x9.get("from") or "") < 80 or len(x9.get("why") or "") < 40 or not x9.get("big")): bad.append(f"{i}: {tg} 가 약한 픽인데 반대편에서 처음부터 다시 분석한 기록(eye.again.{mk} 의 from, big, why)이 없음(지침 '확인의 답이 픽을 정한다' 3)"); continue
+                if x9 and x9["big"] != sd: bad.append(f"{i}: {tg} 다시 분석하니 이유가 더 큰 쪽은 {x9['big']} 인데 픽은 {sd} — 픽을 그쪽으로 낸다(지침 '확인의 답이 픽을 정한다' 3)")
+                if wk and len(x9.get("half") or "") < 25: bad.append(f"{i}: {tg} 다시 분석하고도 반반인 이유(eye.again.{mk}.half)가 없음 — 한쪽이 분명하면 '근거가 약한 픽'을 뺀다(지침 '확인의 답이 픽을 정한다' 3)")
         if q["pick"] != e["ah"]["side"]:
             (ask if e.get("fixed") and len(q.get("keep") or "") >= 15 else bad).append(f"{i}: 저울은 {q['pick']} 인데 핸디 픽은 {e['ah']['side']} — 더 가능성 높은 쪽을 고른다(지침 원문 19) {q.get('keep') or ''}")
         elif e["ah"]["side"] == gv and not any(re.search(r"득실|전력|벌린|벌렸|최근|흐름|공격|수비|벤치|외곽|3점|휴식|실책", x) and not re.search(r"결장|빠져|빠진|없는|없어", x) for x in cell["마핸이 될 이유"]): bad.append(f"{i}: 마핸을 고른 이유가 상대 결장뿐 — 주는 팀이 스스로 벌릴 이유가 있어야 한다(지침 원문 19)")

@@ -224,6 +224,22 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
                 if len(lf.get("match") or "") < 25 or not re.search(r"\d", lf.get("bench") or "") or len(lf.get("why") or "") < 25 or lf.get("hold") not in ("버틴다", "못 버틴다"): bad.append(f"{i}: 핸디를 받는 팀에 {', '.join(ko27)} 결장 — 남은 선수의 매치업, 벤치 득점, 버티는지(eye.left 의 match, bench, why, hold)를 픽 전에 답한다. flow.py [27] (지침 29일 복기 ②)")
                 elif lf["hold"] == "버틴다" and sc.get("can") == "벌린다" and ms == gv: bad.append(f"{i}: 이기는 힘은 '벌린다', 결장 팀은 '버틴다' — 오늘 더 크게 작용하는 쪽 하나로 정한다(지침 '확인의 답이 픽을 정한다' 2)")
                 elif lf["hold"] == "버틴다" and e["ah"]["side"] == gv: bad.append(f"{i}: 결장 팀이 남은 선수와 벤치로 버틴다고 적고 마핸을 고름(지침 '확인의 답이 픽을 정한다' 2)")
+            ob = e.get("obey") or {}; P1 = GM.get(i) or []; cut = next((n for n, x in enumerate(P1) if x == "## 총평"), len(P1)); B1 = [x for x in P1[:cut] if not x.startswith("## ")]; seen = set()   # 절대 규칙: 지켰다는 증거는 글에 있는 문장이다
+            need = {"승패": None, "핸디": None, "언오버": ("점", "기준점", "속도", "공격", "합계"), "결장": None, "다섯 자리": None, "싸움": ("리바운드", "골밑", "외곽", "3점"), "일정": ("쉬", "쉰", "휴식", "연속", "이동", "날아", "원정", "홈"), "기록": None}
+            for k9, words in need.items():
+                v9 = ob.get(k9) or ""
+                if v9.startswith("없음:"):
+                    if k9 not in ("결장", "기록", "일정") or len(v9) < 25: bad.append(f"{i}: 지침 어김 — '{k9}'을(를) 없다고 적을 수 없거나 이유가 짧음(절대 규칙)")
+                    if k9 == "결장" and any(y["st"] == "결장" and ((y.get("min") or 0) >= 20) or "불투명" in y["st"] and (y.get("min") or 0) >= 20 for q9 in "ha" for y in g[q9]["inj"]): bad.append(f"{i}: 지침 어김 — 주축 결장이 있는데 '결장' 없음이라고 적음(절대 규칙)")
+                    continue
+                w9 = next((x for x in B1 if len(v9) >= 15 and v9 in x), None)
+                if not w9: bad.append(f"{i}: 지침 어김 — '{k9}'을(를) 지켰다는 문장이 분석 글에 없음(eye.obey 는 글의 문장을 그대로 옮긴다, 절대 규칙)"); continue
+                if v9 in seen: bad.append(f"{i}: 지침 어김 — '{k9}' 증거가 다른 규칙과 같은 문장(절대 규칙)")
+                seen.add(v9)
+                if words and not any(z in v9 for z in words): bad.append(f"{i}: 지침 어김 — '{k9}' 증거 문장이 그 이야기가 아님: {v9[:30]}(절대 규칙)")
+                if k9 == "다섯 자리" and sum(f"{z}번" in " ".join(B1) for z in "12345") < 5: bad.append(f"{i}: 지침 어김 — 글에 1~5번이 다 없음(원문 12, 절대 규칙)")
+            for tg in ("[일반승]", "[핸디]", "[언오버]"):
+                if not any(x.startswith(tg) and any(z in x for z in ("위험", "부담", "조심")) for x in P1): bad.append(f"{i}: 지침 어김 — {tg} 문단에 가장 큰 위험이 없음(절대 규칙)")
             ag = e.get("again") or {}
             for mk, tg in (("ml", "[일반승]"), ("ah", "[핸디]"), ("ou", "[언오버]")):   # 약하다에서 끝내지 않고 반대편에서 다시 분석했는가
                 wk = any("근거가 약한" in x for x in GM.get(i) or [] if x.startswith(tg)); x9 = ag.get(mk) or {}; sd = (e.get(mk) or {}).get("side")

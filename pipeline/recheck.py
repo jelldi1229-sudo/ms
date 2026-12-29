@@ -1,8 +1,9 @@
 """다시 볼 경기와 고정된 경기를 나눈다(지침 맨 앞 원문 25).
 python3 pipeline/recheck.py D                경기마다 상태를 보여준다
 python3 pipeline/recheck.py D --lock id ...  아침 7시 확인 때, 선발이 다 정해진 경기를 고정한다(조건이 안 맞으면 거절)
-상태: 시작함 / 글 없음 / 고정 / 고정 풀림 / 다시 볼 경기 / 다시 쓸 경기 / 깨끗함"""
-import json, os, sys
+상태: 시작함 / 글 없음 / 지침 어김 / 고정 / 고정 풀림 / 다시 볼 경기 / 다시 쓸 경기 / 깨끗함
+지침 어김은 가장 먼저 지침대로 다시 한다(지침 절대 규칙)."""
+import json, os, subprocess, sys
 from datetime import datetime, timedelta, timezone
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); KST = timezone(timedelta(hours=9)); TM = f"{ROOT}/model/talk_manual.json"
 at = lambda s: datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=KST)
@@ -44,17 +45,31 @@ def cannot(g, talk, e, now=None):
     if any(len(u.get(s) or []) != 5 for s in "ha"): r.append("예상 선발 5명씩이 없음")
     return r
 
+def broken(D):
+    """check_talk 의 오류를 경기별로 모은다. 시간이 지나면 저절로 생기는 것(선발 확인 시각, 움직인 라인)은 어긴 것이 아니다."""
+    o = subprocess.run([sys.executable, f"{ROOT}/pipeline/check_talk.py", D], capture_output=True, text=True); out = {}
+    if "[오류]" not in o.stdout: return {"*": ["점검이 멈춤: " + (o.stderr.strip().splitlines() or ["이유 모름"])[-1]]}
+    for l in o.stdout.split("[확인]")[0].splitlines():
+        if not l.startswith(" - ") or any(w in l for w in ("선발 확인이", "옛 숫자", "고정이 풀림")): continue
+        i = l[3:].replace("근거 점검 ", "").split(":")[0].split()[0]; out.setdefault(i, []).append(l[3:])
+    return out
+
 if __name__ == "__main__":
     D = sys.argv[1]; S = json.load(open(f"{ROOT}/site/data/{D}.json")); T = json.load(open(TM)); M = T.get(D) or {}; GM, EY = M.get("games") or {}, M.get("eye") or {}
     if "--lock" in sys.argv:
-        ids = sys.argv[sys.argv.index("--lock") + 1:]; n = 0
+        ids = sys.argv[sys.argv.index("--lock") + 1:]; n = 0; BR = broken(D)
         for g in S["nba"]:
             if g["id"] not in ids: continue
             r = cannot(g, GM.get(g["id"]), EY.get(g["id"]))
+            r += [f"지침 어김 {len(BR[g['id']])}개: {BR[g['id']][0]}"] if BR.get(g["id"]) else []
             if r: print(f"거절 {g['id']}: {' / '.join(r)}"); continue
             EY[g["id"]]["lock"] = {"at": datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "out": outs(g, EY[g["id"]])}; n += 1; print(f"고정 {g['id']}")
         if n: json.dump(T, open(TM, "w"), ensure_ascii=False, indent=1)
         sys.exit()
+    BR = broken(D) if GM else {}
+    if BR.get("*"): print("지침 점검을 못 돌림:", BR["*"][0])
     print(f"데이터 {S.get('updated')} | 지금 {datetime.now(KST):%m-%d %H:%M}")
     for g in sorted(S["nba"], key=lambda g: g["start"]):
-        st, why = state(g, GM.get(g["id"]), EY.get(g["id"])); print(f"{st:<7} {g['id']} {tip(g):%H:%M} {g['h']['n']}-{g['a']['n']} (시작까지 {(tip(g)-datetime.now(KST)).total_seconds()/60:.0f}분) {why}")
+        st, why = state(g, GM.get(g["id"]), EY.get(g["id"]))
+        if st not in ("시작함", "글 없음") and BR.get(g["id"]): st, why = "지침 어김", f"{len(BR[g['id']])}개 — {BR[g['id']][0][:150]} ({st} {why})"
+        print(f"{st:<7} {g['id']} {tip(g):%H:%M} {g['h']['n']}-{g['a']['n']} (시작까지 {(tip(g)-datetime.now(KST)).total_seconds()/60:.0f}분) {why}")

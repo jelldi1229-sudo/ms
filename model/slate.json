@@ -41,15 +41,7 @@
    },
    "sit": 0,
    "note": "NOP: 직전 NOP@TOR 12/28(미국) · DET: 직전 POR@DET 12/27(미국)",
-   "unc": {
-    "team": "DET",
-    "p": 0.5,
-    "d_off": -0.46,
-    "d_de": 0.22,
-    "ko": "콜린스",
-    "full": "John Collins",
-    "src": "dpm"
-   },
+   "unc": null,
    "unc2": [],
    "mkt": [
     null,
@@ -80,11 +72,12 @@
      "src": "dpm"
     },
     "DET": {
-     "off": -1.19,
-     "de": 0.18,
+     "off": -1.65,
+     "de": 0.4,
      "tov": 0.0,
      "why": [
       "Cade Cunningham 결장(출전시간 비중 14%, 반영 7%, DPM +3.6 · 공격 +3.3) → 공격 -1.8 · 수비 +0.2 (마진 -2.0·토탈 -1.5/100포세션)",
+      "John Collins 결장(출전시간 비중 10%, 반영 10%, 이적생, DPM +0.3 · 공격 -0.2) → 공격 -0.8 · 수비 +0.4 (마진 -1.1·토탈 -0.4/100포세션)",
       "Jalen Duren 결장(출전시간 비중 8%, 반영 1%, DPM +1.8 · 공격 +1.1) → 공격 -0.2 · 수비 +0.0 (마진 -0.2·토탈 -0.1/100포세션)",
       "Taurean Prince 결장(출전시간 비중 3%, 반영 0%, 이적생, DPM -1.2 · 공격 -1.1) → 공격 -0.0 · 수비 +0.0 (마진 -0.0·토탈 +0.0/100포세션)"
      ],
@@ -93,21 +86,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6815,
-    "margin_mean": 7.17,
-    "total_mean": 223.81,
-    "home_pts": 115.49,
-    "away_pts": 108.32,
+    "home_win": 0.6777,
+    "margin_mean": 6.98,
+    "total_mean": 223.6,
+    "home_pts": 115.29,
+    "away_pts": 108.31,
     "pace": 100.05,
     "pace_bias": -1.13,
     "sd_f": 1.021,
-    "ppp_home": 1.1672,
-    "ppp_away": 1.0391,
+    "ppp_home": 1.1596,
+    "ppp_away": 1.0428,
     "q_totals": [
-     55.31,
-     56.41,
+     55.24,
+     56.36,
      56.27,
-     54.82
+     54.75
     ],
     "fatigue": {
      "home": 0.0,
@@ -115,7 +108,6 @@
     },
     "tags": [
      "pace_gap",
-     "unc_player",
      "lineup_adj"
     ],
     "debias": null,
@@ -186,10 +178,11 @@
    "against": [],
    "adj": {
     "WAS": {
-     "off": -0.09,
-     "de": 0.02,
+     "off": -0.86,
+     "de": 0.44,
      "tov": 0.0,
      "why": [
+      "Anthony Davis 결장(출전시간 비중 14%, 반영 11%, 이적생, DPM +1.6 · 공격 +0.1) → 공격 -1.3 · 수비 +0.7 (마진 -2.0·토탈 -0.6/100포세션)",
       "Justin Champagnie 결장(출전시간 비중 8%, 반영 1%, DPM +0.7 · 공격 +0.6) → 공격 -0.1 · 수비 +0.0 (마진 -0.2·토탈 -0.1/100포세션)"
      ],
      "src": "dpm"
@@ -208,21 +201,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6207,
-    "margin_mean": 4.7,
-    "total_mean": 223.57,
-    "home_pts": 114.14,
-    "away_pts": 109.43,
+    "home_win": 0.6474,
+    "margin_mean": 5.85,
+    "total_mean": 223.22,
+    "home_pts": 114.53,
+    "away_pts": 108.68,
     "pace": 100.65,
     "pace_bias": -1.13,
     "sd_f": 1.021,
-    "ppp_home": 1.1301,
-    "ppp_away": 1.0528,
+    "ppp_home": 1.137,
+    "ppp_away": 1.0401,
     "q_totals": [
-     55.18,
-     56.29,
-     56.16,
-     54.86
+     55.12,
+     56.19,
+     56.13,
+     54.72
     ],
     "fatigue": {
      "home": 0.0,
@@ -302,21 +295,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.2902,
-    "margin_mean": -8.82,
-    "total_mean": 230.1,
-    "home_pts": 110.64,
-    "away_pts": 119.46,
+    "home_win": 0.2911,
+    "margin_mean": -8.7,
+    "total_mean": 230.11,
+    "home_pts": 110.7,
+    "away_pts": 119.4,
     "pace": 101.46,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0589,
     "ppp_away": 1.1895,
     "q_totals": [
-     56.93,
+     56.95,
      58.07,
-     58.0,
-     56.17
+     57.92,
+     56.21
     ],
     "fatigue": {
      "home": -0.3,
@@ -369,6 +362,15 @@
     {
      "team": "PHI",
      "p": 0.5,
+     "d_off": -0.98,
+     "d_de": -0.03,
+     "ko": "제일런 브라운",
+     "full": "Jaylen Brown",
+     "src": "dpm"
+    },
+    {
+     "team": "PHI",
+     "p": 0.5,
      "d_off": -1.09,
      "d_de": 0.21,
      "ko": "엠비드",
@@ -408,21 +410,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.4977,
-    "margin_mean": -0.04,
-    "total_mean": 221.03,
-    "home_pts": 110.49,
-    "away_pts": 110.53,
+    "home_win": 0.5109,
+    "margin_mean": 0.53,
+    "total_mean": 220.39,
+    "home_pts": 110.46,
+    "away_pts": 109.93,
     "pace": 98.0,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1037,
     "ppp_away": 1.1132,
     "q_totals": [
-     54.54,
-     55.58,
-     55.46,
-     54.35
+     54.38,
+     55.41,
+     55.29,
+     54.21
     ],
     "fatigue": {
      "home": 0.25,
@@ -513,21 +515,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.2979,
-    "margin_mean": -8.33,
-    "total_mean": 222.63,
-    "home_pts": 107.15,
-    "away_pts": 115.48,
+    "home_win": 0.2944,
+    "margin_mean": -8.3,
+    "total_mean": 222.39,
+    "home_pts": 107.05,
+    "away_pts": 115.35,
     "pace": 99.03,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0517,
     "ppp_away": 1.1706,
     "q_totals": [
-     55.05,
+     55.02,
      56.13,
-     56.06,
-     54.43
+     55.97,
+     54.35
     ],
     "fatigue": {
      "home": 0.5,
@@ -580,14 +582,6 @@
     {
      "team": "GSW",
      "p": 0.5,
-     "d_off": null,
-     "d_de": null,
-     "ko": "드레이먼드 그린",
-     "full": "Draymond Green"
-    },
-    {
-     "team": "GSW",
-     "p": 0.5,
      "d_off": -0.17,
      "d_de": 0.11,
      "ko": "윌 리처드",
@@ -634,21 +628,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.3586,
-    "margin_mean": -5.51,
-    "total_mean": 224.03,
-    "home_pts": 109.26,
-    "away_pts": 114.77,
+    "home_win": 0.3634,
+    "margin_mean": -5.28,
+    "total_mean": 224.09,
+    "home_pts": 109.41,
+    "away_pts": 114.68,
     "pace": 99.77,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.0651,
     "ppp_away": 1.1513,
     "q_totals": [
-     55.32,
+     55.31,
      56.43,
-     56.42,
-     54.86
+     56.35,
+     54.94
     ],
     "fatigue": {
      "home": 0.5,

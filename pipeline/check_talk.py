@@ -244,6 +244,14 @@ if D >= "2026-12-29":   # 원문 19: 마핸이냐 플핸이냐를 양쪽 다 놓
             if any(len(sy.get(k) or "") < 40 for k in ("h", "a", "meet", "recent")) or sy.get("way") not in ("h", "a", "="): bad.append(f"{i}: 두 팀이 어떤 농구를 하려는 팀인지(eye.style 의 h, a, meet, recent, way) 안 적음 — flow.py [0 팀의 농구] (지침 원문 26)")
             elif sy["way"] != "=" and sy["way"] not in (ms, e["ah"]["side"]) or sy["way"] != "=" and sy["way"] != e["ah"]["side"]:
                 if len(sy.get("but") or "") < 40: bad.append(f"{i}: 팀 농구의 그림은 {sy['way']} 쪽인데 픽은 승 {ms}, 핸디 {e['ah']['side']} — 더 큰 이유(eye.style.but)를 적거나 픽을 다시 본다(지침 원문 26)")
+            S2 = P0[H2[1] + 1] if len(H2) > 2 else ""; c9 = next((n for n, x in enumerate(P0) if x == "## 총평"), None); S9 = " ".join(x for x in P0[c9 + 1:] if not x.startswith("[")) if c9 is not None else ""   # 앞의 그림을 끝까지 잇는다. 잇는 것이지 픽을 정하는 게 아니다
+            for k9, z9, w9 in (("link", S2, "둘째 소제목 첫 문단이 앞의 그림을 이어받지 않음"), ("tie", S9, "총평이 앞의 그림을 결론으로 잇지 않음"), ("decide", S9, "총평에 그림 말고 실제로 픽을 가른 것이 없음")):
+                if len(sy.get(k9) or "") < 15 or sy[k9] not in z9: bad.append(f"{i}: 지침 어김 — {w9}(eye.style.{k9} 는 그 자리의 문장을 그대로 옮긴다, 지침 원문 26)")
+            if sy.get("tie") and sy.get("tie") == sy.get("decide"): bad.append(f"{i}: 지침 어김 — 그림을 잇는 문장과 픽을 가른 문장이 같음. 그림으로 픽을 정하지 않는다(지침 원문 26)")
+            if sy.get("tie") and (sy["tie"] in S1): bad.append(f"{i}: 지침 어김 — 총평이 앞 문장을 그대로 되풀이함(지침 원문 6·26)")
+            for k9 in ("승패", "핸디", "언오버"):
+                v9 = (e.get("obey") or {}).get(k9) or ""
+                if len(v9) >= 15 and v9 in S1: bad.append(f"{i}: 지침 어김 — {k9} 근거를 팀 농구 그림에서 가져옴. 그림으로 픽을 정하지 않는다(지침 원문 26)")
             if any((g[q].get("n") or "").split()[-1] not in S1 for q in "ha") or len(S1) < 300 or sum(w in S1 for w in ("3점", "골밑", "자유투", "속공", "속도", "리바운드")) < 3: bad.append(f"{i}: 글의 첫 소제목이 두 팀의 농구에서 시작하지 않음(지침 원문 26·1장)")
             ag = e.get("again") or {}
             for mk, tg in (("ml", "[일반승]"), ("ah", "[핸디]"), ("ou", "[언오버]")):   # 약하다에서 끝내지 않고 반대편에서 다시 분석했는가

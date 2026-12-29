@@ -172,6 +172,11 @@ if __name__ == "__main__":
         if not any(k.endswith("|ml") for k in L): bad.append(f"{b['n']}: 일반승이 하나도 없음")
         if len(b.get("why") or "") < 20: bad.append(f"{b['n']}: 이 조합을 고른 이유가 없음")
     if len(BX) == 2 and set(BX[0]["main"]) & set(BX[1]["main"]): bad.append("두 박스 메인에 같은 픽")
+    if BX and D >= "2026-12-30":   # 3배는 멈추는 선이 아니다: 급 있는 픽이 남았는데 세 번째 폴이나 두 번째 박스를 안 만들었는가
+        used = {x.split("|")[0] for b in BX for x in b["main"] + ([b["sub"]] if b.get("sub") else [])}; left = [x for x in T if x.split("|")[0] not in used and not T[x].get("wait") and not started(x.split("|")[0])]
+        for b in BX:
+            if not b.get("sub") and left and not any(started(x.split("|")[0]) for x in b["main"]): bad.append(f"{b['n']}: 급 있는 픽 {', '.join(left)} 이(가) 남았는데 두 폴에서 멈춤 — 세 번째 폴로 넣는다(지침 10-3 '3배는 멈추는 선이 아니다')")
+        if len(BX) == 1 and len({x.split("|")[0] for x in T if not T[x].get("wait") and not started(x.split("|")[0])}) >= 4: ask.append("급 있는 픽이 네 경기 이상 — 두 번째 박스를 만들 수 있는지 본다(지침 10-3)")
     if not BX and D >= "2026-12-26":   # 주력급이 없어도 추가주력급끼리 묶는다(사용자 요청)
         R = [k for k, x in T.items() if not x.get("wait") and not started(k.split("|")[0])]
         P2 = [(a, b) for n, a in enumerate(R) for b in R[n + 1:] if a.split("|")[0] != b.split("|")[0] and (a.endswith("|ml") or b.endswith("|ml"))]

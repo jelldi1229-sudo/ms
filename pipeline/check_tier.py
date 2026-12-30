@@ -346,6 +346,17 @@ if __name__ == "__main__":
         ]  # 맞대결 상성은 근거 개수로 세지 않는다(지침 원문 21)
         if len({z.get("k") for z in F2}) < 2:
             bad.append(f"{lb}: 종류가 다른 근거가 2개 미만")
+        if D >= "2026-12-31":   # 급을 준 이유는 이어지는 글(say)로 보여 준다(지침 10-4, 12/31 사용자 요청)
+            Y = x.get("say") or []; j9 = " ".join(Y)
+            if not 2 <= len(Y) <= 4 or any(len(z) < 40 for z in Y): bad.append(f"{lb}: say(급을 준 이유 글)가 없거나 문단 수가 맞지 않음 — 이기는 이유 → 상대의 답과 그 답을 어떻게 보나 → 그래서 왜 이 급인가를 2~4문단으로 잇는다")
+            else:
+                if any(re.match(r"\s*(\[|- |[가-힣 ]{1,12}:)", z) for z in Y): bad.append(f"{lb}: say 를 이름표로 나눠 적음 — 문장으로 잇는다")
+                g9 = re.findall(r"승부급|추가주력급|(?<!추가)주력급", Y[-1])
+                if NAME[x["t"]] not in g9: bad.append(f"{lb}: say 마지막 문단에 {NAME[x['t']]} 인 이유가 없음(급이 바뀌었으면 글도 다시 쓴다)")
+                r9 = re.search(r"\d+승 ?\d+패|\d+번 중 \d+번|승률|적중", j9)
+                if r9: bad.append(f"{lb}: say 에 전적('{r9.group(0)}')을 급의 이유로 적음")
+                for w9 in (W or {}).get("who") or []:
+                    if w9.get("n") and w9["n"] not in j9: bad.append(f"{lb}: 대기 선수 {w9['n']} 이야기가 say 에 없음")
         for f, nm in (("lose", "지는 그림"), ("over", "그걸 넘는 이유"), ("ask", "되물었을 때의 답")):
             if len(x.get(f) or "") < 20:
                 bad.append(f"{lb}: '{nm}'이 비었거나 너무 짧음")

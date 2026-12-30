@@ -334,6 +334,25 @@ if D >= "2026-12-26":   # '오늘도 통하나' 점검(지침 9장 3-1). 이미 
         r = subprocess.run([sys.executable, f"{ROOT}/pipeline/basis.py", D, "-q", *left], capture_output=True, text=True)
         bad += ["근거 점검 " + l[3:] for l in r.stdout.splitlines() if l.startswith(" - ")]
         if r.returncode and "[오류]" not in r.stdout: bad.append("근거 점검이 멈춤: " + (r.stderr.strip().splitlines() or ["이유 모름"])[-1])
+def scene_bad(i, e, hv, tv):
+    """원문 31: 일반승 → 핸디 → 언오버 순서와 이기는 그림(eye.scene). 빠졌거나 세 픽이 예상 점수와 어긋나면 돌려준다."""
+    c = e.get("scene") or {}; w = c.get("ah") or {}; o = []
+    miss = [k for k in ("h", "a", "color", "ou") if len(c.get(k) or "") < 25] + ["ah." + k for k in ("build", "chase", "parts", "margin", "priced", "over", "under") if len(w.get(k) or "") < 20]
+    if miss: return [f"{i}: 이기는 그림(eye.scene)에 {', '.join(miss)} 없음 — flow.py [32]를 읽고 일반승 → 핸디 → 언오버 차례로 적는다(지침 원문 31)"]
+    if c.get("ml") != (e.get("ml") or {}).get("side") or w.get("pick") != (e.get("ah") or {}).get("side"): o.append(f"{i}: eye.scene 의 승·핸디가 실제 픽과 다름(지침 원문 31)")
+    p = c.get("score")
+    if not (isinstance(p, list) and len(p) == 2 and all(isinstance(x, (int, float)) for x in p)): return o + [f"{i}: eye.scene.score 에 [홈 점수, 원정 점수]가 없음(지침 원문 31)"]
+    m = p[0] - p[1]; u = (e.get("ou") or {}).get("side")
+    if (m > 0) != (c.get("ml") == "h"): o.append(f"{i}: 예상 점수의 승자가 일반승 픽과 다름(지침 원문 31)")
+    if hv is not None and m + hv and (m + hv > 0) != (w.get("pick") == "h"): o.append(f"{i}: 예상 점수 차가 핸디 픽과 다름(지침 원문 31)")
+    if tv is not None and u and sum(p) != tv and (sum(p) > tv) != (u in ("o", "over", "오버")): o.append(f"{i}: 예상 합계가 언오버 픽과 다름(지침 원문 31)")
+    return o
+if D >= "2027-01-01":
+    from datetime import datetime, timezone
+    for g in S["nba"]:
+        e = EY.get(g["id"])
+        if not e or (g.get("start") and datetime.fromisoformat(g["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc)): continue
+        bad += scene_bad(g["id"], e, g["m"]["lines"].get("hv"), g["m"]["lines"].get("tv"))
 if D >= NEWFORM:   # 경기마다 소제목이 달라야 한다
     from collections import Counter
     c = Counter(p for P in GM.values() for p in P if p.startswith("## ") and p != "## 총평")

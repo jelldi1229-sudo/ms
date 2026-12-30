@@ -94,21 +94,21 @@
    },
    "sd_f": 0.904,
    "model": {
-    "home_win": 0.7045,
-    "margin_mean": 9.09,
-    "total_mean": 220.12,
-    "home_pts": 114.61,
-    "away_pts": 105.52,
+    "home_win": 0.7062,
+    "margin_mean": 9.07,
+    "total_mean": 220.04,
+    "home_pts": 114.55,
+    "away_pts": 105.48,
     "pace": 100.05,
     "pace_bias": -1.13,
     "sd_f": 0.904,
     "ppp_home": 1.1594,
     "ppp_away": 1.0429,
     "q_totals": [
-     54.31,
-     55.49,
-     55.34,
-     53.91
+     54.33,
+     55.43,
+     55.36,
+     53.87
     ],
     "fatigue": {
      "home": 0.0,
@@ -222,20 +222,20 @@
    },
    "sd_f": 0.904,
    "model": {
-    "home_win": 0.6585,
-    "margin_mean": 7.25,
-    "total_mean": 219.39,
-    "home_pts": 113.32,
-    "away_pts": 106.07,
+    "home_win": 0.6588,
+    "margin_mean": 7.1,
+    "total_mean": 219.59,
+    "home_pts": 113.35,
+    "away_pts": 106.25,
     "pace": 100.65,
     "pace_bias": -1.13,
     "sd_f": 0.904,
     "ppp_home": 1.1372,
     "ppp_away": 1.04,
     "q_totals": [
-     54.1,
-     55.2,
-     55.16,
+     54.14,
+     55.28,
+     55.15,
      53.87
     ],
     "fatigue": {
@@ -311,21 +311,21 @@
    },
    "sd_f": 1.066,
    "model": {
-    "home_win": 0.1723,
-    "margin_mean": -15.3,
-    "total_mean": 227.61,
-    "home_pts": 106.16,
-    "away_pts": 121.46,
+    "home_win": 0.1715,
+    "margin_mean": -15.27,
+    "total_mean": 227.83,
+    "home_pts": 106.28,
+    "away_pts": 121.55,
     "pace": 101.86,
     "pace_bias": -1.13,
     "sd_f": 1.066,
     "ppp_home": 1.0164,
     "ppp_away": 1.2101,
     "q_totals": [
-     56.43,
-     57.57,
-     57.41,
-     55.37
+     56.53,
+     57.61,
+     57.45,
+     55.41
     ],
     "fatigue": {
      "home": 1.0,
@@ -368,7 +368,15 @@
    },
    "sit": 0,
    "note": "PHI: 직전 PHI@SAC 12/29(미국) · PHX: 직전 GSW@PHX 12/28(미국)",
-   "unc": null,
+   "unc": {
+    "team": "PHI",
+    "p": 0.5,
+    "d_off": -0.95,
+    "d_de": -0.03,
+    "ko": "제일런 브라운",
+    "full": "Jaylen Brown",
+    "src": "dpm"
+   },
    "unc2": [],
    "mkt": [
     -4.5,
@@ -379,8 +387,8 @@
     219.5
    ],
    "ml": {
-    "home": -164.0,
-    "away": 138.0
+    "home": -167.0,
+    "away": 141.0
    },
    "grade": "B",
    "ctx": [],
@@ -388,15 +396,6 @@
    "picks": [],
    "against": [],
    "adj": {
-    "PHI": {
-     "off": -0.95,
-     "de": -0.03,
-     "tov": 0.0,
-     "why": [
-      "Jaylen Brown 결장(출전시간 비중 13%, 반영 8%, 이적생, DPM +1.8 · 공격 +3.0) → 공격 -1.6 · 수비 -0.1 (마진 -1.5·토탈 -1.6/100포세션)"
-     ],
-     "src": "dpm"
-    },
     "PHX": {
      "off": -1.03,
      "de": 0.0,
@@ -411,21 +410,21 @@
    },
    "sd_f": 0.964,
    "model": {
-    "home_win": 0.5768,
-    "margin_mean": 3.67,
-    "total_mean": 216.28,
-    "home_pts": 109.98,
-    "away_pts": 106.3,
+    "home_win": 0.5701,
+    "margin_mean": 3.37,
+    "total_mean": 217.23,
+    "home_pts": 110.3,
+    "away_pts": 106.93,
     "pace": 98.4,
     "pace_bias": -1.13,
     "sd_f": 0.964,
-    "ppp_home": 1.1205,
-    "ppp_away": 1.058,
+    "ppp_home": 1.121,
+    "ppp_away": 1.0736,
     "q_totals": [
-     53.26,
-     54.38,
-     54.35,
-     53.21
+     53.55,
+     54.65,
+     54.53,
+     53.41
     ],
     "fatigue": {
      "home": 0.25,
@@ -433,6 +432,7 @@
     },
     "tags": [
      "away_b2b",
+     "unc_player",
      "lineup_adj"
     ],
     "debias": {
@@ -486,8 +486,8 @@
     226.5
    ],
    "ml": {
-    "home": 170.0,
-    "away": -204.0
+    "home": 181.0,
+    "away": -217.0
    },
    "grade": "B",
    "ctx": [],
@@ -519,21 +519,21 @@
    },
    "sd_f": 1.048,
    "model": {
-    "home_win": 0.3088,
-    "margin_mean": -6.5,
-    "total_mean": 220.88,
-    "home_pts": 107.19,
-    "away_pts": 113.69,
+    "home_win": 0.3059,
+    "margin_mean": -6.54,
+    "total_mean": 221.15,
+    "home_pts": 107.3,
+    "away_pts": 113.84,
     "pace": 99.03,
     "pace_bias": -1.13,
     "sd_f": 1.048,
     "ppp_home": 1.0502,
     "ppp_away": 1.1711,
     "q_totals": [
-     54.6,
-     55.68,
-     55.59,
-     54.06
+     54.66,
+     55.75,
+     55.67,
+     54.1
     ],
     "fatigue": {
      "home": 0.5,
@@ -568,25 +568,35 @@
      "rest": 1
     },
     "away": {
-     "b2b": false,
-     "three_in_four": false,
+     "b2b": true,
+     "three_in_four": true,
      "tz": 0,
      "heavy_min": 1,
-     "rest": 2
+     "rest": 0
     }
    },
    "sit": 0,
-   "note": "HOU: 직전 OKC@HOU 12/27(미국) · GSW: 직전 GSW@PHX 12/28(미국)",
+   "note": "HOU: 직전 HOU@LAL 12/29(미국) · GSW: 직전 GSW@PHX 12/28(미국)",
    "unc": {
-    "team": "GSW",
+    "team": "HOU",
     "p": 0.5,
-    "d_off": -0.17,
-    "d_de": 0.11,
-    "ko": "윌 리처드",
-    "full": "Will Richard",
+    "d_off": -0.44,
+    "d_de": 0.34,
+    "ko": "이슨",
+    "full": "Tari Eason",
     "src": "dpm"
    },
-   "unc2": [],
+   "unc2": [
+    {
+     "team": "GSW",
+     "p": 0.5,
+     "d_off": -0.17,
+     "d_de": 0.11,
+     "ko": "윌 리처드",
+     "full": "Will Richard",
+     "src": "dpm"
+    }
+   ],
    "mkt": [
     6.5,
     219.5
@@ -596,8 +606,8 @@
     219.5
    ],
    "ml": {
-    "home": 236.0,
-    "away": -290.0
+    "home": 234.0,
+    "away": -288.0
    },
    "grade": "B",
    "ctx": [],
@@ -605,15 +615,6 @@
    "picks": [],
    "against": [],
    "adj": {
-    "HOU": {
-     "off": -0.45,
-     "de": 0.35,
-     "tov": 0.0,
-     "why": [
-      "Tari Eason 결장(출전시간 비중 10%, 반영 10%, DPM +0.6 · 공격 -0.7) → 공격 -0.7 · 수비 +0.6 (마진 -1.3·토탈 -0.2/100포세션)"
-     ],
-     "src": "dpm"
-    },
     "GSW": {
      "off": -0.36,
      "de": 0.2,
@@ -626,30 +627,32 @@
    },
    "sd_f": 1.015,
    "model": {
-    "home_win": 0.343,
-    "margin_mean": -6.55,
-    "total_mean": 220.49,
-    "home_pts": 106.97,
-    "away_pts": 113.52,
+    "home_win": 0.433,
+    "margin_mean": -2.86,
+    "total_mean": 219.06,
+    "home_pts": 108.1,
+    "away_pts": 110.96,
     "pace": 99.77,
     "pace_bias": -1.13,
     "sd_f": 1.015,
-    "ppp_home": 1.0705,
-    "ppp_away": 1.1442,
+    "ppp_home": 1.0919,
+    "ppp_away": 1.104,
     "q_totals": [
-     54.4,
-     55.5,
-     55.36,
-     54.15
+     54.03,
+     55.14,
+     54.99,
+     53.83
     ],
     "fatigue": {
      "home": 0.5,
-     "away": 0.25
+     "away": 1.75
     },
     "tags": [
+     "away_b2b",
      "3pt_gap",
      "unc_player",
-     "lineup_adj"
+     "lineup_adj",
+     "unc_multi"
     ],
     "debias": {
      "dm": -1.88,

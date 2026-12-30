@@ -2,7 +2,7 @@
 
 ## 먼저 지킬 것
 - **절대 규칙: 항상 `model/style_guide.md` 를 무조건 지킨다. 지침을 그대로 따른다. 절대 실수하지 않는다. 절대 잘못하지 않는다.** 어긴 것은 오류다. 올리지 않고, 지침을 다시 읽고, 지침대로 다시 한 뒤, 오류가 0개가 될 때까지 되풀이한다. 지켰다는 증거로 글의 문장을 eye.obey 에 그대로 옮긴다. `recheck.py` 에 "지침 어김"이 나오면 그 경기부터 다시 한다. 검사를 통과하려고 말만 채우거나 검사를 고치지 않는다.
-- 총평을 쓰거나 고치거나 경기를 분석할 때는 먼저 `model/style_guide.md` 를 처음부터 끝까지 읽는다. **"맨 앞. 사용자가 직접 쓴 분석 방식"이 1순위다.** 요약본이나 기억으로 대신하지 않는다. **`python3 pipeline/guide.py D` 로 조각을 하나씩 다 열어 읽고, 끝의 확인 번호를 talk_manual 의 D.read 에 적는다.** 지침은 12/30에 일하는 순서대로 자리만 옮겼고 규칙 이름은 그대로다. ★ 가 붙은 곳이 "맨 앞 장"이다. 밀려난 옛 줄은 `model/style_guide_archive.md` 에 있다.
+- 총평을 쓰거나 고치거나 경기를 분석할 때는 먼저 `model/style_guide.md` 를 처음부터 끝까지 읽는다. **"맨 앞. 사용자가 직접 쓴 분석 방식"이 1순위다.** 요약본이나 기억으로 대신하지 않는다. **`python3 pipeline/guide.py D` 로 조각을 하나씩 다 열어 읽고, 끝의 확인 번호를 talk_manual 의 D.read 에 적는다(예약 지시문에 "맡은 경기의 키만 넣는다"고 되어 있어도 read 는 같이 넣는다).** 지침은 12/30에 일하는 순서대로 자리만 옮겼고 규칙 이름은 그대로다. ★ 가 붙은 곳이 "맨 앞 장"이다. 밀려난 옛 줄은 `model/style_guide_archive.md` 에 있다.
 - 한 단계도 빼지 않는다: 데이터 새로고침(`gh workflow run update.yml --ref main`, 60분 넘었으면) → 로토와이어 예상 선발과 부상 뉴스 → `python3 pipeline/factsheet.py D` → `python3 pipeline/flow.py D 경기id` (한 경기씩 끝까지 읽는다) → 저울질 → 반대로 재검증(픽 결정) → 분석 전문가 글로 새로 쓰기 → 분석과 대조 → 선발 재확인 → 급·조합(지침 10장) → `python3 pipeline/check_talk.py D`, `python3 pipeline/check_tier.py D --odds`, `python3 pipeline/check_tier.py D` 오류 0개 → 올리기.
 - **지침 맨 앞 "한 장 점검표"의 순서대로 한다.** 끝낸 단계만 다음으로 간다.
 - 규칙을 새로 받으면 전 규칙을 지우지 않고 위에 더한다. 사용자의 말을 요약하면서 뜻을 바꾸지 않는다.

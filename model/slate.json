@@ -94,21 +94,21 @@
    },
    "sd_f": 0.904,
    "model": {
-    "home_win": 0.7072,
-    "margin_mean": 9.13,
-    "total_mean": 220.09,
-    "home_pts": 114.61,
-    "away_pts": 105.48,
+    "home_win": 0.7082,
+    "margin_mean": 9.27,
+    "total_mean": 220.05,
+    "home_pts": 114.66,
+    "away_pts": 105.39,
     "pace": 100.05,
     "pace_bias": -1.13,
     "sd_f": 0.904,
     "ppp_home": 1.1596,
     "ppp_away": 1.0428,
     "q_totals": [
-     54.3,
-     55.51,
-     55.31,
-     53.96
+     54.24,
+     55.41,
+     55.43,
+     53.91
     ],
     "fatigue": {
      "home": 0.0,
@@ -222,21 +222,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6371,
-    "margin_mean": 5.39,
-    "total_mean": 222.73,
-    "home_pts": 114.06,
-    "away_pts": 108.67,
+    "home_win": 0.6382,
+    "margin_mean": 5.38,
+    "total_mean": 222.76,
+    "home_pts": 114.07,
+    "away_pts": 108.69,
     "pace": 100.65,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.137,
     "ppp_away": 1.0401,
     "q_totals": [
-     55.01,
-     56.03,
-     56.01,
-     54.6
+     54.97,
+     56.12,
+     55.93,
+     54.68
     ],
     "fatigue": {
      "home": 0.0,
@@ -308,21 +308,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.2873,
-    "margin_mean": -8.71,
-    "total_mean": 230.25,
-    "home_pts": 110.77,
-    "away_pts": 119.48,
+    "home_win": 0.2901,
+    "margin_mean": -8.61,
+    "total_mean": 230.24,
+    "home_pts": 110.81,
+    "away_pts": 119.42,
     "pace": 101.46,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0589,
     "ppp_away": 1.1895,
     "q_totals": [
-     56.96,
-     58.15,
-     58.01,
-     56.19
+     57.0,
+     58.05,
+     58.03,
+     56.17
     ],
     "fatigue": {
      "home": -0.3,
@@ -422,21 +422,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.5195,
-    "margin_mean": 0.85,
-    "total_mean": 219.97,
-    "home_pts": 110.41,
-    "away_pts": 109.56,
+    "home_win": 0.5179,
+    "margin_mean": 0.75,
+    "total_mean": 219.77,
+    "home_pts": 110.26,
+    "away_pts": 109.51,
     "pace": 98.0,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1032,
     "ppp_away": 1.0971,
     "q_totals": [
-     54.24,
-     55.33,
+     54.22,
+     55.24,
      55.21,
-     54.08
+     53.99
     ],
     "fatigue": {
      "home": 0.25,
@@ -528,20 +528,20 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.3029,
-    "margin_mean": -8.04,
-    "total_mean": 222.34,
-    "home_pts": 107.15,
-    "away_pts": 115.19,
+    "home_win": 0.3044,
+    "margin_mean": -7.86,
+    "total_mean": 222.29,
+    "home_pts": 107.21,
+    "away_pts": 115.07,
     "pace": 99.03,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0504,
     "ppp_away": 1.171,
     "q_totals": [
-     54.97,
-     56.06,
-     55.95,
+     54.94,
+     56.09,
+     55.89,
      54.41
     ],
     "fatigue": {
@@ -584,25 +584,15 @@
    "sit": 0,
    "note": "HOU: 직전 OKC@HOU 12/27(미국) · GSW: 직전 GSW@PHX 12/28(미국)",
    "unc": {
-    "team": "HOU",
+    "team": "GSW",
     "p": 0.5,
-    "d_off": -0.45,
-    "d_de": 0.35,
-    "ko": "이슨",
-    "full": "Tari Eason",
+    "d_off": -0.17,
+    "d_de": 0.11,
+    "ko": "윌 리처드",
+    "full": "Will Richard",
     "src": "dpm"
    },
-   "unc2": [
-    {
-     "team": "GSW",
-     "p": 0.5,
-     "d_off": -0.17,
-     "d_de": 0.11,
-     "ko": "윌 리처드",
-     "full": "Will Richard",
-     "src": "dpm"
-    }
-   ],
+   "unc2": [],
    "mkt": [
     null,
     null
@@ -621,6 +611,15 @@
    "picks": [],
    "against": [],
    "adj": {
+    "HOU": {
+     "off": -0.45,
+     "de": 0.35,
+     "tov": 0.0,
+     "why": [
+      "Tari Eason 결장(출전시간 비중 10%, 반영 10%, DPM +0.6 · 공격 -0.7) → 공격 -0.7 · 수비 +0.6 (마진 -1.3·토탈 -0.2/100포세션)"
+     ],
+     "src": "dpm"
+    },
     "GSW": {
      "off": -0.36,
      "de": 0.2,
@@ -633,21 +632,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.3724,
-    "margin_mean": -5.02,
+    "home_win": 0.3839,
+    "margin_mean": -4.57,
     "total_mean": 223.96,
-    "home_pts": 109.47,
-    "away_pts": 114.49,
+    "home_pts": 109.69,
+    "away_pts": 114.26,
     "pace": 99.77,
     "pace_bias": -1.13,
     "sd_f": 1.075,
-    "ppp_home": 1.0651,
-    "ppp_away": 1.1513,
+    "ppp_home": 1.0708,
+    "ppp_away": 1.1439,
     "q_totals": [
-     55.3,
-     56.42,
-     56.31,
-     54.93
+     55.29,
+     56.36,
+     56.35,
+     54.89
     ],
     "fatigue": {
      "home": 0.5,
@@ -656,8 +655,7 @@
     "tags": [
      "3pt_gap",
      "unc_player",
-     "lineup_adj",
-     "unc_multi"
+     "lineup_adj"
     ],
     "debias": null,
     "no_line": true

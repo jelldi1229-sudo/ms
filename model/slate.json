@@ -93,21 +93,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.3411,
-    "margin_mean": -6.15,
-    "total_mean": 219.63,
-    "home_pts": 106.74,
-    "away_pts": 112.89,
+    "home_win": 0.3448,
+    "margin_mean": -6.02,
+    "total_mean": 219.72,
+    "home_pts": 106.85,
+    "away_pts": 112.87,
     "pace": 99.68,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0314,
     "ppp_away": 1.119,
     "q_totals": [
-     54.22,
-     55.34,
-     55.2,
-     53.89
+     54.27,
+     55.32,
+     55.18,
+     53.92
     ],
     "fatigue": {
      "home": 0.0,
@@ -192,21 +192,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.7203,
-    "margin_mean": 8.92,
-    "total_mean": 206.46,
-    "home_pts": 107.69,
-    "away_pts": 98.77,
+    "home_win": 0.7224,
+    "margin_mean": 8.97,
+    "total_mean": 206.34,
+    "home_pts": 107.66,
+    "away_pts": 98.69,
     "pace": 96.34,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1109,
     "ppp_away": 0.9618,
     "q_totals": [
-     51.04,
-     51.97,
-     51.98,
-     50.59
+     51.01,
+     51.96,
+     51.95,
+     50.56
     ],
     "fatigue": {
      "home": 0.0,
@@ -308,21 +308,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.7136,
-    "margin_mean": 8.71,
-    "total_mean": 217.06,
-    "home_pts": 112.88,
-    "away_pts": 104.18,
+    "home_win": 0.7143,
+    "margin_mean": 8.72,
+    "total_mean": 217.24,
+    "home_pts": 112.98,
+    "away_pts": 104.26,
     "pace": 99.49,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.154,
     "ppp_away": 0.9905,
     "q_totals": [
-     53.63,
-     54.72,
-     54.73,
-     53.06
+     53.67,
+     54.81,
+     54.71,
+     53.16
     ],
     "fatigue": {
      "home": 0.0,
@@ -374,21 +374,21 @@
    },
    "unc2": [
     {
-     "team": "PHI",
-     "p": 0.5,
-     "d_off": -1.07,
-     "d_de": 0.21,
-     "ko": "엠비드",
-     "full": "Joel Embiid",
-     "src": "dpm"
-    },
-    {
      "team": "MIL",
      "p": 0.5,
      "d_off": -0.78,
      "d_de": 0.15,
      "ko": "롤린스",
      "full": "Ryan Rollins",
+     "src": "dpm"
+    },
+    {
+     "team": "PHI",
+     "p": 0.5,
+     "d_off": -0.15,
+     "d_de": 0.12,
+     "ko": "콜드웰 포프",
+     "full": "Kentavious Caldwell-Pope",
      "src": "dpm"
     }
    ],
@@ -425,21 +425,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.3141,
-    "margin_mean": -7.49,
-    "total_mean": 226.76,
-    "home_pts": 109.63,
-    "away_pts": 117.13,
+    "home_win": 0.3037,
+    "margin_mean": -8.06,
+    "total_mean": 227.34,
+    "home_pts": 109.64,
+    "away_pts": 117.7,
     "pace": 100.63,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.0494,
     "ppp_away": 1.1799,
     "q_totals": [
-     56.02,
-     57.18,
-     57.11,
-     55.45
+     56.23,
+     57.31,
+     57.27,
+     55.55
     ],
     "fatigue": {
      "home": 1.5,
@@ -551,20 +551,20 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6595,
-    "margin_mean": 6.2,
-    "total_mean": 221.95,
-    "home_pts": 114.08,
-    "away_pts": 107.87,
+    "home_win": 0.6575,
+    "margin_mean": 6.22,
+    "total_mean": 221.92,
+    "home_pts": 114.07,
+    "away_pts": 107.85,
     "pace": 99.38,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1513,
     "ppp_away": 1.0556,
     "q_totals": [
-     54.78,
-     55.87,
-     55.85,
+     54.81,
+     55.89,
+     55.79,
      54.42
     ],
     "fatigue": {
@@ -648,21 +648,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.2565,
-    "margin_mean": -10.25,
+    "home_win": 0.2588,
+    "margin_mean": -10.17,
     "total_mean": 228.02,
-    "home_pts": 108.88,
-    "away_pts": 119.13,
+    "home_pts": 108.92,
+    "away_pts": 119.1,
     "pace": 101.08,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0481,
     "ppp_away": 1.1919,
     "q_totals": [
-     56.49,
-     57.54,
-     57.48,
-     55.62
+     56.44,
+     57.57,
+     57.52,
+     55.6
     ],
     "fatigue": {
      "home": 0.0,

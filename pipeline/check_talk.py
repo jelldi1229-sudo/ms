@@ -884,6 +884,17 @@ def check_trend():
                 bad.append(f"{nm} 가 하나뿐 — 더 있으면 다 쓰고, 정말 하나면 one 에 이유를 적는다(원문 33)")
 
 
+def check_rest():
+    """쉬는 시간만으로 핸디를 고르지 않는다"""
+    import re
+
+    for g in S["nba"]:
+        i = g["id"]
+        r = ((EY.get(i) or {}).get("reasons") or {}).get("ah") or []
+        if r and not started(g) and all(re.search(r"쉬는 (?:시간|동안)|쉴 때|앉는 시간|벤치 시간|벤치 구간", str(x.get("q") or "")) for x in r):
+            bad.append(f"{i}: 지침 어김 — [핸디] 근거가 쉬는 시간 이야기뿐. 매치업이나 싸움 같은 다른 이유가 함께 서야 한다(쉬는 시간은 핸디의 단독 근거가 아니다)")
+
+
 CHECKS = [  # (이 날짜 경기부터, 점검)
     ("", check_form),
     ("2026-12-26", check_lineup),
@@ -898,6 +909,7 @@ CHECKS = [  # (이 날짜 경기부터, 점검)
     ("2027-01-01", check_watch),
     ("2027-01-02", check_drop),
     ("2027-01-02", check_trend),
+    ("2027-01-02", check_rest),
 ]
 for since, check in CHECKS:
     if D >= since:

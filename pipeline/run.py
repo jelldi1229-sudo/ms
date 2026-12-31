@@ -49,6 +49,7 @@ except Exception as e: print("지난 날짜 결과 채우기 실패:", e)
 sh([PY, os.path.join(HERE, "calibrate.py")], HERE)
 sh([PY, os.path.join(HERE, "linelog.py")], HERE)
 sh([PY, os.path.join(HERE, "grade.py")], HERE)
+subprocess.run([PY, os.path.join(HERE, "reasons.py")], cwd=HERE)   # 근거별 채점 (model/reason_log.json) — 실패해도 계속
 import shutil
 for _f in ("qblend.json", "liveblend.json", "names_ko.json"):
     _q = os.path.join(os.path.dirname(HERE), "model", _f)

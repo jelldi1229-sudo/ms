@@ -907,9 +907,9 @@ CHECKS = [  # (이 날짜 경기부터, 점검)
     ("2027-01-01", check_read),
     (NEWFORM, check_headings),
     ("2027-01-01", check_watch),
-    ("2027-01-02", check_drop),
-    ("2027-01-02", check_trend),
-    ("2027-01-02", check_rest),
+    ("2027-01-01", check_drop),
+    ("2027-01-01", check_trend),
+    ("2027-01-01", check_rest),
 ]
 for since, check in CHECKS:
     if D >= since:

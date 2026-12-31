@@ -85,21 +85,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.3479,
-    "margin_mean": -5.91,
-    "total_mean": 219.73,
-    "home_pts": 106.91,
-    "away_pts": 112.82,
+    "home_win": 0.345,
+    "margin_mean": -6.0,
+    "total_mean": 219.74,
+    "home_pts": 106.87,
+    "away_pts": 112.87,
     "pace": 99.68,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0314,
     "ppp_away": 1.119,
     "q_totals": [
-     54.26,
+     54.24,
      55.37,
-     55.2,
-     53.89
+     55.19,
+     53.93
     ],
     "fatigue": {
      "home": 0.0,
@@ -183,21 +183,21 @@
    },
    "sd_f": 1.013,
    "model": {
-    "home_win": 0.6332,
-    "margin_mean": 5.12,
-    "total_mean": 208.28,
-    "home_pts": 106.7,
-    "away_pts": 101.58,
+    "home_win": 0.6294,
+    "margin_mean": 4.95,
+    "total_mean": 208.29,
+    "home_pts": 106.62,
+    "away_pts": 101.67,
     "pace": 96.34,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.0852,
     "ppp_away": 1.0086,
     "q_totals": [
-     51.4,
-     52.46,
-     52.24,
-     51.17
+     51.35,
+     52.37,
+     52.32,
+     51.25
     ],
     "fatigue": {
      "home": 0.0,
@@ -289,21 +289,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6358,
-    "margin_mean": 5.27,
-    "total_mean": 219.16,
-    "home_pts": 112.21,
-    "away_pts": 106.95,
+    "home_win": 0.6329,
+    "margin_mean": 5.29,
+    "total_mean": 219.1,
+    "home_pts": 112.2,
+    "away_pts": 106.9,
     "pace": 99.49,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1296,
     "ppp_away": 1.0363,
     "q_totals": [
-     54.03,
+     54.04,
      55.17,
-     55.07,
-     53.83
+     55.09,
+     53.79
     ],
     "fatigue": {
      "home": 0.0,
@@ -405,21 +405,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4121,
-    "margin_mean": -3.47,
-    "total_mean": 227.71,
-    "home_pts": 112.12,
-    "away_pts": 115.59,
+    "home_win": 0.4109,
+    "margin_mean": -3.44,
+    "total_mean": 228.1,
+    "home_pts": 112.33,
+    "away_pts": 115.77,
     "pace": 100.63,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.0835,
     "ppp_away": 1.1565,
     "q_totals": [
-     56.22,
-     57.32,
-     57.26,
-     55.85
+     56.33,
+     57.38,
+     57.35,
+     55.91
     ],
     "fatigue": {
      "home": 0.0,
@@ -530,21 +530,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6161,
-    "margin_mean": 4.56,
-    "total_mean": 221.13,
-    "home_pts": 112.84,
-    "away_pts": 108.29,
+    "home_win": 0.6192,
+    "margin_mean": 4.62,
+    "total_mean": 220.99,
+    "home_pts": 112.81,
+    "away_pts": 108.19,
     "pace": 99.38,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1513,
     "ppp_away": 1.0556,
     "q_totals": [
-     54.57,
-     55.67,
-     55.61,
-     54.23
+     54.56,
+     55.6,
+     55.55,
+     54.18
     ],
     "fatigue": {
      "home": 1.0,
@@ -627,21 +627,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.2573,
-    "margin_mean": -10.32,
-    "total_mean": 228.06,
-    "home_pts": 108.87,
-    "away_pts": 119.19,
+    "home_win": 0.259,
+    "margin_mean": -10.09,
+    "total_mean": 228.05,
+    "home_pts": 108.98,
+    "away_pts": 119.07,
     "pace": 101.08,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0481,
     "ppp_away": 1.1919,
     "q_totals": [
-     56.48,
-     57.59,
-     57.52,
-     55.56
+     56.43,
+     57.56,
+     57.49,
+     55.66
     ],
     "fatigue": {
      "home": 0.0,

@@ -783,6 +783,25 @@ def check_headings():
             bad.append(f"소제목 '{h[3:]}'이 {n}경기에 똑같이 나옴")
 
 
+def check_watch():
+    """관전포인트 (사용자 지시 2027-01-01): 경기를 재밌게 보는 글. 픽 이야기는 쓰지 않는다"""
+    import re
+
+    W = M.get("watch") or {}
+    for g in S["nba"]:
+        i = g["id"]
+        if i not in GM or started(g):
+            continue
+        w = W.get(i) or {}
+        for k, nm in (("fun", "재미"), ("look", "위주로 볼 것")):
+            t = w.get(k) or ""
+            if not 60 <= len(t) <= 330:
+                bad.append(f"{i}: 관전포인트 watch.{k}({nm})가 없거나 길이가 맞지 않음({len(t)}자, 60~330자) — CLAUDE.md 글쓰기의 관전포인트")
+            r = re.search(r"일반승|핸디|마핸|플핸|언오버|언더|오버 |기준점|배당|정배|역배|픽을|픽은|이길 것|이긴다고", t)
+            if r:
+                bad.append(f"{i}: 관전포인트에 픽 이야기('{r.group(0)}')가 있음 — 재미와 볼 장면만 쓴다")
+
+
 CHECKS = [  # (이 날짜 경기부터, 점검)
     ("", check_form),
     ("2026-12-26", check_lineup),
@@ -794,6 +813,7 @@ CHECKS = [  # (이 날짜 경기부터, 점검)
     ("2027-01-01", check_scene),
     ("2027-01-01", check_read),
     (NEWFORM, check_headings),
+    ("2027-01-01", check_watch),
 ]
 for since, check in CHECKS:
     if D >= since:

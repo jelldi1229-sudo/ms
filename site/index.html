@@ -490,6 +490,11 @@ function eyeBox(g) {   // 경기 화면: 항목별 그림 → 총평 픽 → 모
     ${E.ou_items && E.ou_items.length ? `<div style="font-weight:700;font-size:13px;margin:8px 0 4px">언오버 그림</div><ul class="sty">${li(E.ou_items)}</ul>` : ''}
     ${E.model ? `<div style="font-size:13px;line-height:1.65;margin-top:8px"><b>모델 픽과 비교</b> ${esc(E.model)}</div>` : ''}</div>`;
 }
+function watchBox(g) {   // 관전포인트: 픽과 상관없이 경기를 재밌게 보는 글 (talk_manual 의 watch)
+  const w = g.watch; if (!w || !(w.fun || w.look)) return '';
+  const p = (b, x) => x ? `<div style="font-weight:700;font-size:13px;margin-top:6px;color:var(--ink)">${b}</div><p style="margin:2px 0 0;font-size:14px;line-height:1.75;color:var(--ink)">${esc(x)}</p>` : '';
+  return `<div class="box" style="display:block;text-align:left"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="tag dark">관전포인트</span>${w.late ? '<span class="small">경기 시작 뒤에 추가한 글</span>' : ''}</div>${p('이런 재미가 있어요', w.fun)}${p('이걸 위주로 보세요', w.look)}</div>`;
+}
 function talkP(t) {   // 총평 문단: "## " 로 시작하면 소제목, 옛 글은 마지막(결론)을 굵게
   const L = Array.isArray(t) ? t : [t], N = L.some(x => String(x).startsWith('## '));
   const link = (x) => esc(x).replace(/databallr\.com/g, '<a href="https://databallr.com" target="_blank" rel="noopener">databallr.com</a>');
@@ -812,6 +817,7 @@ function pickCard(g) {
       <div class="rec">${o.src === 'final' ? `언오버 픽은 <b>모델 최종 예상 총점(보정 후) ${o.mt.toFixed(1)}</b>이 라인 ${o.tv}보다 ${o.side === 'o' ? '높아서 오버' : '낮아서 언더'}예요. 모델 성적 페이지의 언오버 적중과 같은 기준이에요.<br>지금까지 이 기준 — 모델 성적 ${pr2(MR.ou)} · 백테스트 ${pr2(MR.bt && MR.bt.ou)}<br>이 규칙 이후 실제 ${rg(nw && nw.ou)}</div></div>` : o.src === 'all' ? (() => { const W = MR.pk_all, q = b => b && b.n ? `${b.w}/${b.n} (${(b.w / b.n * 100).toFixed(1)}%)` : '—'; return `언오버 픽은 <b>종합 모델</b>이 고른 쪽이에요. 라인업 기준·시즌 기준 예상 총점과 라인의 차이, 페이스, 휴식·백투백, 두 팀 최근 총점 흐름, 결장, 기복을 함께 봐요.<br>검증(처음 보는 경기만) — 전체 ${q(W && W.ou && W.ou.all)} · 이번 시즌 ${q(W && W.ou && W.ou.cur)}<br>이 규칙 이후 실제 ${rg(nw && nw.ou)}`; })() + '</div></div>' : o.src === 'ml' ? (() => { const W = MR.pk_ml, q = b => b && b.n ? `${b.w}/${b.n} (${(b.w / b.n * 100).toFixed(1)}%)` : '—'; return `언오버 픽은 <b>픽 모델</b>이 고른 쪽이에요. 점수를 시뮬레이션하지 않고, 지난 시즌부터 이번 시즌까지 경기 결과(오버였나 언더였나)를 경기 전 정보로 직접 맞히도록 학습했어요. 팀 레이팅 예상이 시장보다 높을수록 오히려 언더가 많았던 패턴을 가장 크게 반영해요.<br>검증(처음 보는 경기만 채점) — 전체 ${q(W && W.all)} · 이번 시즌 ${q(W && W.cur)} · 확신 상위 30% ${q(W && W.top)}<br>이 규칙 이후 실제 ${rg(nw && nw.ou)}`; })() + '</div></div>' : `언오버 픽은 모델 확률이 ${!pk.rule ? '낮은' : '높은'} 쪽이에요${pk.rule === 'base' ? '' : ' (이 픽은 이전 규칙으로 확정됐어요)'}.<br>지난 기록 — 백테스트 ${rg(bt && bt.ou)} · 이 규칙 이후 ${rg(nw && nw.ou)}${bk(bt && bt.b_ou, o.gap) ? `<br>차이 ${lab(bk(bt.b_ou, o.gap))} 구간: 백테스트 ${rg(bk(bt.b_ou, o.gap))} · 이 규칙 이후 ${rg(bk(nw && nw.b_ou, o.gap))}` : ''}</div></div>`}`;
   }
   return `<section class="card pad col" style="gap:10px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><div class="ttl" style="margin-right:auto">모델 픽 <span class="small" style="font-weight:400">${pk.fixed ? '확정 · 경기 중에도 바뀌지 않아요' : '잠정 · 경기 3시간 전에 확정돼요'} · ${esc(pk.at || '')} 기준</span></div>${pkTags(pk)}</div>
+    ${watchBox(g)}
     ${g.m.talk ? talkP(g.m.talk) : ''}
     ${eyeBox(g)}
     ${S.rv && S.rv.games && S.rv.games[g.id] ? `<div class="box" style="display:block;text-align:left"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span class="tag grn">복기</span><b style="font-size:13px">경기 끝나고 돌아보기</b></div>${talkP(S.rv.games[g.id])}</div>` : ''}

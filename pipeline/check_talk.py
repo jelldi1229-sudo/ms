@@ -802,6 +802,36 @@ def check_watch():
                 bad.append(f"{i}: 관전포인트에 픽 이야기('{r.group(0)}')가 있음 — 재미와 볼 장면만 쓴다")
 
 
+def check_drop():
+    """하락세만으로 핸디·언오버를 고르지 않는다 (원문 32)"""
+    import re
+
+    down = r"내려왔|내려오|내려와|내려갔|떨어졌|떨어지|떨어져|낮아졌|식었|식어|느려졌|하락"
+    tag = {"ah": "[핸디]", "ou": "[언오버]"}
+    for g in S["nba"]:
+        i = g["id"]
+        if i not in EY or i not in GM or started(g):
+            continue
+        P = {k: next((p for p in GM[i] if p.startswith(t)), "") for k, t in tag.items()}
+        for f in EY[i].get("form") or []:
+            for k in ("ah", "ou"):
+                if f.get("flow") != "하락세" or k not in (f.get("use") or []):
+                    continue
+                d = f.get("drop") or {}
+                st = str(d.get("stand") or "")
+                nm = f"{i}: 지침 어김 — {tag[k]} 에 '{f.get('who')} {f.get('stat')}' 하락세를 이유로 씀."
+                if len(str(d.get("why") or "")) < 8 or d.get("today") not in ("남음", "사라짐", "모름"):
+                    bad.append(f"{nm} drop 에 why(왜 떨어졌나)와 today(남음/사라짐/모름)를 적는다(원문 32)")
+                if len(st) < 15 or not any(st in p for p in P.values()):
+                    bad.append(f"{nm} 하락세를 빼도 서는 이유(drop.stand)를 픽 문단의 문장 그대로 적는다. 없으면 반대편에서 다시 분석한다(원문 32)")
+                elif re.search(down, st):
+                    bad.append(f"{nm} drop.stand 가 또 하락세 이야기다: {st[:40]} (원문 32)")
+        for k, p in P.items():
+            s = re.split(r"(?<=다\.)\s", p)
+            if len(s) > 1 and re.search(down, s[1]):
+                ask.append(f"{i}: {tag[k]} 의 첫 이유가 하락세로 보임 — 매치업 이유를 먼저 쓴다(원문 32): {s[1][:50]}")
+
+
 CHECKS = [  # (이 날짜 경기부터, 점검)
     ("", check_form),
     ("2026-12-26", check_lineup),
@@ -814,6 +844,7 @@ CHECKS = [  # (이 날짜 경기부터, 점검)
     ("2027-01-01", check_read),
     (NEWFORM, check_headings),
     ("2027-01-01", check_watch),
+    ("2027-01-02", check_drop),
 ]
 for since, check in CHECKS:
     if D >= since:

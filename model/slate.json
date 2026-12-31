@@ -85,21 +85,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.2524,
-    "margin_mean": -9.87,
-    "total_mean": 220.88,
-    "home_pts": 105.5,
-    "away_pts": 115.38,
+    "home_win": 0.2507,
+    "margin_mean": -9.97,
+    "total_mean": 220.76,
+    "home_pts": 105.39,
+    "away_pts": 115.37,
     "pace": 99.68,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0075,
     "ppp_away": 1.1662,
     "q_totals": [
-     54.66,
-     55.74,
-     55.63,
-     53.97
+     54.63,
+     55.64,
+     55.6,
+     53.96
     ],
     "fatigue": {
      "home": 0.0,
@@ -183,20 +183,20 @@
    "sd_f": 1.013,
    "model": {
     "home_win": 0.6302,
-    "margin_mean": 5.05,
-    "total_mean": 208.18,
-    "home_pts": 106.61,
-    "away_pts": 101.57,
+    "margin_mean": 5.0,
+    "total_mean": 208.31,
+    "home_pts": 106.66,
+    "away_pts": 101.66,
     "pace": 96.34,
     "pace_bias": -1.13,
     "sd_f": 1.013,
     "ppp_home": 1.0852,
     "ppp_away": 1.0086,
     "q_totals": [
-     51.35,
-     52.34,
+     51.3,
+     52.45,
      52.33,
-     51.15
+     51.24
     ],
     "fatigue": {
      "home": 0.0,
@@ -263,11 +263,10 @@
    "against": [],
    "adj": {
     "LAC": {
-     "off": -2.21,
-     "de": 0.58,
+     "off": -1.13,
+     "de": 0.63,
      "tov": 0.0,
      "why": [
-      "Darius Garland 결장(출전시간 비중 13%, 반영 11%, DPM +1.0 · 공격 +2.2) → 공격 -1.8 · 수비 -0.1 (마진 -1.7·토탈 -1.8/100포세션)",
       "Rui Hachimura 결장(출전시간 비중 12%, 반영 8%, 이적생, DPM -1.1 · 공격 -0.4) → 공격 -0.3 · 수비 +0.1 (마진 -0.4·토탈 -0.2/100포세션)",
       "Derrick Jones Jr. 결장(출전시간 비중 12%, 반영 9%, DPM +1.3 · 공격 +0.1) → 공격 -1.0 · 수비 +0.5 (마진 -1.4·토탈 -0.5/100포세션)",
       "Kris Dunn 결장(출전시간 비중 10%, 반영 8%, DPM +0.3 · 공격 -0.9) → 공격 -0.5 · 수비 +0.4 (마진 -0.9·토탈 -0.0/100포세션)",
@@ -289,21 +288,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6594,
-    "margin_mean": 6.32,
-    "total_mean": 217.76,
-    "home_pts": 112.04,
-    "away_pts": 105.72,
+    "home_win": 0.6353,
+    "margin_mean": 5.3,
+    "total_mean": 219.06,
+    "home_pts": 112.18,
+    "away_pts": 106.88,
     "pace": 99.49,
     "pace_bias": -1.13,
     "sd_f": 1.021,
-    "ppp_home": 1.1287,
-    "ppp_away": 1.0185,
+    "ppp_home": 1.1296,
+    "ppp_away": 1.0363,
     "q_totals": [
-     53.82,
-     54.82,
-     54.77,
-     53.37
+     53.99,
+     55.11,
+     55.11,
+     53.81
     ],
     "fatigue": {
      "home": 0.0,
@@ -405,21 +404,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.4128,
-    "margin_mean": -3.39,
-    "total_mean": 227.94,
-    "home_pts": 112.28,
-    "away_pts": 115.66,
+    "home_win": 0.4131,
+    "margin_mean": -3.38,
+    "total_mean": 227.85,
+    "home_pts": 112.24,
+    "away_pts": 115.62,
     "pace": 100.63,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.0835,
     "ppp_away": 1.1565,
     "q_totals": [
-     56.33,
-     57.38,
-     57.31,
-     55.83
+     56.25,
+     57.36,
+     57.29,
+     55.86
     ],
     "fatigue": {
      "home": 0.0,
@@ -530,21 +529,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.6162,
-    "margin_mean": 4.61,
-    "total_mean": 220.8,
-    "home_pts": 112.71,
-    "away_pts": 108.09,
+    "home_win": 0.6193,
+    "margin_mean": 4.71,
+    "total_mean": 221.0,
+    "home_pts": 112.86,
+    "away_pts": 108.15,
     "pace": 99.38,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1513,
     "ppp_away": 1.0556,
     "q_totals": [
-     54.5,
-     55.61,
-     55.45,
-     54.18
+     54.55,
+     55.64,
+     55.58,
+     54.21
     ],
     "fatigue": {
      "home": 1.0,
@@ -627,21 +626,21 @@
    },
    "sd_f": 1.11,
    "model": {
-    "home_win": 0.2565,
-    "margin_mean": -10.27,
-    "total_mean": 228.08,
-    "home_pts": 108.9,
-    "away_pts": 119.18,
+    "home_win": 0.2571,
+    "margin_mean": -10.31,
+    "total_mean": 228.09,
+    "home_pts": 108.89,
+    "away_pts": 119.2,
     "pace": 101.08,
     "pace_bias": -1.13,
     "sd_f": 1.11,
     "ppp_home": 1.0481,
     "ppp_away": 1.1919,
     "q_totals": [
-     56.5,
-     57.55,
-     57.5,
-     55.63
+     56.45,
+     57.57,
+     57.52,
+     55.67
     ],
     "fatigue": {
      "home": 0.0,

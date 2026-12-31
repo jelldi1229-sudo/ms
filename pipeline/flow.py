@@ -1,7 +1,9 @@
 """흐름표: python3 pipeline/flow.py YYYY-MM-DD [경기id ...]
 라인업 → 결장 기간 → 구간별 흐름 → 왜 이기고 졌나 → 상성(시즌과 최근) → 선수 → 점수·핸디 크기 → 일정 순서로 이어 본다(지침 00-1).
-글의 재료를 찾는 용도이고 사이트에는 쓰지 않는다. 자세한 자료는 detail.py."""
-import json, glob, os, sys, datetime as dt
+글의 재료를 찾는 용도이고 사이트에는 쓰지 않는다. 자세한 자료는 detail.py.
+출력은 compact() 가 줄인다: 같은 설명은 한 번만, 한 경기 안에서 겹치는 경기 줄은 날짜만, 긴 표시말은 짧게(뜻은 맨 앞 [표시말]). 숫자·이름·구간은 빼지 않는다.
+한 경기씩 돌리면 설명은 그날 첫 경기에만 나온다. 다른 경기에서도 보려면 끝에 '설명'을 붙인다. 줄이기 전 출력은 '전체'를 붙인다."""
+import json, glob, os, sys, re, io, contextlib, datetime as dt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(D):
@@ -44,16 +46,76 @@ def why(d, t):
     f = {"3점": 3*(a["tpm"]-b["tpm"]), "턴오버": 1.1*(b["tov"]-a["tov"]), "공격리바운드": 1.1*(a["oreb"]-b["oreb"]), "자유투": a["ftm"]-b["ftm"], "페인트존": a["paint"]-b["paint"]}
     s = 1 if mg(d, t) > 0 else -1
     return ", ".join(f"{k} {v:+.0f}점" for k, v in sorted(f.items(), key=lambda kv: -s*kv[1])[:2])
+# ---- 출력 줄이기. 계산은 건드리지 않고 찍힌 글만 다듬는다 ----
+SHORT = [("평소보다 많이 뛴 날", "많이 뛴 날"), ("유효야투", "eFG"), ("공격리바율", "공리율"), ("수비리바율", "수리율"), ("상대가 내주는 것 시즌", "상대 허용 시즌"), ("턴오버(많은 순)", "턴오버↑"),
+         ("(다른 센터 없음)", "(센터X)"), ("두 팀 3점을 시즌만큼 넣었다면", "3점 보정 차"), ("3점을 시즌 수준으로 되돌리면", "3점 보정"), ("100번 공격에 넣은 점수", "100번 득점"), ("내준 점수", "100번 실점"),
+         ("공격을 끝낸 것 중 턴오버", "턴오버율"), ("10점 차 이상 승", "10점↑승"), ("경기 연속 쉼(이번 시즌 ", "연속 쉼(시즌 "), ("이 싸움에서 ", "▸"), ("※ 시즌과 최근이 다르다", "※다름"),
+         ("수비가 막는 정도(100이면 리그 최고, 0이면 최악, 경기 전 받은 자료라 날짜 확인)", "수비 힘(0~100)"), ("번호와 원래 포지션이 다른 자리", "번호≠포지션"), ("원래 벤치에서 나오던 선수", "원래 벤치"),
+         ("메인 핸들러 후보(가드 중 공을 가장 많이 쓰는 쪽)", "메인 핸들러 후보"), ("옆에서 풀어 주는 포워드·센터(핸들러와 다르다)", "보조 조립 F·C"), ("바깥을 열어 주는 선수", "외곽 슛 선수"),
+         ("상대 세기까지 보정한 전력", "보정 전력"), ("오늘 상대와 세기가 비슷한 10팀 상대", "비슷한 10팀 상대")]
+SHORT8 = [("효율(TS)", "TS"), ("공격리바운드", "공리"), ("리바운드", "리바"), ("어시스트", "어시")]   # [8]에서만
+TAIL = [" (오늘 상성·결장으로 위인지 아래인지 판단)", ". 어시스트가 많다고 포워드·센터를 메인 핸들러로 쓰지 않는다. 뉴스와 [18]의 볼 소유로 확인한다",
+        "  ← 여기서 안 바뀌었으면 선발 다섯의 합만 보고 '라인업 성격이 바뀌었다'고 쓰지 않는다", ", 이동 거리는 factsheet.py"]   # 줄 끝마다 붙던 같은 말. 설명에 한 번만
+NOTE = ("→ eye.", "※ 이 답이 핸디", "(이번 시즌 ", "공격 리바운드는 핸디의", "3점은 개수로", "순위는 모두 '많은 순'", "↓ 그 결과가 나온 날")   # 어느 경기나 똑같은 설명 줄
+KEEP = {"26", "30", "31"}   # eye.order·eye.form 에 이름을 그대로 옮겨 적는 구간은 표시말을 바꾸지 않는다
+def legend():
+    return ("[표시말] " + " / ".join(f"{b} = {a.strip()}" for a, b in SHORT + SHORT8) + "\n  목록에 날짜만 있으면 같은 구간·같은 팀 위쪽에서 그 날짜로 처음 나온 바로 그 경기, '위와 같은 경기'는 같은 팀 위쪽에 줄이 있는 경기다. [22]의 시즌 성적은 팀마다 첫 줄에만 있다. [8] 순위의 분모는 제목에 있다"
+            "\n[줄마다 붙던 말] [17]" + TAIL[0] + " / [21] 메인 핸들러" + TAIL[1] + " / [21] 실제로도" + TAIL[2] + " / [7]" + TAIL[3][1:])
+def compact(txt, told, notes=True):
+    """한 경기 출력(txt)을 줄인다. told: 이미 찍은 설명(경기끼리 함께 쓴다). notes=False 면 설명을 안 찍는다."""
+    out, sec, game, item, head, rec22 = [], "", {}, {}, set(), None
+    def once(x):
+        if x in told or not notes: return False
+        told.add(x); return True
+    m8 = re.findall(r"\(\d+/(\d+)위\)", txt); den = max(set(m8), key=m8.count) if m8 else None
+    skip, old = [], set()
+    def flush():
+        if skip: out.append("  위와 같은 경기: " + ", ".join(skip)); skip.clear()
+    for l in txt.split("\n"):
+        b = l.strip()
+        if not b: continue
+        if re.match(r"\d\d-\d\d (홈|원정) \S+\(\d+승\d+패\)", b):   # [9]·[10] 경기 줄: 같은 팀에서 이미 나왔으면 날짜만
+            if game.get(b): skip.append(b[:5]); continue
+            game[b] = 1
+        flush()
+        h = re.match(r"(?:=== )?\[(\d+)[ \]]", b)
+        if h: sec = h.group(1); item, old = {}, set(); rec22 = None
+        elif b.startswith("=== "): game = {}
+        elif b.startswith("-- "): item, old = {}, set()   # 팀이 바뀜
+        if b.startswith(NOTE):
+            if once(b): out.append("  " + b)
+            continue
+        x = re.match(r"(=== \[\d+ [^\]]*\])(?: (기준점 \S+) —| (.+? / .+? \+[\d.]+)\.| (\S.*? @ .+?)\.)? (.+)", b)   # 제목의 설명
+        if x:
+            fact = x[2] or x[3] or x[4]; b = x[1] + (" " + fact if fact else "") + (" " + x[5] if once(x[5]) else ""); out.append(b); continue
+        x = re.match(r"(\[9 .+?\]) (왜 이기고 .+)", b) or re.match(r"(\[8 .+?\] .+?\)) (— .+)", b)
+        if x: b = x[1] + (" " + x[2] if once(x[2]) else "")
+        if sec == "8" and den: b = b.replace(f"/{den}위)", "위)"); b += f" (순위 분모 {den}, 다르면 따로 적음)" if b.startswith("[8") else ""
+        if b.startswith("구간 "):   # 표 머리글은 경기마다 한 번
+            if b in head: continue
+            head.add(b)
+        for t in TAIL: b = b.replace(t.strip() if b.endswith(t.strip()) else t, "").rstrip()
+        if sec == "22":
+            x = re.search(r" \(시즌 \d+승\d+패 \S+\)", b)
+            if x and x[0] == rec22: b = b.replace(x[0], "")
+            elif x: rec22 = x[0]
+        def cut(m):   # 날짜로 시작하는 목록: 같은 구간에서 똑같은 항목은 날짜만
+            return m[1] if item.setdefault(m[1], m[0]) == m[0] and m[0] in old else (old.add(m[0]), m[0])[1]
+        if sec not in ("3", "9", "10"): b = re.sub(r"(?<![\d-])(\d\d-\d\d)(?:홈|원| 홈| 원정)? [A-Z]{3}(?:\([^)]*\))?(?: [+-][\d.]+ →)? [+-]\d+(?:\([^)]*\))?(?=,|$)", cut, b)
+        if sec not in KEEP:
+            for a, c in SHORT + (SHORT8 if sec == "8" else []): b = b.replace(a, c)
+        if "예상 선발" not in b: b = re.sub(r"""\[((?:'[^']*'|"[^"]*")(?:, (?:'[^']*'|"[^"]*"))*)\]""", lambda m: re.sub(r"""(?:^|(?<=, ))['"]|['"](?=, |$)""", "", m[1]), b)
+        ind = len(l) - len(l.lstrip()); out.append(" " * min((ind + 1) // 2, 3) + re.sub(r" {2,}", " ", b))
+    flush(); return "\n".join(out)
 def main():
     import detail as DT, flow as FW
-    D = sys.argv[1]; only = set(sys.argv[2:]); G = load(D); S = json.load(open(f"{ROOT}/site/data/{D}.json"))
+    D = sys.argv[1]; only = set(sys.argv[2:]); raw, full = "전체" in only, "설명" in only; only -= {"전체", "설명"}; G = load(D); S = json.load(open(f"{ROOT}/site/data/{D}.json"))
     TK = (json.load(open(f"{ROOT}/model/talk_manual.json")).get(D) or {}).get("eye") or {}
     T = sorted({t for d in G for t in d["teams"]}); A = {t: [d for d in G if t in d["teams"]] for t in T}; Z = {t: st(A[t], t) for t in T}
     rk = lambda t, k: 1 + sum((Z[x][k] < Z[t][k]) if k in LOW else (Z[x][k] > Z[t][k]) for x in T)
     LG = DT.league(G)
     rec = lambda t, b: (lambda v: f"{sum(v)}-{len(v)-sum(v)}")([mg(d, t) > 0 for d in A[t] if d["date"] < b])
-    for g in S["nba"]:
-        if only and g["id"] not in only: continue
+    def one(g):
         L = g["m"]["lines"]; hv, tv = L.get("hv"), L.get("tv"); print(f"\n######## {g['id']} {g['a']['n']} @ {g['h']['n']} 라인(홈) {hv} 기준점 {tv} 배당 {L.get('ml')}")
         lu = (TK.get(g["id"]) or {}).get("lineup") or {}
         DT.style(g, A, FW)
@@ -130,4 +192,17 @@ def main():
             DT.show(g, s, A, Z, rk, LG, FW, DT.heights(t))
         DT.totals(g, A, rk, FW)
         DT.roles(g, A, FW); DT.chain(g, A, FW); DT.slots(g, A, FW); DT.perim(g, A, FW); DT.remain(g, A, FW); DT.shape(g, A, FW, lu); DT.fights(g, A, FW, lu); DT.cover_side(g, A, FW); DT.h2h(g, A, FW); DT.notes(g, A, FW); DT.order(g, A, FW, D); DT.stretch(g, A, FW); __import__("duel").show(g, A, FW, lu); __import__("form").show(g, A, FW, lu); __import__("scene").show(g, A, FW)
+    todo = [g for g in S["nba"] if not only or g["id"] in only]; told = set(); first = S["nba"][0]["id"] if S["nba"] else None
+    if raw:
+        for g in todo: one(g)
+        return
+    notes = full or len(todo) > 1 or any(g["id"] == first for g in todo)
+    if todo: print(legend())
+    if todo and not notes: print(f"[설명] 구간 읽는 법은 그날 첫 경기({first}) 출력에 한 번 나온다. 안 읽었으면: python3 pipeline/flow.py {D} {todo[0]['id']} 설명")
+    for g in todo:
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf): one(g)
+        except BaseException: print(buf.getvalue()); raise   # 중간에 멈추면 찍힌 데까지 그대로 보여 준다
+        print("\n" + compact(buf.getvalue(), told, notes))
 if __name__ == "__main__": main()

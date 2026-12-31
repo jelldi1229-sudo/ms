@@ -24,7 +24,7 @@ G = sorted(
     key=lambda d: d["date"],
 )
 NAME = {1: "승부급", 2: "주력급", 3: "추가주력급"}
-LIMIT = {1: 2, 2: 4, 3: 5}
+LIMIT = {1: 2, 2: 4, 3: 5} if D < "2027-01-01" else {}  # 2027-01-01 사용자 지시: 모든 급의 하루 개수 제한을 푼다
 ALLOW = {1: 0, 2: 1, 3: 2}
 NEW = D >= "2026-12-28"
 MINODD = 3.0  # 12/27 사용자 요청: 적중 기록으로 다시 짠 급 기준(지침 10-1-2)과 조합 최소 3배
@@ -306,7 +306,7 @@ if __name__ == "__main__":
         sys.exit(1)
     for t in (1, 2, 3):
         n = sum(x["t"] == t for x in T.values())
-        if n > LIMIT[t]:
+        if n > LIMIT.get(t, 99):
             bad.append(f"{NAME[t]} {n}개 — 하루 최대 {LIMIT[t]}개")
     for key, x in T.items():
         i, k = key.split("|")

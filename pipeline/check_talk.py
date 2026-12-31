@@ -832,6 +832,58 @@ def check_drop():
                 ask.append(f"{i}: {tag[k]} 의 첫 이유가 하락세로 보임 — 매치업 이유를 먼저 쓴다(원문 32): {s[1][:50]}")
 
 
+def check_trend():
+    """두 팀의 흐름과 실제 점수, 여러 개면 여러 개인 근거 (원문 33)"""
+    import glob
+    import re
+
+    docs = []
+    for f in glob.glob(os.path.join(ROOT, "model/backfill/docs/e*.json")):
+        d = json.load(open(f, encoding="utf-8"))
+        if d.get("status") == "closed" and D[:4] >= d["date"][:4] >= str(int(D[:4]) - 1) and d["date"] < D:
+            docs.append(d)
+    docs.sort(key=lambda d: d["start"])
+
+    def has_run(q, seq):
+        n = [int(x) for x in re.findall(r"(\d{2,3})점", re.sub(r"(?:시즌|평균)\s*\d{2,3}점", "", q))]
+        return len(n) >= 3 and any(n == seq[b : b + len(n)] for b in range(len(seq) - len(n) + 1))
+
+    for g in S["nba"]:
+        i = g["id"]
+        if i not in EY or i not in GM or started(g):
+            continue
+        e, body = EY[i], "\n".join(GM[i])
+        for s in "ha":
+            t = (e.get("trend") or {}).get(s) or {}
+            nm = f"{i}: 지침 어김 — {g[s]['n']} 흐름(eye.trend.{s})"
+            q = {k: str(t.get(k) or "") for k in ("long", "scores", "name")}
+            for k, v in q.items():
+                if len(v) < 10 or v not in body:
+                    bad.append(f"{nm} 의 {k} 가 없거나 글의 문장과 다름(원문 33)")
+            if q["long"] and not ("시즌" in q["long"] and re.search(r"열다섯 경기|열 경기|1[05]경기", q["long"])):
+                bad.append(f"{nm} 의 long 에 시즌과 15·10경기가 없음 — 다섯 경기로 줄이지 않는다(원문 33)")
+            G15 = [d for d in docs if g[s]["k"] in (d["home"], d["away"])][-15:]
+            pts = [d["score"][g[s]["k"]] for d in G15]
+            tot = [sum(d["score"].values()) for d in G15]
+            if q["scores"] and not (has_run(q["scores"], pts) or has_run(q["scores"], tot)):
+                bad.append(f"{nm} 의 점수가 실제와 다르거나 셋 이상 이어지지 않음. 실제 득점 {pts}, 합계 {tot}(원문 33)")
+            if q["name"] and not re.search(r"상승세|하락세|반등|올라|내려|꺾|멈|제자리|꾸준|들쭉날쭉|살아", q["name"]):
+                bad.append(f"{nm} 의 name 에 흐름을 말하지 않음(원문 33)")
+        for k, tag in (("ah", "[핸디]"), ("ou", "[언오버]")):
+            p = next((x for x in GM[i] if x.startswith(tag)), "")
+            r = (e.get("reasons") or {}).get(k) or []
+            nm = f"{i}: 지침 어김 — {tag} 근거(eye.reasons.{k})"
+            if not r:
+                bad.append(f"{nm} 가 없음. 근거를 있는 대로 다 적는다(원문 33)")
+                continue
+            if any(len(str(x.get("q") or "")) < 10 or x["q"] not in p for x in r):
+                bad.append(f"{nm} 에 {tag} 문단에 없는 문장이 있음(원문 33)")
+            if len({x.get("k") for x in r}) < len(r) or len({x.get("q") for x in r}) < len(r):
+                bad.append(f"{nm} 이 겹침 — 서로 다른 이유만 센다(원문 33)")
+            if len(r) == 1 and len(str(((e.get("reasons") or {}).get("one") or {}).get(k) or "")) < 10:
+                bad.append(f"{nm} 가 하나뿐 — 더 있으면 다 쓰고, 정말 하나면 one 에 이유를 적는다(원문 33)")
+
+
 CHECKS = [  # (이 날짜 경기부터, 점검)
     ("", check_form),
     ("2026-12-26", check_lineup),
@@ -845,6 +897,7 @@ CHECKS = [  # (이 날짜 경기부터, 점검)
     (NEWFORM, check_headings),
     ("2027-01-01", check_watch),
     ("2027-01-02", check_drop),
+    ("2027-01-02", check_trend),
 ]
 for since, check in CHECKS:
     if D >= since:

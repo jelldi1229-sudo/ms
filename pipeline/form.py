@@ -55,7 +55,7 @@ def show(g, A, F, lu=None):
     import duel
     print("\n=== [30 흐름 판독] 구간 하나를 골라 말하지 않는다. 직전부터 시즌까지 다 훑고 흐름으로 읽는다. 상승세·하락세는 근거로 쓰고(하락세만으로 핸디·언오버를 고르지 않는다, 원문 32), 반짝·주춤은 참고로만 쓴다. 3점만이 아니라 선수·팀 스탯 전부 같은 방식이다. 이름표는 좋아지는 쪽이 상승세다(수비가 상승세면 덜 내준다는 뜻). (검산: 3점 상승세 선수의 다음 경기는 시즌보다 1.5%p 높았고, 반짝은 시즌으로 돌아갔다). 시도가 늘었는지도 본다. 글에 쓴 흐름은 eye.form 에 적는다(원문 30)")
     for s in "ha":
-        t = g[s]["k"]; X = A[t]; en = duel.names(g, s, X); I = {x["n"] for x in g[s]["inj"] if x["st"] == "결장"}; q = {}
+        t = g[s]["k"]; X = A[t]; print(f" {g[s]['n']} 최근 열다섯 경기 실제 점수(왼쪽이 오래된 경기, 글에 적는다 원문 33): 득점 {[d['score'][t] for d in X[-15:]]} | 두 팀 합계 {[sum(d['score'].values()) for d in X[-15:]]}" + "".join(f" | {d['date'][5:]} 연장" for d in X[-15:] if len(d.get("periods") or {}) > 4)); en = duel.names(g, s, X); I = {x["n"] for x in g[s]["inj"] if x["st"] == "결장"}; q = {}
         for d in X[-10:]:
             for p in d["ps"][t]:
                 if p.get("played"): q[p["n"]] = q.get(p["n"], 0) + p["min"]

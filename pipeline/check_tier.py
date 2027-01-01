@@ -288,7 +288,10 @@ def eye_odds(EY, S):
 
 def combos(C, T, bad, ask):
     """2027-01-02부터의 조합 점검 (지침 10-3 맨 위). 배당은 모두 배트맨 추정(combo.bm)"""
-    B, CD, LW, BX = C.get("bm") or {}, C.get("cand") or {}, C.get("low") or {}, C.get("boxes") or []
+    B, CD, LW, BX = C.get("bm") or {}, C.get("cand") or {}, C.get("low") or {}, [b for b in C.get("boxes") or [] if not b.get("bought")]
+    HAVE = [b for b in C.get("boxes") or [] if b.get("bought")]  # 사용자가 이미 배팅한 박스: 건 때 그대로 두고 점검하지 않는다
+    for b in HAVE:
+        bad.extend(f"{b.get('n')}: 배팅한 박스인데 {k} 가 combo.bought 에 없음" for k in (b.get("main") or []) + [b.get("sub")] if k and k not in (C.get("bought") or {}))
     REC = r"\d+번 중 \d+번|\d+승 ?\d+패|승률|적중"
     few = len(C.get("few") or "") >= 30
     open_ = [i for i in EY if i in S and not started(i)]
@@ -376,7 +379,7 @@ def combos(C, T, bad, ask):
         at = [[n for n, z in enumerate(MB) if k in (z.get("main") or [])] for k in b.get("main") or []]
         if len(at) == 2 and not (at[0] and at[1] and at[0] != at[1]):
             (ask if few else bad).append(f"{b.get('n')}: 두 픽을 메인 두 박스의 메인 자리에 하나씩 나눠 넣지 않음")
-    if len(MB) < 2 and len(EY) >= 2:
+    if len(MB) + len(HAVE) < 2 and len(EY) >= 2:
         (ask if few else bad).append("메인 박스가 2개가 안 됨 — 급이 모자라면 조합 후보(cand)로 채운다. 출전 불투명으로 정말 못 만들 때만 few 에 이유를 적는다")
     if C.get("small"):
         L = C["small"].get("legs") or []

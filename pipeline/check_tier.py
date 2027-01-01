@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 from itertools import combinations
 from math import prod
 
+import betman
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = sys.argv[1]
 MODE = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -29,6 +31,7 @@ ALLOW = {1: 0, 2: 1, 3: 2}
 NEW = D >= "2026-12-28"
 MINODD = 3.0  # 12/27 사용자 요청: 적중 기록으로 다시 짠 급 기준(지침 10-1-2)과 조합 최소 3배
 JUDGE = D >= "2026-12-30"  # 12/30 사용자 요청: 급은 기록이 아니라 매치업 판단(judge)이 정한다(지침 10-1-3)
+BM = D >= betman.SINCE  # 2027-01-01 사용자 승인: 배트맨 추정 배당, 두 박스는 매일, 조합 후보(지침 10-3)
 HOLD = {"없음": 1, "줄인다": 2, "남는다": 3}  # 상대의 답: 없음 → 승부급까지, 막을 방법이 있음 → 주력급까지, 살아 있음 → 추가주력급까지
 TAG = {"ml": "[일반승]", "ah": "[핸디]", "ou": "[언오버]"}
 WEAK = ("근거가 약한", "방향만", "방향까지만", "힘을 줄 경기는 아니", "힘을 줄 픽은 아니", "힘을 많이 줄 픽은 아니", "힘은 싣지 않", "힘을 싣지 않")
@@ -111,7 +114,8 @@ def facts0(key, wait=None):
     no, fl, info = [], [], []
     sup = [w["n"] for w in wait or [] if w.get("on") == "out"]
     if wait is None:
-        fr = (((M.get("combo") or {}).get("tiers") or {}).get(key) or {}).get("free") or {}
+        cb = M.get("combo") or {}
+        fr = ((cb.get("tiers") or {}).get(key) or (cb.get("cand") or {}).get(key) or {}).get("free") or {}
         U = [n for n in unclear(g) if n not in (fr.get("who") or [])]  # free: 뛰든 쉬든 픽이 같은 선수(지침 10-1)
         no += [f"{n} 출전 불투명" for n in U]
         if not e.get("fixed") and (U or not fr.get("who")):
@@ -211,6 +215,37 @@ def started(i):
     return bool(S[i].get("start")) and datetime.fromisoformat(S[i]["start"].replace("Z", "+00:00")) <= datetime.now(timezone.utc)
 
 
+def fill_bm(C):
+    """모든 총평 픽의 배트맨 추정 배당을 combo.bm 에 적는다. 조합을 확정했거나 시작한 경기는 적어 둔 값을 그대로 둔다."""
+    B = C.setdefault("bm", {})
+    dec = lambda a: None if a is None else 1 + (a / 100 if a > 0 else 100 / -a)
+    for i, e in EY.items():
+        if i not in S:
+            continue
+        need = [k for k in ("ml", "ah", "ou") if e.get(k) and not (B.get(f"{i}|{k}") and (C.get("fixed") or started(i)))]
+        if not need:
+            continue
+        pc = {}
+        try:
+            u = f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={S[i]['eid']}"
+            pc = (json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=20)).get("pickcenter") or [{}])[0]
+        except Exception as x:
+            print("배당 못 받음", i, repr(x)[:80])
+        h, a = pc.get("homeTeamOdds") or {}, pc.get("awayTeamOdds") or {}
+        for k in need:
+            if k == "ml":
+                v = betman.ml(S[i])
+            elif k == "ah":
+                v = betman.est(dec(h.get("spreadOdds")), dec(a.get("spreadOdds")))
+            else:
+                v = betman.est(dec(pc.get("overOdds")), dec(pc.get("underOdds")))
+            if not v and k != "ml":
+                v = [1.78, 1.78]  # 배트맨 핸디·언오버는 보통 1.72~1.84
+            if v:
+                B[f"{i}|{k}"] = v[0 if e[k]["side"] in ("h", "o") else 1]
+    print("배트맨 추정", B)
+
+
 def eye_odds(EY, S):
     """총평픽 표에 쓸 핸디·언오버 배당을 픽 옆에 적는다. 라인이 픽과 같을 때 값을 쓰고, 이미 움직였는데 적어 둔 값이 없으면 지금 배당에 mv(움직임) 표시를 한다. 시작한 경기는 건드리지 않는다."""
     dec = lambda a: None if a is None else round(1 + (a / 100 if a > 0 else 100 / -a), 2)
@@ -249,6 +284,94 @@ def eye_odds(EY, S):
             q["ln"] = q["tv"] if k == "ou" else q["hv"]  # ln: 이 배당을 받을 때의 픽 라인 (라인을 고치면 옛 배당을 안 쓴다)
             if not same:
                 q["mv"] = 1
+
+
+def combos(C, T, bad, ask):
+    """2027-01-02부터의 조합 점검 (지침 10-3 맨 위). 배당은 모두 배트맨 추정(combo.bm)"""
+    B, CD, LW, BX = C.get("bm") or {}, C.get("cand") or {}, C.get("low") or {}, C.get("boxes") or []
+    REC = r"\d+번 중 \d+번|\d+승 ?\d+패|승률|적중"
+    open_ = [i for i in EY if i in S and not started(i)]
+    for i in open_:
+        for k in ("ml", "ah", "ou"):
+            if EY[i].get(k) and not B.get(f"{i}|{k}"):
+                bad.append(f"{i}|{k}: 배트맨 추정 배당이 없음 (--odds 를 돌린다)")
+    for key, w in LW.items():
+        if not key.endswith("|ml") or (B.get(key) or 9) >= betman.LOW or len(str(w)) < 20:
+            bad.append(f"low {key}: 1.2배 아래 일반승과 그 이유 한두 문장만 적는다")
+    good = [k for k in {**T, **CD} if k.endswith("|ml") and (B.get(k) or 0) >= betman.MID and not (T.get(k) or {}).get("wait")]
+    for key, x in CD.items():
+        i, k = key.split("|")
+        if i not in S or not (EY.get(i) or {}).get(k):
+            bad.append(f"조합 후보 {key}: 없는 픽")
+            continue
+        lb = f"조합 후보 {key} {label(key)}"
+        if key in T:
+            bad.append(f"{lb}: 이미 급이 있음 — cand 에서 뺀다")
+        for z in facts(key)[0]:
+            bad.append(f"{lb}: 쓸 수 없음 — {z}")
+        if k == "ml" and (B.get(key) or 9) < betman.LOW:
+            bad.append(f"{lb}: 1.2배 아래 승은 후보도 아님")
+        if len(x.get("why") or "") < 40 or re.search(REC, x.get("why") or ""):
+            bad.append(f"{lb}: 왜 이 픽인지(why)를 매치업과 흐름으로 40자 넘게 적는다. 전적은 쓰지 않는다")
+    used = {}
+
+    def legs(nm, L):
+        if len({k.split("|")[0] for k in L}) != len(L):
+            bad.append(f"{nm}: 같은 경기 픽이 두 개")
+        mid = [k for k in L if k.endswith("|ml") and betman.LOW <= (B.get(k) or 0) < betman.MID]
+        if len(mid) > 1:
+            bad.append(f"{nm}: 1.2배대 승이 {len(mid)}개 — 하나까지")
+        spare = [k for k in good if not any(k in (z.get("main") or []) + [z.get("sub")] for z in BX)]
+        for k in L:
+            if k not in T and k not in CD:
+                bad.append(f"{nm}: {k} 는 급도 조합 후보도 아님")
+            if (T.get(k) or {}).get("wait"):
+                bad.append(f"{nm}: {k} 는 라인업 대기 — 조합에 넣지 않는다")
+            if k.endswith("|ml") and (B.get(k) or 9) < betman.LOW:
+                bad.append(f"{nm}: {k} 배트맨 {B[k]}배 — 1.2배 아래 승은 조합에 넣지 않는다")
+            if k in mid and (T.get(k) or {}).get("t") not in (1, 2) and spare:
+                bad.append(f"{nm}: {k} 는 1.2배대인데 주력급이 아니고, 아직 안 쓴 1.3배 넘는 승({', '.join(spare)})이 있음 — 그걸 먼저 쓴다")
+
+    def least(nm, L, lo, hi=None):
+        if not all(B.get(k) for k in L):
+            return
+        m = prod(B[k] for k in L)
+        if m < lo - 0.005 or (hi and m >= hi):
+            (ask if C.get("fixed") and any(started(k.split("|")[0]) for k in L) else bad).append(
+                f"{nm}: 배트맨 {len(L)}폴 {m:.2f}배 — {f'{lo:g}~{hi:g}배' if hi else f'{lo:g}배 이상'}이어야 함. 배당을 맞추려고 약한 픽을 넣지 말고 짝을 바꾼다")
+
+    for b in BX:
+        nm, mn, kd = b.get("n") or "이름 없는 박스", b.get("main") or [], b.get("k") or "main"
+        L = mn + ([b["sub"]] if b.get("sub") else [])
+        if kd not in ("main", "three", "fight") or len(mn) != (3 if kd == "three" else 2) or (b.get("sub") and kd != "main") or b.get("x"):
+            bad.append(f"{nm}: k 는 main(2폴, 서브 가능)·three(세폴 메인)·fight(승부 조합 2폴) 중 하나. 서브는 main 에만, x 는 쓰지 않는다")
+        legs(nm, L)
+        least(nm, mn, {"three": 3.0, "fight": 1.8}.get(kd, 2.1), 2.1 if kd == "fight" else None)
+        if b.get("sub"):
+            least(nm + " 서브까지", L, 3.2)
+        if not any(k.endswith("|ml") for k in L) and len(b.get("nowin") or "") < 20:
+            bad.append(f"{nm}: 일반승이 없음 — 쓸 만한 승이 정말 없으면 nowin 에 이유를 적는다")
+        if len(b.get("why") or "") < 20:
+            bad.append(f"{nm}: 이 조합을 고른 이유가 없음")
+        for k in L:
+            used.setdefault(k, []).append(nm)
+        out = [k for k in L if k in CD]
+        rest = [k for k in T if not T[k].get("wait") and (B.get(k) or 0) >= (betman.LOW if k.endswith("|ml") else 1) and not any(k in (z.get("main") or []) + [z.get("sub")] for z in BX) and k.split("|")[0] not in {q.split("|")[0] for q in L if q not in out}]
+        if out and rest:
+            ask.append(f"{nm}: 조합 후보 {', '.join(out)} 를 썼는데 안 쓴 급 픽 {', '.join(rest)} 가 있음 — 급이 먼저다. 못 쓴 까닭이 why 에 있는가")
+    for k, v in used.items():
+        if len(v) > 1:
+            bad.append(f"{k}: {' / '.join(v)} 두 박스에 같은 픽")
+    if len(BX) > 2:
+        bad.append("박스는 2개")
+    if len(BX) < 2 and len(EY) >= 2:
+        (ask if len(C.get("few") or "") >= 30 else bad).append("박스가 2개가 안 됨 — 급이 모자라면 조합 후보(cand)로 채운다. 출전 불투명으로 정말 못 만들 때만 few 에 이유를 적는다")
+    if C.get("small"):
+        L = C["small"].get("legs") or []
+        legs("소액 4폴", L)
+        least("소액 4폴", L, 5.0)
+        if len(L) != 4:
+            bad.append("소액 조합은 4폴")
 
 
 if __name__ == "__main__":
@@ -299,6 +422,8 @@ if __name__ == "__main__":
                 O[key] = v
             print(key, O.get(key), "지금 라인", pc.get("spread"), pc.get("overUnder"))
         eye_odds(EY, S)
+        if BM:
+            fill_bm(C)
         json.dump(ALL, open(TP, "w"), ensure_ascii=False, indent=1)
         sys.exit()
     if not C:
@@ -330,6 +455,10 @@ if __name__ == "__main__":
                 bad.append(f"{lb}: 반대로 정해지면 어떻게 하는지(else) 안 적음")
             if started(i):
                 bad.append(f"{lb}: 경기가 시작됐는데 아직 대기 — 급에서 뺀다")
+        if BM and k == "ml" and ((C.get("bm") or {}).get(key) or 9) < betman.LOW:
+            bad.append(f"{lb}: 배트맨 {C['bm'][key]}배 — 1.2배 아래 승은 급을 주지 않고 combo.low 에 적는다(지침 10-3)")
+        if BM and k == "ah" and betman.big(S[i]) and not betman.gathered(EY[i]):
+            bad.append(f"{lb}: 강팀 경기 핸디인데 세 확인(eye.big.lean)이 고른 쪽으로 모이지 않음 — 급을 주지 않는다")
         if x.get("free"):
             q = x["free"]
             if W:
@@ -405,74 +534,77 @@ if __name__ == "__main__":
     nod = [i for i, e in EY.items() if i in S and not started(i) and any(e.get(k) and not e[k].get("odd") for k in ("ah", "ou"))]
     if nod:
         ask.append(f"총평픽 표에 핸디·언오버 배당이 없는 경기: {', '.join(nod)} (--odds 를 돌린다)")
-    BX = C.get("boxes") or []
-    O = C.get("odds") or {}
-    if len(BX) > 2:
-        bad.append("메인 박스는 최대 2개")
+    if BM:
+        combos(C, T, bad, ask)
+    else:
+        BX = C.get("boxes") or []
+        O = C.get("odds") or {}
+        if len(BX) > 2:
+            bad.append("메인 박스는 최대 2개")
 
-    def legs(nm, L, allow):
-        if len({k.split("|")[0] for k in L}) != len(L):
-            bad.append(f"{nm}: 같은 경기 픽이 두 개")
-        for k in L:
-            if k not in T:
-                bad.append(f"{nm}: {k} 는 급이 없는 픽(참고용)")
-            elif T[k]["t"] not in allow:
-                bad.append(f"{nm}: {k} 는 {NAME[T[k]['t']]}이라 이 자리에 못 넣음")
-            if (T.get(k) or {}).get("wait"):
-                bad.append(f"{nm}: {k} 는 라인업 대기 — 정해지기 전에는 조합에 넣지 않는다")
-            if not O.get(k):
-                bad.append(f"{nm}: {k} 배당이 없음 (--odds 를 돌린다)")
+        def legs(nm, L, allow):
+            if len({k.split("|")[0] for k in L}) != len(L):
+                bad.append(f"{nm}: 같은 경기 픽이 두 개")
+            for k in L:
+                if k not in T:
+                    bad.append(f"{nm}: {k} 는 급이 없는 픽(참고용)")
+                elif T[k]["t"] not in allow:
+                    bad.append(f"{nm}: {k} 는 {NAME[T[k]['t']]}이라 이 자리에 못 넣음")
+                if (T.get(k) or {}).get("wait"):
+                    bad.append(f"{nm}: {k} 는 라인업 대기 — 정해지기 전에는 조합에 넣지 않는다")
+                if not O.get(k):
+                    bad.append(f"{nm}: {k} 배당이 없음 (--odds 를 돌린다)")
 
-    for b in BX:
-        L = b["main"] + ([b["sub"]] if b.get("sub") else [])
-        if len(b["main"]) != 2:
-            bad.append(f"{b['n']}: 메인은 2폴")
-        legs(b["n"], b["main"], (1, 2, 3) if b.get("x") else (1, 2))  # x: 추가주력 조합(지침 10-3)
-        if b.get("x") and all((T.get(k) or {}).get("t") in (1, 2) for k in b["main"]):
-            bad.append(f"{b['n']}: 두 폴 다 주력급 이상이면 x 를 빼고 메인 박스로 만든다")
-        if b.get("sub"):
-            legs(b["n"], L, (1, 2, 3))
-        if NEW and all(O.get(k) for k in L):
-            m = prod(O[k] for k in L)
-            if m < MINODD - 1e-9 or (len(L) == 3 and m <= MINODD):
-                bad.append(f"{b['n']}: {len(L)}폴 배당 {m:.2f} — 최소 {MINODD:g}배. 급 있는 픽으로 바꾸거나 세 번째 폴을 더한다")
-        if not any(k.endswith("|ml") for k in L):
-            bad.append(f"{b['n']}: 일반승이 하나도 없음")
-        if b.get("keep"):
-            ask.append(f"{b['n']}: 사용자가 채팅에서 그대로 두라고 한 조합({b['keep']})")  # keep: 사용자가 직접 말했을 때만 쓴다
-        if len(b.get("why") or "") < 20:
-            bad.append(f"{b['n']}: 이 조합을 고른 이유가 없음")
-    if len(BX) == 2 and set(BX[0]["main"]) & set(BX[1]["main"]):
-        bad.append("두 박스 메인에 같은 픽")
-    if BX and D >= "2026-12-30":  # 3배는 멈추는 선이 아니다: 급 있는 픽이 남았는데 세 번째 폴이나 두 번째 박스를 안 만들었는가
-        used = {x.split("|")[0] for b in BX for x in b["main"] + ([b["sub"]] if b.get("sub") else [])}
-        left = [x for x in T if x.split("|")[0] not in used and not T[x].get("wait") and not started(x.split("|")[0])]
         for b in BX:
-            if not b.get("sub") and not b.get("keep") and left and not any(started(x.split("|")[0]) for x in b["main"]):
-                bad.append(f"{b['n']}: 급 있는 픽 {', '.join(left)} 이(가) 남았는데 두 폴에서 멈춤 — 세 번째 폴로 넣는다(지침 10-3 '3배는 멈추는 선이 아니다')")
-        if len(BX) == 1 and len({x.split("|")[0] for x in T if not T[x].get("wait") and not started(x.split("|")[0])}) >= 4:
-            ask.append("급 있는 픽이 네 경기 이상 — 두 번째 박스를 만들 수 있는지 본다(지침 10-3)")
-    if not BX and D >= "2026-12-26":  # 주력급이 없어도 추가주력급끼리 묶는다(사용자 요청)
-        R = [k for k, x in T.items() if not x.get("wait") and not started(k.split("|")[0])]
-        P2 = [(a, b) for n, a in enumerate(R) for b in R[n + 1 :] if a.split("|")[0] != b.split("|")[0] and (a.endswith("|ml") or b.endswith("|ml"))]
-        if NEW:  # 3배가 되는 두 폴·세 폴이 있을 때만 비운 것을 막는다
-            P2 = [
-                c
-                for n in (2, 3)
-                for c in combinations(R, n)
-                if len({k.split("|")[0] for k in c}) == n
-                and any(k.endswith("|ml") for k in c)
-                and all(O.get(k) for k in c)
-                and (prod(O[k] for k in c) >= MINODD if len(c) == 2 else prod(O[k] for k in c) > MINODD)
-            ]
-            if R and not P2:
-                ask.append("조합 없음 — 급 있는 픽으로 3배가 되는 두 폴·세 폴이 없다. 배당이 다 채워졌는지(--odds) 보고, 정말 없으면 비워 둔다")
-        if P2:
-            bad.append(f"조합이 비었음 — 추가주력급끼리도 묶는다(지침 10-3, x: true). 묶을 수 있는 조합: {', '.join(' + '.join(p) for p in P2[:4])}")
-    if C.get("small"):
-        legs("소액 4폴", C["small"]["legs"], (1, 2, 3))
-        if len(C["small"]["legs"]) != 4:
-            bad.append("소액 조합은 4폴")
+            L = b["main"] + ([b["sub"]] if b.get("sub") else [])
+            if len(b["main"]) != 2:
+                bad.append(f"{b['n']}: 메인은 2폴")
+            legs(b["n"], b["main"], (1, 2, 3) if b.get("x") else (1, 2))  # x: 추가주력 조합(지침 10-3)
+            if b.get("x") and all((T.get(k) or {}).get("t") in (1, 2) for k in b["main"]):
+                bad.append(f"{b['n']}: 두 폴 다 주력급 이상이면 x 를 빼고 메인 박스로 만든다")
+            if b.get("sub"):
+                legs(b["n"], L, (1, 2, 3))
+            if NEW and all(O.get(k) for k in L):
+                m = prod(O[k] for k in L)
+                if m < MINODD - 1e-9 or (len(L) == 3 and m <= MINODD):
+                    bad.append(f"{b['n']}: {len(L)}폴 배당 {m:.2f} — 최소 {MINODD:g}배. 급 있는 픽으로 바꾸거나 세 번째 폴을 더한다")
+            if not any(k.endswith("|ml") for k in L):
+                bad.append(f"{b['n']}: 일반승이 하나도 없음")
+            if b.get("keep"):
+                ask.append(f"{b['n']}: 사용자가 채팅에서 그대로 두라고 한 조합({b['keep']})")  # keep: 사용자가 직접 말했을 때만 쓴다
+            if len(b.get("why") or "") < 20:
+                bad.append(f"{b['n']}: 이 조합을 고른 이유가 없음")
+        if len(BX) == 2 and set(BX[0]["main"]) & set(BX[1]["main"]):
+            bad.append("두 박스 메인에 같은 픽")
+        if BX and D >= "2026-12-30":  # 3배는 멈추는 선이 아니다: 급 있는 픽이 남았는데 세 번째 폴이나 두 번째 박스를 안 만들었는가
+            used = {x.split("|")[0] for b in BX for x in b["main"] + ([b["sub"]] if b.get("sub") else [])}
+            left = [x for x in T if x.split("|")[0] not in used and not T[x].get("wait") and not started(x.split("|")[0])]
+            for b in BX:
+                if not b.get("sub") and not b.get("keep") and left and not any(started(x.split("|")[0]) for x in b["main"]):
+                    bad.append(f"{b['n']}: 급 있는 픽 {', '.join(left)} 이(가) 남았는데 두 폴에서 멈춤 — 세 번째 폴로 넣는다(지침 10-3 '3배는 멈추는 선이 아니다')")
+            if len(BX) == 1 and len({x.split("|")[0] for x in T if not T[x].get("wait") and not started(x.split("|")[0])}) >= 4:
+                ask.append("급 있는 픽이 네 경기 이상 — 두 번째 박스를 만들 수 있는지 본다(지침 10-3)")
+        if not BX and D >= "2026-12-26":  # 주력급이 없어도 추가주력급끼리 묶는다(사용자 요청)
+            R = [k for k, x in T.items() if not x.get("wait") and not started(k.split("|")[0])]
+            P2 = [(a, b) for n, a in enumerate(R) for b in R[n + 1 :] if a.split("|")[0] != b.split("|")[0] and (a.endswith("|ml") or b.endswith("|ml"))]
+            if NEW:  # 3배가 되는 두 폴·세 폴이 있을 때만 비운 것을 막는다
+                P2 = [
+                    c
+                    for n in (2, 3)
+                    for c in combinations(R, n)
+                    if len({k.split("|")[0] for k in c}) == n
+                    and any(k.endswith("|ml") for k in c)
+                    and all(O.get(k) for k in c)
+                    and (prod(O[k] for k in c) >= MINODD if len(c) == 2 else prod(O[k] for k in c) > MINODD)
+                ]
+                if R and not P2:
+                    ask.append("조합 없음 — 급 있는 픽으로 3배가 되는 두 폴·세 폴이 없다. 배당이 다 채워졌는지(--odds) 보고, 정말 없으면 비워 둔다")
+            if P2:
+                bad.append(f"조합이 비었음 — 추가주력급끼리도 묶는다(지침 10-3, x: true). 묶을 수 있는 조합: {', '.join(' + '.join(p) for p in P2[:4])}")
+        if C.get("small"):
+            legs("소액 4폴", C["small"]["legs"], (1, 2, 3))
+            if len(C["small"]["legs"]) != 4:
+                bad.append("소액 조합은 4폴")
     print(f"[오류] {len(bad)}개")
     [print(" -", x) for x in bad]
     print(f"[확인] {len(ask)}개")

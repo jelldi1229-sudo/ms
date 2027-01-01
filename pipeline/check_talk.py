@@ -895,6 +895,18 @@ def check_rest():
             bad.append(f"{i}: 지침 어김 — [핸디] 근거가 쉬는 시간 이야기뿐. 매치업이나 싸움 같은 다른 이유가 함께 서야 한다(쉬는 시간은 핸디의 단독 근거가 아니다)")
 
 
+def check_big():
+    """강팀 승이 배트맨 1.2배 아래인 경기의 핸디 (강팀 경기 핸디를 보는 순서)"""
+    import betman
+
+    if not (M.get("combo") or {}).get("boxes") and sum(not started(g) for g in S["nba"]) >= 2:
+        ask.append("조합이 아직 없음 — 급을 줄 픽이 없는 날에도 두 박스를 만든다. 마지막에 조합까지 만들고 check_tier.py 를 돌린다(지침 10-3 맨 위)")
+    for g in S["nba"]:
+        i = g["id"]
+        if i in EY and i in GM and not started(g):
+            bad.extend(betman.big_bad(g, EY[i], next((p for p in GM[i] if p.startswith("[핸디]")), "")))
+
+
 CHECKS = [  # (이 날짜 경기부터, 점검)
     ("", check_form),
     ("2026-12-26", check_lineup),
@@ -910,6 +922,7 @@ CHECKS = [  # (이 날짜 경기부터, 점검)
     ("2027-01-01", check_drop),
     ("2027-01-01", check_trend),
     ("2027-01-01", check_rest),
+    ("2027-01-02", check_big),
 ]
 for since, check in CHECKS:
     if D >= since:

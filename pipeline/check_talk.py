@@ -907,6 +907,58 @@ def check_big():
             bad.extend(betman.big_bad(g, EY[i], next((p for p in GM[i] if p.startswith("[핸디]")), "")))
 
 
+def check_lesson():
+    """1/1 복기에서 더한 확인: 식음·뜨거움, 속도, 같은 선수, 적은 경기"""
+    import re
+
+    HOT = r"식었|식어|식은|차갑|차가워|주춤|부진|안 들어가|빗나가고 있|뜨겁|뜨거|물올|슛감"
+    PACE = r"속도|느리|느린|천천히|공격 횟수|템포|서두르|서두를"
+    FEW = r"(?:이틀|사흘|나흘|며칠) 전|직전 경기|지난 경기|지난 맞대결|(?:한|두|세) 경기(?! 연속)|(?<!\d)[123]경기"
+    tag = {"ml": "[일반승]", "ah": "[핸디]", "ou": "[언오버]"}
+    for g in S["nba"]:
+        i = g["id"]
+        if i not in EY or i not in GM or started(g):
+            continue
+        e, nm = EY[i], f"{i}: 지침 어김 —"
+        P = {k: next((p for p in GM[i] if p.startswith(t)), "") for k, t in tag.items()}
+        teams = {g["h"]["n"], g["a"]["n"]}
+        for f in e.get("form") or []:
+            w, st, fl, use = f.get("who"), f.get("stat"), f.get("flow"), f.get("use") or []
+            if not use or fl not in ("상승세", "하락세"):
+                continue
+            if w not in teams and st in ("야투", "3점", "2점"):
+                bad.append(f"{nm} '{w} {st} {fl}'을 이유로 셈. 선수의 슛 성공률은 다음 경기에 시즌으로 돌아온다. use 를 비우고 시도·역할로 본다(1/1 복기 1)")
+            elif w not in teams and st == "득점" and not re.search(r"시도|출전|\d분|역할|선발|공을 (?:더|많이|오래)|자유투", str(f.get("by") or "")):
+                bad.append(f"{nm} '{w} 득점 {fl}'을 이유로 쓰려면 by 에 슛 시도·출전시간·역할 중 무엇이 바뀌었는지 적는다. 성공률만 바뀌었으면 use 를 비운다(1/1 복기 1)")
+            elif w in teams and fl == "하락세" and st in ("3점", "공격", "야투", "2점"):
+                bad.append(f"{nm} '{w} {st} 하락세'를 이유로 셈. use 를 비운다(1/1 복기 1)")
+        R = e.get("reasons") or {}
+        for k in ("ah", "ou"):
+            for n, x in enumerate(R.get(k) or []):
+                q = str(x.get("q") or "")
+                if re.search(HOT, q):
+                    bad.append(f"{nm} {tag[k]} 근거가 선수나 팀이 식었다·뜨겁다는 말이다: {q[:45]} (1/1 복기 1)")
+                if re.search(FEW, q):
+                    (ask if n else bad).append(f"{nm} {tag[k]} {'근거' if n else '첫 근거'}가 한두 경기나 세 경기 기록이다: {q[:45]} (1/1 복기 4)")
+        for s in re.split(r"(?<=다\.)\s", P["ml"]):
+            if re.search(HOT, s):
+                ask.append(f"{i}: [일반승] 에 식었다·뜨겁다는 말이 있음 — 지워도 이기는 이유가 남는가(1/1 복기 1): {s[:50]}")
+        if (e.get("ou") or {}).get("side") == "u" and any(re.search(PACE, str(x.get("q") or "") + str(x.get("k") or "")) for x in R.get("ou") or []):
+            st = str(e.get("slow") or "")
+            if len(st) < 15 or st not in P["ou"]:
+                bad.append(f"{nm} 언더 근거에 속도를 씀. 속도를 지워도 서는 이유(eye.slow)를 [언오버] 문단의 문장 그대로 적는다. 없으면 반대편에서 다시 분석한다(1/1 복기 2)")
+            elif re.search(PACE, st):
+                bad.append(f"{nm} eye.slow 가 또 속도 이야기다: {st[:40]} (1/1 복기 2)")
+        if (e.get("ml") or {}).get("side") == (e.get("ah") or {}).get("side"):
+            continue  # 승과 핸디를 다른 팀으로 고른 경기에서만 같은 선수를 다르게 말하기 쉽다
+        T = {k: P[k] + " ".join((((M.get("combo") or {}).get("tiers") or {}).get(f"{i}|{k}") or {}).get("say") or []) for k in ("ml", "ah")}
+        LU = e.get("lineup") or {}
+        for w in {str(x).split()[-1] for z in "ah" for x in LU.get(z) or []}:
+            on = [k for k in T if len(w) > 1 and w in T[k]]
+            if len(on) > 1 and len(str((e.get("same") or {}).get(w) or "")) < 20:
+                bad.append(f"{nm} 승과 핸디를 다른 팀으로 골랐는데 '{w}' 선수가 두 이유에 다 나옴. 서로 어긋나지 않는지 eye.same['{w}'] 에 한 문장으로 적는다(1/1 복기 3)")
+
+
 CHECKS = [  # (이 날짜 경기부터, 점검)
     ("", check_form),
     ("2026-12-26", check_lineup),
@@ -923,6 +975,7 @@ CHECKS = [  # (이 날짜 경기부터, 점검)
     ("2027-01-01", check_trend),
     ("2027-01-01", check_rest),
     ("2027-01-02", check_big),
+    ("2027-01-03", check_lesson),
 ]
 for since, check in CHECKS:
     if D >= since:

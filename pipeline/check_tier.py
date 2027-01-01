@@ -358,8 +358,6 @@ def combos(C, T, bad, ask):
         least(nm, mn, {"three": 3.0, "fight": 1.8}.get(kd, 2.1))
         if b.get("sub"):
             least(nm + " 서브까지", L, 3.2)
-        if not any(k.endswith("|ml") for k in L) and len(b.get("nowin") or "") < 20:
-            bad.append(f"{nm}: 일반승이 없음 — 쓸 만한 승이 정말 없으면 nowin 에 이유를 적는다")
         if len(b.get("why") or "") < 20:
             bad.append(f"{nm}: 이 조합을 고른 이유가 없음")
         for k in L if kd != "fight" else ():

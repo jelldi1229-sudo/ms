@@ -93,21 +93,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.342,
-    "margin_mean": -6.02,
-    "total_mean": 219.52,
-    "home_pts": 106.75,
-    "away_pts": 112.77,
+    "home_win": 0.3452,
+    "margin_mean": -5.91,
+    "total_mean": 219.74,
+    "home_pts": 106.92,
+    "away_pts": 112.82,
     "pace": 99.68,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.0314,
     "ppp_away": 1.119,
     "q_totals": [
-     54.22,
-     55.27,
-     55.24,
-     53.79
+     54.27,
+     55.32,
+     55.15,
+     53.94
     ],
     "fatigue": {
      "home": 0.0,
@@ -192,21 +192,21 @@
    },
    "sd_f": 1.021,
    "model": {
-    "home_win": 0.721,
-    "margin_mean": 8.92,
-    "total_mean": 206.44,
-    "home_pts": 107.68,
-    "away_pts": 98.76,
+    "home_win": 0.7214,
+    "margin_mean": 9.04,
+    "total_mean": 206.47,
+    "home_pts": 107.76,
+    "away_pts": 98.71,
     "pace": 96.34,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.1109,
     "ppp_away": 0.9618,
     "q_totals": [
-     51.08,
+     50.99,
      52.02,
-     51.92,
-     50.56
+     51.96,
+     50.64
     ],
     "fatigue": {
      "home": 0.0,
@@ -309,20 +309,20 @@
    "sd_f": 1.021,
    "model": {
     "home_win": 0.7147,
-    "margin_mean": 8.71,
-    "total_mean": 216.96,
-    "home_pts": 112.84,
-    "away_pts": 104.13,
+    "margin_mean": 8.74,
+    "total_mean": 216.85,
+    "home_pts": 112.8,
+    "away_pts": 104.05,
     "pace": 99.49,
     "pace_bias": -1.13,
     "sd_f": 1.021,
     "ppp_home": 1.154,
     "ppp_away": 0.9905,
     "q_totals": [
-     53.7,
-     54.72,
-     54.57,
-     53.11
+     53.63,
+     54.66,
+     54.63,
+     53.03
     ],
     "fatigue": {
      "home": 0.0,
@@ -425,21 +425,21 @@
    },
    "sd_f": 1.075,
    "model": {
-    "home_win": 0.3039,
-    "margin_mean": -7.92,
-    "total_mean": 227.22,
+    "home_win": 0.3029,
+    "margin_mean": -7.95,
+    "total_mean": 227.24,
     "home_pts": 109.65,
-    "away_pts": 117.57,
+    "away_pts": 117.6,
     "pace": 100.63,
     "pace_bias": -1.13,
     "sd_f": 1.075,
     "ppp_home": 1.0494,
     "ppp_away": 1.1799,
     "q_totals": [
-     56.18,
-     57.34,
-     57.21,
-     55.5
+     56.23,
+     57.3,
+     57.17,
+     55.56
     ],
     "fatigue": {
      "home": 1.5,
@@ -519,16 +519,16 @@
     }
    ],
    "mkt": [
-    null,
-    null
+    -16.5,
+    222.5
    ],
    "open": [
-    null,
-    null
+    -16.5,
+    222.5
    ],
    "ml": {
-    "home": null,
-    "away": null
+    "home": -1180.0,
+    "away": 740.0
    },
    "grade": "B",
    "ctx": [],
@@ -549,23 +549,23 @@
      "src": "dpm"
     }
    },
-   "sd_f": 1.021,
+   "sd_f": 0.981,
    "model": {
-    "home_win": 0.659,
-    "margin_mean": 6.15,
-    "total_mean": 222.0,
-    "home_pts": 114.07,
-    "away_pts": 107.93,
+    "home_win": 0.7162,
+    "margin_mean": 10.01,
+    "total_mean": 219.2,
+    "home_pts": 114.6,
+    "away_pts": 104.59,
     "pace": 99.38,
     "pace_bias": -1.13,
-    "sd_f": 1.021,
+    "sd_f": 0.981,
     "ppp_home": 1.1513,
     "ppp_away": 1.0556,
     "q_totals": [
-     54.83,
-     55.86,
-     55.81,
-     54.48
+     54.09,
+     55.25,
+     55.13,
+     53.71
     ],
     "fatigue": {
      "home": 1.0,
@@ -577,8 +577,11 @@
      "lineup_adj",
      "unc_multi"
     ],
-    "debias": null,
-    "no_line": true
+    "debias": {
+     "dm": 3.78,
+     "dt": -2.72
+    },
+    "no_line": false
    }
   },
   {
@@ -607,26 +610,36 @@
    "sit": 0,
    "note": "BOS: 직전 BOS@CHI 12/30(미국) · UTA: 직전 NYK@UTA 12/30(미국)",
    "unc": {
-    "team": "UTA",
+    "team": "BOS",
     "p": 0.5,
-    "d_off": -0.25,
-    "d_de": 0.24,
-    "ko": "헤이즈",
-    "full": "Jaxson Hayes",
+    "d_off": -2.04,
+    "d_de": 0.16,
+    "ko": "테이텀",
+    "full": "Jayson Tatum",
     "src": "dpm"
    },
-   "unc2": [],
+   "unc2": [
+    {
+     "team": "BOS",
+     "p": 0.5,
+     "d_off": -0.54,
+     "d_de": 0.34,
+     "ko": "미첼 로빈슨",
+     "full": "Mitchell Robinson",
+     "src": "dpm"
+    }
+   ],
    "mkt": [
-    null,
-    null
+    7.5,
+    223.5
    ],
    "open": [
-    null,
-    null
+    7.5,
+    223.5
    ],
    "ml": {
-    "home": null,
-    "away": null
+    "home": 236.0,
+    "away": -290.0
    },
    "grade": "B",
    "ctx": [],
@@ -635,34 +648,36 @@
    "against": [],
    "adj": {
     "UTA": {
-     "off": -0.48,
-     "de": 0.22,
+     "off": -0.77,
+     "de": 0.33,
      "tov": 0.0,
      "why": [
+      "Ace Bailey 결장(출전시간 비중 13%, 반영 13%, DPM -2.2 · 공격 -0.6) → 공격 -0.1 · 수비 -0.2 (마진 +0.1·토탈 -0.3/100포세션)",
       "Darryn Peterson 결장(출전시간 비중 13%, 반영 10%, 이적생, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.4 · 수비 +0.1 (마진 -0.5·토탈 -0.2/100포세션)",
+      "Jaxson Hayes 결장(출전시간 비중 10%, 반영 8%, 이적생, DPM +0.1 · 공격 -0.9) → 공격 -0.4 · 수비 +0.4 (마진 -0.8·토탈 -0.0/100포세션)",
       "Jusuf Nurkic 결장(출전시간 비중 9%, 반영 3%, DPM -1.0(신인 가정) · 공격 -0.5) → 공격 -0.1 · 수비 +0.0 (마진 -0.2·토탈 -0.1/100포세션)",
       "Josh Green 결장(출전시간 비중 8%, 반영 5%, 이적생, DPM +0.2 · 공격 -0.5) → 공격 -0.3 · 수비 +0.2 (마진 -0.5·토탈 -0.1/100포세션)"
      ],
      "src": "dpm"
     }
    },
-   "sd_f": 1.11,
+   "sd_f": 0.983,
    "model": {
-    "home_win": 0.2574,
-    "margin_mean": -10.23,
-    "total_mean": 228.18,
-    "home_pts": 108.98,
-    "away_pts": 119.2,
+    "home_win": 0.2404,
+    "margin_mean": -11.03,
+    "total_mean": 224.49,
+    "home_pts": 106.73,
+    "away_pts": 117.76,
     "pace": 101.08,
     "pace_bias": -1.13,
-    "sd_f": 1.11,
-    "ppp_home": 1.0481,
-    "ppp_away": 1.1919,
+    "sd_f": 0.983,
+    "ppp_home": 1.0433,
+    "ppp_away": 1.1938,
     "q_totals": [
-     56.47,
-     57.67,
-     57.54,
-     55.64
+     55.59,
+     56.63,
+     56.49,
+     54.8
     ],
     "fatigue": {
      "home": 0.0,
@@ -671,10 +686,14 @@
     "tags": [
      "3pt_gap",
      "unc_player",
-     "lineup_adj"
+     "lineup_adj",
+     "unc_multi"
     ],
-    "debias": null,
-    "no_line": true
+    "debias": {
+     "dm": -2.12,
+     "dt": -2.38
+    },
+    "no_line": false
    }
   }
  ]

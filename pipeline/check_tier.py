@@ -290,6 +290,7 @@ def combos(C, T, bad, ask):
     """2027-01-02부터의 조합 점검 (지침 10-3 맨 위). 배당은 모두 배트맨 추정(combo.bm)"""
     B, CD, LW, BX = C.get("bm") or {}, C.get("cand") or {}, C.get("low") or {}, C.get("boxes") or []
     REC = r"\d+번 중 \d+번|\d+승 ?\d+패|승률|적중"
+    few = len(C.get("few") or "") >= 30
     open_ = [i for i in EY if i in S and not started(i)]
     for i in open_:
         for k in ("ml", "ah", "ou"):
@@ -332,28 +333,30 @@ def combos(C, T, bad, ask):
             if k in mid and (T.get(k) or {}).get("t") not in (1, 2) and spare:
                 bad.append(f"{nm}: {k} 는 1.2배대인데 주력급이 아니고, 아직 안 쓴 1.3배 넘는 승({', '.join(spare)})이 있음 — 그걸 먼저 쓴다")
 
-    def least(nm, L, lo, hi=None):
+    def least(nm, L, lo):
         if not all(B.get(k) for k in L):
             return
         m = prod(B[k] for k in L)
-        if m < lo - 0.005 or (hi and m >= hi):
+        if m < lo - 0.005:
             (ask if C.get("fixed") and any(started(k.split("|")[0]) for k in L) else bad).append(
-                f"{nm}: 배트맨 {len(L)}폴 {m:.2f}배 — {f'{lo:g}~{hi:g}배' if hi else f'{lo:g}배 이상'}이어야 함. 배당을 맞추려고 약한 픽을 넣지 말고 짝을 바꾼다")
+                f"{nm}: 배트맨 {len(L)}폴 {m:.2f}배 — {lo:g}배 이상이어야 함. 배당을 맞추려고 약한 픽을 넣지 말고 짝을 바꾼다")
 
     for b in BX:
         nm, mn, kd = b.get("n") or "이름 없는 박스", b.get("main") or [], b.get("k") or "main"
         L = mn + ([b["sub"]] if b.get("sub") else [])
         if kd not in ("main", "three", "fight") or len(mn) != (3 if kd == "three" else 2) or (b.get("sub") and kd != "main") or b.get("x"):
-            bad.append(f"{nm}: k 는 main(2폴, 서브 가능)·three(세폴 메인)·fight(승부 조합 2폴) 중 하나. 서브는 main 에만, x 는 쓰지 않는다")
+            bad.append(f"{nm}: k 는 main(2폴+서브)·three(세폴 메인)·fight(승부 조합 2폴) 중 하나. 서브는 main 에만, x 는 쓰지 않는다")
+        if kd == "main" and not b.get("sub"):
+            (ask if few else bad).append(f"{nm}: 메인은 늘 세 폴(2폴+서브 또는 세폴 메인)이다. 두 폴만 낼 픽이면 승부 조합(fight)으로 만들고 메인 두 박스에 하나씩 나눠 넣는다")
         legs(nm, L)
-        least(nm, mn, {"three": 3.0, "fight": 1.8}.get(kd, 2.1), 2.1 if kd == "fight" else None)
+        least(nm, mn, {"three": 3.0, "fight": 1.8}.get(kd, 2.1))
         if b.get("sub"):
             least(nm + " 서브까지", L, 3.2)
         if not any(k.endswith("|ml") for k in L) and len(b.get("nowin") or "") < 20:
             bad.append(f"{nm}: 일반승이 없음 — 쓸 만한 승이 정말 없으면 nowin 에 이유를 적는다")
         if len(b.get("why") or "") < 20:
             bad.append(f"{nm}: 이 조합을 고른 이유가 없음")
-        for k in L:
+        for k in L if kd != "fight" else ():
             used.setdefault(k, []).append(nm)
         out = [k for k in L if k in CD]
         rest = [k for k in T if not T[k].get("wait") and (B.get(k) or 0) >= (betman.LOW if k.endswith("|ml") else 1) and not any(k in (z.get("main") or []) + [z.get("sub")] for z in BX) and k.split("|")[0] not in {q.split("|")[0] for q in L if q not in out}]
@@ -361,11 +364,16 @@ def combos(C, T, bad, ask):
             ask.append(f"{nm}: 조합 후보 {', '.join(out)} 를 썼는데 안 쓴 급 픽 {', '.join(rest)} 가 있음 — 급이 먼저다. 못 쓴 까닭이 why 에 있는가")
     for k, v in used.items():
         if len(v) > 1:
-            bad.append(f"{k}: {' / '.join(v)} 두 박스에 같은 픽")
-    if len(BX) > 2:
-        bad.append("박스는 2개")
-    if len(BX) < 2 and len(EY) >= 2:
-        (ask if len(C.get("few") or "") >= 30 else bad).append("박스가 2개가 안 됨 — 급이 모자라면 조합 후보(cand)로 채운다. 출전 불투명으로 정말 못 만들 때만 few 에 이유를 적는다")
+            bad.append(f"{k}: {' / '.join(v)} 메인 두 박스에 같은 픽 — 하나가 틀리면 같이 죽는다")
+    FT, MB = [b for b in BX if b.get("k") == "fight"], [b for b in BX if b.get("k") != "fight"]
+    if len(FT) > 1 or len(MB) > 2:
+        bad.append("메인은 2박스, 승부 조합은 많아야 1개")
+    for b in FT:  # 승부 조합의 두 픽은 메인 두 박스에 하나씩 (보험)
+        at = [[n for n, z in enumerate(MB) if k in (z.get("main") or [])] for k in b.get("main") or []]
+        if len(at) == 2 and not (at[0] and at[1] and at[0] != at[1]):
+            (ask if few else bad).append(f"{b.get('n')}: 두 픽을 메인 두 박스의 메인 자리에 하나씩 나눠 넣지 않음")
+    if len(MB) < 2 and len(EY) >= 2:
+        (ask if few else bad).append("메인 박스가 2개가 안 됨 — 급이 모자라면 조합 후보(cand)로 채운다. 출전 불투명으로 정말 못 만들 때만 few 에 이유를 적는다")
     if C.get("small"):
         L = C["small"].get("legs") or []
         legs("소액 4폴", L)

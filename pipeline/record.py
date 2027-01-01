@@ -46,7 +46,7 @@ def build():
         if not G: continue
         o = dict(d=d, g=G); C = m.get("combo")
         if C and (C.get("tiers") or C.get("boxes")):
-            o["c"] = dict(tiers={k: {f: v.get(f) for f in ("t", "for", "lose", "over", "ask", "say", "wait", "waited") if v.get(f)} for k, v in (C.get("tiers") or {}).items()}, boxes=[{**b, "main": [k.rstrip("!") for k in b["main"]], "sub": (b.get("sub") or "").rstrip("!") or None} if b.get("bought") else b for b in C.get("boxes") or []], small=C.get("small"), **{f: C[f] for f in ("bm", "cand", "low", "few", "bought") if C.get(f)}, odds=C.get("odds") or {}, fixed=C.get("fixed") is True, at=C.get("fixed_at"))
+            o["c"] = dict(tiers={k: {f: v.get(f) for f in ("t", "for", "lose", "over", "ask", "say", "wait", "waited") if v.get(f)} for k, v in (C.get("tiers") or {}).items()}, boxes=[{**b, "main": [k.rstrip("!") for k in b["main"]], "sub": (b.get("sub") or "").rstrip("!") or None, "hold": {k.rstrip("!"): k for k in b["main"] + [b.get("sub") or ""] if k}} if b.get("bought") else b for b in C.get("boxes") or []], small={**C["small"], "legs": [k.rstrip("!") for k in C["small"]["legs"]], "hold": {k.rstrip("!"): k for k in C["small"]["legs"]}} if (C.get("small") or {}).get("bought") else C.get("small"), **{f: C[f] for f in ("bm", "cand", "low", "few", "bought") if C.get(f)}, odds=C.get("odds") or {}, fixed=C.get("fixed") is True, at=C.get("fixed_at"))
         out.append(o)
     save(os.path.join(DATA, "record.json"), dict(updated=now_kst().strftime("%Y-%m-%d %H:%M"), days=out)); return out
 

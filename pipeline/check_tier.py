@@ -33,6 +33,7 @@ MINODD = 3.0  # 12/27 사용자 요청: 적중 기록으로 다시 짠 급 기�
 JUDGE = D >= "2026-12-30"  # 12/30 사용자 요청: 급은 기록이 아니라 매치업 판단(judge)이 정한다(지침 10-1-3)
 BM = D >= betman.SINCE  # 2027-01-01 사용자 승인: 배트맨 추정 배당, 두 박스는 매일, 조합 후보(지침 10-3)
 HOLD = {"없음": 1, "줄인다": 2, "남는다": 3}  # 상대의 답: 없음 → 승부급까지, 막을 방법이 있음 → 주력급까지, 살아 있음 → 추가주력급까지
+AM = "오전 추가 박스"  # 오전 갱신에서 바뀐 것만 담는 새 박스 (2027-01-02 사용자 지시)
 TAG = {"ml": "[일반승]", "ah": "[핸디]", "ou": "[언오버]"}
 WEAK = ("근거가 약한", "방향만", "방향까지만", "힘을 줄 경기는 아니", "힘을 줄 픽은 아니", "힘을 많이 줄 픽은 아니", "힘은 싣지 않", "힘을 싣지 않")
 
@@ -222,7 +223,7 @@ def fill_bm(C):
     for i, e in EY.items():
         if i not in S:
             continue
-        need = [k for k in ("ml", "ah", "ou") if e.get(k) and not (B.get(f"{i}|{k}") and (C.get("fixed") or started(i)))]
+        need = [k for k in ("ml", "ah", "ou") if e.get(k) and not (B.get(f"{i}|{k}") and ((C.get("fixed") and not C.get("bought")) or started(i)))]
         if not need:
             continue
         pc = {}
@@ -286,6 +287,56 @@ def eye_odds(EY, S):
                 q["mv"] = 1
 
 
+def same_pick(key, b):
+    """얼린 폴(key!)이 지금 총평 픽·급과 같은가. 숫자만 1점 안쪽으로 움직인 것은 같은 픽으로 본다"""
+    i, k = key.rstrip("!").split("|")
+    p, t = (EY.get(i) or {}).get(k) or {}, ((C.get("tiers") or {}).get(f"{i}|{k}") or {})
+    v = None if k == "ml" else p.get("tv") if k == "ou" else (p.get("hv") or 0) * (1 if p.get("side") == "h" else -1)
+    if k == "ml" and p.get("side") == b["s"] and f"{i}|{k}" in (C.get("low") or {}):
+        return True  # 배당만 낮아져 저배당이 된 승은 바뀐 픽이 아니다
+    return p.get("side") == b["s"] and (k == "ml" or abs((v or 0) - b["v"]) <= 1) and (not b.get("t") or t.get("t") == b["t"]) and not t.get("wait")
+
+
+def freeze():
+    """오전 갱신 전에 낸 조합을 그대로 얼린다. 이번 작업에서 고친 것이 섞이지 않게 올라가 있는 판(origin/main)에서 읽는다"""
+    import subprocess
+
+    subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=ROOT)
+    o = json.loads(subprocess.run(["git", "show", "origin/main:model/talk_manual.json"], cwd=ROOT, capture_output=True, text=True, check=True).stdout).get(D) or {}
+    c, ey = o.get("combo") or {}, o.get("eye") or {}
+    B = c.get("bought") or {}
+
+    def one(k):
+        if k.endswith("!"):
+            return k
+        i, m = k.split("|")
+        q = ey[i][m]
+        v = {"s": q["side"], **({} if m == "ml" else {"v": q["tv"] if m == "ou" else q["hv"] if q["side"] == "h" else -q["hv"]}), "t": ((c.get("tiers") or {}).get(k) or {}).get("t"), "od": (c.get("bm") or {}).get(k)}
+        n = k + "!"
+        while n in B and B[n] != v:  # 박스마다 건 숫자가 다르면 따로 둔다 (!, !!, …)
+            n += "!"
+        B[n] = v
+        return n
+
+    L = [b for b in c.get("boxes") or [] if not (b.get("n") or "").startswith(AM)]
+    for b in L:
+        b["main"] = [one(k) for k in b["main"]]
+        if b.get("sub"):
+            b["sub"] = one(b["sub"])
+        b.setdefault("bought", "밤 조합")
+    if c.get("small"):
+        c["small"]["legs"] = [one(k) for k in c["small"]["legs"]]
+        c["small"].setdefault("bought", "밤 조합")
+    n = M.setdefault("combo", {})
+    n["boxes"] = L + [b for b in n.get("boxes") or [] if (b.get("n") or "").startswith(AM)]
+    n["bought"] = B
+    n.setdefault("night", {k: [ey[k.split("|")[0]][k.split("|")[1]]["side"], x["t"]] for k, x in (c.get("tiers") or {}).items() if not x.get("wait")})
+    if c.get("small"):
+        n["small"] = c["small"]
+    json.dump(ALL, open(TP, "w"), ensure_ascii=False, indent=1)
+    print("얼린 박스:", [b["n"] for b in L], "+ 네폴" if c.get("small") else "")
+
+
 def combos(C, T, bad, ask):
     """2027-01-02부터의 조합 점검 (지침 10-3 맨 위). 배당은 모두 배트맨 추정(combo.bm)"""
     B, CD, LW, BX = C.get("bm") or {}, C.get("cand") or {}, C.get("low") or {}, [b for b in C.get("boxes") or [] if not b.get("bought")]
@@ -323,6 +374,16 @@ def combos(C, T, bad, ask):
             bad.append(f"{lb}: 1.2배 아래 승은 후보도 아님")
         if len(x.get("why") or "") < 40 or re.search(REC, x.get("why") or ""):
             bad.append(f"{lb}: 왜 이 픽인지(why)를 매치업과 흐름으로 40자 넘게 적는다. 전적은 쓰지 않는다")
+    kst = datetime.now(timezone.utc).timestamp() + 9 * 3600
+    if datetime.fromtimestamp(kst, timezone.utc).strftime("%Y-%m-%d %H") >= f"{D} 05":  # 경기 날 오전: 밤에 낸 조합은 그대로 두고 바뀐 것은 새 박스로
+        if any(not (b.get("n") or "").startswith(AM) for b in BX) or (C.get("small") and not C["small"].get("bought")):
+            bad.append("밤에 낸 조합을 얼리지 않음 — `python3 pipeline/check_tier.py D --freeze` 를 먼저 돌린다. 기존 박스는 급이 바뀌어도 고치지 않는다(지침 10-3)")
+        moved = [k for b in HAVE for k in (b.get("main") or []) + ([b["sub"]] if b.get("sub") else []) if k in (C.get("bought") or {}) and not started(k.split("|")[0]) and not same_pick(k, C["bought"][k])]
+        inn = {k.rstrip("!") for b in HAVE for k in (b.get("main") or []) + [b.get("sub") or ""]}
+        new = [k for k in T if not T[k].get("wait") and not started(k.split("|")[0]) and "night" in C and k not in inn and (C["night"].get(k) or [None, 9])[0] != EY[k.split("|")[0]][k.split("|")[1]]["side"]]
+        if (moved or new) and not BX and len(C.get("am") or "") < 30:
+            bad.append(f"오전에 바뀐 픽({', '.join(dict.fromkeys(moved + new))})이 있는데 '{AM}'가 없음 — 바뀐 급으로 새 박스를 만든다. 정말 못 만들면 combo.am 에 까닭을 적는다")
+    held = {k.rstrip("!") for b in HAVE for k in (b.get("main") or []) + [b.get("sub") or ""]}
     used = {}
 
     def legs(nm, L):
@@ -331,7 +392,7 @@ def combos(C, T, bad, ask):
         mid = [k for k in L if k.endswith("|ml") and betman.LOW <= (B.get(k) or 0) < betman.MID]
         if len(mid) > 1:
             bad.append(f"{nm}: 1.2배대 승이 {len(mid)}개 — 하나까지")
-        spare = [k for k in good if not any(k in (z.get("main") or []) + [z.get("sub")] for z in BX)]
+        spare = [k for k in good if k not in held and not any(k in (z.get("main") or []) + [z.get("sub")] for z in BX)]
         for k in L:
             if k not in T and k not in CD:
                 bad.append(f"{nm}: {k} 는 급도 조합 후보도 아님")
@@ -381,7 +442,7 @@ def combos(C, T, bad, ask):
             (ask if few else bad).append(f"{b.get('n')}: 두 픽을 메인 두 박스의 메인 자리에 하나씩 나눠 넣지 않음")
     if len(MB) + len(HAVE) < 2 and len(EY) >= 2:
         (ask if few else bad).append("메인 박스가 2개가 안 됨 — 급이 모자라면 조합 후보(cand)로 채운다. 출전 불투명으로 정말 못 만들 때만 few 에 이유를 적는다")
-    if C.get("small"):
+    if C.get("small") and not C["small"].get("bought"):
         L = C["small"].get("legs") or []
         legs("소액 4폴", L)
         least("소액 4폴", L, 5.0)
@@ -390,6 +451,9 @@ def combos(C, T, bad, ask):
 
 
 if __name__ == "__main__":
+    if MODE == "--freeze":
+        freeze()
+        sys.exit()
     if MODE == "--facts":
         for i in S:
             for k in ("ml", "ah", "ou"):

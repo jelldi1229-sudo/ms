@@ -363,7 +363,7 @@ const LOGO = (k) => 'logos/' + String(k).toLowerCase() + '.png';
 const WD = '일월화수목금토';
 const FAV = (() => { try { return new Set(JSON.parse(localStorage.getItem('ms_fav') || '[]')); } catch (e) { return new Set(); } })();
 const saveFav = () => { try { localStorage.setItem('ms_fav', JSON.stringify([...FAV].slice(-200))); } catch (e) {} };
-const S = { feed: {}, seeded: {}, lb: null, idx: null, date: null, data: {}, tab: null, span: 'sea', period: 'FT', live: {}, box: {}, lastPoll: 0, inj: null, injAt: 0, ll: {}, sq: null, lp: null, nav: null, mr: null };
+const S = { feed: {}, lb: null, idx: null, date: null, data: {}, tab: null, span: 'sea', period: 'FT', live: {}, box: {}, lastPoll: 0, inj: null, injAt: 0, ll: {}, sq: null, lp: null, nav: null, mr: null };
 
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60000)); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadDay(d) { if (!S.data[d]) S.data[d] = await getJSON('data/' + d + '.json'); return S.data[d]; }
@@ -400,16 +400,27 @@ const etDay = (ms) => new Date(ms - 5 * 3600e3).toISOString().slice(0, 10).repla
 const fresh = () => '&_=' + Math.floor(Date.now() / 5000);
 const inWindow = (ms) => { const n = Date.now(); return ms - 15 * 60e3 <= n && n <= ms + 4 * 3600e3; };
 async function espn(path) { const r = await fetch(ESPN + path + fresh()); if (!r.ok) throw new Error(r.status); return r.json(); }
-// 카드의 문자중계: 점수판에 같이 오는 직전 플레이를 모아 세 줄. 처음 볼 때만 경기 자료에서 앞 줄을 채운다. 교체는 뺀다
-function feedAdd(eid, p) { const F = S.feed[eid] = S.feed[eid] || []; const i = F.findIndex(x => x.id === p.id); if (i >= 0) { if (!nameless(p)) F[i] = { ...F[i], t: p.t, sd: p.sd, sc: p.sc }; } else if (p.id) { F.unshift(p); F.sort((x, y) => y.q - x.q || y.sec0 - x.sec0 || y.no - x.no); F.length = Math.min(F.length, 3); } }
+// 카드의 문자중계: 점수판의 직전 플레이 번호가 바뀌면 ESPN 플레이 목록의 마지막 쪽(25줄, 약 3KB)을 받아 최근 세 줄을 만든다.
+// 점수판의 직전 플레이 하나만 모으면 같은 순간에 나온 플레이(덩크 뒤 작전타임)가 빠진다. 교체는 뺀다
 const nameless = (p) => /^(makes|misses|blocks|(offensive|defensive) rebound|bad pass|lost ball|(shooting|personal|offensive) foul)/.test(String(p.t).trim());   // ESPN 이 선수 이름을 나중에 채우는 줄
-const feedOk = (p) => p && p.text && !/Substitution|End Period|End Game/i.test((p.type || {}).text || '');
-const playNo = (eid, p) => +String(p.id).replace(eid, '') || 0;
-async function feedSeed(eid, ids) {
-  const now = Date.now(); if (S.seeded[eid] && !((S.feed[eid] || []).some(nameless) && now - S.seeded[eid] > 15000)) return; S.seeded[eid] = now;
-  try { const d = await espn('basketball/nba/summary?event=' + eid); (d.plays || []).filter(feedOk).slice(-3).forEach(p => feedAdd(eid, mkPlay(eid, p, ids, (p.clock || {}).displayValue, (p.period || {}).number))); } catch (e) { S.seeded[eid] = 0; }
+const feedOk = (p) => p && p.text && p.valid !== false && !/Substitution|End Period|End Game/i.test((p.type || {}).text || '');
+const PLAYS = (eid, n) => `https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/${eid}/competitions/${eid}/plays?limit=25&page=${n}&_=${Date.now()}`;
+const mkPlay = (p, ids, clk, q) => ({ id: p.id, no: +p.sequenceNumber || 0, sec0: clkMin(clk), q: q || 0, clk: clk || '', t: p.text, sd: p.team ? ids[p.team.id || (String(p.team.$ref || '').match(/teams\/(\d+)/) || [])[1]] : null, sc: p.scoringPlay != null ? p.scoringPlay : p.scoreValue > 0 && /^.+? makes /.test(p.text) });
+async function feedLoad(eid, ids, lp, st) {
+  const F = S.feed[eid] = S.feed[eid] || { pl: {}, rows: [], seen: '', pg: 1, at: 0, miss: 0 }, now = Date.now();
+  if (!(lp && lp.id !== F.seen) && F.rows.length && !(F.rows.some(nameless) && now - F.at > 9000)) return F.rows;
+  F.at = now;
+  try {
+    const get = async (n) => { const r = await fetch(PLAYS(eid, n)); if (!r.ok) throw new Error(r.status); const d = await r.json(); (d.items || []).forEach(p => { F.pl[p.id] = p; }); return d.pageCount || 1; };
+    const old = F.pg; let n = await get(old); if (n !== old) { if (n !== old + 1) F.pl = {}; n = await get(n); F.pg = n; }   // 경기 도중에 열면 앞쪽(1쿼터) 줄은 버린다
+    const last = Object.values(F.pl).filter(p => +p.sequenceNumber > 0).sort((x, y) => y.sequenceNumber - x.sequenceNumber);
+    if (F.pg > 1 && last.filter(feedOk).length < 3) await get(F.pg - 1);
+    F.rows = Object.values(F.pl).filter(feedOk).map(p => mkPlay(p, ids, (p.clock || {}).displayValue, (p.period || {}).number)).sort((x, y) => y.q - x.q || x.sec0 - y.sec0 || y.no - x.no).slice(0, 3);
+    Object.values(F.pl).sort((x, y) => y.sequenceNumber - x.sequenceNumber).slice(40).forEach(p => { delete F.pl[p.id]; });
+    if (!lp || F.pl[lp.id]) { F.seen = lp ? lp.id : ''; F.miss = 0; } else if (++F.miss >= 3) { F.seen = lp.id; F.miss = 0; }   // 목록이 점수판보다 늦으면 다음 차례에 다시 받는다
+  } catch (e) { if (!F.rows.length && feedOk(lp)) return [mkPlay(lp, ids, st.displayClock, st.period)]; }
+  return F.rows;
 }
-const mkPlay = (eid, p, ids, clk, q) => ({ id: p.id, no: playNo(eid, p), sec0: -clkMin(clk), q: q || 0, clk: clk || '', t: p.text, sd: p.team ? ids[p.team.id] : null, sc: p.scoringPlay != null ? p.scoringPlay : p.scoreValue > 0 && /^.+? makes /.test(p.text) });
 async function pollNBA(D, force) {
   const nba = (D.nba || []).filter(g => g.start && (force || inWindow(Date.parse(g.start)) || (S.live[g.eid] || {}).state === 'in'));
   for (const ds of new Set(nba.map(g => etDay(Date.parse(g.start))))) {
@@ -421,8 +432,7 @@ async function pollNBA(D, force) {
         if (e.status.type.state === 'in') {
           const ids = { [(h.team || {}).id]: 'h', [(a.team || {}).id]: 'a' }, lp = (c.situation || {}).lastPlay;
           if (S.nk === undefined) { S.nk = false; getJSON('data/names_ko.json').then(x => { S.nk = { ...XN, ...x }; }).catch(() => { S.nk = undefined; }); }
-          if (feedOk(lp)) feedAdd(e.id, mkPlay(e.id, lp, ids, e.status.displayClock, e.status.period)); await feedSeed(e.id, ids);
-          S.live[e.id].fd = (S.feed[e.id] || []).map(p => ({ ...p, k: (nameless(p) && p.sd ? EN_TEAM[((p.sd === 'h' ? h : a).team || {}).name] + ' ' : '') + playKo(nameless(p) ? 'X ' + p.t : p.t).replace(/^X /, '') }));
+          S.live[e.id].fd = (await feedLoad(e.id, ids, lp, e.status)).map(p => ({ ...p, k: (nameless(p) && p.sd ? EN_TEAM[((p.sd === 'h' ? h : a).team || {}).name] + ' ' : '') + playKo(nameless(p) ? 'X ' + p.t : p.t).replace(/^X /, '') }));
         }
       }
     } catch (err) { }

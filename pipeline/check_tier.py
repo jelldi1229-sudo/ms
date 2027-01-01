@@ -309,7 +309,13 @@ def combos(C, T, bad, ask):
         if key in T:
             bad.append(f"{lb}: 이미 급이 있음 — cand 에서 뺀다")
         for z in facts(key)[0]:
-            bad.append(f"{lb}: 쓸 수 없음 — {z}")
+            if not (x.get("last") and "참고용" in z):  # last: 서브에만 넣는 차선 픽은 약하다고 쓴 픽도 된다
+                bad.append(f"{lb}: 쓸 수 없음 — {z}")
+        if x.get("last"):
+            if len(x.get("risk") or "") < 15:
+                bad.append(f"{lb}: 차선 픽인데 무엇이 약한지(risk)를 안 적음")
+            if any(key in (b.get("main") or []) for b in BX) or key in ((C.get("small") or {}).get("legs") or []):
+                bad.append(f"{lb}: 차선 픽은 메인 박스의 서브 자리에만 넣는다")
         if k == "ml" and (B.get(key) or 9) < betman.LOW:
             bad.append(f"{lb}: 1.2배 아래 승은 후보도 아님")
         if len(x.get("why") or "") < 40 or re.search(REC, x.get("why") or ""):
@@ -347,7 +353,7 @@ def combos(C, T, bad, ask):
         if kd not in ("main", "three", "fight") or len(mn) != (3 if kd == "three" else 2) or (b.get("sub") and kd != "main") or b.get("x"):
             bad.append(f"{nm}: k 는 main(2폴+서브)·three(세폴 메인)·fight(승부 조합 2폴) 중 하나. 서브는 main 에만, x 는 쓰지 않는다")
         if kd == "main" and not b.get("sub"):
-            (ask if few else bad).append(f"{nm}: 메인은 늘 세 폴(2폴+서브 또는 세폴 메인)이다. 두 폴만 낼 픽이면 승부 조합(fight)으로 만들고 메인 두 박스에 하나씩 나눠 넣는다")
+            (ask if few and len(EY) < 3 else bad).append(f"{nm}: 서브를 비워 두지 않는다 — 좋은 픽이 모자라면 그나마 나은 참고픽을 차선(cand 의 last)으로 넣는다. 메인은 늘 세 폴(2폴+서브 또는 세폴 메인)이다. 두 폴만 낼 픽이면 승부 조합(fight)으로 만들고 메인 두 박스에 하나씩 나눠 넣는다")
         legs(nm, L)
         least(nm, mn, {"three": 3.0, "fight": 1.8}.get(kd, 2.1))
         if b.get("sub"):

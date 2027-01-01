@@ -24,7 +24,7 @@ def build():
             e, r, g = ey.get(i) or {}, L.get(f"{d}|{i}"), nba.get(i) or {}
             if r: a, h = r["g"].split("@")
             elif g and g.get("status") != "final": a, h = g["a"]["k"], g["h"]["k"]
-            else: continue                       # 확정 안 된 채 끝난 경기는 기록하지 않는다
+            else: continue                       # 끝났는데 아직 채점 전이면 다음 갱신 때 들어간다
             src = r or e; x = dict(id=i, h=h, a=a, hn=KO.get(h, h), an=KO.get(a, a), t=g.get("start"))
             if r: x["fa"], x["fh"] = map(int, r["f"].split("-"))
             elif e.get("fixed") is not True: x["dr"] = 1    # 초안

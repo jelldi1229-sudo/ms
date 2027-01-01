@@ -188,7 +188,7 @@ TM = load(os.path.join(MODEL, "talk_manual.json"), {}) or {}
 for r in log:
     k = f"{r['date']}|{r['id']}"
     ey = ((TM.get(r["date"]) or {}).get("eye") or {}).get(r["id"])
-    if not ey or k in EL or ey.get("fixed") is not True: continue   # 확정된 총평 픽만 채점 (초안·라인업 불투명 보류는 제외)
+    if not ey or k in EL or (ey.get("fixed") is not True and r["date"] < "2027-01-01"): continue   # 2027-01-01부터는 경기가 시작되면 올라와 있던 픽을 확정으로 보고 모두 채점한다(사용자 승인). 그 전 날짜는 확정된 픽만
     am, at = r["fh"] - r["fa"], r["fh"] + r["fa"]; pk = r.get("pick") or {}; x = dict(date=r["date"], id=r["id"], g=f"{r['away']}@{r['home']}", f=f"{r['fa']}-{r['fh']}", kind=ey.get("kind"))
     a = ey.get("ah")
     if a and a.get("hv") is not None:

@@ -31727,5 +31727,226 @@
   },
   "p_ou0": 0.461,
   "t0": 202.9
+ },
+ {
+  "date": "2027-01-02",
+  "id": "saswas",
+  "home": "WAS",
+  "away": "SAS",
+  "m": -5.8,
+  "t": 216.2,
+  "hw": 0.306,
+  "p_ah": 0.728,
+  "p_ou": 0.479,
+  "hv": 11.5,
+  "tv": 216.5,
+  "src": "DraftKings",
+  "qt": [
+   54.4,
+   54.3,
+   54.5,
+   51.9
+  ],
+  "qm": [
+   -0.8,
+   -2.6,
+   -1.5,
+   -0.9
+  ],
+  "fh": 101,
+  "fa": 120,
+  "qa": [
+   [
+    31,
+    38
+   ],
+   [
+    22,
+    24
+   ],
+   [
+    20,
+    37
+   ],
+   [
+    28,
+    21
+   ]
+  ],
+  "calib": {
+   "kM": 0.7,
+   "dM": 1.38,
+   "dT": 1.89
+  },
+  "pick": {
+   "ah": {
+    "flip": false,
+    "why": "all",
+    "f": [
+     [
+      "홈 공격 상성",
+      -0.294
+     ],
+     [
+      "홈/원정 성적 차",
+      0.283
+     ],
+     [
+      "최근5 승률 차",
+      0.123
+     ],
+     [
+      "휴식일 차",
+      0.107
+     ],
+     [
+      "홈 결장",
+      -0.091
+     ]
+    ],
+    "side": "h",
+    "line": 11.5,
+    "hv": 11.5,
+    "p": 0.533,
+    "mm": -5.8,
+    "gap": 5.7,
+    "rec": false,
+    "sup": {
+     "라인업": -0.104,
+     "상성": -0.409,
+     "흐름": 0.216,
+     "일정": 0.055,
+     "홈원정": 0.283,
+     "기복": 0.009
+    },
+    "nsup": 4,
+    "wp": 0.905,
+    "wc": 0.773,
+    "comfy": false,
+    "tired": true,
+    "sel": {
+     "score": 1,
+     "good": [
+      [
+       "홈·원정 성적이 가장 큰 받침",
+       "58.1%"
+      ],
+      [
+       "1번 경기 조율 우위(트레이 영 어시스트 9.0 vs 하퍼 6.3)",
+       "60.7%"
+      ]
+     ],
+     "bad": [
+      [
+       "우리 쪽 결장 많음",
+       "48.0%"
+      ]
+     ],
+     "tier": "avoid",
+     "plus": [],
+     "minus": [],
+     "good0": [
+      [
+       "홈·원정 성적이 가장 큰 받침",
+       "58.1%"
+      ],
+      [
+       "1번 경기 조율 우위(트레이 영 어시스트 9.0 vs 하퍼 6.3)",
+       "60.7%"
+      ]
+     ],
+     "bad0": []
+    }
+   },
+   "ou": {
+    "side": "o",
+    "tv": 216.5,
+    "p": 0.627,
+    "mt": 215.0,
+    "gap": -1.5,
+    "src": "all",
+    "sel": {
+     "good": [],
+     "bad": [],
+     "tier": "mid",
+     "plus": [],
+     "minus": []
+    },
+    "warn": false
+   },
+   "risk": {
+    "lv": "주의",
+    "who": [
+     "사르"
+    ],
+    "alt": "h",
+    "alt_p": 0.546
+   },
+   "rule": "all2",
+   "src": "DraftKings",
+   "fixed": true,
+   "at": "01-02 04:47",
+   "snap": {
+    "hv": 11.5,
+    "tv": 216.5,
+    "src": "DraftKings",
+    "outs": {
+     "home": [
+      "Anthony Davis",
+      "Draymond Green",
+      "Jamir Watkins",
+      "Justin Champagnie",
+      "Kristaps Porzingis",
+      "Kyshawn George",
+      "Moses Moody",
+      "Tristan Vukcevic"
+     ],
+     "away": [
+      "De'Aaron Fox",
+      "Jayden Quaintance",
+      "Julian Champagnie",
+      "Keldon Johnson",
+      "Stephon Castle"
+     ]
+    },
+    "doubt": {
+     "home": [
+      "Alex Sarr"
+     ],
+     "away": []
+    }
+   },
+   "now": {
+    "at": "01-02 05:51",
+    "ah": {
+     "side": "h",
+     "p": 0.533,
+     "line": 11.5,
+     "rec": false,
+     "nsup": 4
+    },
+    "chg_ah": false,
+    "why_ah": [],
+    "ou": {
+     "side": "o",
+     "p": 0.627,
+     "line": 216.5,
+     "rec": null,
+     "nsup": null
+    },
+    "chg_ou": false,
+    "why_ou": [],
+    "risk": {
+     "lv": "주의",
+     "who": [
+      "사르"
+     ],
+     "alt": "h",
+     "alt_p": 0.546
+    }
+   }
+  },
+  "p_ou0": 0.459,
+  "t0": 214.9
  }
 ]

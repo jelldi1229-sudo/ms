@@ -959,6 +959,16 @@ def check_lesson():
                 bad.append(f"{nm} 승과 핸디를 다른 팀으로 골랐는데 '{w}' 선수가 두 이유에 다 나옴. 서로 어긋나지 않는지 eye.same['{w}'] 에 한 문장으로 적는다(1/1 복기 3)")
 
 
+def check_guard():
+    """공을 모는 선수와 에이스를 막던 수비수 (원문 34)"""
+    import guard
+
+    for g in S["nba"]:
+        i = g["id"]
+        if i in EY and i in GM and not started(g):
+            bad.extend(guard.bad(g, EY[i], "\n".join(GM[i])))
+
+
 CHECKS = [  # (이 날짜 경기부터, 점검)
     ("", check_form),
     ("2026-12-26", check_lineup),
@@ -976,6 +986,7 @@ CHECKS = [  # (이 날짜 경기부터, 점검)
     ("2027-01-01", check_rest),
     ("2027-01-02", check_big),
     ("2027-01-03", check_lesson),
+    ("2027-01-03", check_guard),
 ]
 for since, check in CHECKS:
     if D >= since:
